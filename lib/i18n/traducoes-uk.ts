@@ -2515,4 +2515,94 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Nenhuma conexão": "Немає підключень",
   "Não foi possível verificar as conexões": "Не вдалося перевірити підключення",
   "Conectando…": "Підключаємо…",
+  "conexão caiu": "підключення впало",
+  "A data final não pode ser anterior à inicial.": "Кінцева дата не може бути раніше початкової.",
+  "As senhas não coincidem": "Паролі не збігаються",
+  "Fluxo não está ativo (precisa estar publicado).":
+    "Сценарій не активний (його потрібно опублікувати).",
+  "Credencial do aparelho inválida.": "Облікові дані пристрою недійсні.",
+  "A janela não pode atravessar a meia-noite.": "Вікно не може перетинати північ.",
+  "consulta da importação falhou": "запит імпорту не вдався",
+  "semente_hex não é um hex de cor": "semente_hex не є hex-кольором",
+  "ref_nfe (chave de 44 dígitos) é obrigatória na devolução.":
+    "Для повернення потрібен ref_nfe (ключ із 44 цифр).",
+  "pedido inválido": "недійсне замовлення",
+  "ocorrido_em inválido.": "ocorrido_em недійсний.",
+  "ocorrido_em está no futuro.": "ocorrido_em у майбутньому.",
+  "já ativo": "вже активний",
+  "data/hora ISO inválida": "недійсна дата/час ISO",
+  "contato inválido": "недійсний контакт",
+  "canal não recebe por esta rota": "канал не отримує повідомлення цим маршрутом",
+  "Versão publicada, mas falhou ao marcar a proposta.":
+    "Версію опубліковано, але не вдалося позначити пропозицію.",
+  "Versão publicada não encontrada.": "Опубліковану версію не знайдено.",
+  "Version ativa do fluxo não encontrada.": "Активну версію сценарію не знайдено.",
+  "Um dos produtos não existe.": "Один із товарів не існує.",
+  "Tipo de arquivo não suportado.": "Тип файлу не підтримується.",
+  "Tabela de preço inválida ou inativa.": "Цінова таблиця недійсна або неактивна.",
+  "Proposta não encontrada.": "Пропозицію не знайдено.",
+  "Proposta já foi aplicada.": "Пропозицію вже застосовано.",
+  "Prazo não tem tPag.": "У строку немає tPag.",
+  "PHONE_LINK_CODE_SECRET precisa de 32+ caracteres quando definida (vazio desliga o vínculo)":
+    "PHONE_LINK_CODE_SECRET має містити 32+ символи, якщо задано (порожнє значення вимикає прив'язку)",
+  "Os horários de follow-up devem estar em ordem crescente.":
+    "Час follow-up має йти у зростаючому порядку.",
+  "O fim da janela tem de ser depois do início.": "Кінець вікна має бути пізніше за початок.",
+  "O agente precisa de uma versão publicada para receber a proposta.":
+    "Агенту потрібна опублікована версія, щоб отримати пропозицію.",
+  "Número final menor que o inicial": "Кінцевий номер менший за початковий",
+  "Nome do cliente inválido.": "Недійсна назва клієнта.",
+  "Muitas requisições deste aparelho. Tente de novo em instantes.":
+    "Забагато запитів з цього пристрою. Спробуйте знову за мить.",
+  "Memória gravada, mas falhou ao marcar a proposta.":
+    "Пам'ять збережено, але не вдалося позначити пропозицію.",
+  "Instalação sem service role — credencial de dispositivo indisponível.":
+    "В інсталяції немає service role — облікові дані пристрою недоступні.",
+  "Informe a mensagem (ou as variações) do disparo.":
+    "Вкажіть повідомлення (або варіанти) для розсилки.",
+  "Informe a justificativa/fallback explícito para sem_ficha_google.":
+    "Вкажіть явне обґрунтування або запасний варіант для sem_ficha_google.",
+  "Há linhas repetidas no caixa.": "У касі є повторювані рядки.",
+  "Grafo publicado sem nó trigger.": "Опублікований граф без вузла trigger.",
+  "Forma não tem prazo.": "У форми немає строку.",
+  "Fluxo não encontrado.": "Сценарій не знайдено.",
+  "Falta o nome.": "Бракує назви.",
+  "Falta o idioma.": "Бракує мови.",
+  "Falta o conteúdo.": "Бракує вмісту.",
+  "Falha ao gravar a memória da org.": "Не вдалося зберегти пам'ять організації.",
+  "Falha ao criar a versão nova.": "Не вдалося створити нову версію.",
+  "Este número foi excluído da Central de Conexões.": "Цей номер видалено з Центру підключень.",
+  "Este contato já está em um follow-up ativo (1 por lead na organização).":
+    "Цей контакт уже має активний follow-up (1 на лід в організації).",
+  "Esta credencial não tem o escopo necessário.": "Ці облікові дані не мають потрібного доступу.",
+  "Escolha o modelo oficial e recarregue a lista se o hash não aparecer.":
+    "Оберіть офіційну модель і оновіть список, якщо хеш не з'явився.",
+  "Erro ao conferir vínculo.": "Помилка перевірки прив'язки.",
+  "Erro ao conferir a chave de sincronização.": "Помилка перевірки ключа синхронізації.",
+  "Devolução pede o motivo.": "Для повернення потрібна причина.",
+  "Contato sem telefone para envio WhatsApp.":
+    "У контакту немає телефону для відправки в WhatsApp.",
+  "Contato não encontrado.": "Контакт не знайдено.",
+  "Cliente acima do limite de crédito.": "Клієнт перевищив ліміт кредиту.",
+  "Cada categoria pode ter só um modelo.": "Кожна категорія може мати лише одну модель.",
+  "As parcelas não fecham com o total do pedido.": "Платежі не сходяться із сумою замовлення.",
+  "Agente não encontrado.": "Агента не знайдено.",
+  "A pessoa deste aparelho não pertence mais à organização.":
+    "Особа з цього пристрою більше не належить до організації.",
+  "sem conexão": "немає підключення",
+  "Não foi possível corrigir a UF.": "Не вдалося виправити штат (UF).",
+  "Configuração do Stripe recusada.": "Конфігурацію Stripe відхилено.",
+  "Catálogo de capacidades inconsistente.": "Каталог можливостей несумісний.",
+  "não consegui completar agora. Avise que alguém da equipe confirma, e não repita a tentativa.":
+    "не вдалося завершити зараз. Повідомте, що хтось із команди підтвердить, і не повторюйте спробу.",
+  "credencial_ilegivel: token ou calendário ausentes":
+    "credencial_ilegivel: відсутні токен або календар",
+  "O canal recusou o envio. Confira a conexão em Conexões.":
+    "Канал відхилив відправлення. Перевірте підключення в розділі «Підключення».",
+  "O WhatsApp Oficial recusou o envio. Confira a conexão em Conexões.":
+    "Офіційний WhatsApp відхилив відправлення. Перевірте підключення в розділі «Підключення».",
+  "Não foi possível registrar a aprovação humana; ação não executada.":
+    "Не вдалося зафіксувати людське схвалення; дію не виконано.",
+  "Não conseguimos falar com o serviço de WhatsApp. Confira se ele está no ar.":
+    "Не вдалося зв'язатися з сервісом WhatsApp. Перевірте, чи він працює.",
 };
