@@ -17,6 +17,7 @@ import { apiClient } from "@/lib/api/client";
 import { useSendMessage } from "@/hooks/inbox/useSendMessage";
 import { fonteDeTemplates, rotaDeTemplates } from "@/lib/channels/templates-fonte";
 import { lerConteudo } from "@/lib/channels/template-conteudo";
+import { fraseComTrechos } from "@/lib/i18n/frase";
 
 /**
  * A janela fechou — e aqui está o caminho de volta.
@@ -137,8 +138,10 @@ export function JanelaFechadaAviso({
         // Sem modelo aprovado não há saída por aqui, e dizer isso é melhor que
         // um seletor vazio que se lê como "ainda não carregou".
         <p className="text-xs text-warning-fg">
-          {t("Nenhum modelo aprovado ainda. Crie um em")} <strong>{t("Conexões → Templates")}</strong>{" "}
-          {t("e envie quando a plataforma aprovar.")}
+          {fraseComTrechos(
+            t("Nenhum modelo aprovado ainda. Crie um em {link} e envie quando a plataforma aprovar."),
+            { link: <strong>{t("Conexões → Templates")}</strong> },
+          )}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -172,8 +175,15 @@ export function JanelaFechadaAviso({
         // Avisa ANTES do clique: este modelo precisa de valores e este seletor
         // ainda não os coleta, então o envio vai falhar na plataforma.
         <p className="mt-2 text-[12px] text-warning-fg">
-          {t("Este modelo pede")} {atual?.slots?.length} {t("valor(es) e ainda não dá para preenchê-los aqui — envie por")}{" "}
-          <strong>{t("Conexões → Templates")}</strong>, {t("ou escolha um modelo sem parâmetros.")}
+          {fraseComTrechos(
+            t(
+              "Este modelo pede {n} parâmetro(s), que ainda não dá para preencher aqui. Envie por {link} ou escolha um modelo sem parâmetros.",
+            ),
+            {
+              n: atual?.slots?.length ?? 0,
+              link: <strong>{t("Conexões → Templates")}</strong>,
+            },
+          )}
         </p>
       )}
     </div>

@@ -9,6 +9,7 @@ import {
   formatarRestante,
   LIMIAR_URGENTE_MS,
 } from "@/lib/channels/janela";
+import { preencher } from "@/lib/i18n/frase";
 
 /**
  * Quanto tempo resta para escrever livremente nesta conversa.
@@ -60,7 +61,7 @@ export function JanelaSelo({
     const quanto =
       estado.fechadaHaMs === null
         ? t("O cliente nunca escreveu")
-        : `${t("Janela fechada há")} ${formatarDecorrido(estado.fechadaHaMs)}`;
+        : preencher(t("Janela fechada há {tempo}"), { tempo: formatarDecorrido(estado.fechadaHaMs) });
     return (
       <Badge
         variant="amber"

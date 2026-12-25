@@ -7,6 +7,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { TOTPInput } from "@/components/auth/TOTPInput";
 import { Button } from "@/components/ui/button";
 import { verifyMfa } from "@/app/actions/auth/verifyMfa";
+import { preencher } from "@/lib/i18n/frase";
 
 interface MfaFormProps {
   next?: string;
@@ -46,7 +47,9 @@ export function MfaForm({ next }: MfaFormProps) {
         setLocked(true);
         setSecondsLeft(res.retry_in_seconds ?? 60);
         setError(
-          `${t("Muitas tentativas. Aguarde")} ${res.retry_in_seconds ?? 60}s ${t("e tente novamente.")}`,
+          preencher(t("Muitas tentativas. Aguarde {s}s e tente novamente."), {
+            s: res.retry_in_seconds ?? 60,
+          }),
         );
         setCode("");
       } else {
@@ -88,7 +91,7 @@ export function MfaForm({ next }: MfaFormProps) {
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive"
         >
           {locked && secondsLeft > 0
-            ? `${t("Muitas tentativas. Tente novamente em")} ${secondsLeft}s.`
+            ? preencher(t("Muitas tentativas. Tente novamente em {s}s."), { s: secondsLeft })
             : error}
         </div>
       )}

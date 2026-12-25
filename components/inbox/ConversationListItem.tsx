@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
+import { preencher } from "@/lib/i18n/frase";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -310,7 +311,7 @@ export function ConversationListItem({
                   "h-4 gap-1 px-1.5 text-[12px] font-normal",
                   isSelected ? "text-text" : "text-muted-foreground",
                 )}
-                title={`${t("Entrou por")} ${rotuloCanal}`}
+                title={preencher(t("Entrou por {canal}"), { canal: rotuloCanal })}
               >
                 <Phone size={9} weight="regular" aria-hidden />
                 {rotuloCanal}
@@ -331,7 +332,7 @@ export function ConversationListItem({
                 {unread}
                 {/* Um número sozinho não diz o que conta. "3 não lidas" é o que
                   o leitor de tela precisa ouvir para o selo significar algo. */}
-                <span className="sr-only"> {t("não lidas")}</span>
+                <span className="sr-only"> {preencher(t("{n} não lidas"), { n: unread })}</span>
               </Badge>
             )}
           </div>

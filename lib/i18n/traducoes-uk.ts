@@ -15,9 +15,6 @@ export const TRADUCOES_UK: Record<string, string> = {
     "Посилання недійсне або прострочене. Запросіть нове в розділі «Відновити пароль» або зареєструйтеся знову.",
   "Sua conta foi confirmada, mas o convite não vale mais — ele expirou ou foi emitido para outro e-mail. Peça um novo a quem te convidou. Não criamos uma empresa nova para você, porque não era isso que você estava fazendo.":
     "Ваш обліковий запис підтверджено, але запрошення вже недійсне: воно прострочене або видане на іншу адресу e-mail. Попросіть нове у того, хто вас запросив. Нову компанію для вас ми не створюємо, бо ви цього не робили.",
-  "Este link veio do modelo de e-mail padrão do Supabase, que não fecha o acesso nesta instalação — pedir outro link não resolve. Quem administra o sistema precisa configurar os e-mails de acesso (":
-    "Це посилання надійшло зі стандартного шаблону e-mail Supabase, який не закриває доступ у цій інсталяції, тож запит нового посилання не допоможе. Адміністратор системи має налаштувати листи для доступу (",
-  ", no kit de instalação).": ", у комплекті для встановлення).",
   "Sua conta foi confirmada, mas houve um erro ao preparar seu ambiente. Tente entrar novamente em instantes.":
     "Ваш обліковий запис підтверджено, але сталася помилка під час підготовки середовища. Спробуйте увійти знову за кілька хвилин.",
   "Esqueci minha senha": "Забув пароль",
@@ -55,10 +52,6 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Código inválido. Tente novamente.": "Невірний код. Спробуйте ще раз.",
   "Falha ao confirmar. Tente novamente.": "Не вдалося підтвердити. Спробуйте ще раз.",
   "Configure a verificação em duas etapas": "Налаштуйте двоетапну перевірку",
-  "Esta empresa exige a verificação em duas etapas de quem administra. ":
-    "Ця компанія вимагає двоетапної перевірки від адміністраторів. ",
-  "A cada login, além da senha, o sistema vai pedir um código de 6 dígitos. ":
-    "Під час кожного входу, крім пароля, система попросить 6-значний код. ",
   "Use um aplicativo autenticador (Google Authenticator, 1Password, Authy, Bitwarden) para gerar os códigos.":
     "Використовуйте застосунок-автентифікатор (Google Authenticator, 1Password, Authy, Bitwarden), щоб генерувати коди.",
   "Iniciar configuração": "Почати налаштування",
@@ -72,21 +65,13 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Verificando...": "Перевіряємо...",
   Confirmar: "Підтвердити",
   "Códigos de recuperação": "Коди відновлення",
-  "Muitas tentativas. Aguarde": "Забагато спроб. Зачекайте",
-  "e tente novamente.": "і спробуйте ще раз.",
-  "Muitas tentativas. Tente novamente em": "Забагато спроб. Спробуйте знову через",
   Verificar: "Перевірити",
   "Perdi acesso ao autenticador": "Втратив доступ до автентифікатора",
   "Códigos copiados para a área de transferência.": "Коди скопійовано в буфер обміну.",
   "Não foi possível copiar. Selecione e copie manualmente.":
     "Не вдалося скопіювати. Виділіть і скопіюйте вручну.",
   "Arquivo baixado.": "Файл завантажено.",
-  "Salve esses 10 códigos em um local seguro. Cada um pode ser usado":
-    "Збережіть ці 10 кодів у безпечному місці. Кожен можна використати",
   "uma única vez": "лише один раз",
-  "para entrar caso você perca acesso ao autenticador.":
-    "щоб увійти, якщо втратите доступ до автентифікатора.",
-  Eles: "Вони",
   "não serão mostrados novamente": "більше не будуть показані",
   "Copiar todos": "Копіювати всі",
   "Baixar .txt": "Завантажити .txt",
@@ -116,7 +101,6 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Não foi possível criar a conta. Tente novamente.":
     "Не вдалося створити обліковий запис. Спробуйте ще раз.",
   "Confirme seu e-mail": "Підтвердьте e-mail",
-  "Enviamos um link de confirmação para": "Ми надіслали посилання для підтвердження на",
   "Abra o e-mail e clique no link para ativar sua conta.":
     "Відкрийте лист і натисніть посилання, щоб активувати обліковий запис.",
   "Nome da empresa": "Назва компанії",
@@ -193,7 +177,6 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Adicionar tag": "Додати тег",
   Atendente: "Оператор",
   Automático: "Автоматичний",
-  "Handoff em": "Передано о",
   "Você passa a responder esta conversa e o atendimento automático para aqui.":
     "Тепер ви відповідаєте в цій розмові, а автоматичне обслуговування тут зупиняється.",
   Assumir: "Взяти",
@@ -221,10 +204,8 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Carregar mais": "Завантажити ще",
   Aguardando: "Очікування",
   "Sem mensagens": "Немає повідомлень",
-  "Entrou por": "Надійшло через",
   Bloqueado: "Заблоковано",
   Anonimizado: "Анонімізовано",
-  "não lidas": "непрочитаних",
   "Tags da conversa": "Теги розмови",
   "Sem tags.": "Тегів немає.",
   "Adicionar tag à conversa": "Додати тег до розмови",
@@ -240,9 +221,6 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Fechar conversa?": "Закрити розмову?",
   "O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.":
     "Клієнт ще не писав, вікно 24 години ще не відкривалося. Звідси можна надіслати лише схвалений шаблон.",
-  "A janela de 24h fechou há": "Вікно 24 години закрилося",
-  "Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.":
-    "Звідси можна надіслати лише схвалений шаблон: платформа відхиляє вільний текст.",
   "Contato bloqueado — envio de mensagens desabilitado.":
     "Контакт заблоковано, надсилання повідомлень вимкнено.",
   "Contato anonimizado — não é possível enviar mensagens.":
@@ -259,27 +237,18 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Voltar para as conversas": "Повернутися до розмов",
   "Escolha uma conversa na lista para ler o histórico e responder.":
     "Виберіть розмову зі списку, щоб прочитати історію та відповісти.",
-  navegam: "переходьте",
   responde: "відповідає",
   atalhos: "швидкі клавіші",
   "Modelo enviado — a janela reabre quando o cliente responder.":
     "Шаблон надіслано. Вікно відкриється знову, коли клієнт відповість.",
   "Não consegui enviar o modelo.": "Не вдалося надіслати шаблон.",
-  "Nenhum modelo aprovado ainda. Crie um em":
-    "Схвалених шаблонів ще немає. Створіть його в розділі",
   "Conexões → Templates": "Підключення → Шаблони",
-  "e envie quando a plataforma aprovar.": "і надішліть, коли платформа його схвалить.",
   "Modelo aprovado": "Схвалений шаблон",
   "Escolha um modelo aprovado…": "Виберіть схвалений шаблон…",
   "parâmetro(s)": "параметр(и)",
   "Enviando…": "Надсилаємо…",
   "Enviar modelo": "Надіслати шаблон",
-  "Este modelo pede": "Цей шаблон потребує",
-  "valor(es) e ainda não dá para preenchê-los aqui — envie por":
-    "значення(нь), які поки не можна заповнити тут. Надішліть через",
-  "ou escolha um modelo sem parâmetros.": "або виберіть шаблон без параметрів.",
   "O cliente nunca escreveu": "Клієнт ще не писав",
-  "Janela fechada há": "Вікно закрите",
   "Passaram 24h desde a última mensagem do cliente. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.":
     "Минуло 24 години від останнього повідомлення клієнта. Звідси можна надіслати лише схвалений шаблон: платформа відхиляє вільний текст.",
   "só modelo": "лише шаблон",
@@ -387,4 +356,31 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Imagem do modelo": "Зображення шаблону",
   "Mídia indisponível": "Медіа недоступне",
   Figurinha: "Стікер",
+  "Esta empresa exige a verificação em duas etapas de quem administra.":
+    "Ця компанія вимагає двоетапної перевірки від адміністраторів.",
+  "A cada login, além da senha, o sistema vai pedir um código de 6 dígitos.":
+    "Під час кожного входу, крім пароля, система попросить 6-значний код.",
+  "Enviamos um link de confirmação para {email}.":
+    "Ми надіслали посилання для підтвердження на {email}.",
+  "Salve esses 10 códigos em um local seguro. Cada um pode ser usado {unica} para entrar caso você perca acesso ao autenticador. Eles {nao}.":
+    "Збережіть ці 10 кодів у безпечному місці. Кожен можна використати {unica}, щоб увійти, якщо втратите доступ до автентифікатора. Вони {nao}.",
+  "Muitas tentativas. Aguarde {s}s e tente novamente.":
+    "Забагато спроб. Зачекайте {s} с і спробуйте ще раз.",
+  "Muitas tentativas. Tente novamente em {s}s.": "Забагато спроб. Спробуйте знову через {s} с.",
+  "Handoff em {quando}": "Передано о {quando}",
+  "Entrou por {canal}": "Надійшло через {canal}",
+  "{n} não lidas": "{n} непрочитаних",
+  "{nav} — navegar · {resp} — responder · {ajuda} — atalhos":
+    "{nav} — переміщатися · {resp} — відповідати · {ajuda} — швидкі клавіші",
+  "Nenhum modelo aprovado ainda. Crie um em {link} e envie quando a plataforma aprovar.":
+    "Схвалених шаблонів ще немає. Створіть його в розділі {link} і надішліть, коли платформа його схвалить.",
+  "Este modelo pede {n} parâmetro(s), que ainda não dá para preencher aqui. Envie por {link} ou escolha um modelo sem parâmetros.":
+    "Цей шаблон потребує параметрів: {n}. Поки що їх не можна заповнити тут. Надішліть через {link} або виберіть шаблон без параметрів.",
+  "valor(es)": "значення(нь)",
+  "A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.":
+    "Вікно 24 години закрилося {tempo} тому. Звідси можна надіслати лише схвалений шаблон: платформа відхиляє вільний текст.",
+  "Janela fechada há {tempo}": "Вікно закрите {tempo} тому",
+  "há {horas}h": "{horas} г тому",
+  "Este link veio do modelo de e-mail padrão do Supabase, que não fecha o acesso nesta instalação — pedir outro link não resolve. Quem administra o sistema precisa configurar os e-mails de acesso ({script}, no kit de instalação).":
+    "Це посилання надійшло зі стандартного шаблону e-mail Supabase, який не закриває доступ у цій інсталяції, тож запит нового посилання не допоможе. Адміністратор системи має налаштувати листи для доступу ({script}, у комплекті для встановлення).",
 };

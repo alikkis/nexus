@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { comandosDaFila } from "@/lib/inbox/comando-da-conversa";
 import { useAutomaticoAtivo } from "@/hooks/ai/useAutomaticoAtivo";
+import { fraseComTrechos, preencher } from "@/lib/i18n/frase";
 
 /**
  * QUAL COLUNA APARECE NO CELULAR — as duas saem da MESMA pergunta.
@@ -318,7 +319,12 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
         ? t(
             "O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.",
           )
-        : `${t("A janela de 24h fechou há")} ${formatarDecorrido(janela.fechadaHaMs)}. ${t("Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.")}`
+        : preencher(
+            t(
+              "A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.",
+            ),
+            { tempo: formatarDecorrido(janela.fechadaHaMs) },
+          )
       : null;
 
   const blockedReason = selectedConversation?.contacts?.is_blocked
@@ -607,13 +613,17 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                 <Atalho>J</Atalho>
                 <Atalho>K</Atalho>
-                <span>{t("navegam")}</span>
-                <span aria-hidden>·</span>
-                <Atalho>R</Atalho>
-                <span>{t("responde")}</span>
-                <span aria-hidden>·</span>
-                <Atalho>?</Atalho>
-                <span>{t("atalhos")}</span>
+                <span>
+                  {fraseComTrechos(t("{nav} — navegar · {resp} — responder · {ajuda} — atalhos"), {
+                    nav: (
+                      <>
+                        <Atalho>J</Atalho> <Atalho>K</Atalho>
+                      </>
+                    ),
+                    resp: <Atalho>R</Atalho>,
+                    ajuda: <Atalho>?</Atalho>,
+                  })}
+                </span>
               </p>
             </div>
           )}

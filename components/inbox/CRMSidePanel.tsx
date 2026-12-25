@@ -33,6 +33,7 @@ import { useEditLead } from "@/hooks/kanban/useUpdateLead";
 import { cn } from "@/lib/utils";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
+import { preencher } from "@/lib/i18n/frase";
 
 interface Props {
   conversation: ConversationWithContact | null;
@@ -603,7 +604,7 @@ export function CRMSidePanel({ conversation }: Props) {
                   <div className="flex items-baseline justify-between gap-2 text-muted-foreground">
                     <span className="truncate">{t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}</span>
                     <span className="shrink-0 tabular-nums">
-                      {t("há")} {horasDesde(d.aberta_em)}h
+                      {preencher(t("há {horas}h"), { horas: horasDesde(d.aberta_em) })}
                     </span>
                   </div>
                   {/* O invariante 4 na frase, não só na cor: quem enxerga mal

@@ -124,8 +124,8 @@ export function MfaEnrollModal({
               */}
               <p className="mt-1 text-sm text-muted-foreground">
                 {motivo === "obrigatorio"
-                  ? t("Esta empresa exige a verificação em duas etapas de quem administra. ")
-                  : t("A cada login, além da senha, o sistema vai pedir um código de 6 dígitos. ")}
+                  ? t("Esta empresa exige a verificação em duas etapas de quem administra.")
+                  : t("A cada login, além da senha, o sistema vai pedir um código de 6 dígitos.")}{" "}
                 {t(
                   "Use um aplicativo autenticador (Google Authenticator, 1Password, Authy, Bitwarden) para gerar os códigos.",
                 )}

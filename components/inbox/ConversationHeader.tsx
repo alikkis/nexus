@@ -26,6 +26,7 @@ import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { useConfirmar } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
 import { BTN_REF, BTN_REF_LINK, BTN_REF_SEC } from "@/components/inbox/estilos-da-referencia";
 import { cn } from "@/lib/utils";
+import { preencher } from "@/lib/i18n/frase";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -244,10 +245,11 @@ export function ConversationHeader({ conversation }: Props) {
             className="mt-1 rounded-lg border border-border bg-muted px-2 py-1 text-xs"
           >
             <summary className="cursor-pointer text-text-muted">
-              {t("Handoff em")}{" "}
-              {new Date(handoff.quando).toLocaleString(tagDoIdioma, {
-                dateStyle: "short",
-                timeStyle: "short",
+              {preencher(t("Handoff em {quando}"), {
+                quando: new Date(handoff.quando).toLocaleString(tagDoIdioma, {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                }),
               })}
               {handoff.motivo ? ` · ${handoff.motivo}` : ""}
             </summary>
