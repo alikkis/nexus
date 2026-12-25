@@ -2218,4 +2218,301 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Habilidade instalada": "Встановлена навичка",
   "Esperando a chave": "Очікує ключа",
   "Entrou pela metade": "Потрапило частково",
+  Conexões: "З'єднання",
+  "Por onde seu negócio fala com o cliente. Conecte números por QR ou o número oficial da Meta, e acompanhe a saúde de cada um.":
+    "Через що ваш бізнес спілкується з клієнтами. Підключайте номери через QR-код або офіційний номер Meta і стежте за станом кожного.",
+  "Proteção de envio atualizada.": "Захист відправлення оновлено.",
+  "Não foi possível salvar.": "Не вдалося зберегти.",
+  "Proteção de envio —": "Захист відправлення —",
+  "Estes limites protegem o número contra bloqueio do WhatsApp. Campo vazio usa o padrão seguro do sistema (mostrado no campo).":
+    "Ці ліміти захищають номер від блокування WhatsApp. Порожнє поле означає безпечне значення системи за замовчуванням (показано в полі).",
+  "Este número é usado desde": "Цей номер використовується з",
+  "A conexão pode ser nova sem que o número seja. O aquecimento conta a idade do NÚMERO — em branco, ele é tratado como recém-criado e começa liberando pouco por dia. Uma data já salva não some se você limpar o campo: para mudá-la, informe outra.":
+    "Підключення може бути новим, а номер — ні. Прогрів рахує вік НОМЕРА: якщо поле порожнє, номер вважається щойно створеним і починає з невеликої кількості повідомлень на день. Збережена дата не зникає, якщо очистити поле: щоб змінити її, введіть іншу.",
+  "Este número já está aquecido — pular o aquecimento":
+    "Цей номер уже прогрітий — пропустити прогрів",
+  "Vale só o teto diário abaixo. Use apenas se o número já envia há semanas: pular o aquecimento num número novo é o caminho mais rápido para o bloqueio.":
+    "Діє лише денний ліміт нижче. Використовуйте, тільки якщо номер уже кілька тижнів надсилає повідомлення: пропуск прогріву для нового номера — найшвидший шлях до блокування.",
+  "Número com": "Номер із",
+  "dia(s) de uso — já formado. Vale só o teto diário abaixo.":
+    "дн. використання — вже сформований. Діє лише денний ліміт нижче.",
+  "Hoje o aquecimento libera": "Сьогодні прогрів дозволяє",
+  "envio(s) — o número tem": "повідомлень — номер має",
+  "dia(s) de uso. Enquanto esse número for menor que o teto diário, é ELE que limita, e mexer no teto diário não muda nada.":
+    "дн. використання. Поки прогрів менший за денний ліміт, обмежує саме ВІН, і зміна денного ліміту нічого не змінює.",
+  "Janela de envio (horário local)": "Вікно відправлення (місцевий час)",
+  "Hora de início da janela": "Година початку вікна",
+  "h até": "год до",
+  "Hora de fim da janela": "Година кінця вікна",
+  "O assistente só envia mensagens dentro desta janela. Fora dela, a resposta fica agendada para a próxima abertura — você vê o motivo na conversa.":
+    "Асистент надсилає повідомлення лише в межах цього вікна. Поза ним відповідь чекає наступного відкриття вікна — причину видно в розмові.",
+  "Enviar aos domingos": "Надсилати в неділю",
+  "Ligado por padrão: quem escreve no domingo espera resposta no domingo. Desligue se você faz prospecção ativa e prefere não incomodar no fim de semana.":
+    "Увімкнено за замовчуванням: хто пише в неділю, очікує відповіді в неділю. Вимкніть, якщо активно шукаєте нових клієнтів і не хочете турбувати їх на вихідних.",
+  "Ritmo entre envios (segundos)": "Ритм між відправленнями (секунди)",
+  "Intervalo mínimo entre envios em segundos":
+    "Мінімальний інтервал між відправленнями, у секундах",
+  "+ variação de até": "+ випадкова затримка до",
+  "Variação aleatória máxima em segundos": "Максимальна випадкова затримка, у секундах",
+  "Intervalo mínimo entre mensagens do mesmo número, mais uma variação aleatória — ritmo cravado parece robô para o WhatsApp.":
+    "Мінімальний інтервал між повідомленнями з одного номера плюс випадкова затримка: сталий ритм WhatsApp сприймає як бота.",
+  "Teto diário de envios": "Денний ліміт відправлень",
+  "sem teto definido": "ліміт не задано",
+  "Teto diário de mensagens": "Денний ліміт повідомлень",
+  "Máximo de mensagens que este número envia por dia. Números novos também respeitam o aquecimento automático abaixo, o que for menor.":
+    "Максимум повідомлень, які цей номер надсилає за день. Нові номери також враховують автоматичний прогрів нижче — береться менше з двох значень.",
+  "Fuso horário da janela": "Часовий пояс вікна",
+  "Fuso horário IANA": "Часовий пояс IANA",
+  "Usar o padrão": "Використати стандартний",
+  "A janela de envio é avaliada neste fuso (ex.: America/Sao_Paulo).":
+    "Вікно відправлення перевіряється за цим часовим поясом (наприклад, Europe/Kyiv).",
+  "Aquecimento automático de número novo": "Автоматичний прогрів нового номера",
+  "a partir de": "з",
+  "dias: sem limite de aquecimento": "днів: без обмеження прогріву",
+  "dias: até": "днів: до",
+  dia: "день",
+  "Número recém-conectado envia pouco e sobe aos poucos — enviar demais no início é a causa nº 1 de bloqueio.":
+    "Щойно підключений номер надсилає мало й поступово нарощує обсяг — надто багато на початку є головною причиною блокування.",
+  "Salvar proteção": "Зберегти захист",
+  "não configurado nesta instalação — defina no servidor antes de continuar":
+    "не налаштовано на цій інсталяції — задайте на сервері перед продовженням",
+  "Copiado.": "Скопійовано.",
+  Copiar: "Копіювати",
+  "Conectado:": "Підключено:",
+  "credencial guardada": "облікові дані збережено",
+  "sem credencial": "без облікових даних",
+  número: "номер",
+  "Cole isto no painel da Meta": "Вставте це в панель Meta",
+  ", na seção de Webhook. Sem esse passo o canal envia, mas":
+    ", у розділі Webhook. Без цього кроку канал надсилає, але",
+  "não recebe": "не отримує",
+  " — as respostas do cliente não chegam e a janela de 24 horas nunca abre.":
+    "  — відповіді клієнтів не надходять, і вікно 24 години ніколи не відкривається.",
+  "URL de callback": "URL зворотного виклику",
+  "Token de verificação": "Токен верифікації",
+  "Campos a assinar": "Поля для підписки",
+  "Trocar credencial": "Змінити облікові дані",
+  "Conectar canal oficial": "Підключити офіційний канал",
+  "Os três valores vêm do seu app na Meta (": "Три значення беруться з вашого застосунку в Meta (",
+  "Configuração da API": "Налаштування API",
+  "). A credencial é": "). Облікові дані",
+  "validada com a Meta antes de ser gravada": "перевіряються в Meta, перш ніж їх буде збережено",
+  " — se o número não responder, nada é salvo.":
+    "  — якщо номер не відповідає, нічого не зберігається.",
+  "ID do número de telefone": "ID номера телефону",
+  "ID da conta do WhatsApp Business": "ID облікового запису WhatsApp Business",
+  "Token de acesso": "Токен доступу",
+  "•••• (já guardado — preencha para trocar)": "•••• (уже збережено — заповніть, щоб змінити)",
+  "Guardado cifrado. Não é exibido de volta em nenhum momento.":
+    "Зберігається в зашифрованому вигляді. Назад не відображається ніколи.",
+  "Validando com a Meta…": "Перевіряємо в Meta…",
+  "Validar e conectar": "Перевірити й підключити",
+  "Canal conectado.": "Канал підключено.",
+  "Não foi possível conectar.": "Не вдалося підключити.",
+  "provedor parceiro": "партнерський провайдер",
+  "Conectar por": "Підключити через",
+  "Um número oficial (WhatsApp Business) conectado através do seu provedor. As mensagens entram e saem pelo CRM, e os modelos aprovados são os mesmos da sua conta.":
+    "Офіційний номер (WhatsApp Business), підключений через вашого провайдера. Повідомлення надходять і надсилаються через CRM, а схвалені шаблони ті самі, що в вашому обліковому записі.",
+  Conectado: "Підключено",
+  "Não conectado": "Не підключено",
+  "sem número informado": "номер не вказано",
+  Conta: "Обліковий запис",
+  "id da conta conectada no provedor": "ID підключеного облікового запису в провайдера",
+  "É o identificador do número no painel do provedor — não o da Meta.":
+    "Це ідентифікатор номера в панелі провайдера, а не в Meta.",
+  "Chave de API": "Ключ API",
+  "gravada — preencha para trocar": "збережено — заповніть, щоб змінити",
+  "cole a chave": "вставте ключ",
+  "Guardada cifrada. Depois de gravar ela não é mostrada de novo — para trocar, cole a nova.":
+    "Зберігається в зашифрованому вигляді. Після збереження не показується знову — щоб змінити, вставте новий.",
+  "Verificando…": "Перевіряємо…",
+  Reconectar: "Підключити знову",
+  Conectar: "Підключити",
+  "A credencial é testada contra o provedor antes de ser gravada.":
+    "Облікові дані перевіряються у провайдера перед збереженням.",
+  "Falta ligar a volta": "Не вистачає зворотного зв'язку",
+  "Cole os dois valores abaixo no webhook do seu provedor. Sem isso o CRM":
+    "Вставте два значення нижче у webhook вашого провайдера. Без цього CRM",
+  "envia mas não recebe": "надсилає, але не отримує",
+  ": a resposta do cliente não chega, e nada na tela avisa. O segredo aparece":
+    ": відповідь клієнта не надходить, і на екрані нічого не попереджає. Секрет показується",
+  " — se sair desta tela sem copiá-lo, reconecte para gerar outro.":
+    "  — якщо вийдете з цього екрана, не скопіювавши його, підключіть знову, щоб отримати новий.",
+  "URL do webhook": "URL webhook",
+  "Segredo (assinatura)": "Секрет (підпис)",
+  "Qualidade do número segundo a plataforma:": "Якість номера за даними платформи:",
+  "O endereço que o provedor usa para entregar as mensagens. O segredo não é mostrado de novo — para obter um novo, reconecte.":
+    "Адреса, на яку провайдер доставляє повідомлення. Секрет не показується знову — щоб отримати новий, підключіть знову.",
+  "Números por QR": "Номери через QR",
+  "API Oficial (Meta)": "Офіційний API (Meta)",
+  "Provedor parceiro": "Партнерський провайдер",
+  Conexão: "Підключення",
+  "Modelos do parceiro": "Шаблони партнера",
+  "Templates da Meta": "Шаблони Meta",
+  e: "і",
+  "Conectar novo WhatsApp": "Підключити новий WhatsApp",
+  "Número reservado para os avisos de expedição.":
+    "Номер зарезервовано для сповіщень про відправлення.",
+  "Número voltou a atender e vender.": "Номер знову приймає звернення й продає.",
+  "WhatsApp conectado!": "WhatsApp підключено!",
+  "Não foi possível carregar seus números.": "Не вдалося завантажити ваші номери.",
+  "Nenhum número conectado ainda.": "Підключених номерів ще немає.",
+  "número conectado": "підключений номер",
+  "números conectados": "підключених номерів",
+  "Atualizar saúde": "Оновити стан",
+  "O serviço do WhatsApp não está configurado.": "Сервіс WhatsApp не налаштовано.",
+  "Faltam o endereço e a chave do serviço (": "Бракує адреси та ключа сервісу (",
+  ") nas variáveis de ambiente desta instalação. Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR — excluir um número também o desconecta do aparelho, e sem o serviço isso não acontece.":
+    ") у змінних середовища цієї інсталяції. Поки що не можна підключати, перепідключати або видаляти номери, сполучені через QR: видалення номера також відключає його від телефону, а без сервісу це не відбудеться.",
+  "Se você roda tudo na mesma máquina, o container sobe com":
+    "Якщо все працює на одній машині, контейнер запускається з",
+  ". Já apareceu aqui o caso oposto: o container no ar e o endereço configurado apontando para um lugar que não existe — subir o container de novo não conserta isso.":
+    ". Бувало й зворотне: контейнер працює, а налаштована адреса веде в нікуди — повторний запуск контейнера цього не виправить.",
+  "Esta instalação está com o banco atrasado.": "Міграції бази цієї інсталяції відстають.",
+  "Falta aplicar a migration que registra canal excluído. Até lá, um número que você excluir continua aparecendo nesta lista.":
+    "Не застосовано міграцію, яка фіксує видалені канали. Доки її не застосовано, видалений номер і далі відображатиметься в цьому списку.",
+  "Carregando conexões…": "Завантажуємо підключення…",
+  "Não foi possível carregar seus números — esta lista não está mostrando o que existe.":
+    "Не вдалося завантажити ваші номери — цей список не показує всього, що є.",
+  "Não conecte um número novo por causa disto: recarregue a página. Se persistir, o servidor do sistema está fora do ar.":
+    "Не підключайте новий номер через це: перезавантажте сторінку. Якщо проблема лишиться, сервер системи недоступний.",
+  "Conecte seu primeiro número de WhatsApp para começar a atender.":
+    "Підключіть перший номер WhatsApp, щоб почати відповідати клієнтам.",
+  Verificado: "Перевірено",
+  "Ainda não verificado": "Ще не перевірено",
+  "Uso do número": "Призначення номера",
+  "Atendimento e vendas": "Обслуговування та продажі",
+  "Avisos de expedição": "Сповіщення про відправлення",
+  "Os avisos de “seu pedido saiu para entrega” saem por este número. O atendimento continua no número comercial.":
+    "Сповіщення «ваше замовлення відправлено» надходять з цього номера. Обслуговування клієнтів лишається на основному номері.",
+  "Proteção de envio": "Захист відправлення",
+  "indisponível enquanto o serviço do WhatsApp não estiver ativo":
+    "недоступно, поки сервіс WhatsApp не активний",
+  "Este número não tem conversa, mensagem nem configuração ligada a ele.":
+    "До цього номера не прив'язано жодних розмов, повідомлень чи налаштувань.",
+  "Continua no inbox:": "Лишається у вхідних:",
+  "Fica salvo, mas sem número — para de atender:":
+    "Зберігається, але без номера — перестає обслуговувати:",
+  "Este canal tem registros internos, por isso ele é arquivado em vez de apagado.":
+    "У цього каналу є внутрішні записи, тому його архівують, а не видаляють.",
+  "Canal excluído.": "Канал видалено.",
+  "Canal removido.": "Канал прибрано.",
+  "no inbox.": "у вхідних.",
+  "Canal removido. O que estava ligado a ele continua guardado.":
+    "Канал прибрано. Пов'язані з ним дані лишаються збереженими.",
+  "O número será desconectado do WhatsApp e sai desta lista.":
+    "Номер буде відключено від WhatsApp і зникне зі списку.",
+  "Verificando o que está ligado a este número…": "Перевіряємо, що пов'язано з цим номером…",
+  "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — quem decide apagar ou arquivar é o servidor, e ele preserva o histórico quando existe.":
+    "Не вдалося перевірити, що пов'язано з цим номером. Видалення все одно можливе: рішення видалити чи архівувати приймає сервер, і він зберігає історію, якщо вона є.",
+  "Para usar este número de novo, será preciso conectá-lo outra vez.":
+    "Щоб знову користуватися цим номером, його потрібно буде підключити заново.",
+  "No celular: WhatsApp → Aparelhos conectados → Conectar um aparelho → escaneie o código.":
+    "На телефоні: WhatsApp → Пов'язані пристрої → Прив'язати пристрій → відскануйте код.",
+  "QR Code para conectar WhatsApp": "QR-код для підключення WhatsApp",
+  "Conectado!": "Підключено!",
+  "Este número foi desvinculado do WhatsApp. Para usá-lo de novo é preciso parear outra vez.":
+    "Цей номер відв'язано від WhatsApp. Щоб знову користуватися ним, потрібно сполучити його заново.",
+  "Gerar novo QR": "Згенерувати новий QR",
+  "Preparando o código…": "Готуємо код…",
+  "Como o cliente vai ver": "Як побачить клієнт",
+  "Preencha o texto para ver a prévia.": "Заповніть текст, щоб побачити попередній перегляд.",
+  Cabeçalho: "Заголовок",
+  Falta: "Бракує",
+  "no texto.": "у тексті.",
+  "A numeração é sequencial e a plataforma recusa quando há buraco.":
+    "Нумерація має бути послідовною: платформа відхиляє шаблон, якщо є пропуски.",
+  "Sincronizado:": "Синхронізовано:",
+  "novo(s),": "нових,",
+  "atualizado(s),": "оновлених,",
+  "desativado(s).": "вимкнених.",
+  "Canal oficial não conectado": "Офіційний канал не підключено",
+  "Os templates vivem na sua conta do WhatsApp Business (Meta) — esta tela é um espelho deles. Conecte o canal oficial em":
+    "Шаблони зберігаються в вашому обліковому записі WhatsApp Business (Meta) — цей екран є їхнім дзеркалом. Підключіть офіційний канал у розділі",
+  "Conexões WhatsApp": "Підключення WhatsApp",
+  "para começar a sincronizar.": "щоб почати синхронізацію.",
+  "Espelho da conta": "Дзеркало облікового запису",
+  "template(s)": "шаблонів",
+  "Sincronizando…": "Синхронізуємо…",
+  "Sincronizar com a Meta": "Синхронізувати з Meta",
+  "Nenhum template ainda": "Шаблонів ще немає",
+  "Crie templates no Gerenciador do WhatsApp e clique em":
+    "Створіть шаблони в Менеджері WhatsApp і натисніть",
+  "Só templates aprovados podem ser enviados fora da janela de 24 horas.":
+    "Поза вікном 24 години можна надсилати лише схвалені шаблони.",
+  "sem parâmetros": "без параметрів",
+  "Recusado:": "Відхилено:",
+  "arquivo de": "файл з",
+  "enviado no disparo": "надіслано під час розсилки",
+  "sincronizada(s).": "синхронізовано.",
+  "Não consegui falar com a plataforma.": "Не вдалося зв'язатися з платформою.",
+  "O que a plataforma aprovou para este número. É daqui que sai a mensagem quando a janela de 24h fecha.":
+    "Що платформа схвалила для цього номера. Звідси береться повідомлення, коли вікно 24 години закривається.",
+  Sincronizar: "Синхронізувати",
+  "Criar modelo": "Створити шаблон",
+  "Nome do modelo": "Назва шаблону",
+  Categoria: "Категорія",
+  "Utilidade — aviso de pedido, agendamento, cobrança":
+    "Утиліта — сповіщення про замовлення, запис, оплату",
+  "Marketing — promoção, novidade, reengajamento": "Маркетинг — акції, новини, повернення клієнтів",
+  "Autenticação — código de verificação": "Автентифікація — код підтвердження",
+  "Cabeçalho de texto (opcional)": "Текстовий заголовок (необов'язково)",
+  "Cabeçalho de texto": "Текстовий заголовок",
+  "Subindo…": "Завантажуємо…",
+  "Trocar imagem": "Змінити зображення",
+  "Subir imagem (JPG/PNG)": "Завантажити зображення (JPG/PNG)",
+  "Imagem do cabeçalho": "Зображення заголовка",
+  "Texto da mensagem. Use {{1}}, {{2}} para os valores que mudam.":
+    "Текст повідомлення. Використовуйте {{1}}, {{2}} для значень, що змінюються.",
+  "Rodapé (opcional) — texto pequeno no fim da mensagem":
+    "Нижній колонтитул (необов'язково) — дрібний текст наприкінці повідомлення",
+  Rodapé: "Нижній колонтитул",
+  "Tipo do botão": "Тип кнопки",
+  "Resposta rápida": "Швидка відповідь",
+  "Abrir link": "Відкрити посилання",
+  "Texto do botão": "Текст кнопки",
+  "URL do botão": "URL кнопки",
+  "Telefone do botão": "Телефон кнопки",
+  "Remover botão": "Видалити кнопку",
+  remover: "видалити",
+  "Adicionar botão": "Додати кнопку",
+  "A revisão exige um exemplo de cada valor. Sem eles o modelo é recusado.":
+    "Перевірка вимагає приклад для кожного значення. Без них шаблон буде відхилено.",
+  "ex.: María": "наприклад: Марія",
+  "Exemplo do valor": "Приклад значення",
+  "A plataforma revisa antes de aprovar — o modelo nasce pendente e some da lista de envio até ela decidir.":
+    "Платформа перевіряє шаблон перед схваленням: він створюється у статусі очікування і зникає зі списку відправлення, доки платформа не вирішить.",
+  "Enviar para revisão": "Надіслати на перевірку",
+  "Este número ainda não tem conexão com o provedor parceiro — é por ela que os modelos chegam. Conecte o parceiro na aba Provedor parceiro para espelhar os modelos.":
+    "Цей номер ще не підключено до партнерського провайдера — через нього надходять шаблони. Підключіть партнера на вкладці «Партнерський провайдер», щоб відобразити шаблони.",
+  "Não consegui carregar os modelos do parceiro.": "Не вдалося завантажити шаблони партнера.",
+  "Nenhum modelo espelhado ainda. Clique em": "Дзеркальних шаблонів ще немає. Натисніть",
+  "para trazer os que já existem na plataforma.": "щоб завантажити наявні на платформі.",
+  mídia: "медіа",
+  "Sem corpo espelhado — sincronize para trazer o conteúdo.":
+    "Немає тексту — синхронізуйте, щоб завантажити вміст.",
+  "Sincronizado em": "Синхронізовано",
+  "Não foi possível iniciar a conexão.": "Не вдалося почати підключення.",
+  "Não foi possível reconectar.": "Не вдалося підключити знову.",
+  "Não foi possível mudar o uso do número.": "Не вдалося змінити призначення номера.",
+  "Não foi possível excluir o canal.": "Не вдалося видалити канал.",
+  "Não foi possível gerar um novo QR.": "Не вдалося згенерувати новий QR-код.",
+  "Não consegui subir a imagem.": "Не вдалося завантажити зображення.",
+  conversa: "розмова",
+  conversas: "розмов",
+  mensagem: "повідомлення",
+  mensagens: "повідомлень",
+  "versão de agente": "версія агента",
+  "versões de agente": "версій агента",
+  "roteador de IA": "маршрутизатор ШІ",
+  "roteadores de IA": "маршрутизаторів ШІ",
+  "ajuste de proteção de envio": "налаштування захисту відправлення",
+  "ajustes de proteção de envio": "налаштувань захисту відправлення",
+  "conversa continua": "розмова продовжується",
+  "conversas continuam": "розмови продовжуються",
+  "Todas as conexões ativas": "Усі підключення активні",
+  "Uma conexão caiu": "Одне підключення впало",
+  "Nenhuma conexão": "Немає підключень",
+  "Não foi possível verificar as conexões": "Не вдалося перевірити підключення",
+  "Conectando…": "Підключаємо…",
 };

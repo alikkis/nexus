@@ -21,6 +21,7 @@ import {
 } from "@/lib/channels/template-conteudo";
 import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * As definições aprovadas do canal intermediado.
@@ -236,7 +237,7 @@ export function TemplatesParceiroClient() {
                       if (!r.ok || !j.data?.url) {
                         // A mensagem da rota CHEGA ao operador: é ela que
                         // distingue "formato" de "tamanho" de "erro nosso".
-                        toast.error(t(j.error?.message ?? "Não consegui subir a imagem."));
+                        toast.error(t(j.error?.message ?? marcar("Não consegui subir a imagem.")));
                         return;
                       }
                       setMidiaUrl(j.data.url);

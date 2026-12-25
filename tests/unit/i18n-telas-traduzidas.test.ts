@@ -33,6 +33,9 @@ const TELAS_TRADUZIDAS = [
   "app/app/contacts",
   "app/app/ai",
   "components/ai",
+  "components/connections",
+  "app/app/connections",
+  "app/app/settings/canal-oficial",
 ];
 
 /**

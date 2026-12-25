@@ -6,6 +6,7 @@ import {
   type ConnectionHealth,
 } from "@/hooks/channels/useChannelSessions";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const DOT_COLOR: Record<ConnectionHealth, string> = {
   connected: "bg-success",
@@ -16,11 +17,11 @@ const DOT_COLOR: Record<ConnectionHealth, string> = {
 };
 
 const DOT_LABEL: Record<ConnectionHealth, string> = {
-  connected: "Todas as conexões ativas",
-  connecting: "Conectando…",
-  down: "Uma conexão caiu",
-  none: "Nenhuma conexão",
-  unknown: "Não foi possível verificar as conexões",
+  connected: marcar("Todas as conexões ativas"),
+  connecting: marcar("Conectando…"),
+  down: marcar("Uma conexão caiu"),
+  none: marcar("Nenhuma conexão"),
+  unknown: marcar("Não foi possível verificar as conexões"),
 };
 
 /**

@@ -46,6 +46,7 @@ import {
 import type { Finalidade } from "@/lib/channels/finalidade";
 import { lerEstadoDoCanal } from "@/lib/channels/estado";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 type Variant = "success" | "warning" | "error" | "neutral";
 
@@ -165,7 +166,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       invalidate();
       setQr({ sessionId: res.data.id, title: t("Conectar novo WhatsApp") });
     } catch (err) {
-      toast.error(errMsg(err, "Não foi possível iniciar a conexão.", t));
+      toast.error(errMsg(err, marcar("Não foi possível iniciar a conexão."), t));
     } finally {
       setCreating(false);
     }
@@ -184,7 +185,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
         invalidate();
         setQr({ sessionId: c.id, title: `${t("Reconectar")} ${channelLabel(c, t)}` });
       } catch (err) {
-        toast.error(errMsg(err, "Não foi possível reconectar.", t));
+        toast.error(errMsg(err, marcar("Não foi possível reconectar."), t));
       } finally {
         setBusyId(null);
       }
@@ -223,7 +224,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
             : t("Número voltou a atender e vender."),
         );
       } catch (err) {
-        toast.error(errMsg(err, "Não foi possível mudar o uso do número.", t));
+        toast.error(errMsg(err, marcar("Não foi possível mudar o uso do número."), t));
       } finally {
         setSalvandoFinalidade(null);
       }
@@ -493,19 +494,29 @@ export function frasesDoImpacto(
 
   const noInbox = enumerar(
     [
-      contar(impact.history.conversations, "conversa", "conversas", t),
-      contar(impact.history.messages, "mensagem", "mensagens", t),
+      contar(impact.history.conversations, marcar("conversa"), marcar("conversas"), t),
+      contar(impact.history.messages, marcar("mensagem"), marcar("mensagens"), t),
     ],
     t,
   );
   const semNumero = enumerar(
     [
-      contar(impact.history.agent_versions, "versão de agente", "versões de agente", t),
-      contar(impact.configuration.ai_routers, "roteador de IA", "roteadores de IA", t),
+      contar(
+        impact.history.agent_versions,
+        marcar("versão de agente"),
+        marcar("versões de agente"),
+        t,
+      ),
+      contar(
+        impact.configuration.ai_routers,
+        marcar("roteador de IA"),
+        marcar("roteadores de IA"),
+        t,
+      ),
       contar(
         impact.configuration.channel_knobs,
-        "ajuste de proteção de envio",
-        "ajustes de proteção de envio",
+        marcar("ajuste de proteção de envio"),
+        marcar("ajustes de proteção de envio"),
         t,
       ),
     ],
@@ -576,12 +587,12 @@ function ExcluirCanalDialog({
         !res.data.archived
           ? t("Canal excluído.")
           : conversas > 0
-            ? `${t("Canal removido.")} ${contar(conversas, "conversa continua", "conversas continuam", t)} ${t("no inbox.")}`
+            ? `${t("Canal removido.")} ${contar(conversas, marcar("conversa continua"), marcar("conversas continuam"), t)} ${t("no inbox.")}`
             : t("Canal removido. O que estava ligado a ele continua guardado."),
       );
       onDeleted();
     } catch (err) {
-      toast.error(errMsg(err, "Não foi possível excluir o canal.", t));
+      toast.error(errMsg(err, marcar("Não foi possível excluir o canal."), t));
     } finally {
       setExcluindo(false);
     }
@@ -747,7 +758,7 @@ function QrDialog({
                     await onForcePair(sessionId);
                     setStatus("STARTING");
                   } catch (err) {
-                    toast.error(errMsg(err, "Não foi possível gerar um novo QR.", t));
+                    toast.error(errMsg(err, marcar("Não foi possível gerar um novo QR."), t));
                   } finally {
                     setPairing(false);
                   }
