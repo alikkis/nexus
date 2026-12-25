@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   open: boolean;
@@ -18,11 +19,11 @@ interface Props {
 
 const SOURCE_LABEL: Record<string, string> = {
   faq: "FAQ",
-  policy: "Política",
-  conversation: "Conversa",
-  conversations: "Conversa",
-  catalog: "Catálogo",
-  nuvemshop_catalog: "Catálogo",
+  policy: marcar("Política"),
+  conversation: marcar("Conversa"),
+  conversations: marcar("Conversa"),
+  catalog: marcar("Catálogo"),
+  nuvemshop_catalog: marcar("Catálogo"),
 };
 
 export function CitationsPanel({

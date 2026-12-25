@@ -21,6 +21,7 @@ import { Plus, Trash } from "@/lib/ui/icons";
 import { usePipelines } from "@/hooks/webhooks/useWebhookSources";
 
 import { msToMin, minToMs, type ConfigOf } from "./shared";
+import { marcar } from "@/lib/i18n/dicionario";
 
 function novoId(usados: ReadonlySet<string>): string {
   for (let n = 1; ; n++) {
@@ -75,7 +76,7 @@ export function MatchReplyForm({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label>Regras de texto</Label>
+        <Label>{t("Regras de texto")}</Label>
         {branches.map((branch, index) => (
           <div key={branch.id} className="space-y-2 rounded-2xl border border-border p-2">
             <Input
@@ -129,7 +130,7 @@ export function MatchReplyForm({
               const usados = new Set(branches.map((b) => b.id));
               const next = [
                 ...branches,
-                { id: novoId(usados), label: "Nova regra", op: "contains" as const, pattern: "ok" },
+                { id: novoId(usados), label: marcar("Nova regra"), op: "contains" as const, pattern: "ok" },
               ];
               setBranches(next);
               commit({ branches: next, graceMin, saveTo, ifExists });
@@ -181,7 +182,7 @@ export function MatchReplyForm({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="__none__">{t("Não gravar")}</SelectItem>
-            <SelectItem value="__contact_name__">Nome do contato</SelectItem>
+            <SelectItem value="__contact_name__">{t("Nome do contato")}</SelectItem>
             {camposUnicos.map((c) => (
               <SelectItem key={c.key} value={c.key}>
                 {c.label} ({c.key})

@@ -27,6 +27,7 @@ import {
 import { FlowStatusBadge } from "../../_components/FlowStatusBadge";
 import { DeleteFollowupFlowButton } from "../../_components/DeleteFollowupFlowButton";
 import { TriggerConfigControl } from "./TriggerConfigControl";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   flowId: string;
@@ -40,7 +41,7 @@ interface Props {
 
 const HANDOFF_LABEL: Record<FollowupFlowDetailRow["handoff_policy"], string> = {
   pause: "Pausar durante handoff",
-  cancel: "Cancelar durante handoff",
+  cancel: marcar("Cancelar durante handoff"),
   allow: "Permitir durante handoff",
 };
 

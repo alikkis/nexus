@@ -31,6 +31,8 @@ const TELAS_TRADUZIDAS = [
   "app/app/settings/profile/_form.tsx",
   "components/contacts",
   "app/app/contacts",
+  "app/app/ai",
+  "components/ai",
 ];
 
 /**
@@ -51,6 +53,8 @@ const PT_PALAVRA =
 function pareceportuguês(texto: string): boolean {
   const t = texto.trim();
   if (NOMES_NATIVOS.has(t)) return false;
+  if (/^(https?:\/\/|[\w-]+(\.[\w-]+)+\/)/.test(t)) return false; // URL ou domínio
+  if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(t)) return false; // slug de identificador
   if (!/[A-Za-zÀ-ÿ]/.test(t)) return false;
   return PT_DIACRITICO.test(t) || PT_PALAVRA.test(t);
 }

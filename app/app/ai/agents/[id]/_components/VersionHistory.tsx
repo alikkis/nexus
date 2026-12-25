@@ -23,6 +23,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
 import { revertToVersionAction } from "../_actions";
 import { VersionDiff } from "./VersionDiff";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   agentId: string;
@@ -41,7 +42,7 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
 const STATUS_LABEL_PT: Record<string, string> = {
   draft: "Rascunho",
   published: "Publicado",
-  superseded: "Substituída",
+  superseded: marcar("Substituída"),
   archived: "Arquivado",
 };
 

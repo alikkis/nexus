@@ -28,6 +28,7 @@ import {
 import { useT } from "@/hooks/i18n/useT";
 import { PROVEDORES } from "@/lib/ai/pontos/provedores";
 import { descreverErroDeValidacao } from "@/lib/ai/credenciais/erro-de-validacao";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   credential: CredentialRow;
@@ -38,8 +39,8 @@ interface Props {
 const STATUS_LABEL: Record<CredentialStatus, string> = {
   validated: "Validada",
   validating: "Validando…",
-  unvalidated: "Não validada",
-  invalid: "Inválida",
+  unvalidated: marcar("Não validada"),
+  invalid: marcar("Inválida"),
   inactive: "Inativa",
 };
 

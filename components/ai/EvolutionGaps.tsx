@@ -6,6 +6,8 @@ import { CheckCircle, Warning } from "@/lib/ui/icons";
 import type { LeadStage } from "@/lib/agent-engine/agent/lead-state";
 import type { EvolutionPayload } from "@/lib/ai/evolution/aggregate";
 import { ROTULO_DO_PASSO } from "@/lib/leads/agent-mapping";
+import { marcar } from "@/lib/i18n/dicionario";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * Cada lacuna vira UMA frase que diz o problema e o conserto — número sem ação é
@@ -93,7 +95,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
       // `agent_stage_hint` — o painel relatava uma lacuna e parava aí. Agora leva
       // à tela que a conserta, e o verbo diz o que se faz lá.
       href: "/app/settings/tenant/pipelines",
-      cta: "Escolher a etapa de cada passo",
+      cta: marcar("Escolher a etapa de cada passo"),
     });
   }
 
@@ -105,7 +107,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `resposta nos seus materiais. São os assuntos que ainda faltam escrever — cada um deles é uma conversa em que o ` +
         `agente teve que improvisar ou passar adiante.`,
       href: "/app/ai/knowledge/sources",
-      cta: "Abrir a base de conhecimento",
+      cta: marcar("Abrir a base de conhecimento"),
     });
   }
 
@@ -118,7 +120,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `já existe — só está escrito com palavras diferentes das que o cliente usa. Vale reescrever esses materiais com as ` +
         `perguntas do jeito que chegam.`,
       href: "/app/ai/knowledge/sources",
-      cta: "Abrir a base de conhecimento",
+      cta: marcar("Abrir a base de conhecimento"),
     });
   }
 
@@ -130,7 +132,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `atendimento encaminhar e usou o atendimento padrão. Se isso se repete, falta cadastrar esse assunto no roteador ` +
         `do seu número.`,
       href: "/app/ai/routers",
-      cta: "Abrir os roteadores",
+      cta: marcar("Abrir os roteadores"),
     });
   }
 
@@ -142,7 +144,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `por problema técnico, e ela caiu no atendimento padrão. Isso não é configuração: é a IA que não respondeu na hora. ` +
         `Se o número for alto, vale conferir a conexão com o provedor de IA.`,
       href: "/app/ai/credentials",
-      cta: "Conferir a conexão de IA",
+      cta: marcar("Conferir a conexão de IA"),
     });
   }
 
@@ -196,6 +198,7 @@ export function EvolutionGaps({
   /** Decisões de encaminhamento no período — evidência da 2ª afirmação. */
   decisoes: number;
 }) {
+  const t = useT();
   const lacunas = montaLacunas(gaps);
 
   if (lacunas.length === 0) {
@@ -222,7 +225,7 @@ export function EvolutionGaps({
                   href={l.href}
                   className="mt-2 inline-block text-sm font-medium text-accent-ink underline underline-offset-4"
                 >
-                  {l.cta}
+                  {t(l.cta ?? "")}
                 </Link>
               )}
             </div>

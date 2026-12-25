@@ -16,12 +16,13 @@ import { useAgentProposals, useApplyProposal, type ProposalRow } from "@/hooks/a
 import { useT } from "@/hooks/i18n/useT";
 import { ApiError } from "@/lib/api/types";
 import { Brain } from "@/lib/ui/icons";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const TYPE_LABEL: Record<ProposalRow["type"], string> = {
-  playbook_bullet: "Regra de playbook",
+  playbook_bullet: marcar("Regra de playbook"),
   golden_case: "Caso exemplar",
-  reentry_trigger: "Gatilho de reengajamento",
-  org_memory_entry: "Memória da organização",
+  reentry_trigger: marcar("Gatilho de reengajamento"),
+  org_memory_entry: marcar("Memória da organização"),
 };
 
 export function ProposalsPanel({

@@ -4,6 +4,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { Brain, Lightbulb, PuzzlePiece } from "@/lib/ui/icons";
 import type { TimelineItem } from "@/lib/ai/evolution/aggregate";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * A linha do tempo do aprendizado. Cada linha responde "o que entrou na cabeça do
@@ -13,9 +14,9 @@ import { useT } from "@/hooks/i18n/useT";
  * três coisas diferentes a fazer se ele quiser mais.
  */
 const TIPOS: Record<TimelineItem["kind"], { rotulo: string; Icone: typeof Brain; cor: string }> = {
-  memory: { rotulo: "Regra que você ensinou", Icone: Brain, cor: "text-accent-ink" },
-  proposal: { rotulo: "Melhoria que você aprovou", Icone: Lightbulb, cor: "text-warning-fg" },
-  skill: { rotulo: "Habilidade instalada", Icone: PuzzlePiece, cor: "text-info-fg" },
+  memory: { rotulo: marcar("Regra que você ensinou"), Icone: Brain, cor: "text-accent-ink" },
+  proposal: { rotulo: marcar("Melhoria que você aprovou"), Icone: Lightbulb, cor: "text-warning-fg" },
+  skill: { rotulo: marcar("Habilidade instalada"), Icone: PuzzlePiece, cor: "text-info-fg" },
 };
 
 /**

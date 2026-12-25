@@ -15,6 +15,7 @@ import {
   type Provider,
   credentialStatus,
 } from "@/hooks/ai/useCredentials";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   provider: Provider;
@@ -30,8 +31,8 @@ interface Props {
 export const STATUS_LABEL: Record<ReturnType<typeof credentialStatus>, string> = {
   validated: "validada",
   validating: "validando",
-  unvalidated: "não validada",
-  invalid: "inválida",
+  unvalidated: marcar("não validada"),
+  invalid: marcar("inválida"),
   inactive: "inativa",
 };
 
