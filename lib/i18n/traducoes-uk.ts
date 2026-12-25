@@ -2641,4 +2641,21 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Não localizado": "Не знайдено",
   Ambíguo: "Неоднозначно",
   "Não consegui salvar a marca agora.": "Не вдалося зберегти бренд зараз.",
+  "{inviter} convidou você para a {org} no {marca}": "{inviter} запросив вас до {org} у {marca}",
+  "Você foi convidado para a {org}": "Вас запросили до {org}",
+  "convidou você como": "запросив вас як",
+  "no {marca}.": "у {marca}.",
+  "Ao entrar, você vai direto para a <strong>expedição</strong> — a tela das suas entregas, com o mapa da rota.":
+    "Після входу ви одразу потрапите до <strong>експедиції</strong> — екрану з вашими доставками та маршрутом на карті.",
+  "Ao entrar, você vai direto para a expedição — a tela das suas entregas, com o mapa da rota.":
+    "Після входу ви одразу потрапите до експедиції — екрану з вашими доставками та маршрутом на карті.",
+  "Aceitar convite": "Прийняти запрошення",
+  "Ou copie e cole este link no navegador:":
+    "Або скопіюйте це посилання та вставте його в браузер:",
+  "Este link expira em <strong>{data}</strong>. Se você não esperava este convite, pode ignorá-lo.":
+    "Це посилання спливає <strong>{data}</strong>. Якщо ви не очікували це запрошення, просто проігноруйте його.",
+  "Você foi convidado para a {org} como {role} no {marca}.":
+    "Вас запросили до {org} як {role} у {marca}.",
+  "Aceitar: {url}": "Прийняти: {url}",
+  "Expira em {data}.": "Спливає {data}.",
 };
