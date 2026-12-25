@@ -2,6 +2,7 @@ import type { ZodSchema } from "zod";
 
 import { ApiError, type ApiErrorBody } from "@/lib/api/types";
 import { randomId } from "@/lib/random-id";
+import { traduzirMensagemDaApi } from "@/lib/i18n/mensagem-da-api";
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
@@ -164,7 +165,7 @@ async function request<T>(
           e.code ?? synthesizeCode(res.status),
           e.details,
           e.request_id ?? responseRequestId,
-          e.message,
+          traduzirMensagemDaApi(e.message),
         );
       }
       throw new ApiError(
