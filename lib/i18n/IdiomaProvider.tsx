@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 import { traduzir } from "./dicionario";
 import { normalizarIdioma, IDIOMA_PADRAO, type Idioma } from "./idiomas";
+import { tagDeIdioma } from "./datas";
 
 /**
  * O idioma da interface, com contexto PRÓPRIO — não pendurado no de autenticação.
@@ -76,6 +77,13 @@ export function IdiomaProvider({
   // quem troca no seletor vê o toast de erro já no idioma novo, sem esperar o
   // round-trip. Ancorá-lo em `doServidor` deixaria `showApiError` um idioma
   // atrás exatamente no clique em que a pessoa quer ver o efeito.
+  // `lang` do documento acompanha o idioma em vigor: leitores de tela e o
+  // corretor do navegador leem essa etiqueta. O layout raiz nasce em pt-BR e
+  // este efeito corrige no primeiro render do cliente.
+  useEffect(() => {
+    document.documentElement.lang = tagDeIdioma(idioma);
+  }, [idioma]);
+
   useEffect(() => {
     idiomaFora = idioma;
     return () => {

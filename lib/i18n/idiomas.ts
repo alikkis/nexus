@@ -46,14 +46,15 @@
  */
 
 /**
- * Produto em português (BR) apenas — decisão de produto, não falta.
+ * Idiomas que o produto serve. `pt-BR` é o padrão e a chave de `t()`.
  *
- * O espanhol foi removido: dicionário, seletor, opções nos formulários e os
- * guardas de cobertura saíram junto. `t()` continua existindo como identidade
- * (a CHAVE é o texto pt-BR), então nenhuma tela precisa ser reescrita e uma
- * futura tradução volta sem migração.
+ * `uk` (українська) entra como segundo idioma. O espanhol saiu antes por decisão
+ * de produto e voltar a um idioma exige acrescentá-lo AQUI, em `datas.ts`
+ * (LOCALE_DE_DATA e TAG_BCP47, tipados como `Record<Idioma, …>` — o compilador
+ * obriga) e no dicionário. Sem a entrada no dicionário, `t()` devolve o
+ * português, então a adição é segura antes da tradução estar pronta.
  */
-export const IDIOMAS = ["pt-BR"] as const;
+export const IDIOMAS = ["pt-BR", "uk"] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 
 export const IDIOMA_PADRAO: Idioma = "pt-BR";
