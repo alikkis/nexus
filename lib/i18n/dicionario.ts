@@ -23,6 +23,16 @@ export const DICIONARIO: Traducoes = {
 };
 
 /**
+ * Marca um texto constante (rótulo de lista, opção, descrição) para tradução.
+ *
+ * Devolve o próprio texto. Serve para o guarda enxergar a chave e para o
+ * extrator de textos; a tradução acontece no ponto de RENDERIZAÇÃO, com `t()`.
+ */
+export function marcar(texto: string): string {
+  return texto;
+}
+
+/**
  * Traduz, ou devolve o próprio texto.
  *
  * Nunca lança e nunca devolve vazio: um texto sem tradução aparece em

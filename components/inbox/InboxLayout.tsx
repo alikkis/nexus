@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useT } from "@/hooks/i18n/useT";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/auth/AuthProvider";
-import { estadoDaJanela, formatarDecorrido } from "@/lib/channels/janela";
+import { estadoDaJanela, formatarDecorrido, unidadesDeDecorrido } from "@/lib/channels/janela";
 import { JanelaFechadaAviso } from "@/components/inbox/JanelaFechadaAviso";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
 import { useCloseConversation } from "@/hooks/inbox/useCloseConversation";
@@ -323,7 +323,7 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
             t(
               "A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.",
             ),
-            { tempo: formatarDecorrido(janela.fechadaHaMs) },
+            { tempo: formatarDecorrido(janela.fechadaHaMs, unidadesDeDecorrido(t)) },
           )
       : null;
 

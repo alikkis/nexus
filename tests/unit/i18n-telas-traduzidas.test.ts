@@ -37,6 +37,9 @@ const TELAS_TRADUZIDAS = [
  */
 const NOMES_NATIVOS = new Set(["Português (BR)", "Українська"]);
 
+/** Propriedades cujo valor é identificador de código, não texto de tela. */
+const CHAVES_QUE_NAO_SAO_TEXTO = new Set(["tag", "value", "keys", "id", "tipo", "key"]);
+
 const ATRIBUTOS_DE_TEXTO = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
 
 const PT_DIACRITICO = /[ãõçáéíóúâêôàÃÕÇÁÉÍÓÚÂÊÔÀ]/;
@@ -71,7 +74,7 @@ function chamadasDeT(fonte: ts.SourceFile): string[] {
     if (
       ts.isCallExpression(no) &&
       ts.isIdentifier(no.expression) &&
-      no.expression.text === "t" &&
+      (no.expression.text === "t" || no.expression.text === "marcar") &&
       no.arguments[0] &&
       ts.isStringLiteralLike(no.arguments[0])
     ) {
@@ -114,6 +117,40 @@ describe("telas migradas: texto sempre passa por t()", () => {
     expect(
       vazando,
       `${vazando.length} texto(s) de tela fora de t(). Envolva em t() e adicione a tradução em lib/i18n/traducoes-uk.ts`,
+    ).toEqual([]);
+  });
+
+  it("rótulo constante em objeto passa por marcar()", () => {
+    // Listas de opções, abas e descrições ficam em constantes de módulo, onde
+    // `t()` não pode ser chamado. Quem escreve o literal marca com `marcar()`
+    // e traduz no render com `t()`; literal solto ali não é visto por ninguém.
+    const soltos: string[] = [];
+    for (const arq of arquivos) {
+      const rel = relative(RAIZ, arq).split(sep).join("/");
+      const fonte = ts.createSourceFile(
+        arq,
+        readFileSync(arq, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TSX,
+      );
+      const visita = (no: ts.Node): void => {
+        if (
+          ts.isPropertyAssignment(no) &&
+          !CHAVES_QUE_NAO_SAO_TEXTO.has(no.name.getText(fonte)) &&
+          ts.isStringLiteral(no.initializer) &&
+          pareceportuguês(no.initializer.text)
+        ) {
+          const l = fonte.getLineAndCharacterOfPosition(no.getStart()).line + 1;
+          soltos.push(`${rel}:${l} → ${no.initializer.text.slice(0, 80)}`);
+        }
+        ts.forEachChild(no, visita);
+      };
+      visita(fonte);
+    }
+    expect(
+      soltos,
+      `${soltos.length} literal(is) de rótulo fora de marcar(). Envolva em marcar("…") e traduza no render com t()`,
     ).toEqual([]);
   });
 

@@ -14,6 +14,7 @@ import type { ConversationWithContact } from "@/hooks/inbox/useConversationsReal
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { preencher } from "@/lib/i18n/frase";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -84,11 +85,11 @@ const COR_DO_COMANDO: Record<string, string> = {
  * informação: antes ele era `aria-hidden` e a única pista era o matiz.
  */
 const ROTULO_DO_COMANDO: Record<string, string> = {
-  humano: "Atendente no comando",
-  automatico: "Assistente no comando",
-  aguardando: "Aguardando atendente",
-  ninguem: "Sem responsável",
-  encerrada: "Conversa encerrada",
+  humano: marcar("Atendente no comando"),
+  automatico: marcar("Assistente no comando"),
+  aguardando: marcar("Aguardando atendente"),
+  ninguem: marcar("Sem responsável"),
+  encerrada: marcar("Conversa encerrada"),
 };
 
 function initials(name: string | null | undefined, fallback: string): string {

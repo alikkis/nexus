@@ -10,6 +10,7 @@ import {
 import { Clock } from "@/lib/ui/icons";
 import { BTN_REF, BTN_REF_SEC } from "@/components/inbox/estilos-da-referencia";
 import { useSnoozeConversation } from "@/hooks/inbox/useSnoozeConversation";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   conversationId: string;
@@ -18,9 +19,9 @@ interface Props {
 }
 
 const DURATIONS: Array<{ hours: 1 | 3 | 24; label: string }> = [
-  { hours: 1, label: "Em 1 hora" },
-  { hours: 3, label: "Em 3 horas" },
-  { hours: 24, label: "Em 24 horas" },
+  { hours: 1, label: marcar("Em 1 hora") },
+  { hours: 3, label: marcar("Em 3 horas") },
+  { hours: 24, label: marcar("Em 24 horas") },
 ];
 
 function isSnoozeActive(snoozeUntil: string | null): boolean {
@@ -48,9 +49,7 @@ export function SnoozeButton({ conversationId, snoozeUntil, disabled }: Props) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {isActive ? (
-          <DropdownMenuItem
-            onClick={() => cancel.mutate({ conversation_id: conversationId })}
-          >
+          <DropdownMenuItem onClick={() => cancel.mutate({ conversation_id: conversationId })}>
             {t("Cancelar lembrete")}
           </DropdownMenuItem>
         ) : (
