@@ -13,6 +13,7 @@ import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { correcaoDeConversaSuportada } from "@/lib/sentinel/correcao-constantes";
 
@@ -43,6 +44,7 @@ export function CorrecaoDeConversa({
   ocorrencia: OcorrenciaSentinel;
   onAtualizar: () => void | Promise<void>;
 }) {
+  const t = useT();
   const suportada = correcaoDeConversaSuportada(ocorrencia.regra, ocorrencia.entidade_tipo);
   const tag = useTagDeIdioma();
   const [simulacao, setSimulacao] = React.useState<Simulacao | null>(null);
@@ -79,7 +81,7 @@ export function CorrecaoDeConversa({
               await onAtualizar();
             } catch (e) {
               showApiError(e);
-              setErro("Não foi possível reverter — outro agente pode ter assumido a conversa.");
+              setErro(t("Não foi possível reverter — outro agente pode ter assumido a conversa."));
             } finally {
               setRevertendo(false);
             }

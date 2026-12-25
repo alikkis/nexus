@@ -17,6 +17,7 @@ import {
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useConfirmar } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { copyToClipboard } from "@/lib/clipboard";
 import { montarCodigoDePareamento } from "@/lib/offline/credencial";
@@ -64,6 +65,7 @@ interface Criado {
  * quem criou o código.
  */
 export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
+  const t = useT();
   const tag = useTagDeIdioma();
   const router = useRouter();
   const confirmar = useConfirmar();
@@ -110,7 +112,7 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
       setPessoa("");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível criar a credencial.");
+      toast.error(err instanceof Error ? err.message : t("Não foi possível criar a credencial."));
     } finally {
       setCriando(false);
     }
@@ -132,7 +134,7 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
       toast.success("Aparelho desconectado.");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível desconectar.");
+      toast.error(err instanceof Error ? err.message : t("Não foi possível desconectar."));
     }
   };
 

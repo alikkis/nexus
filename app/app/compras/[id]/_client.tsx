@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import {
   Table,
   TableBody,
@@ -92,6 +93,7 @@ const CONFIRMA: Record<Acao, { titulo: string; descricao: string; botao: string 
 };
 
 export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscrever: boolean }) {
+  const t = useT();
   const tagIdioma = useTagDeIdioma();
   const [pedido, setPedido] = React.useState<Pedido | null>(null);
   const [fornecedores, setFornecedores] = React.useState<Fornecedor[]>([]);
@@ -112,7 +114,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
       if (msg.toLowerCase().includes("404") || msg.toLowerCase().includes("not")) {
         setEstado("nao");
       } else {
-        setErro(msg || "Erro ao carregar o pedido.");
+        setErro(msg || t("Erro ao carregar o pedido."));
         setEstado("error");
       }
     }

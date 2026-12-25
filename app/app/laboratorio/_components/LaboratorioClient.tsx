@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 
 interface Campanha {
@@ -56,6 +57,7 @@ const NOMES_PERSONA: Record<string, string> = {
 };
 
 export function LaboratorioClient(): React.JSX.Element {
+  const t = useT();
   const tagDoIdioma = useTagDeIdioma();
   const [campanhas, setCampanhas] = useState<Campanha[]>([]);
   const [campanhaId, setCampanhaId] = useState("");
@@ -102,7 +104,7 @@ export function LaboratorioClient(): React.JSX.Element {
       setCampanhas(lista);
       if (lista.length > 0) trocarCampanha(lista[0]!.id);
     } catch {
-      setErro("Não consegui listar as campanhas.");
+      setErro(t("Não consegui listar as campanhas."));
     }
   }, [trocarCampanha]);
 

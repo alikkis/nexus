@@ -51,6 +51,7 @@ import { MapaRota } from "./_mapa-rota";
 import { estadoDoGps } from "@/lib/rotas/gps-estado";
 import { paradasSemCoordenada } from "@/lib/rotas/paradas-sem-coordenada";
 import { qtdNaoSeparados } from "@/lib/entregas/separacao";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export interface ParadaRotaApi {
   chave: string;
@@ -260,12 +261,12 @@ export interface PropostaRota {
 }
 
 const ROTULO_GEO: Record<string, string> = {
-  ok: "No mapa",
-  aproximado: "Aproximado",
-  pendente: "A localizar",
-  nao_encontrado: "Não localizado",
-  ambiguo: "Ambíguo",
-  erro: "Erro",
+  ok: marcar("No mapa"),
+  aproximado: marcar("Aproximado"),
+  pendente: marcar("A localizar"),
+  nao_encontrado: marcar("Não localizado"),
+  ambiguo: marcar("Ambíguo"),
+  erro: marcar("Erro"),
 };
 
 /**
@@ -1813,7 +1814,7 @@ export function Roteirizador({
               <p className="w-full text-[12px] text-text-subtle">
                 {paradaDaVez.pedidos.map((x) => numeroDoPedido(x.numero)).join(" · ")}
                 {paradaDaVez.geo_status
-                  ? ` · ${ROTULO_GEO[paradaDaVez.geo_status] ?? paradaDaVez.geo_status}`
+                  ? ` · ${t(ROTULO_GEO[paradaDaVez.geo_status] ?? paradaDaVez.geo_status)}`
                   : ""}
                 {(paradaDaVez.geo_status === "ok" || paradaDaVez.geo_status === "aproximado") &&
                 rotuloAproximadoDaFonte(paradaDaVez.geo_fonte)

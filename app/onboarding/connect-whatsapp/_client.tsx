@@ -301,7 +301,7 @@ export function ConnectWhatsappClient({
       } catch {
         setInfo((antes) =>
           antes.status === "INIT" || antes.status === "STARTING"
-            ? { status: "ERROR", session: sessionName, error: "não consegui falar com o servidor" }
+            ? { status: "ERROR", session: sessionName, error: t("não consegui falar com o servidor") }
             : antes,
         );
       }
@@ -318,7 +318,7 @@ export function ConnectWhatsappClient({
         if (res && !res.ok) toast.error(res.error);
       } catch (err) {
         if (isRedirectError(err)) throw err;
-        toast.error("Falha ao avançar: " + String(err));
+        toast.error(t("Falha ao avançar: ") + String(err));
       }
     });
   }, [status, sessionName, t]);

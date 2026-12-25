@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { connectNuvemshop } from "@/app/actions/integrations/connectNuvemshop";
 import { disconnectNuvemshop } from "@/app/actions/integrations/disconnectNuvemshop";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const CONNECT_ERRORS: Record<string, string> = {
   auth_required: "Faça login para conectar.",
@@ -15,11 +16,11 @@ const CONNECT_ERRORS: Record<string, string> = {
 };
 
 const DISCONNECT_ERRORS: Record<string, string> = {
-  auth_required: "Faça login para desconectar.",
-  no_active_org: "Nenhuma organização ativa.",
-  forbidden: "Apenas admins podem desconectar.",
-  not_connected: "Integração não está conectada.",
-  db_error: "Falha de banco ao desconectar.",
+  auth_required: marcar("Faça login para desconectar."),
+  no_active_org: marcar("Nenhuma organização ativa."),
+  forbidden: marcar("Apenas admins podem desconectar."),
+  not_connected: marcar("Integração não está conectada."),
+  db_error: marcar("Falha de banco ao desconectar."),
 };
 
 export function ConnectButton({ disabled }: { disabled?: boolean }) {

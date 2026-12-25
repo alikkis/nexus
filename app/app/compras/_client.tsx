@@ -43,6 +43,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { centavosDeBr } from "@/lib/format/moeda";
 import {
@@ -147,6 +148,7 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const tagIdioma = useTagDeIdioma();
@@ -174,7 +176,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
       setErro("");
       setEstado((corpo.data ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar compras."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar compras.")));
       setEstado("error");
     }
   }, []);
@@ -326,6 +328,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const [linhas, setLinhas] = React.useState<Fornecedor[]>([]);
   const [busca, setBusca] = React.useState("");
   const [estado, setEstado] = React.useState<"loading" | "error" | "ready" | "empty">("loading");
@@ -340,7 +343,7 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
       setErro("");
       setEstado((corpo.data ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar fornecedores."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar fornecedores.")));
       setEstado("error");
     }
   }, []);

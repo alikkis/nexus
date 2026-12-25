@@ -14,6 +14,7 @@ import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api/client";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { correcaoDeJobSuportada } from "@/lib/sentinel/correcao-constantes";
 
 import type { OcorrenciaSentinel } from "./_tipos";
@@ -43,6 +44,7 @@ export function CorrecaoAprovada({
   ocorrencia: OcorrenciaSentinel;
   onAtualizar: () => void | Promise<void>;
 }) {
+  const t = useT();
   const suportada = correcaoDeJobSuportada(ocorrencia.regra, ocorrencia.entidade_tipo);
   const tagDeIdioma = useTagDeIdioma();
   const [simulacao, setSimulacao] = React.useState<Simulacao | null>(null);
@@ -75,7 +77,7 @@ export function CorrecaoAprovada({
               await onAtualizar();
             } catch (e) {
               showApiError(e);
-              setErro("Não foi possível reverter — o job pode já ter sido reclamado.");
+              setErro(t("Não foi possível reverter — o job pode já ter sido reclamado."));
             } finally {
               setRevertendo(false);
             }

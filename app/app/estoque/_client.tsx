@@ -43,6 +43,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { comoMoeda } from "@/lib/format/moeda";
 import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
@@ -194,6 +195,7 @@ export function EstoqueClient({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const [produtos, setProdutos] = React.useState<ProdutoEstoque[]>([]);
   const [busca, setBusca] = React.useState("");
   // Catálogo maior que o teto pedido: a lista de saldos vira amostra e a tela
@@ -224,7 +226,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
       setErro("");
       setEstado(lista.length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar o estoque."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar o estoque.")));
       setEstado("error");
     }
   }, []);
@@ -362,6 +364,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const tagIdioma = useTagDeIdioma();
   const [movimentos, setMovimentos] = React.useState<Movimento[]>([]);
   const [produtos, setProdutos] = React.useState<ProdutoEstoque[]>([]);
@@ -374,15 +377,15 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
   });
   const [aberto, setAberto] = React.useState(false);
 
-  const carregar = React.useCallback(async (t: string) => {
+  const carregar = React.useCallback(async (tipoFiltro: string) => {
     try {
-      const qs = t ? `?tipo=${t}` : "";
+      const qs = tipoFiltro ? `?tipo=${tipoFiltro}` : "";
       const corpo = await apiClient.get<{ data: Movimento[] }>(`/api/v1/inventory/movements${qs}`);
       setMovimentos(corpo.data ?? []);
       setErro("");
       setEstado((corpo.data ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar movimentos."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar movimentos.")));
       setEstado("error");
     }
   }, []);
@@ -540,6 +543,7 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaSugestoes() {
+  const t = useT();
   const [resposta, setResposta] = React.useState<RespostaSugestoes | null>(null);
   const [estado, setEstado] = React.useState<"loading" | "error" | "ready" | "empty">("loading");
   const [erro, setErro] = React.useState("");
@@ -551,7 +555,7 @@ function AbaSugestoes() {
       setErro("");
       setEstado((corpo.data?.sugestoes ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar sugestões."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar sugestões.")));
       setEstado("error");
     }
   }, []);
