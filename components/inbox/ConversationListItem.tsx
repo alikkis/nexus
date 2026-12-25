@@ -163,8 +163,9 @@ export function ConversationListItem({
   });
   const isAi = comando.quem === "automatico";
   const dot = COR_DO_COMANDO[comando.quem] ?? COR_DO_COMANDO.ninguem;
-  const rotuloDoComando =
-    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? "Sem responsável";
+  const rotuloDoComando = t(
+    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? "Sem responsável",
+  );
 
   // O número DA EMPRESA por onde esta conversa chegou — não o do cliente. Com
   // dois canais é o que decide o tom da resposta e qual número a pessoa vê

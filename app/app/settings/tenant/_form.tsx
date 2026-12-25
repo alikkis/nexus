@@ -2,7 +2,10 @@
 import { useState, useTransition } from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
-import { RodapeDeSalvamento, useAvisoDeSaida } from "@/components/nexus-ui/forms/rodape-de-salvamento";
+import {
+  RodapeDeSalvamento,
+  useAvisoDeSaida,
+} from "@/components/nexus-ui/forms/rodape-de-salvamento";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/nexus-ui/forms/form-field";
@@ -56,7 +59,9 @@ export function TenantForm({ initial }: Props) {
    * texto sem um sinal. O instantâneo é a MESMA serialização do payload, para
    * "motivos de perda" (que moram numa string separada) não mentirem.
    */
-  const [salvo, setSalvo] = useState(() => instantaneo(initial, instantaneoDosMotivos(reasonsText)));
+  const [salvo, setSalvo] = useState(() =>
+    instantaneo(initial, instantaneoDosMotivos(reasonsText)),
+  );
   const [isPending, startTransition] = useTransition();
   const rotulos: Record<string, string> = {
     display_name: t("Nome de exibição"),
@@ -94,14 +99,9 @@ export function TenantForm({ initial }: Props) {
         setForm(parsed.data);
         setSalvo(instantaneo(parsed.data, instantaneoDosMotivos(reasonsText)));
         toast.success(t("Organização atualizada."));
-      }
-      else {
+      } else {
         const padrao = `${t("Erro")}: ${r.error}`;
-        toast.error(
-          r.details
-            ? primeiraMensagemDeCampo(r.details, rotulos, padrao)
-            : padrao,
-        );
+        toast.error(r.details ? primeiraMensagemDeCampo(r.details, rotulos, padrao) : padrao);
       }
     });
   }
@@ -125,10 +125,7 @@ export function TenantForm({ initial }: Props) {
             />
           </FormField>
           <FormField label="CNPJ" id="cnpj">
-            <Input
-              value={form.cnpj ?? ""}
-              onChange={(e) => set("cnpj", e.target.value || null)}
-            />
+            <Input value={form.cnpj ?? ""} onChange={(e) => set("cnpj", e.target.value || null)} />
           </FormField>
           <FormField label={t("Telefone")} id="phone">
             <Input
@@ -166,6 +163,7 @@ export function TenantForm({ initial }: Props) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                <SelectItem value="uk">Українська</SelectItem>
               </SelectContent>
             </Select>
           </FormField>

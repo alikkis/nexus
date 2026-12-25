@@ -362,7 +362,7 @@ function CamposDoFunil({
         disabled={edit.isPending}
         onClick={() => void salvar()}
       >
-        {edit.isPending ? "Salvando…" : "Salvar"}
+        {edit.isPending ? t("Salvando…") : t("Salvar")}
       </Button>
     </div>
   );
@@ -601,9 +601,7 @@ export function CRMSidePanel({ conversation }: Props) {
                   )}
                 >
                   <div className="flex items-baseline justify-between gap-2 text-muted-foreground">
-                    <span className="truncate">
-                      {t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}
-                    </span>
+                    <span className="truncate">{t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}</span>
                     <span className="shrink-0 tabular-nums">
                       {t("há")} {horasDesde(d.aberta_em)}h
                     </span>
@@ -646,7 +644,7 @@ export function CRMSidePanel({ conversation }: Props) {
           />
         ) : (
           <SemLista
-            vazio="Sem leads."
+            vazio={t("Sem leads.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />
@@ -660,10 +658,7 @@ export function CRMSidePanel({ conversation }: Props) {
         ) : orders && orders.length > 0 ? (
           <ul className="mt-2 space-y-1.5">
             {orders.map((o) => (
-              <li
-                key={o.id}
-                className={cn(CARD_REF, "flex items-center justify-between text-xs")}
-              >
+              <li key={o.id} className={cn(CARD_REF, "flex items-center justify-between text-xs")}>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 truncate font-medium">
                     <Receipt size={11} weight="regular" aria-hidden />
@@ -678,7 +673,7 @@ export function CRMSidePanel({ conversation }: Props) {
           </ul>
         ) : (
           <SemLista
-            vazio="Sem pedidos."
+            vazio={t("Sem pedidos.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />
@@ -728,7 +723,7 @@ export function CRMSidePanel({ conversation }: Props) {
           </ul>
         ) : (
           <SemLista
-            vazio="Sem atividade."
+            vazio={t("Sem atividade.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />
