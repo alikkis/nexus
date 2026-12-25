@@ -297,7 +297,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
             <TabsContent value="lgpd" className="mt-4">
               <Card className="hover-raise space-y-4 p-4">
                 <div>
-                  <h2 className="text-lg font-medium text-text">Direito ao esquecimento (LGPD)</h2>
+                  <h2 className="text-lg font-medium text-text">{t("Direito ao esquecimento (LGPD)")}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {t(
                       "A anonimização é irreversível. Use somente após confirmação formal do titular ou ordem judicial.",

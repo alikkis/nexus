@@ -29,6 +29,8 @@ const TELAS_TRADUZIDAS = [
   "components/auth",
   "components/inbox",
   "app/app/settings/profile/_form.tsx",
+  "components/contacts",
+  "app/app/contacts",
 ];
 
 /**
