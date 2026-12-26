@@ -20,7 +20,8 @@ import {
   type RespostaDoMapa,
 } from "@/lib/expedicao/live-ops/contrato";
 import { IDS_NUCLEARES } from "@/lib/expedicao/live-ops/fixtures";
-import { criarFonteFixtures } from "@/lib/expedicao/live-ops/fonte";
+import { criarFonteFixtures, type FonteLiveOps } from "@/lib/expedicao/live-ops/fonte";
+import { criarFonteApi } from "@/lib/expedicao/live-ops/fonte-api";
 import { formatarHora, formatarMoeda } from "@/lib/expedicao/live-ops/formato";
 import type { OpcoesDaPrevia } from "@/lib/expedicao/live-ops/preview";
 import type {
@@ -142,7 +143,10 @@ export function LiveOpsPreview({
   papel: string;
   chaveGoogleMapa?: string;
 }) {
-  const fonte = React.useMemo(() => criarFonteFixtures(opcoes), [opcoes]);
+  const fonte = React.useMemo<FonteLiveOps>(
+    () => (opcoes.fonte === "api" ? criarFonteApi() : criarFonteFixtures(opcoes)),
+    [opcoes],
+  );
   const tagIdioma = useTagDeIdioma();
   const filtrosIniciais = React.useMemo<FiltrosAplicados>(
     () => ({
@@ -582,6 +586,7 @@ export function LiveOpsPreview({
       aria-label="Expedição Live Ops"
       data-f1-preview="true"
       data-cenario={opcoes.cenario}
+      data-fonte={opcoes.fonte}
       data-papel={papel}
       data-f1-total={respostaMapa ? totalMapa : undefined}
       className="f1-preview-shell flex min-h-0 flex-col overflow-hidden bg-background"
