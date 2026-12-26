@@ -62,7 +62,7 @@ export async function GET(
     const o = (org ?? {}) as unknown as { display_name: string | null; legal_name: string | null };
     const emitente: EmitenteDoFechamentoPdf = { nome: o.legal_name ?? o.display_name ?? "Empresa" };
 
-    const buf = await renderFechamentoPdf(emitente, payload);
+    const buf = await renderFechamentoPdf(emitente, payload, authz.user.idioma);
     const nome = `fechamento-${numeroDaCarga(carga.numero).replace(/\s+/g, "-").toLowerCase()}.pdf`;
     return new NextResponse(new Uint8Array(buf), {
       status: 200,

@@ -65,7 +65,10 @@ import { nomeDoEstado } from "@/lib/format/estados";
 import { formatarCep } from "@/lib/rotas/geocodificacao";
 import { type StatusDoPedido } from "@/lib/schemas/pedidos";
 
-import { larguraDoTexto, quebrarEmLinhas } from "./helvetica";
+import { larguraDoTexto, quebrarEmLinhas, type Fonte } from "./helvetica";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
 
 /** A4 em pontos — a página da referência (exemplo 1) e o que nós imprimimos. */
 const A4 = { largura: 595.28, altura: 841.89 };
@@ -316,8 +319,26 @@ export interface PedidoPdfDados {
   itens: PedidoPdfItem[];
 }
 
-function moeda(cents: number): string {
-  return `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+/**
+ * O que muda por idioma no impresso: o texto dos rótulos, a face que MEDE as
+ * linhas (`helvetica.ts`), a família que DESENHA e o formato do dinheiro. Em
+ * pt-BR nada disso muda: os rótulos voltam iguais e a medida segue a Helvetica.
+ */
+interface Contexto {
+  t: (texto: string) => string;
+  fonte: Fonte;
+  familia: string;
+  moeda: (cents: number) => string;
+}
+
+function contextoDoPedido(idioma: Idioma): Contexto {
+  const locale = idioma === "uk" ? "uk-UA" : "pt-BR";
+  return {
+    t: (texto) => traduzir(texto, idioma),
+    fonte: idioma === "uk" ? "cirilica" : "helvetica",
+    familia: familiaDoPdf(idioma),
+    moeda: (cents) => `R$ ${(cents / 100).toLocaleString(locale, { minimumFractionDigits: 2 })}`,
+  };
 }
 
 function dataFmt(iso: string): string {
@@ -389,18 +410,29 @@ const LARGURA_DO_CODIGO = 70;
  * é o contrário: um código ou descrição sem espaços (SKU colado, "60x80",
  * "C/100") atravessaria as colunas de Qtde./Unidade e borraria o impresso.
  */
-function quebrarNaColuna(texto: string, largura: number, tamanho: number): string[] {
-  const linhas = quebrarEmLinhas(texto, { primeira: largura, seguintes: largura }, tamanho);
+function quebrarNaColuna(
+  texto: string,
+  largura: number,
+  tamanho: number,
+  fonte: Fonte,
+): string[] {
+  const linhas = quebrarEmLinhas(
+    texto,
+    { primeira: largura, seguintes: largura },
+    tamanho,
+    false,
+    fonte,
+  );
   const saida: string[] = [];
   for (const linha of linhas) {
-    if (larguraDoTexto(linha, tamanho) <= largura) {
+    if (larguraDoTexto(linha, tamanho, false, fonte) <= largura) {
       saida.push(linha);
       continue;
     }
     let atual = "";
     let larguraAtual = 0;
     for (const caractere of linha) {
-      const doCaractere = larguraDoTexto(caractere, tamanho);
+      const doCaractere = larguraDoTexto(caractere, tamanho, false, fonte);
       if (atual !== "" && larguraAtual + doCaractere > largura) {
         saida.push(atual);
         atual = caractere;
@@ -424,14 +456,14 @@ function quebrarNaColuna(texto: string, largura: number, tamanho: number): strin
  * clarão branco nas colunas de valor. Um código truncado é honesto; uma linha
  * de 60pt de altura por causa dele não é.
  */
-function truncarNaColuna(texto: string, largura: number, tamanho: number): string {
-  if (larguraDoTexto(texto, tamanho) <= largura) return texto;
+function truncarNaColuna(texto: string, largura: number, tamanho: number, fonte: Fonte): string {
+  if (larguraDoTexto(texto, tamanho, false, fonte) <= largura) return texto;
   const reticencias = "...";
-  const limite = Math.max(0, largura - larguraDoTexto(reticencias, tamanho));
+  const limite = Math.max(0, largura - larguraDoTexto(reticencias, tamanho, false, fonte));
   let saida = "";
   let larguraAtual = 0;
   for (const caractere of texto) {
-    const doCaractere = larguraDoTexto(caractere, tamanho);
+    const doCaractere = larguraDoTexto(caractere, tamanho, false, fonte);
     if (larguraAtual + doCaractere > limite) break;
     saida += caractere;
     larguraAtual += doCaractere;
@@ -458,14 +490,20 @@ interface LinhaDaGrade {
  * pedido com nome de produto acima de ~30 caracteres. A página é posicionada
  * por coordenada, então quem não mede o texto não tem como empurrar o resto.
  */
-function montarLinhasDaGrade(itens: PedidoPdfItem[]): LinhaDaGrade[] {
+function montarLinhasDaGrade(itens: PedidoPdfItem[], ctx: Contexto): LinhaDaGrade[] {
   return itens.map((item) => {
     const nome = quebrarNaColuna(
       item.produto_nome?.trim() ?? "",
       LARGURA_DO_PRODUTO,
       TAMANHO.grade,
+      ctx.fonte,
     );
-    const codigo = truncarNaColuna(ouTraco(item.produto_codigo), LARGURA_DO_CODIGO, TAMANHO.grade);
+    const codigo = truncarNaColuna(
+      ouTraco(item.produto_codigo),
+      LARGURA_DO_CODIGO,
+      TAMANHO.grade,
+      ctx.fonte,
+    );
     const linhas = Math.max(nome.length, 1);
     return {
       item,
@@ -636,6 +674,7 @@ export interface CabecalhoMontado {
 function linhasDoCabecalho(
   emitente: PedidoPdfEmitente,
   pedido: PedidoPdfDados,
+  ctx: Contexto,
 ): LinhaDoCabecalho[] {
   const c = pedido.cliente;
   const estado = c.uf ? (nomeDoEstado(c.uf) ?? c.uf) : null;
@@ -651,7 +690,7 @@ function linhasDoCabecalho(
   const linhas: LinhaDoCabecalho[] = [
     {
       y: Y.representada,
-      celulas: [{ x: GEO.esquerda, largura: COLUNA.cheia, rotulo: "Empresa", valor: empresa }],
+      celulas: [{ x: GEO.esquerda, largura: COLUNA.cheia, rotulo: ctx.t("Empresa"), valor: empresa }],
     },
     {
       y: Y.representadaDoc,
@@ -667,7 +706,7 @@ function linhasDoCabecalho(
     {
       y: Y.cliente,
       celulas: [
-        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: "Cliente", valor: ouTraco(c.nome) },
+        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: ctx.t("Cliente"), valor: ouTraco(c.nome) },
         // Campo sem valor some inteiro (rótulo e valor): o Mercos não imprime
         // "Nome Fantasia: -----", ele não imprime nada — medido nos exemplos.
         ...(c.fantasia?.trim()
@@ -675,7 +714,7 @@ function linhasDoCabecalho(
               {
                 x: GEO.direita,
                 largura: COLUNA.direita,
-                rotulo: "Nome Fantasia",
+                rotulo: ctx.t("Nome Fantasia"),
                 valor: c.fantasia.trim(),
               },
             ]
@@ -696,7 +735,7 @@ function linhasDoCabecalho(
               {
                 x: GEO.direita,
                 largura: COLUNA.direita,
-                rotulo: "Inscrição Estadual",
+                rotulo: ctx.t("Inscrição Estadual"),
                 valor: c.ie.trim(),
               },
             ]
@@ -709,7 +748,7 @@ function linhasDoCabecalho(
         {
           x: GEO.esquerda,
           largura: COLUNA.cheia,
-          rotulo: "Endereço",
+          rotulo: ctx.t("Endereço"),
           valor: ouTraco(c.endereco || pedido.endereco_entrega),
         },
       ],
@@ -717,7 +756,7 @@ function linhasDoCabecalho(
     {
       y: Y.bairro,
       celulas: [
-        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: "Bairro", valor: ouTraco(c.bairro) },
+        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: ctx.t("Bairro"), valor: ouTraco(c.bairro) },
         {
           x: GEO.direita,
           largura: COLUNA.direita,
@@ -729,8 +768,8 @@ function linhasDoCabecalho(
     {
       y: Y.cidade,
       celulas: [
-        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: "Cidade", valor: ouTraco(c.cidade) },
-        { x: GEO.direita, largura: COLUNA.direita, rotulo: "Estado", valor: ouTraco(estado) },
+        { x: GEO.esquerda, largura: COLUNA.esquerda, rotulo: ctx.t("Cidade"), valor: ouTraco(c.cidade) },
+        { x: GEO.direita, largura: COLUNA.direita, rotulo: ctx.t("Estado"), valor: ouTraco(estado) },
       ],
     },
     {
@@ -739,10 +778,10 @@ function linhasDoCabecalho(
         {
           x: GEO.esquerda,
           largura: COLUNA.esquerda,
-          rotulo: "Telefone",
+          rotulo: ctx.t("Telefone"),
           valor: ouTraco(telefoneFormatado(c.fone)),
         },
-        { x: GEO.direita, largura: COLUNA.direita, rotulo: "E-mail", valor: ouTraco(c.email) },
+        { x: GEO.direita, largura: COLUNA.direita, rotulo: ctx.t("E-mail"), valor: ouTraco(c.email) },
       ],
     },
     // Só existe quando há texto: o Mercos não imprime rótulo sem valor.
@@ -754,7 +793,7 @@ function linhasDoCabecalho(
               {
                 x: GEO.esquerda,
                 largura: COLUNA.cheia,
-                rotulo: "Observação",
+                rotulo: ctx.t("Observação"),
                 valor: observacoes,
                 rotuloNaPropriaLinha: true,
               },
@@ -768,7 +807,11 @@ function linhasDoCabecalho(
 }
 
 /** O fluxo completo: as réguas fixas intercaladas nas linhas medidas. */
-function fluxoDoCabecalho(emitente: PedidoPdfEmitente, pedido: PedidoPdfDados): ItemDoFluxo[] {
+function fluxoDoCabecalho(
+  emitente: PedidoPdfEmitente,
+  pedido: PedidoPdfDados,
+  ctx: Contexto,
+): ItemDoFluxo[] {
   const [
     representada,
     representadaDoc,
@@ -779,7 +822,7 @@ function fluxoDoCabecalho(emitente: PedidoPdfEmitente, pedido: PedidoPdfDados): 
     cidade,
     telefone,
     ...depois
-  ] = linhasDoCabecalho(emitente, pedido);
+  ] = linhasDoCabecalho(emitente, pedido, ctx);
 
   return [
     { tipo: "regua", y: REGUAS_FIXAS.topoDaCaixa, traco: TRACO.forte },
@@ -814,12 +857,14 @@ function fluxoDoCabecalho(emitente: PedidoPdfEmitente, pedido: PedidoPdfDados): 
 export function montarCabecalho(
   emitente: PedidoPdfEmitente,
   pedido: PedidoPdfDados,
+  idioma: Idioma = IDIOMA_PADRAO,
 ): CabecalhoMontado {
+  const ctx = contextoDoPedido(idioma);
   const linhas: CabecalhoMontado["linhas"] = [];
   const reguas: CabecalhoMontado["reguas"] = [];
   let empurrao = 0;
 
-  for (const item of fluxoDoCabecalho(emitente, pedido)) {
+  for (const item of fluxoDoCabecalho(emitente, pedido, ctx)) {
     if (item.tipo === "regua") {
       reguas.push({ y: item.y - empurrao, traco: item.traco });
       continue;
@@ -830,13 +875,15 @@ export function montarCabecalho(
       // linha; no "rótulo na própria linha" ele não disputa espaço nenhum.
       const larguraDoRotulo = celula.rotuloNaPropriaLinha
         ? 0
-        : larguraDoTexto(`${celula.rotulo}: `, TAMANHO.corpo, true);
+        : larguraDoTexto(`${celula.rotulo}: `, TAMANHO.corpo, true, ctx.fonte);
       return {
         ...celula,
         linhas: quebrarEmLinhas(
           celula.valor,
           { primeira: Math.max(1, celula.largura - larguraDoRotulo), seguintes: celula.largura },
           TAMANHO.corpo,
+          false,
+          ctx.fonte,
         ),
       };
     });
@@ -884,6 +931,7 @@ function Pagina({
   emitente,
   pedido,
   cabecalho,
+  ctx,
   linhas,
   continuacao,
   ultima,
@@ -893,6 +941,7 @@ function Pagina({
   emitente: PedidoPdfEmitente;
   pedido: PedidoPdfDados;
   cabecalho: CabecalhoMontado;
+  ctx: Contexto;
   linhas: LinhaDaGrade[];
   continuacao: boolean;
   ultima: boolean;
@@ -971,7 +1020,7 @@ function Pagina({
   ];
 
   return (
-    <Page size="A4" style={styles.pagina}>
+    <Page size="A4" style={[styles.pagina, { fontFamily: ctx.familia }]}>
       {/* A caixa do documento: as quatro bordas, como na referência. */}
       <View
         style={{
@@ -1016,11 +1065,11 @@ function Pagina({
         alinhamento="center"
       >
         {ehOrcamento
-          ? `Orçamento Nº ${pedido.numero}`
+          ? `${ctx.t("Orçamento Nº")} ${pedido.numero}`
           : pedido.status === "cancelado"
-            ? `Pedido Nº ${pedido.numero} · Cancelado`
-            : `Pedido Nº ${pedido.numero}`}
-        {continuacao ? " (continuação)" : ""}
+            ? `${ctx.t("Pedido Nº")} ${pedido.numero} · ${ctx.t("Cancelado")}`
+            : `${ctx.t("Pedido Nº")} ${pedido.numero}`}
+        {continuacao ? ` ${ctx.t("(continuação)")}` : ""}
       </Linha>
 
       {/* O cabeçalho do Mercos, montado em fluxo (ver `montarCabecalho`). */}
@@ -1086,7 +1135,7 @@ function Pagina({
         tamanho={TAMANHO.grade}
         negrito
       >
-        Código
+        {ctx.t("Código")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1095,7 +1144,7 @@ function Pagina({
         tamanho={TAMANHO.grade}
         negrito
       >
-        Produto
+        {ctx.t("Produto")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1105,7 +1154,7 @@ function Pagina({
         alinhamento="right"
         negrito
       >
-        Qtde.
+        {ctx.t("Qtde.")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1115,7 +1164,7 @@ function Pagina({
         alinhamento="center"
         negrito
       >
-        Unidade
+        {ctx.t("Unidade")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1125,7 +1174,7 @@ function Pagina({
         alinhamento="center"
         negrito
       >
-        Desc.
+        {ctx.t("Desc.")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1135,7 +1184,7 @@ function Pagina({
         alinhamento="right"
         negrito
       >
-        Preço Líquido
+        {ctx.t("Preço Líquido")}
       </Linha>
       <Linha
         y={Y.cabecalhoDaGrade - empurrao}
@@ -1145,7 +1194,7 @@ function Pagina({
         alinhamento="right"
         negrito
       >
-        Subtotal
+        {ctx.t("Subtotal")}
       </Linha>
 
       {linhas.map((linha, i) => {
@@ -1186,7 +1235,7 @@ function Pagina({
               tamanho={TAMANHO.grade}
               alinhamento="center"
             >
-              {item.unidade || "UN"}
+              {item.unidade || ctx.t("UN")}
             </Linha>
             <Linha
               y={y}
@@ -1204,7 +1253,7 @@ function Pagina({
               tamanho={TAMANHO.grade}
               alinhamento="right"
             >
-              {moeda(precoLiquidoCents(item.preco_unit_cents, item.desconto_pct))}
+              {ctx.moeda(precoLiquidoCents(item.preco_unit_cents, item.desconto_pct))}
             </Linha>
             <Linha
               y={y}
@@ -1213,7 +1262,7 @@ function Pagina({
               tamanho={TAMANHO.grade}
               alinhamento="right"
             >
-              {moeda(item.subtotal_cents)}
+              {ctx.moeda(item.subtotal_cents)}
             </Linha>
           </React.Fragment>
         );
@@ -1228,7 +1277,7 @@ function Pagina({
             alinhamento="right"
             negrito
           >
-            Qtde. volumes:
+            {ctx.t("Qtde. volumes")}:
           </Linha>
           <Linha
             y={baseDoConteudo - CAUDA.volumes}
@@ -1236,7 +1285,7 @@ function Pagina({
             largura={GEO.valorTotal.largura}
             alinhamento="right"
           >
-            {pedido.volumes} Vol
+            {pedido.volumes} {ctx.t("Vol")}
           </Linha>
 
           <Linha
@@ -1246,7 +1295,7 @@ function Pagina({
             alinhamento="right"
             negrito
           >
-            Valor total:
+            {ctx.t("Valor total")}:
           </Linha>
           <Linha
             y={baseDoConteudo - CAUDA.total}
@@ -1256,14 +1305,14 @@ function Pagina({
             alinhamento="right"
             negrito
           >
-            {moeda(pedido.total_cents)}
+            {ctx.moeda(pedido.total_cents)}
           </Linha>
 
           <Linha y={baseDoConteudo - CAUDA.condicao} x={GEO.esquerda} largura={330} negrito>
-            Condição de Pagamento:
+            {ctx.t("Condição de Pagamento")}:
           </Linha>
           <Linha y={baseDoConteudo - CAUDA.condicao} x={GEO.segundaColuna} largura={180} negrito>
-            Data de Emissão:
+            {ctx.t("Data de Emissão")}:
           </Linha>
           <Linha y={baseDoConteudo - CAUDA.valorDaCondicao} x={GEO.esquerda} largura={330}>
             {ouTraco(pedido.condicao_pagamento)}
@@ -1277,7 +1326,7 @@ function Pagina({
             x={GEO.esquerda}
             largura={GEO.caixaDireita - GEO.esquerda - 3}
           >
-            <Campo rotulo="Vendedor" valor={pedido.vendedor_nome} />
+            <Campo rotulo={ctx.t("Vendedor")} valor={pedido.vendedor_nome} />
           </Linha>
         </>
       )}
@@ -1294,7 +1343,8 @@ function Pagina({
           alinhamento="center"
           cor="#666666"
         >
-          {ehOrcamento ? "Orçamento" : "Pedido"} Nº {pedido.numero} · página {pagina} de {paginas}
+          {ctx.t(ehOrcamento ? "Orçamento" : "Pedido")} {ctx.t("Nº")} {pedido.numero} ·{" "}
+          {ctx.t("página")} {pagina} {ctx.t("de")} {paginas}
         </Linha>
       )}
     </Page>
@@ -1310,15 +1360,18 @@ function Pagina({
 export function PedidoPagina({
   emitente,
   pedido,
+  idioma = IDIOMA_PADRAO,
 }: {
   emitente: PedidoPdfEmitente;
   pedido: PedidoPdfDados;
+  idioma?: Idioma;
 }) {
   // O cabeçalho é montado UMA vez: ele é o mesmo em todas as páginas do pedido,
   // e é ele que diz quantos itens a página aceita (campo quebrado desce a
   // grade e encurta a fatia).
-  const cabecalho = montarCabecalho(emitente, pedido);
-  const grade = montarLinhasDaGrade(pedido.itens);
+  const ctx = contextoDoPedido(idioma);
+  const cabecalho = montarCabecalho(emitente, pedido, idioma);
+  const grade = montarLinhasDaGrade(pedido.itens, ctx);
   const fatias = paginarGrade(grade, cabecalho.empurrao);
   return (
     <>
@@ -1328,6 +1381,7 @@ export function PedidoPagina({
           emitente={emitente}
           pedido={pedido}
           cabecalho={cabecalho}
+          ctx={ctx}
           linhas={linhas}
           continuacao={i > 0}
           ultima={i === fatias.length - 1}
@@ -1343,13 +1397,15 @@ export function PedidoPagina({
 export function PedidoPdf({
   emitente,
   pedido,
+  idioma = IDIOMA_PADRAO,
 }: {
   emitente: PedidoPdfEmitente;
   pedido: PedidoPdfDados;
+  idioma?: Idioma;
 }) {
   return (
     <Document>
-      <PedidoPagina emitente={emitente} pedido={pedido} />
+      <PedidoPagina emitente={emitente} pedido={pedido} idioma={idioma} />
     </Document>
   );
 }
@@ -1364,14 +1420,16 @@ export function PedidoPdf({
 export function PedidosPdf({
   emitente,
   pedidos,
+  idioma = IDIOMA_PADRAO,
 }: {
   emitente: PedidoPdfEmitente;
   pedidos: PedidoPdfDados[];
+  idioma?: Idioma;
 }) {
   return (
     <Document>
       {pedidos.map((p, i) => (
-        <PedidoPagina key={i} emitente={emitente} pedido={p} />
+        <PedidoPagina key={i} emitente={emitente} pedido={p} idioma={idioma} />
       ))}
     </Document>
   );
@@ -1380,8 +1438,11 @@ export function PedidosPdf({
 export async function renderPedidoPdf(
   emitente: PedidoPdfEmitente,
   pedido: PedidoPdfDados,
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<PedidoPdf emitente={emitente} pedido={pedido} />);
+  const buf = await renderToBuffer(
+    <PedidoPdf emitente={emitente} pedido={pedido} idioma={idioma} />,
+  );
   return buf as Buffer;
 }
 
@@ -1389,7 +1450,10 @@ export async function renderPedidoPdf(
 export async function renderPedidosPdf(
   emitente: PedidoPdfEmitente,
   pedidos: PedidoPdfDados[],
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<PedidosPdf emitente={emitente} pedidos={pedidos} />);
+  const buf = await renderToBuffer(
+    <PedidosPdf emitente={emitente} pedidos={pedidos} idioma={idioma} />,
+  );
   return buf as Buffer;
 }

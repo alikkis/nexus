@@ -21,6 +21,9 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import React from "react";
 
 import { numeroDaCarga } from "@/lib/schemas/expedicao";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
 import type { FechamentoPayload } from "@/lib/comercial/fechamento";
 
 const styles = StyleSheet.create({
@@ -88,8 +91,11 @@ function numeroDoPedido(numero: number): string {
   return `PED-${String(numero).padStart(4, "0")}`;
 }
 
-function moeda(cents: number): string {
-  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatarMoeda(cents: number, idioma: Idioma): string {
+  return (cents / 100).toLocaleString(idioma === "uk" ? "uk-UA" : "pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function dataCurta(iso: string | null | undefined): string {
@@ -115,14 +121,16 @@ function dataHora(iso: string | null | undefined): string {
 export function FechamentoPdf({
   emitente,
   dados,
+  idioma = IDIOMA_PADRAO,
 }: {
   emitente: EmitenteDoFechamentoPdf;
   dados: FechamentoPayload;
+  idioma?: Idioma;
 }) {
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
-        <ConteudoFechamento emitente={emitente} dados={dados} />
+      <Page size="A4" style={[styles.page, { fontFamily: familiaDoPdf(idioma) }]}>
+        <ConteudoFechamento emitente={emitente} dados={dados} idioma={idioma} />
       </Page>
     </Document>
   );
@@ -131,10 +139,14 @@ export function FechamentoPdf({
 function ConteudoFechamento({
   emitente,
   dados,
+  idioma,
 }: {
   emitente: EmitenteDoFechamentoPdf;
   dados: FechamentoPayload;
+  idioma: Idioma;
 }) {
+  const tr = (texto: string) => traduzir(texto, idioma);
+  const moeda = (cents: number) => formatarMoeda(cents, idioma);
   const { carga, resumo, por_condicao, paradas, fechamento, avisos } = dados;
   const conta = fechamento?.conta ?? null;
   const fechado = fechamento !== null;
@@ -146,7 +158,7 @@ function ConteudoFechamento({
       <View style={styles.header}>
         <Text style={styles.emitente}>{emitente.nome}</Text>
         <View style={styles.tituloBloco}>
-          <Text style={styles.tituloRotulo}>Fechamento</Text>
+          <Text style={styles.tituloRotulo}>{tr("Fechamento")}</Text>
           <Text style={styles.tituloNumero}>{numeroDaCarga(carga.numero)}</Text>
         </View>
       </View>
@@ -154,23 +166,23 @@ function ConteudoFechamento({
       <View style={styles.faixa}>
         <View style={styles.linhaDados}>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Fechamento:</Text>
+            <Text style={styles.rotulo}>{tr("Fechamento:")}</Text>
             <Text style={styles.valor}>{dataCurta(fechamento?.conferido_em ?? null)}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Carga:</Text>
+            <Text style={styles.rotulo}>{tr("Carga:")}</Text>
             <Text style={styles.valor}>{numeroDaCarga(carga.numero)}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>A cobrar:</Text>
+            <Text style={styles.rotulo}>{tr("A cobrar:")}</Text>
             <Text style={styles.valor}>R$ {moeda(resumo.aCobrar)}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Faturado:</Text>
+            <Text style={styles.rotulo}>{tr("Faturado:")}</Text>
             <Text style={styles.valor}>R$ {moeda(resumo.totalFaturado)}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Volumes:</Text>
+            <Text style={styles.rotulo}>{tr("Volumes:")}</Text>
             <Text style={styles.valor}>{resumo.volumes}</Text>
           </View>
         </View>
@@ -178,31 +190,31 @@ function ConteudoFechamento({
 
       {conta ? (
         <View>
-          <Text style={styles.secao}>Conta do caixa</Text>
+          <Text style={styles.secao}>{tr("Conta do caixa")}</Text>
           <View style={styles.linhaConta}>
-            <Text style={styles.rotulo}>Entradas</Text>
+            <Text style={styles.rotulo}>{tr("Entradas")}</Text>
             <Text style={styles.valor}>R$ {moeda(conta.entradas_cents)}</Text>
           </View>
           <View style={styles.linhaConta}>
-            <Text style={styles.rotulo}>Saídas</Text>
+            <Text style={styles.rotulo}>{tr("Saídas")}</Text>
             <Text style={styles.valor}>R$ {moeda(conta.saidas_cents)}</Text>
           </View>
           <View style={styles.linhaConta}>
-            <Text style={styles.rotulo}>Líquido</Text>
+            <Text style={styles.rotulo}>{tr("Líquido")}</Text>
             <Text style={styles.valor}>R$ {moeda(conta.liquido_cents)}</Text>
           </View>
           <View style={styles.linhaConta}>
-            <Text style={styles.rotulo}>Esperado</Text>
+            <Text style={styles.rotulo}>{tr("Esperado")}</Text>
             <Text style={styles.valor}>R$ {moeda(conta.esperado_cents)}</Text>
           </View>
           <View style={styles.linhaConta}>
-            <Text style={styles.rotulo}>Diferença</Text>
+            <Text style={styles.rotulo}>{tr("Diferença")}</Text>
             <Text style={styles.valor}>
-              {conta.bate ? "R$ 0,00 (bateu)" : `R$ ${moeda(Math.abs(conta.diferenca_cents))} (${conta.diferenca_cents > 0 ? "sobra" : "falta"})`}
+              {conta.bate ? `R$ 0,00 ${tr("(bateu)")}` : `R$ ${moeda(Math.abs(conta.diferenca_cents))} (${tr(conta.diferenca_cents > 0 ? "sobra" : "falta")})`}
             </Text>
           </View>
 
-          <Text style={styles.secao}>Linhas contadas</Text>
+          <Text style={styles.secao}>{tr("Linhas contadas")}</Text>
           {linhasContadas.map((l) => (
             <View key={l.chave} style={styles.linhaConta}>
               <Text style={styles.rotulo}>{l.chave}</Text>
@@ -212,17 +224,17 @@ function ConteudoFechamento({
         </View>
       ) : null}
 
-      <Text style={styles.secao}>Conferência</Text>
+      <Text style={styles.secao}>{tr("Conferência")}</Text>
       {fechamento ? (
         <View>
-          <Text style={styles.linhaPagamento}>Conferido em: {dataHora(fechamento.conferido_em)}</Text>
-          <Text style={styles.linhaPagamento}>Conferente: {fechamento.conferente_nome ?? "—"}</Text>
+          <Text style={styles.linhaPagamento}>{tr("Conferido em:")} {dataHora(fechamento.conferido_em)}</Text>
+          <Text style={styles.linhaPagamento}>{tr("Conferente:")} {fechamento.conferente_nome ?? "—"}</Text>
           {fechamento.observacao ? (
-            <Text style={styles.linhaPagamento}>Observação: {fechamento.observacao}</Text>
+            <Text style={styles.linhaPagamento}>{tr("Observação:")} {fechamento.observacao}</Text>
           ) : null}
         </View>
       ) : (
-        <Text style={styles.linhaPagamento}>Ainda não fechado.</Text>
+        <Text style={styles.linhaPagamento}>{tr("Ainda não fechado.")}</Text>
       )}
       {avisos.map((a, i) => (
         <Text key={i} style={styles.linhaPagamento}>
@@ -230,7 +242,7 @@ function ConteudoFechamento({
         </Text>
       ))}
 
-      <Text style={styles.secao}>A cobrar por condição</Text>
+      <Text style={styles.secao}>{tr("A cobrar por condição")}</Text>
       {por_condicao.length > 0 ? (
         por_condicao.map((g) => (
           <View key={g.condicao} style={styles.linhaConta}>
@@ -239,31 +251,32 @@ function ConteudoFechamento({
           </View>
         ))
       ) : (
-        <Text style={styles.linhaPagamento}>Sem valores a cobrar.</Text>
+        <Text style={styles.linhaPagamento}>{tr("Sem valores a cobrar.")}</Text>
       )}
 
-      <Text style={styles.secao}>Cobrança por parada</Text>
+      <Text style={styles.secao}>{tr("Cobrança por parada")}</Text>
       {paradas.map((p) => (
         <View key={p.shipment_order_id} style={styles.linhaPagamento}>
           <Text style={styles.linhaPagamento}>
-            {numeroDoPedido(p.numero)} — {p.cliente_nome} — {p.condicao?.trim() || "sem condição"}:{" "}
-            {p.a_cobrar_cents > 0 ? `R$ ${moeda(p.a_cobrar_cents)}` : "sem a cobrar"}
+            {numeroDoPedido(p.numero)} — {p.cliente_nome} — {p.condicao?.trim() || tr("sem condição")}:{" "}
+            {p.a_cobrar_cents > 0 ? `R$ ${moeda(p.a_cobrar_cents)}` : tr("sem a cobrar")}
           </Text>
         </View>
       ))}
 
-      <Rodape emitenteNome={emitente.nome} />
+      <Rodape emitenteNome={emitente.nome} idioma={idioma} />
     </View>
   );
 }
 
-function Rodape({ emitenteNome }: { emitenteNome: string }) {
+function Rodape({ emitenteNome, idioma }: { emitenteNome: string; idioma: Idioma }) {
+  const tr = (texto: string) => traduzir(texto, idioma);
   return (
     <View style={styles.rodape} fixed>
       <Text>{emitenteNome}</Text>
       <Text
         render={({ pageNumber, totalPages }: { pageNumber: number; totalPages: number }) =>
-          `Página ${pageNumber} de ${totalPages}`
+          `${tr("Página")} ${pageNumber} ${tr("de")} ${totalPages}`
         }
       />
     </View>
@@ -273,7 +286,8 @@ function Rodape({ emitenteNome }: { emitenteNome: string }) {
 export async function renderFechamentoPdf(
   emitente: EmitenteDoFechamentoPdf,
   dados: FechamentoPayload,
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<FechamentoPdf emitente={emitente} dados={dados} />);
+  const buf = await renderToBuffer(<FechamentoPdf emitente={emitente} dados={dados} idioma={idioma} />);
   return buf as Buffer;
 }

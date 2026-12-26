@@ -46,7 +46,7 @@ export async function GET(
   const pedido = pedidos[0];
   if (!pedido) return fail("not_found", "Pedido não encontrado.", 404, { requestId });
 
-  const buf = await renderPedidoPdf(emitente, pedido);
+  const buf = await renderPedidoPdf(emitente, pedido, authz.user.idioma);
 
   const nome = nomeDoArquivoPdf(pedido.status, pedido.numero);
   // Nome ASCII no header: acento em filename quebra download em alguns

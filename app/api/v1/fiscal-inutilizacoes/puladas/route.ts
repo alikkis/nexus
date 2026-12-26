@@ -134,6 +134,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     // O idioma já vem resolvido do `requireRole` (preferência da pessoa → da
     // organização → padrão do produto). O PDF não adivinha mais pelo servidor.
     tagDeIdioma(authz.user.idioma),
+    authz.user.idioma,
   );
 
   const nome = nomeDoPdfPuladas(serieFiltro === "" ? null : serieFiltro);

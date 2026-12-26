@@ -11,6 +11,10 @@
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
+import { traduzir } from "@/lib/i18n/dicionario";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
+
 const MARINHO = "#1e3a5f";
 const CINZA = "#6b7280";
 const BORDA = "#e5e7eb";
@@ -85,41 +89,44 @@ export async function renderPuladasPdf(
    * data segue o idioma da sessão, como o resto do produto.
    */
   tagDoIdioma: string,
+  /** Idioma da interface: escolhe a fonte e os rótulos do documento. */
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {
   const comLacunas = series.filter((s) => s.lacunas.length > 0);
+  const tr = (texto: string) => traduzir(texto, idioma);
 
   return renderToBuffer(
     <Document>
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.titulo}>Numerações puladas por série</Text>
+      <Page size="A4" style={[styles.page, { fontFamily: familiaDoPdf(idioma) }]}>
+        <Text style={styles.titulo}>{tr("Numerações puladas por série")}</Text>
         <Text style={styles.emitente}>
           {emitente.nome}
           {emitente.documento ? ` · ${emitente.documento}` : ""}
-          {serieFiltro ? ` · Série ${serieFiltro}` : ""}
+          {serieFiltro ? ` · ${tr("Série")} ${serieFiltro}` : ""}
         </Text>
 
         {comLacunas.length === 0 ? (
-          <Text style={styles.vazio}>Nenhuma numeração pulada nas séries consultadas.</Text>
+          <Text style={styles.vazio}>{tr("Nenhuma numeração pulada nas séries consultadas.")}</Text>
         ) : (
           comLacunas.map((s) => (
             <View key={s.serie} style={styles.bloco} wrap={false}>
-              <Text style={styles.blocoTitulo}>Série {s.serie}</Text>
+              <Text style={styles.blocoTitulo}>{`${tr("Série")} ${s.serie}`}</Text>
               <Text style={styles.blocoResumo}>
                 {s.primeiro !== null && s.ultimo !== null
-                  ? `Faixa emitida: ${s.primeiro} a ${s.ultimo} · `
+                  ? `${tr("Faixa emitida:")} ${s.primeiro} – ${s.ultimo} · `
                   : ""}
-                {s.emitidas} emitida(s) · {s.lacunas.length} pulada(s)
+                {`${s.emitidas} ${tr("emitida(s)")} · ${s.lacunas.length} ${tr("pulada(s)")}`}
               </Text>
               <View style={[styles.cab, styles.linha]} fixed>
                 <Text style={styles.colNumero}>Nº</Text>
-                <Text style={styles.colSituacao}>Situação</Text>
-                <Text style={styles.colMotivo}>Motivo</Text>
+                <Text style={styles.colSituacao}>{tr("Situação")}</Text>
+                <Text style={styles.colMotivo}>{tr("Motivo")}</Text>
               </View>
               {s.lacunas.map((l, i) => (
                 <View key={l.numero} style={i % 2 === 1 ? [styles.linha, styles.linhaZebrada] : styles.linha}>
                   <Text style={styles.colNumero}>{l.numero}</Text>
                   <Text style={l.inutilizada ? styles.situacaoOk : styles.situacaoAviso}>
-                    {l.inutilizada ? "Inutilizada" : "Sem inutilização"}
+                    {l.inutilizada ? tr("Inutilizada") : tr("Sem inutilização")}
                   </Text>
                   <Text style={styles.colMotivo}>
                     {l.inutilizada
@@ -133,8 +140,7 @@ export async function renderPuladasPdf(
         )}
 
         <Text style={styles.rodape}>
-          Emitido em {new Date().toLocaleString(tagDoIdioma)} · lacunas = números sem nota
-          entre o primeiro e o último emitido de cada série
+          {`${tr("Emitido em")} ${new Date().toLocaleString(tagDoIdioma)} · ${tr("lacunas = números sem nota entre o primeiro e o último emitido de cada série")}`}
         </Text>
       </Page>
     </Document>,

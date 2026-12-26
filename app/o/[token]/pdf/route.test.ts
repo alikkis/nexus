@@ -13,6 +13,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 vi.mock("@/lib/comercial/orcamento-codigo-db", () => ({ resolverSegmentoDoOrcamento: vi.fn() }));
 vi.mock("@/lib/comercial/orcamento-pdf", () => ({ gerarOrcamentoPdf: vi.fn() }));
+vi.mock("@/lib/comercial/idioma-do-orcamento", () => ({
+  idiomaDoCriadorDoOrcamento: vi.fn().mockResolvedValue("uk"),
+}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 
 const ORG = "22222222-2222-4222-8222-222222222222";
@@ -54,7 +57,7 @@ describe("GET /o/[token]/pdf", () => {
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
-    expect(gerarOrcamentoPdf).toHaveBeenCalledWith(expect.anything(), ORG, PEDIDO);
+    expect(gerarOrcamentoPdf).toHaveBeenCalledWith(expect.anything(), ORG, PEDIDO, "uk");
   });
 
   it("aceita o segmento v1 antigo pelo mesmo resolvedor", async () => {

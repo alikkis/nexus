@@ -117,4 +117,22 @@ describe("PDF do catálogo", () => {
     expect(com.texto).toContain("Empresa Real Ltda");
     expect(sem.texto).not.toContain("Empresa Real Ltda");
   });
+
+  it("uk: rótulos em ucraniano, fonte cirílica e nada de português fixo", async () => {
+    const secoes = [
+      {
+        chave: "napoi",
+        rotulo: "Напої",
+        produtos: [{ foto: null, nome: "Ґанок їжака", codigo: "UK-001" }],
+      },
+    ];
+    const { texto } = await extrair(await renderCatalogoPdf(dados({ secoes }), "uk"));
+    expect(texto).toContain("КАТАЛОГ");
+    expect(texto).toContain("ТОВАРІВ");
+    expect(texto).toContain("ЗМІСТ");
+    expect(texto).toContain("Немає фото");
+    expect(texto).toContain("Ґанок їжака");
+    expect(texto).not.toContain("SUMÁRIO");
+    expect(texto).not.toContain("Sem foto");
+  });
 });

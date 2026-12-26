@@ -177,6 +177,7 @@ export async function GET(
         };
       }),
     },
+    authz.user.idioma,
   );
 
   const nome = `romaneio-${numeroDaCarga(c.numero).replace(/\s+/g, "-").toLowerCase()}.pdf`;
