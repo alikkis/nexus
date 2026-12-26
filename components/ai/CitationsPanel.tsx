@@ -78,7 +78,7 @@ export function CitationsPanel({
           )}
           {messageId && (
             <p className="pt-2 text-[12px] text-muted-foreground">
-              message_id: {messageId}
+              {t("message_id:")} {messageId}
             </p>
           )}
         </div>

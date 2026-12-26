@@ -297,9 +297,7 @@ export function TeamMembersClient({ currentUserId, canManage }: Props) {
             <DialogTitle>{t("Números que enxerga")}</DialogTitle>
             <DialogDescription>
               {canaisDialog?.full_name ?? canaisDialog?.email ?? canaisDialog?.user_id}{" "}
-              {t(
-                "vê no inbox apenas os números liberados aqui. As conversas dos demais números continuam existindo para quem tem acesso a eles.",
-              )}
+              {t("vê no inbox apenas os números liberados aqui. As conversas dos demais números continuam existindo para quem tem acesso a eles.")}
             </DialogDescription>
           </DialogHeader>
 

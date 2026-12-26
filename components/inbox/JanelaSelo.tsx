@@ -69,9 +69,7 @@ export function JanelaSelo({
       <Badge
         variant="amber"
         className="h-4 px-1.5 text-[12px]"
-        title={t(
-          "Passaram 24h desde a última mensagem do cliente. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.",
-        )}
+        title={t("Passaram 24h desde a última mensagem do cliente. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.")}
       >
         {quanto} · {t("só modelo")}
       </Badge>

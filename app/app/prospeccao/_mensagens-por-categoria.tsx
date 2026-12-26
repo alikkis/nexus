@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -148,9 +149,7 @@ export function MensagensPorCategoria({
       <div>
         <h3 className="text-base font-semibold">{t("Mensagens por categoria")}</h3>
         <p className="text-sm text-muted-foreground">
-          {t(
-            "Configure uma vez as variações que a campanha usa para cada categoria. A campanha nasce preenchida e guarda a própria cópia — mudar aqui não reescreve o que já foi enviado.",
-          )}
+          {t("Configure uma vez as variações que a campanha usa para cada categoria. A campanha nasce preenchida e guarda a própria cópia — mudar aqui não reescreve o que já foi enviado.")}
         </p>
       </div>
 
@@ -180,9 +179,7 @@ export function MensagensPorCategoria({
             </div>
           ) : (
             <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-              {t(
-                "Nenhuma categoria configurada ainda. Escolha uma abaixo: as campanhas dessa categoria passam a nascer com este texto.",
-              )}
+              {t("Nenhuma categoria configurada ainda. Escolha uma abaixo: as campanhas dessa categoria passam a nascer com este texto.")}
             </p>
           )}
 
@@ -206,7 +203,7 @@ export function MensagensPorCategoria({
           <div className="grid gap-2 sm:grid-cols-3">
             {mensagens.map((m, i) => (
               <div key={i} className="space-y-1">
-                <Label htmlFor={`preset-msg-${i}`}>{t(`Mensagem ${i + 1}`)}</Label>
+                <Label htmlFor={`preset-msg-${i}`}>{preencher(t("Mensagem {va}"), { va: i + 1 })}</Label>
                 <textarea
                   id={`preset-msg-${i}`}
                   className="min-h-28 w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -251,7 +248,7 @@ export function MensagensPorCategoria({
                 ? t("Só gerente ou superior altera o padrão — você pode consultar o texto.")
                 : quantidadePreenchida === 0
                   ? t("Escreva ao menos a primeira mensagem.")
-                  : t(`${quantidadePreenchida} de 3 variações preenchidas.`)}
+                  : preencher(t("{va} de 3 variações preenchidas."), { va: quantidadePreenchida })}
             </p>
           </div>
         </>

@@ -35,10 +35,11 @@ import {
 } from "@/components/ui/table";
 import { Clock } from "@/lib/ui/icons";
 import { ScheduleDialog, summarizeSchedule } from "./ScheduleDialog";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const MODE_LABELS: Record<(typeof ROUTING_MODES)[number], string> = {
-  manual: "Manual (atendente puxa da fila)",
-  round_robin: "Rodízio (distribui automático)",
+  manual: marcar("Manual (atendente puxa da fila)"),
+  round_robin: marcar("Rodízio (distribui automático)"),
 };
 
 interface Attendant {
@@ -65,13 +66,14 @@ interface Attendant {
  * há espaço para as duas metades.
  */
 function StatusBadge({ attendant, now }: { attendant: Attendant; now: Date }) {
+  const t = useT();
   const a = attendant.availability;
   const online = !!a?.is_available && !isHeartbeatStale(a.last_heartbeat_at, now);
   return online ? (
-    <Badge variant="default">Online</Badge>
+    <Badge variant="default">{t("Online")}</Badge>
   ) : (
     <Badge variant="outline" className="text-muted-foreground">
-      Offline
+      {t("Offline")}
     </Badge>
   );
 }
@@ -120,7 +122,7 @@ function RoutingCard({ canManage }: { canManage: boolean }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Modo de roteamento</CardTitle>
+        <CardTitle>{t("Modo de roteamento")}</CardTitle>
         <CardDescription>
           {t("Como as conversas novas são distribuídas entre os atendentes da organização.")}
         </CardDescription>
@@ -128,24 +130,24 @@ function RoutingCard({ canManage }: { canManage: boolean }) {
       <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label>Modo</Label>
+            <Label>{t("Modo")}</Label>
             <Select
               value={current.mode}
               disabled={!canManage}
               onValueChange={(v) => set({ mode: v as RoutingConfig["mode"] })}
             >
-              <SelectTrigger aria-label="Modo de roteamento">
+              <SelectTrigger aria-label={t("Modo de roteamento")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {ROUTING_MODES.map((m) => (
                   <SelectItem key={m} value={m}>
-                    {MODE_LABELS[m]}
+                    {t(MODE_LABELS[m])}
                   </SelectItem>
                 ))}
                 {/* 'load' (balanceamento por carga) é pós-MVP: a API rejeita — desabilitado. */}
                 <SelectItem value="load" disabled>
-                  Balanceamento por carga (em breve)
+                  {t("Balanceamento por carga (em breve)")}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -163,7 +165,7 @@ function RoutingCard({ canManage }: { canManage: boolean }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="backoff">Backoff (s)</Label>
+            <Label htmlFor="backoff">{t("Backoff (s)")}</Label>
             <Input
               id="backoff"
               type="number"
@@ -182,7 +184,7 @@ function RoutingCard({ canManage }: { canManage: boolean }) {
               onClick={() => update.mutate(current, { onSuccess: () => setDraft(null) })}
               className="w-full sm:w-auto"
             >
-              Salvar
+              {t("Salvar")}
             </Button>
           </div>
         ) : null}
@@ -232,9 +234,7 @@ export function AttendantsClient({ canManage }: Props) {
               (`/app/team?aba=atendimento`) quando ninguém publicou nada, e o
               destino tinha de dizer que é o lugar certo.
             */}
-            {t(
-              "Status, carga e capacidade de cada atendente — e a jornada semanal que decide os horários oferecidos na Agenda. Sem ela ninguém consegue marcar.",
-            )}
+            {t("Status, carga e capacidade de cada atendente — e a jornada semanal que decide os horários oferecidos na Agenda. Sem ela ninguém consegue marcar.")}
           </p>
         </div>
 
@@ -245,22 +245,20 @@ export function AttendantsClient({ canManage }: Props) {
             ))}
           </div>
         ) : isError ? (
-          <p className="p-4 text-sm text-destructive">Erro ao carregar atendentes.</p>
+          <p className="p-4 text-sm text-destructive">{t("Erro ao carregar atendentes.")}</p>
         ) : attendants.length === 0 ? (
           <p className="p-4 text-sm text-muted-foreground">
-            {t(
-              "Nenhum atendente na organização. Convide membros com papel de atendente ou superior.",
-            )}
+            {t("Nenhum atendente na organização. Convide membros com papel de atendente ou superior.")}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Atendente</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Carga</TableHead>
-                  <TableHead>Capacidade</TableHead>
+                  <TableHead>{t("Atendente")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
+                  <TableHead>{t("Carga")}</TableHead>
+                  <TableHead>{t("Capacidade")}</TableHead>
                   <TableHead>{t("Horário")}</TableHead>
                   {canManage ? (
                     <TableHead className="w-[120px]">{t("Disponível")}</TableHead>

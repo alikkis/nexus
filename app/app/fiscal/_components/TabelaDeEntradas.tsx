@@ -120,7 +120,7 @@ export function TabelaDeEntradas({
           <option value="">{t("Todos os status")}</option>
           {STATUS_DA_ENTRADA.map((s) => (
             <option key={s} value={s}>
-              {ROTULO_DA_ENTRADA[s]}
+              {t(ROTULO_DA_ENTRADA[s])}
             </option>
           ))}
         </select>
@@ -133,7 +133,7 @@ export function TabelaDeEntradas({
           <option value="">{t("Toda a conferência")}</option>
           {STATUS_DA_CONFERENCIA.map((s) => (
             <option key={s} value={s}>
-              {ROTULO_DA_CONFERENCIA[s]}
+              {t(ROTULO_DA_CONFERENCIA[s])}
             </option>
           ))}
         </select>
@@ -213,18 +213,18 @@ export function TabelaDeEntradas({
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-1">
                       <Badge variant={VARIANTE_STATUS[e.status]}>
-                        {ROTULO_DA_ENTRADA[e.status]}
+                        {t(ROTULO_DA_ENTRADA[e.status])}
                       </Badge>
                       {e.situacao_fiscal !== "desconhecida" && (
                         <Badge variant="outline" className="text-[12px]">
-                          {ROTULO_DA_SITUACAO[e.situacao_fiscal]}
+                          {t(ROTULO_DA_SITUACAO[e.situacao_fiscal])}
                         </Badge>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant={VARIANTE_CONFERENCIA[e.conferencia_status]}>
-                      {ROTULO_DA_CONFERENCIA[e.conferencia_status]}
+                      {t(ROTULO_DA_CONFERENCIA[e.conferencia_status])}
                     </Badge>
                   </TableCell>
                   <TableCell>

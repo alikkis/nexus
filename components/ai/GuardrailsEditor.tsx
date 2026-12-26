@@ -185,9 +185,9 @@ function GuardrailFields({
     return (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="space-y-1 md:col-span-2">
-          <Label className="text-xs">Pattern (regex)</Label>
+          <Label className="text-xs">{t("Pattern (regex)")}</Label>
           <Input
-            aria-label="Pattern (regex)"
+            aria-label={t("Pattern (regex)")}
             value={item.pattern}
             onChange={(e) => onPatch({ pattern: e.target.value } as Partial<GuardrailItem>)}
             disabled={disabled}
@@ -195,9 +195,9 @@ function GuardrailFields({
           />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">Flags</Label>
+          <Label className="text-xs">{t("Flags")}</Label>
           <Input
-            aria-label="Flags"
+            aria-label={t("Flags")}
             value={item.flags ?? "i"}
             onChange={(e) => onPatch({ flags: e.target.value } as Partial<GuardrailItem>)}
             disabled={disabled}
@@ -265,9 +265,9 @@ function GuardrailFields({
           />
         </div>
         <div className="space-y-1 md:col-span-2">
-          <Label className="text-xs">Timezone</Label>
+          <Label className="text-xs">{t("Timezone")}</Label>
           <Input
-            aria-label="Timezone"
+            aria-label={t("Timezone")}
             value={item.timezone ?? "America/Sao_Paulo"}
             onChange={(e) => onPatch({ timezone: e.target.value } as Partial<GuardrailItem>)}
             disabled={disabled}
@@ -296,9 +296,9 @@ function GuardrailFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="force_human">force_human</SelectItem>
-            <SelectItem value="is_blocked">is_blocked</SelectItem>
-            <SelectItem value="is_vip">is_vip</SelectItem>
+            <SelectItem value="force_human">{t("force_human")}</SelectItem>
+            <SelectItem value="is_blocked">{t("is_blocked")}</SelectItem>
+            <SelectItem value="is_vip">{t("is_vip")}</SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -326,9 +326,7 @@ export function ConversationHeader({ conversation }: Props) {
             // que às vezes faz mais do que o nome promete precisa dizer quando.
             title={
               motivo === "contato_travado"
-                ? t(
-                    "Religa o atendimento automático para este cliente — vale para todas as conversas dele.",
-                  )
+                ? t("Religa o atendimento automático para este cliente — vale para todas as conversas dele.")
                 : t("Devolve esta conversa ao atendimento automático.")
             }
             onClick={() => retomar.mutate({ conversation_id: conversation.id })}
@@ -366,9 +364,7 @@ export function ConversationHeader({ conversation }: Props) {
             className={`${BTN_REF} ${BTN_REF_SEC}`}
             disabled={marcarSemEnvio.isPending}
             data-testid="marcar-sem-envio"
-            title={t(
-              "Marca o contato como sem envio — o sistema não envia mais nada a esta pessoa, mesmo no próximo turno.",
-            )}
+            title={t("Marca o contato como sem envio — o sistema não envia mais nada a esta pessoa, mesmo no próximo turno.")}
             onClick={async () => {
               if (
                 await confirmar({

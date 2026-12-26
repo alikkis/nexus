@@ -80,9 +80,7 @@ export function NodeConfigPanel({ node, onChange, ramosLigados }: Props) {
       <div className="space-y-4 border-t border-border pt-4">
         {type === "trigger" && (
           <p className="text-sm text-text-muted">
-            {t(
-              "Início do fluxo — sem configuração adicional. O disparo (manual, mudança de etapa, silêncio ou fim de conversa) é definido nas configurações do fluxo.",
-            )}
+            {t("Início do fluxo — sem configuração adicional. O disparo (manual, mudança de etapa, silêncio ou fim de conversa) é definido nas configurações do fluxo.")}
           </p>
         )}
         {type === "wait" && (

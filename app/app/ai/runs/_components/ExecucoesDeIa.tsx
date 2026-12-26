@@ -124,9 +124,7 @@ export function ExecucoesDeIa() {
     <div className="mx-auto w-full max-w-5xl p-6" data-testid="execucoes-de-ia">
       <NexusPageHeader
         title={t("Execuções de IA")}
-        subtitle={t(
-            "Tudo que a inteligência artificial fez por aqui — e, quando algo falhou, o que aconteceu e o que fazer.",
-          )}
+        subtitle={t("Tudo que a inteligência artificial fez por aqui — e, quando algo falhou, o que aconteceu e o que fazer.")}
       />
 
       {/* O resumo responde "está tudo bem?" antes da lista. */}
@@ -147,7 +145,7 @@ export function ExecucoesDeIa() {
               {resumo.porCodigo.map((c) => (
                 <li key={c.codigo} className="text-sm">
                   <Badge variant="outline" className="mr-2 font-mono text-xs">
-                    {c.quantas}×
+                    {c.quantas}{t("×")}
                   </Badge>
                   {c.oQueFazer ? t(c.oQueFazer) : c.codigo}
                 </li>
@@ -223,7 +221,7 @@ export function ExecucoesDeIa() {
                 </div>
               ) : (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {e.input_tokens + e.output_tokens} tokens
+                  {e.input_tokens + e.output_tokens} {t("tokens")}
                   {e.latency_ms !== null ? ` · ${e.latency_ms} ms` : ""}
                   {/* `cost_cents` está em CENTAVOS: dividir por 100 dá REAIS, e o
                       rótulo dizia "centavos" — uma execução de 25 centavos

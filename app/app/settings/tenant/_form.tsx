@@ -124,7 +124,7 @@ export function TenantForm({ initial }: Props) {
               required
             />
           </FormField>
-          <FormField label="CNPJ" id="cnpj">
+          <FormField label={t("CNPJ")} id="cnpj">
             <Input value={form.cnpj ?? ""} onChange={(e) => set("cnpj", e.target.value || null)} />
           </FormField>
           <FormField label={t("Telefone")} id="phone">
@@ -135,7 +135,7 @@ export function TenantForm({ initial }: Props) {
               placeholder="(47) 98496-0797"
             />
           </FormField>
-          <FormField label="DPO email" id="dpo_email">
+          <FormField label={t("DPO email")} id="dpo_email">
             <Input
               type="email"
               value={form.dpo_email ?? ""}
@@ -162,7 +162,7 @@ export function TenantForm({ initial }: Props) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                <SelectItem value="pt-BR">{t("Português (BR)")}</SelectItem>
                 <SelectItem value="uk">Українська</SelectItem>
               </SelectContent>
             </Select>
@@ -231,7 +231,7 @@ export function TenantForm({ initial }: Props) {
                 onChange={(e) => set("cidade", e.target.value || null)}
               />
             </FormField>
-            <FormField label="UF" id="uf">
+            <FormField label={t("UF")} id="uf">
               <Input
                 maxLength={2}
                 value={form.uf ?? ""}

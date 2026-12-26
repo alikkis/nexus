@@ -1027,9 +1027,7 @@ export function OrderEditor({
               data-testid="rascunho-nao-salvo"
               className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
-              {t(
-                t("Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso."),
-              )}
+              {t("Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso.")}
             </p>
           ) : null}
 
@@ -1801,7 +1799,7 @@ function CartaoDeCredito({
       className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg"
     >
       {t("Este pedido passa do limite de crédito do cliente")}: {comoMoeda(emAberto, "BRL")}{" "}
-      {t("em aberto")} + {comoMoeda(total, "BRL")} {t("deste pedido")} &gt;{" "}
+      {t("em aberto")} + {comoMoeda(total, "BRL")} {t("deste pedido")} {">"}{" "}
       {comoMoeda(limite, "BRL")}. {t("Ao gerar, o sistema recusa — só um gerente pode liberar.")}
     </p>
   );

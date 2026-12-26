@@ -85,7 +85,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
         >
           <ShieldCheck size={18} weight="duotone" aria-hidden />
           <span>
-            Cliente anonimizado (LGPD)
+            {t("Cliente anonimizado (LGPD)")}
             {contact.anonymized_at &&
               ` em ${format(new Date(contact.anonymized_at), "dd/MM/yyyy", { locale: localeDaData })}`}
             {t(" — edição bloqueada.")}
@@ -137,13 +137,13 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
               <TabsTrigger value="financeiro" data-tab="financeiro">
                 {t("Financeiro")}
               </TabsTrigger>
-              <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
+              <TabsTrigger value="whatsapp">{t("WhatsApp")}</TabsTrigger>
               <TabsTrigger value="timeline">{t("Histórico")}</TabsTrigger>
               <TabsTrigger value="oportunidades" data-tab="oportunidades">
                 {t("Oportunidades")}
               </TabsTrigger>
               <TabsTrigger value="inteligencia">{t("Inteligência")}</TabsTrigger>
-              {isAdmin && <TabsTrigger value="lgpd">LGPD</TabsTrigger>}
+              {isAdmin && <TabsTrigger value="lgpd">{t("LGPD")}</TabsTrigger>}
             </TabsList>
           </div>
 
@@ -164,15 +164,15 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                 <Card className="border-0 p-0 shadow-none">
                   <dl className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Nome</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Nome")}</dt>
                       <dd className="mt-1">{contact.name ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Display name</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Display name")}</dt>
                       <dd className="mt-1">{contact.display_name ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Email</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Email")}</dt>
                       <dd className="mt-1">{contact.email ?? "—"}</dd>
                     </div>
                     <div>
@@ -190,7 +190,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                           // a coluna mostrava "—" para 907 clientes que TÊM CPF.
                           const documento = documentoDoCadastro(contact);
                           if (documento) return `${documento.tipo} ${formatarDocumento(documento)}`;
-                          return contact.cpf_hash ? "CPF ●●● (LGPD)" : "—";
+                          return contact.cpf_hash ? t("CPF ●●● (LGPD)") : "—";
                         })()}
                       </dd>
                     </div>
@@ -211,7 +211,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                       </div>
                     )}
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Origem</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Origem")}</dt>
                       <dd className="mt-1">{contact.source}</dd>
                     </div>
                     <div>
@@ -231,7 +231,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                       <dd className="mt-1">{enderecoEmLinha(contact) ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Criado em</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Criado em")}</dt>
                       <dd className="mt-1">
                         {format(new Date(contact.created_at), "dd/MM/yyyy", {
                           locale: localeDaData,
@@ -239,7 +239,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground uppercase">Tags</dt>
+                      <dt className="text-xs text-muted-foreground uppercase">{t("Tags")}</dt>
                       <dd className="mt-1 flex flex-wrap gap-1">
                         {contact.tags.length === 0
                           ? "—"
@@ -299,9 +299,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                 <div>
                   <h2 className="text-lg font-medium text-text">{t("Direito ao esquecimento (LGPD)")}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {t(
-                      "A anonimização é irreversível. Use somente após confirmação formal do titular ou ordem judicial.",
-                    )}
+                    {t("A anonimização é irreversível. Use somente após confirmação formal do titular ou ordem judicial.")}
                   </p>
                 </div>
                 {contact.is_anonymized ? (
@@ -313,7 +311,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
                   </p>
                 ) : (
                   <Button variant="destructive" onClick={() => setAnonOpen(true)}>
-                    Anonimizar cliente
+                    {t("Anonimizar cliente")}
                   </Button>
                 )}
               </Card>

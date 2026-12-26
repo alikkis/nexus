@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useApproveLgpdRequest } from "@/hooks/useApproveLgpdRequest";
 import type { LgpdRequestType } from "@/hooks/useLgpdRequests";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface ApproveButtonProps {
   requestId: string;
@@ -29,22 +30,22 @@ interface ApproveButtonProps {
 
 const VARIANT_LABELS: Record<LgpdRequestType, { button: string; title: string; description: string }> = {
   data_request: {
-    button: "Aprovar export",
-    title: "Aprovar exportação de dados",
+    button: marcar("Aprovar export"),
+    title: marcar("Aprovar exportação de dados"),
     description:
-      "Ao confirmar, esta solicitação será colocada em fila para exportação dos dados do titular. A ação não pode ser desfeita.",
+      marcar("Ao confirmar, esta solicitação será colocada em fila para exportação dos dados do titular. A ação não pode ser desfeita."),
   },
   redact: {
-    button: "Aprovar anonimização",
-    title: "Aprovar anonimização de contato",
+    button: marcar("Aprovar anonimização"),
+    title: marcar("Aprovar anonimização de contato"),
     description:
-      "Ao confirmar, todos os dados pessoais do titular serão anonimizados (irreversível). O histórico de timestamps é preservado.",
+      marcar("Ao confirmar, todos os dados pessoais do titular serão anonimizados (irreversível). O histórico de timestamps é preservado."),
   },
   store_redact: {
-    button: "Aprovar anonimização (tenant)",
-    title: "Aprovar anonimização de tenant",
+    button: marcar("Aprovar anonimização (tenant)"),
+    title: marcar("Aprovar anonimização de tenant"),
     description:
-      "Ao confirmar, todos os dados pessoais do tenant serão anonimizados (irreversível). Esta ação afeta todos os contatos do tenant.",
+      marcar("Ao confirmar, todos os dados pessoais do tenant serão anonimizados (irreversível). Esta ação afeta todos os contatos do tenant."),
   },
 };
 

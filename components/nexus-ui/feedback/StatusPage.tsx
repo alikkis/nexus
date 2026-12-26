@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * A página de status canônica — as SIX rotas `403`/`404`/`500`/`503`/
@@ -67,7 +68,7 @@ const PADRAO = {
 
 const CATALOGO: Record<VarianteStatus, DefinicaoDeStatus> = {
   "sem-permissao": {
-    titulo: "403 — Sem permissão",
+    titulo: marcar("403 — Sem permissão"),
     descricao: (i) => traduzir("Você não tem acesso a essa área.", i),
     botoes: [
       { href: "/", rotulo: "Voltar", variante: "outline" },
@@ -75,7 +76,7 @@ const CATALOGO: Record<VarianteStatus, DefinicaoDeStatus> = {
     ],
   },
   "nao-encontrada": {
-    titulo: "404 — Página não encontrada",
+    titulo: marcar("404 — Página não encontrada"),
     descricao: (i) => traduzir("Verifique o link ou volte pra inbox.", i),
     botoes: [
       { href: "/", rotulo: "Voltar", variante: "outline" },
@@ -83,7 +84,7 @@ const CATALOGO: Record<VarianteStatus, DefinicaoDeStatus> = {
     ],
   },
   "erro-interno": {
-    titulo: "500 — Erro interno",
+    titulo: marcar("500 — Erro interno"),
     descricao: (i) =>
       traduzir(
         "Algo quebrou do nosso lado. Já registramos o ocorrido; tente de novo em instantes.",
@@ -92,12 +93,12 @@ const CATALOGO: Record<VarianteStatus, DefinicaoDeStatus> = {
     botoes: [{ href: "/", rotulo: "Voltar", variante: "default" }],
   },
   "manutencao": {
-    titulo: "503 — Em manutenção",
+    titulo: marcar("503 — Em manutenção"),
     descricao: (i) => traduzir("Voltamos em alguns minutos.", i),
     botoes: [{ href: "/", rotulo: "Voltar", variante: "default" }],
   },
   "conta-suspensa": {
-    titulo: "Conta suspensa",
+    titulo: marcar("Conta suspensa"),
     descricao: (i, suporte) =>
       suporte ? (
         <>
@@ -129,8 +130,8 @@ const CATALOGO: Record<VarianteStatus, DefinicaoDeStatus> = {
         i,
       ),
     botoes: [
-      { href: "/", rotulo: "Início", variante: "outline" },
-      { href: "/app", rotulo: "Voltar para /app", variante: "default" },
+      { href: "/", rotulo: marcar("Início"), variante: "outline" },
+      { href: "/app", rotulo: marcar("Voltar para /app"), variante: "default" },
     ],
     card: "hover-raise w-full max-w-lg p-8 text-center",
     tituloClasse: "text-2xl font-medium text-text",

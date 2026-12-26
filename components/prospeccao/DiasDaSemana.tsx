@@ -5,6 +5,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * OS DIAS DA SEMANA DE UMA CAMPANHA — uma peça só, usada pelos DOIS
@@ -27,13 +28,13 @@ import { useT } from "@/hooks/i18n/useT";
  */
 
 export const DIAS_SEMANA = [
-  { valor: 0, curto: "dom", nome: "domingo" },
-  { valor: 1, curto: "seg", nome: "segunda" },
-  { valor: 2, curto: "ter", nome: "terça" },
-  { valor: 3, curto: "qua", nome: "quarta" },
-  { valor: 4, curto: "qui", nome: "quinta" },
-  { valor: 5, curto: "sex", nome: "sexta" },
-  { valor: 6, curto: "sáb", nome: "sábado" },
+  { valor: 0, curto: marcar("dom"), nome: marcar("domingo") },
+  { valor: 1, curto: marcar("seg"), nome: marcar("segunda") },
+  { valor: 2, curto: marcar("ter"), nome: marcar("terça") },
+  { valor: 3, curto: marcar("qua"), nome: marcar("quarta") },
+  { valor: 4, curto: marcar("qui"), nome: marcar("quinta") },
+  { valor: 5, curto: marcar("sex"), nome: marcar("sexta") },
+  { valor: 6, curto: marcar("sáb"), nome: marcar("sábado") },
 ] as const;
 
 /**
@@ -113,9 +114,7 @@ export function DiasDaSemana({
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {t(
-            "A campanha só manda nestes dias. Sábado e domingo ficam de fora do padrão — marque-os se quiser que ela fale no fim de semana.",
-          )}
+          {t("A campanha só manda nestes dias. Sábado e domingo ficam de fora do padrão — marque-os se quiser que ela fale no fim de semana.")}
         </p>
       )}
     </div>

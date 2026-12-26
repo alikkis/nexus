@@ -107,7 +107,7 @@ export default async function NuvemshopIntegrationPage() {
               target="_blank"
               rel="noreferrer"
             >
-              partners.tiendanube.com
+              {"partners.tiendanube.com"}
             </a>
             .
           </CardContent>

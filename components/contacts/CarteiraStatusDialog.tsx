@@ -74,12 +74,8 @@ export function CarteiraStatusDialog({
           </DialogTitle>
           <DialogDescription>
             {lote
-              ? t(
-                  "Escolha o novo status para os clientes selecionados. A mudança fica registrada na auditoria. Contatos anonimizados ou ausentes são ignorados.",
-                )
-              : t(
-                  "Escolha o novo status. A mudança fica registrada na auditoria com o valor anterior e o novo.",
-                )}
+              ? t("Escolha o novo status para os clientes selecionados. A mudança fica registrada na auditoria. Contatos anonimizados ou ausentes são ignorados.")
+              : t("Escolha o novo status. A mudança fica registrada na auditoria com o valor anterior e o novo.")}
           </DialogDescription>
         </DialogHeader>
 

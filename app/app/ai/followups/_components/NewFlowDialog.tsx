@@ -71,7 +71,7 @@ export function NewFlowDialog({ open, onOpenChange }: Props) {
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="flow-name">Nome</Label>
+            <Label htmlFor="flow-name">{t("Nome")}</Label>
             <Input
               id="flow-name"
               value={name}
@@ -97,7 +97,7 @@ export function NewFlowDialog({ open, onOpenChange }: Props) {
               {t("Cancelar")}
             </Button>
             <Button type="submit" disabled={create.isPending || name.trim().length === 0}>
-              {create.isPending ? "Criando…" : "Criar fluxo"}
+              {create.isPending ? "Criando…" : t("Criar fluxo")}
             </Button>
           </DialogFooter>
         </form>

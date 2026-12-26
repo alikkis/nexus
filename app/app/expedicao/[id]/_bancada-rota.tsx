@@ -87,12 +87,12 @@ export function nomeDoClienteSemRepeticao(nome: string): string {
  * manual); os nominatim de rua/bairro/cidade são aproximações e precisam dizer
  * isso — o operador não pode achar que a porta foi localizada.
  */
-export function rotuloDaFonte(fonte: string | null | undefined): string | null {
+export function rotuloDaFonte(fonte: string | null | undefined, t: (texto: string) => string = (texto) => texto): string | null {
   if (!fonte) return null;
-  if (fonte === "nominatim:rua") return marcar("Pino de rua");
-  if (fonte === "nominatim:bairro") return marcar("Pino de bairro");
-  if (fonte === "nominatim:cidade") return marcar("Pino de cidade");
-  if (fonte.startsWith("aproximado:")) return marcar("Pino aproximado");
+  if (fonte === "nominatim:rua") return marcar(t("Pino de rua"));
+  if (fonte === "nominatim:bairro") return marcar(t("Pino de bairro"));
+  if (fonte === "nominatim:cidade") return marcar(t("Pino de cidade"));
+  if (fonte.startsWith("aproximado:")) return marcar(t("Pino aproximado"));
   if (fonteEhPontoConfirmado(fonte)) return "Porta";
   return null;
 }
@@ -310,9 +310,9 @@ export function BancadaRota({
                     {t("Falta no endereço")}: {parada.campos_faltando.join(", ")}
                   </p>
                 ) : null}
-                {rotuloDaFonte(parada.geo_fonte) ? (
+                {rotuloDaFonte(parada.geo_fonte, t) ? (
                   <p className="text-[12px] opacity-80">
-                    {t(rotuloDaFonte(parada.geo_fonte) as string)}
+                    {t(rotuloDaFonte(parada.geo_fonte, t) as string)}
                   </p>
                 ) : null}
                 {parada.geo_motivo ? (
@@ -499,9 +499,9 @@ export function BancadaRota({
                               <Badge variant="warning">{t("Sem coordenada")}</Badge>
                             ) : parada.precisao === "aproximada" ? (
                               <Badge variant="neutral">{t("Pino aproximado")}</Badge>
-                            ) : rotuloDaFonte(parada.geo_fonte) ? (
+                            ) : rotuloDaFonte(parada.geo_fonte, t) ? (
                               <Badge variant="success">
-                                {t(rotuloDaFonte(parada.geo_fonte) as string)}
+                                {t(rotuloDaFonte(parada.geo_fonte, t) as string)}
                                 {parada.geo_precisao_m != null
                                   ? ` · ${Math.round(parada.geo_precisao_m)} m`
                                   : ""}

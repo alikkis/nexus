@@ -35,9 +35,7 @@ export function ResetPasswordForm() {
       if (res.error === "mfa_required") {
         setNeedsMfa(true);
         setServerError(
-          t(
-            "Sua conta tem verificação em duas etapas. Digite o código de 6 dígitos do seu app autenticador para concluir.",
-          ),
+          t("Sua conta tem verificação em duas etapas. Digite o código de 6 dígitos do seu app autenticador para concluir."),
         );
       } else if (res.error === "mfa_invalid") {
         setNeedsMfa(true);

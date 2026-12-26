@@ -55,7 +55,10 @@ import type { Produto } from "@/lib/schemas/produtos";
  * Zod (inglês, sem o campo), a tela não repete "Too big: expected string…" —
  * troca por uma frase que diz o que fazer.
  */
-export function mensagemDaChecagemFiscal(issue: { message?: string } | undefined): string {
+export function mensagemDaChecagemFiscal(
+  issue: { message?: string } | undefined,
+  t: (texto: string) => string = (texto) => texto,
+): string {
   const mensagem = issue?.message?.trim();
   if (
     !mensagem ||
@@ -63,7 +66,7 @@ export function mensagemDaChecagemFiscal(issue: { message?: string } | undefined
       mensagem,
     )
   ) {
-    return "Dados adicionais inválidos. Confira os campos destacados.";
+    return t("Dados adicionais inválidos. Confira os campos destacados.");
   }
   return mensagem;
 }
@@ -436,9 +439,7 @@ export function EmitirNota({
         setRascunhoAberto(null);
         setFeedbackRascunho({
           tipo: "erro",
-          texto: t(
-            "Este rascunho foi alterado em outro lugar. Atualize a lista e clique em Retomar novamente ou descarte.",
-          ),
+          texto: t("Este rascunho foi alterado em outro lugar. Atualize a lista e clique em Retomar novamente ou descarte."),
         });
         await carregarRascunhos();
       } else {
@@ -769,7 +770,7 @@ export function EmitirNota({
       // O motivo não pode ficar só no toast: ele some e o operador não tem
       // onde reler o que faltou. A faixa inline é o anúncio; o botão já está
       // bloqueado pela prontidão do payload.
-      setErroEmissao(mensagemDaChecagemFiscal(checagem.error.issues[0]));
+      setErroEmissao(mensagemDaChecagemFiscal(checagem.error.issues[0], t));
       return;
     }
     if (emitindoRef.current) return;
@@ -807,9 +808,7 @@ export function EmitirNota({
           descartou = true;
         } catch {
           toast.warning(
-            t(
-              "Nota emitida, mas não foi possível descartar o rascunho. Descarte-o em Rascunhos salvos.",
-            ),
+            t("Nota emitida, mas não foi possível descartar o rascunho. Descarte-o em Rascunhos salvos."),
           );
         }
         setRascunhoAberto(null);
@@ -1117,7 +1116,7 @@ export function EmitirNota({
                               {i.produto_codigo} · {i.produto_nome}
                             </span>
                             <span className="tabular-nums text-muted-foreground">
-                              {i.quantidade} × {comoMoeda(i.preco_unit_cents, escolhido.moeda)} ={" "}
+                              {i.quantidade} {t("×")} {comoMoeda(i.preco_unit_cents, escolhido.moeda)} ={" "}
                               {comoMoeda(i.subtotal_cents, escolhido.moeda)}
                             </span>
                           </li>
@@ -1158,9 +1157,7 @@ export function EmitirNota({
                     {t("Destinatário")}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {t(
-                      "É o que sai na nota. O cadastro preenche; o que você digitar aqui vence para esta emissão.",
-                    )}
+                    {t("É o que sai na nota. O cadastro preenche; o que você digitar aqui vence para esta emissão.")}
                   </p>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                     <div className="space-y-1.5 sm:col-span-2">
@@ -1210,7 +1207,7 @@ export function EmitirNota({
                       >
                         {MODALIDADES_DE_FRETE.map((m) => (
                           <option key={m} value={m}>
-                            {ROTULO_DA_MODALIDADE_DE_FRETE[m]}
+                            {t(ROTULO_DA_MODALIDADE_DE_FRETE[m])}
                           </option>
                         ))}
                       </NativeSelect>
@@ -1297,7 +1294,7 @@ export function EmitirNota({
                         <option value="">{t("Não informar")}</option>
                         {FORMAS_DE_PAGAMENTO.map((f) => (
                           <option key={f} value={f}>
-                            {ROTULO_DA_FORMA_DE_PAGAMENTO[f]}
+                            {t(ROTULO_DA_FORMA_DE_PAGAMENTO[f])}
                           </option>
                         ))}
                       </NativeSelect>
@@ -1366,9 +1363,7 @@ export function EmitirNota({
                       onChange={alterar("informacoesComplementares")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        "Vem das Informações adicionais do pedido. O que você editar aqui vence — é este texto que sai no campo de informações complementares da nota.",
-                      )}
+                      {t("Vem das Informações adicionais do pedido. O que você editar aqui vence — é este texto que sai no campo de informações complementares da nota.")}
                     </p>
                   </div>
                   <div className="space-y-1.5">
@@ -1388,9 +1383,7 @@ export function EmitirNota({
                     {t("Endereço do destinatário")}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {t(
-                      "A SEFAZ exige este endereço na NF-e; ele também é usado como local de entrega.",
-                    )}
+                    {t("A SEFAZ exige este endereço na NF-e; ele também é usado como local de entrega.")}
                   </p>
                   {escolhido?.destinatario &&
                     (camposDoPedido.length > 0 ? (
@@ -1411,9 +1404,7 @@ export function EmitirNota({
                       </div>
                     ) : escolhido.destinatario.entrega ? (
                       <p className="text-xs text-muted-foreground">
-                        {t(
-                          "Preenchido com o cadastro do cliente. Pode corrigir aqui — vale o que estiver nesta tela.",
-                        )}
+                        {t("Preenchido com o cadastro do cliente. Pode corrigir aqui — vale o que estiver nesta tela.")}
                       </p>
                     ) : (
                       <p className="rounded-lg border border-warning/40 bg-warning-bg p-2 text-xs text-warning-fg">
@@ -1484,7 +1475,7 @@ export function EmitirNota({
                       <Input
                         id="ex-ent-uf"
                         maxLength={2}
-                        placeholder="SP"
+                        placeholder={t("SP")}
                         value={extras.entregaUf}
                         onChange={alterar("entregaUf")}
                       />
@@ -1518,9 +1509,7 @@ export function EmitirNota({
       ) : (
         <div className="max-w-xl space-y-4">
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Venda sem pedido (balcão): a nota nasce da venda informada, sem precisar gerar pedido.",
-            )}
+            {t("Venda sem pedido (balcão): a nota nasce da venda informada, sem precisar gerar pedido.")}
           </p>
           <div data-testid="nfe-cliente">
             <CustomerSelector

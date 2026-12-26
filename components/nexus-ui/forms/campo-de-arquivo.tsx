@@ -34,8 +34,8 @@ export function CampoDeArquivo({
   accept,
   disabled = false,
   aoEscolher,
-  rotulo = "Escolher arquivo",
-  descricaoVazia = "Nenhum arquivo escolhido",
+  rotulo,
+  descricaoVazia,
 }: {
   id: string;
   accept?: string;
@@ -69,7 +69,7 @@ export function CampoDeArquivo({
           // no desktop: a geometria do botão sem voltar a ser um botão.
           className="pointer-events-none inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium text-text"
         >
-          {t(rotulo)}
+          {t(rotulo ?? "Escolher arquivo")}
         </span>
         <input
           ref={entrada}
@@ -77,7 +77,7 @@ export function CampoDeArquivo({
           type="file"
           accept={accept}
           disabled={disabled}
-          aria-label={t(rotulo)}
+          aria-label={t(rotulo ?? "Escolher arquivo")}
           className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           onChange={(evento) => {
             const arquivo = evento.target.files?.[0];
@@ -92,7 +92,7 @@ export function CampoDeArquivo({
         />
       </span>
       <span aria-live="polite" className="text-sm text-text-muted">
-        {nome ?? t(descricaoVazia)}
+        {nome ?? t(descricaoVazia ?? "Nenhum arquivo escolhido")}
       </span>
     </div>
   );

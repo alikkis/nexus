@@ -42,6 +42,7 @@ import { melhorFrenteSobre } from "@/lib/branding/contraste";
 import { TAMANHO_MAXIMO_DO_LOGO } from "@/lib/branding/logo";
 import { REGUA_DO_PRODUTO } from "@/lib/branding/regua-do-produto";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /** A superfície onde o logo de fato aparece, em cada tema. Lida, nunca digitada. */
 function superficie(tema: "claro" | "escuro"): string {
@@ -89,11 +90,11 @@ interface Props {
 
 /** Mensagem por código de recusa da rota. */
 const ERRO_EM_PORTUGUES: Record<string, string> = {
-  unauthenticated: "Sua sessão expirou. Entre de novo para trocar o logo.",
-  forbidden_role: "Você não tem permissão para trocar este logo.",
-  forbidden_tenant: "Nenhuma empresa ativa nesta sessão.",
-  mfa_required: "Confirme o segundo fator nesta sessão e tente de novo.",
-  rate_limited: "Muitas trocas seguidas. Tente de novo em alguns minutos.",
+  unauthenticated: marcar("Sua sessão expirou. Entre de novo para trocar o logo."),
+  forbidden_role: marcar("Você não tem permissão para trocar este logo."),
+  forbidden_tenant: marcar("Nenhuma empresa ativa nesta sessão."),
+  mfa_required: marcar("Confirme o segundo fator nesta sessão e tente de novo."),
+  rate_limited: marcar("Muitas trocas seguidas. Tente de novo em alguns minutos."),
 };
 
 export function CampoDeLogo({
@@ -209,7 +210,7 @@ export function CampoDeLogo({
       | { error?: { code?: string; message?: string } }
       | null;
     const codigo = corpo?.error?.code ?? "";
-    return t(ERRO_EM_PORTUGUES[codigo] ?? corpo?.error?.message ?? "Não consegui trocar o logo agora.");
+    return t(ERRO_EM_PORTUGUES[codigo] ?? corpo?.error?.message ?? t("Não consegui trocar o logo agora."));
   }
 
   async function enviar(arquivo: File) {
@@ -277,9 +278,7 @@ export function CampoDeLogo({
         </div>
         <p className="text-xs text-text-muted">
           {t("PNG ou JPG, até")} {Math.round(TAMANHO_MAXIMO_DO_LOGO / 1024)}{" "}
-          {t(
-            "KB. Prefira fundo transparente. SVG não é aceito: ele pode executar código quando aberto direto pelo endereço da imagem.",
-          )}
+          {t("KB. Prefira fundo transparente. SVG não é aceito: ele pode executar código quando aberto direto pelo endereço da imagem.")}
         </p>
       </div>
 

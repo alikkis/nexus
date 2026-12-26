@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/hooks/i18n/useT";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { Categoria } from "@/lib/schemas/precos";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   conflitoCativsn90,
   MENSAGEM_CATIVSN_90,
@@ -133,37 +134,37 @@ export interface CampoDeErroInfo {
 
 /** Ordem de leitura da ficha — também é a ordem do resumo e do foco. */
 export const CAMPOS_DO_PRODUTO: CampoDeErroInfo[] = [
-  { campo: "nome", sufixo: "nome", rotulo: "Nome do produto" },
-  { campo: "ean", sufixo: "ean", rotulo: "Código de barras (EAN)" },
-  { campo: "categoria", sufixo: "categoria", rotulo: "Categoria" },
-  { campo: "unidade", sufixo: "unidade", rotulo: "Unidade de medida" },
-  { campo: "marca", sufixo: "marca", rotulo: "Marca" },
-  { campo: "preco", sufixo: "preco", rotulo: "Preço de venda" },
-  { campo: "custo", sufixo: "custo", rotulo: "Custo" },
-  { campo: "quantidade", sufixo: "quantidade", rotulo: "Estoque" },
-  { campo: "multiplo", sufixo: "multiplo", rotulo: "Venda em múltiplos de" },
-  { campo: "precoPromocional", sufixo: "preco-promocional", rotulo: "Preço promocional" },
-  { campo: "promocaoAte", sufixo: "promocao-ate", rotulo: "Válido até" },
-  { campo: "ncm", sufixo: "ncm", rotulo: "NCM", bloco: "fiscais" },
-  { campo: "ipi", sufixo: "ipi", rotulo: "IPI (%)", bloco: "fiscais" },
-  { campo: "rtcCst", sufixo: "rtc-cst", rotulo: "CST IBS/CBS do item", bloco: "fiscais" },
-  { campo: "rtcCclassTrib", sufixo: "rtc-cclass-trib", rotulo: "cClassTrib IBS/CBS do item", bloco: "fiscais" },
-  { campo: "rtcCativsn", sufixo: "rtc-cativsn", rotulo: "cAtivSN do item", bloco: "fiscais" },
-  { campo: "rtcPRedIbs", sufixo: "rtc-p-red-ibs", rotulo: "Redução do IBS (%)", bloco: "fiscais" },
-  { campo: "rtcPRedCbs", sufixo: "rtc-p-red-cbs", rotulo: "Redução da CBS (%)", bloco: "fiscais" },
-  { campo: "comissao", sufixo: "comissao", rotulo: "Comissão (%)", bloco: "comissao" },
-  { campo: "observacoes", sufixo: "observacoes", rotulo: "Observações", bloco: "comissao" },
-  { campo: "moeda", sufixo: "moeda", rotulo: "Moeda", bloco: "comissao" },
-  { campo: "pesoBruto", sufixo: "peso-bruto", rotulo: "Peso bruto (kg)", bloco: "peso" },
-  { campo: "largura", sufixo: "largura", rotulo: "Largura (cm)", bloco: "peso" },
-  { campo: "altura", sufixo: "altura", rotulo: "Altura (cm)", bloco: "peso" },
-  { campo: "comprimento", sufixo: "comprimento", rotulo: "Comprimento (cm)", bloco: "peso" },
-  { campo: "caixaPeso", sufixo: "caixa-peso", rotulo: "Peso bruto da caixa (kg)", bloco: "peso" },
-  { campo: "caixaLargura", sufixo: "caixa-largura", rotulo: "Largura da caixa (cm)", bloco: "peso" },
-  { campo: "caixaAltura", sufixo: "caixa-altura", rotulo: "Altura da caixa (cm)", bloco: "peso" },
-  { campo: "caixaComprimento", sufixo: "caixa-comprimento", rotulo: "Comprimento da caixa (cm)", bloco: "peso" },
-  { campo: "cores", sufixo: "cores", rotulo: "Cores", bloco: "variacoes" },
-  { campo: "tamanhos", sufixo: "tamanhos", rotulo: "Tamanhos", bloco: "variacoes" },
+  { campo: "nome", sufixo: "nome", rotulo: marcar("Nome do produto") },
+  { campo: "ean", sufixo: "ean", rotulo: marcar("Código de barras (EAN)") },
+  { campo: "categoria", sufixo: "categoria", rotulo: marcar("Categoria") },
+  { campo: "unidade", sufixo: "unidade", rotulo: marcar("Unidade de medida") },
+  { campo: "marca", sufixo: "marca", rotulo: marcar("Marca") },
+  { campo: "preco", sufixo: "preco", rotulo: marcar("Preço de venda") },
+  { campo: "custo", sufixo: "custo", rotulo: marcar("Custo") },
+  { campo: "quantidade", sufixo: "quantidade", rotulo: marcar("Estoque") },
+  { campo: "multiplo", sufixo: "multiplo", rotulo: marcar("Venda em múltiplos de") },
+  { campo: "precoPromocional", sufixo: "preco-promocional", rotulo: marcar("Preço promocional") },
+  { campo: "promocaoAte", sufixo: "promocao-ate", rotulo: marcar("Válido até") },
+  { campo: "ncm", sufixo: "ncm", rotulo: marcar("NCM"), bloco: "fiscais" },
+  { campo: "ipi", sufixo: "ipi", rotulo: marcar("IPI (%)"), bloco: "fiscais" },
+  { campo: "rtcCst", sufixo: "rtc-cst", rotulo: marcar("CST IBS/CBS do item"), bloco: "fiscais" },
+  { campo: "rtcCclassTrib", sufixo: "rtc-cclass-trib", rotulo: marcar("cClassTrib IBS/CBS do item"), bloco: "fiscais" },
+  { campo: "rtcCativsn", sufixo: "rtc-cativsn", rotulo: marcar("cAtivSN do item"), bloco: "fiscais" },
+  { campo: "rtcPRedIbs", sufixo: "rtc-p-red-ibs", rotulo: marcar("Redução do IBS (%)"), bloco: "fiscais" },
+  { campo: "rtcPRedCbs", sufixo: "rtc-p-red-cbs", rotulo: marcar("Redução da CBS (%)"), bloco: "fiscais" },
+  { campo: "comissao", sufixo: "comissao", rotulo: marcar("Comissão (%)"), bloco: "comissao" },
+  { campo: "observacoes", sufixo: "observacoes", rotulo: marcar("Observações"), bloco: "comissao" },
+  { campo: "moeda", sufixo: "moeda", rotulo: marcar("Moeda"), bloco: "comissao" },
+  { campo: "pesoBruto", sufixo: "peso-bruto", rotulo: marcar("Peso bruto (kg)"), bloco: "peso" },
+  { campo: "largura", sufixo: "largura", rotulo: marcar("Largura (cm)"), bloco: "peso" },
+  { campo: "altura", sufixo: "altura", rotulo: marcar("Altura (cm)"), bloco: "peso" },
+  { campo: "comprimento", sufixo: "comprimento", rotulo: marcar("Comprimento (cm)"), bloco: "peso" },
+  { campo: "caixaPeso", sufixo: "caixa-peso", rotulo: marcar("Peso bruto da caixa (kg)"), bloco: "peso" },
+  { campo: "caixaLargura", sufixo: "caixa-largura", rotulo: marcar("Largura da caixa (cm)"), bloco: "peso" },
+  { campo: "caixaAltura", sufixo: "caixa-altura", rotulo: marcar("Altura da caixa (cm)"), bloco: "peso" },
+  { campo: "caixaComprimento", sufixo: "caixa-comprimento", rotulo: marcar("Comprimento da caixa (cm)"), bloco: "peso" },
+  { campo: "cores", sufixo: "cores", rotulo: marcar("Cores"), bloco: "variacoes" },
+  { campo: "tamanhos", sufixo: "tamanhos", rotulo: marcar("Tamanhos"), bloco: "variacoes" },
 ];
 
 const CAMPOS_POR_CHAVE = new Map(CAMPOS_DO_PRODUTO.map((c) => [c.campo, c]));
@@ -627,9 +628,7 @@ export function FichaDoProduto({
             erro={erros.multiplo}
             inputMode="numeric"
             placeholder="1"
-            descricao={t(
-              "Use 1 para vender unidade por unidade. Use 6, por exemplo, para vender só em caixas de 6.",
-            )}
+            descricao={t("Use 1 para vender unidade por unidade. Use 6, por exemplo, para vender só em caixas de 6.")}
           />
         </div>
       </section>
@@ -697,9 +696,7 @@ export function FichaDoProduto({
             {t("Mais informações")}
           </h3>
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Abra só o bloco que precisar: dados fiscais, comissão e observações, peso e dimensões ou variações.",
-            )}
+            {t("Abra só o bloco que precisar: dados fiscais, comissão e observações, peso e dimensões ou variações.")}
           </p>
         </div>
 
@@ -733,7 +730,7 @@ export function FichaDoProduto({
                   onChange={aoMudarNcm}
                   erro={erros.ncm}
                   inputMode="numeric"
-                  placeholder="8 dígitos"
+                  placeholder={t("8 dígitos")}
                   descricao={t("8 dígitos. Ao digitar o nome, tentamos sugerir.")}
                 />
                 <CampoDeTexto
@@ -752,14 +749,12 @@ export function FichaDoProduto({
                 className="rounded-lg border border-border bg-surface/60 p-3 text-xs text-muted-foreground"
               >
                 <p className="font-medium text-text">
-                  {t("Herda o padrão da empresa:")} cAtivSN {textoPadrao(padraoRtc?.cativsn)} · CST{" "}
-                  {textoPadrao(padraoRtc?.cst)} · cClassTrib {textoPadrao(padraoRtc?.cclassTrib)} ·{" "}
+                  {t("Herda o padrão da empresa:")} {t("cAtivSN")} {textoPadrao(padraoRtc?.cativsn)} {t("· CST")}{" "}
+                  {textoPadrao(padraoRtc?.cst)} {t("· cClassTrib")} {textoPadrao(padraoRtc?.cclassTrib)} ·{" "}
                   {t("modo")} {t(ROTULO_MODO[padraoModo ?? ""])}
                 </p>
                 <p className="mt-1">
-                  {t(
-                    "Campo vazio no item herda o padrão da empresa; o item preenchido vence o padrão.",
-                  )}
+                  {t("Campo vazio no item herda o padrão da empresa; o item preenchido vence o padrão.")}
                 </p>
               </div>
 
@@ -827,9 +822,7 @@ export function FichaDoProduto({
                 id={`${prefixo}-rtc-cativsn`}
                 label={t("cAtivSN do item")}
                 error={erros.rtcCativsn}
-                description={t(
-                  "Opcional: o item com cAtivSN próprio vence o padrão da empresa. A lista traz mercadoria (01 a 04) e não tributável (90).",
-                )}
+                description={t("Opcional: o item com cAtivSN próprio vence o padrão da empresa. A lista traz mercadoria (01 a 04) e não tributável (90).")}
               >
                 <NativeSelect
                   id={`${prefixo}-rtc-cativsn`}
@@ -846,7 +839,7 @@ export function FichaDoProduto({
                   </option>
                   {opcoesCativ.map((opcao) => (
                     <option key={opcao.valor} value={opcao.valor}>
-                      {opcao.rotulo}
+                      {t(opcao.rotulo)}
                     </option>
                   ))}
                 </NativeSelect>
@@ -871,7 +864,7 @@ export function FichaDoProduto({
                     onChange={(v) => setRascunho((r) => ({ ...r, rtcPRedIbs: v }))}
                     erro={erros.rtcPRedIbs}
                     inputMode="decimal"
-                    placeholder="0 a 99,99"
+                    placeholder={t("0 a 99,99")}
                   />
                   <CampoDeTexto
                     id={`${prefixo}-rtc-p-red-cbs`}
@@ -880,7 +873,7 @@ export function FichaDoProduto({
                     onChange={(v) => setRascunho((r) => ({ ...r, rtcPRedCbs: v }))}
                     erro={erros.rtcPRedCbs}
                     inputMode="decimal"
-                    placeholder="0 a 99,99"
+                    placeholder={t("0 a 99,99")}
                   />
                 </div>
               ) : (
@@ -888,16 +881,12 @@ export function FichaDoProduto({
                   data-testid={`${prefixo}-rtc-reducao-aviso`}
                   className="rounded-lg border border-border bg-surface/60 p-2.5 text-xs text-muted-foreground"
                 >
-                  {t(
-                    "A redução de IBS/CBS (%) só se aplica no regime regular. No Simples puro não há redutor de 60% nem gRed.",
-                  )}
+                  {t("A redução de IBS/CBS (%) só se aplica no regime regular. No Simples puro não há redutor de 60% nem gRed.")}
                 </p>
               )}
 
               <p className="rounded-lg border border-border bg-surface/60 p-2.5 text-xs text-muted-foreground">
-                {t(
-                  "No Simples puro, o item com CST 200 / cClassTrib 200035 usa o mesmo par cheio de alíquota do 000001 (alíquota efetiva do DAS × partilha), sem redução de 60% e sem gRed.",
-                )}
+                {t("No Simples puro, o item com CST 200 / cClassTrib 200035 usa o mesmo par cheio de alíquota do 000001 (alíquota efetiva do DAS × partilha), sem redução de 60% e sem gRed.")}
               </p>
 
               {ncmSoDigitos === "96190000" ? (
@@ -906,9 +895,7 @@ export function FichaDoProduto({
                   data-testid={`${prefixo}-rtc-aviso-ncm-9619`}
                   className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-xs text-warning-fg"
                 >
-                  {t(
-                    "NCM 9619.00.00: o enquadramento depende da descrição — fraldas e artigos higiênicos usam 200035; absorventes e tampões usam 200013 (a confirmar pela contadora). A classificação atual não é alterada automaticamente; revise manualmente.",
-                  )}
+                  {t("NCM 9619.00.00: o enquadramento depende da descrição — fraldas e artigos higiênicos usam 200035; absorventes e tampões usam 200013 (a confirmar pela contadora). A classificação atual não é alterada automaticamente; revise manualmente.")}
                 </p>
               ) : null}
             </AccordionContent>
@@ -942,7 +929,7 @@ export function FichaDoProduto({
                       value={rascunho.moeda}
                       onChange={(e) => setRascunho((r) => ({ ...r, moeda: e.target.value }))}
                     >
-                      <option value="BRL">R$ (BRL)</option>
+                      <option value="BRL">{t("R$ (BRL)")}</option>
                       <option value={rascunho.moeda}>{rascunho.moeda}</option>
                     </NativeSelect>
                   </Field>
@@ -1066,9 +1053,7 @@ export function FichaDoProduto({
             </AccordionTrigger>
             <AccordionContent className="space-y-4">
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Cores e tamanhos. Não gera um código por combinação: o produto continua sendo um só.",
-                )}
+                {t("Cores e tamanhos. Não gera um código por combinação: o produto continua sendo um só.")}
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <CampoDeTexto

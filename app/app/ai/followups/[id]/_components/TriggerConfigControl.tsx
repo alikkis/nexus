@@ -149,7 +149,7 @@ function summaryLabel(
     // TIPO em vez de vazar o uuid — que é justamente o que esta tela não faz.
     // Com o funil junto, este rótulo passa a distinguir as homônimas: é a única
     // superfície que o dono lê uma semana depois, sem abrir nada.
-    return etapa ? `Gatilho: entrou em «${etapa.stageName}» em ${etapa.pipelineName}` : "Gatilho: Etapa do funil";
+    return etapa ? `Gatilho: entrou em «${etapa.stageName}» em ${etapa.pipelineName}` : t("Gatilho: Etapa do funil");
   }
   if (cfg.kind === "case_opened") return `${t("Gatilho")}: ${t("quando o agente pede ajuda")}`;
   if (cfg.kind === "webhook") return t("Disparado por uma automação em Webhooks");
@@ -253,7 +253,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 disabled={etapasCarregando || etapas.length === 0}
               >
                 <SelectTrigger id="trigger-stage" data-testid="trigger-stage-select" aria-invalid={stageInvalid}>
-                  <SelectValue placeholder={etapasCarregando ? "Carregando etapas…" : "Escolha a etapa"} />
+                  <SelectValue placeholder={etapasCarregando ? t("Carregando etapas…") : t("Escolha a etapa")} />
                 </SelectTrigger>
                 <SelectContent>
                   {funis.map((funil) => (
@@ -304,9 +304,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
 
           {form.kind === "webhook" && (
             <p className="text-xs text-muted-foreground">
-              {t(
-                "O fluxo começa quando uma regra em Webhooks usa a ação «Iniciar fluxo de mensagem» apontando para este fluxo publicado.",
-              )}
+              {t("O fluxo começa quando uma regra em Webhooks usa a ação «Iniciar fluxo de mensagem» apontando para este fluxo publicado.")}
             </p>
           )}
 
@@ -327,7 +325,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trigger-segments">Segmentos (tags, opcional)</Label>
+                <Label htmlFor="trigger-segments">{t("Segmentos (tags, opcional)")}</Label>
                 <Input
                   id="trigger-segments"
                   placeholder={t("ex: vip, carrinho-abandonado")}

@@ -152,9 +152,7 @@ export function ChaveDeConhecimento({ estado, onChaveCadastrada }: Props) {
             {t("Falta uma chave da OpenAI para o agente aprender o seu material")}
           </h3>
           <p className="text-xs text-text-muted">
-            {t(
-              "Preparar um documento para o agente encontrá-lo usa a OpenAI, mesmo que o resto do seu assistente rode em outro provedor. Sem ela você consegue cadastrar o material, mas ele fica esperando — e o agente segue sem saber o que está nele.",
-            )}
+            {t("Preparar um documento para o agente encontrá-lo usa a OpenAI, mesmo que o resto do seu assistente rode em outro provedor. Sem ela você consegue cadastrar o material, mas ele fica esperando — e o agente segue sem saber o que está nele.")}
           </p>
         </div>
       </div>
@@ -176,7 +174,7 @@ export function ChaveDeConhecimento({ estado, onChaveCadastrada }: Props) {
               id="chave-valor"
               data-testid="conhecimento-chave-input"
               type="password"
-              placeholder="sk-…"
+              placeholder={t("sk-…")}
               value={chave}
               onChange={(e) => setChave(e.target.value)}
               disabled={enviando}
@@ -190,7 +188,7 @@ export function ChaveDeConhecimento({ estado, onChaveCadastrada }: Props) {
                 rel="noreferrer"
                 className="font-medium text-foreground underline underline-offset-4"
               >
-                platform.openai.com/api-keys
+                {t("platform.openai.com/api-keys")}
               </a>
               . {t("Ela é guardada cifrada e nunca aparece de volta na tela.")}
             </p>

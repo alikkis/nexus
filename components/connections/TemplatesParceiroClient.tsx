@@ -117,9 +117,7 @@ export function TemplatesParceiroClient() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {t(
-            "O que a plataforma aprovou para este número. É daqui que sai a mensagem quando a janela de 24h fecha.",
-          )}
+          {t("O que a plataforma aprovou para este número. É daqui que sai a mensagem quando a janela de 24h fecha.")}
         </p>
         <div className="flex gap-2">
           <Button
@@ -144,7 +142,7 @@ export function TemplatesParceiroClient() {
               <input
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="nome_do_modelo"
+                placeholder={t("nome_do_modelo")}
                 aria-label={t("Nome do modelo")}
                 className="h-9 flex-1 rounded-lg border border-input bg-background px-2 text-sm"
               />
@@ -237,7 +235,7 @@ export function TemplatesParceiroClient() {
                       if (!r.ok || !j.data?.url) {
                         // A mensagem da rota CHEGA ao operador: é ela que
                         // distingue "formato" de "tamanho" de "erro nosso".
-                        toast.error(t(j.error?.message ?? marcar("Não consegui subir a imagem.")));
+                        toast.error(t(j.error?.message ?? marcar(t("Não consegui subir a imagem."))));
                         return;
                       }
                       setMidiaUrl(j.data.url);
@@ -302,7 +300,7 @@ export function TemplatesParceiroClient() {
                       traduzida como "Activar" (o toggle de automações em
                       RulesTab.tsx) — mesma palavra fonte, sentido diferente
                       ("Llamar", não "Activar"). Texto puro evita a tradução errada. */}
-                    <option value="phone_number">Ligar</option>
+                    <option value="phone_number">{t("Ligar")}</option>
                   </select>
                   <input
                     value={b.texto}
@@ -397,9 +395,7 @@ export function TemplatesParceiroClient() {
               recusa dela chega inteira ao operador. Repetir a regra aqui a faria
               envelhecer separado da fonte. */}
             <p className="text-[12px] text-muted-foreground">
-              {t(
-                "A plataforma revisa antes de aprovar — o modelo nasce pendente e some da lista de envio até ela decidir.",
-              )}
+              {t("A plataforma revisa antes de aprovar — o modelo nasce pendente e some da lista de envio até ela decidir.")}
             </p>
             <div className="flex sm:justify-end">
               <Button
@@ -456,9 +452,7 @@ export function TemplatesParceiroClient() {
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground" role="status">
             {lista.error instanceof ApiError && lista.error.status === 404
-              ? t(
-                  "Este número ainda não tem conexão com o provedor parceiro — é por ela que os modelos chegam. Conecte o parceiro na aba Provedor parceiro para espelhar os modelos.",
-                )
+              ? t("Este número ainda não tem conexão com o provedor parceiro — é por ela que os modelos chegam. Conecte o parceiro na aba Provedor parceiro para espelhar os modelos.")
               : t("Não consegui carregar os modelos do parceiro.")}
           </p>
           {lista.error instanceof ApiError && lista.error.status === 404 ? null : (

@@ -50,6 +50,7 @@ import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { FlowArrow, Lightbulb, Package, Plus } from "@/lib/ui/icons";
 
 import { mensagemDeErro } from "@/lib/ui/erros";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * COPY HONESTA DO SALDO (D1-15 / U11) — texto aprovado verbatim pelo Produto.
@@ -117,9 +118,9 @@ function classeDoSaldo(quantidade: number): string {
 }
 
 const ROTULO_TIPO: Record<Movimento["tipo"], string> = {
-  entrada: "Entrada",
-  saida: "Saída",
-  ajuste: "Ajuste",
+  entrada: marcar("Entrada"),
+  saida: marcar("Saída"),
+  ajuste: marcar("Ajuste"),
 };
 
 const VARIANTE_TIPO: Record<Movimento["tipo"], React.ComponentProps<typeof Badge>["variant"]> = {
@@ -129,6 +130,7 @@ const VARIANTE_TIPO: Record<Movimento["tipo"], React.ComponentProps<typeof Badge
 };
 
 export function EstoqueClient({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   // A aba é ESTADO LOCAL; a URL é espelho (deep-link lido na montagem) — ver
   // `lib/navigation/shallow.ts`. O `router.replace` de antes re-renderizava o
   // RSC do /app inteiro a cada clique de aba em produção.
@@ -150,19 +152,19 @@ export function EstoqueClient({ podeEscrever }: { podeEscrever: boolean }) {
   return (
     <div className="space-y-6 p-6">
       <NexusPageHeader
-        title="Estoque"
-        subtitle="Saldo dos produtos, o razão das movimentações e o que recompor."
+        title={t("Estoque")}
+        subtitle={t("Saldo dos produtos, o razão das movimentações e o que recompor.")}
         navigation={
           // As três abas usam o MESMO idioma das seções da carga: sublinhado no
           // ativo e `aria-current`, que é o que o leitor de tela anuncia. Antes
           // eram três botões de texto com `font-medium`: a aba ativa só se
           // distinguia pelo peso, e peso sozinho não diz onde a pessoa está.
-          <nav aria-label="Seções do estoque" className="flex gap-1">
+          <nav aria-label={t("Seções do estoque")} className="flex gap-1">
             {(
               [
                 ["saldos", "Saldos"],
                 ["movimentos", "Movimentos"],
-                ["sugestoes", "Sugestões"],
+                ["sugestoes", t("Sugestões")],
               ] as const
             ).map(([chave, rotulo]) => (
               <button
@@ -246,9 +248,9 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Código</TableHead>
-            <TableHead>Produto</TableHead>
-            <TableHead className="text-right">Saldo</TableHead>
+            <TableHead>{t("Código")}</TableHead>
+            <TableHead>{t("Produto")}</TableHead>
+            <TableHead className="text-right">{t("Saldo")}</TableHead>
             <TableHead className="w-0" />
           </TableRow>
         </TableHeader>
@@ -265,7 +267,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
               <TableCell className="text-right">
                 {podeEscrever ? (
                   <Button variant="ghost" size="sm" onClick={() => abrirMovimento(p.id)}>
-                    Movimento
+                    {t("Movimento")}
                   </Button>
                 ) : null}
               </TableCell>
@@ -282,17 +284,17 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
         <FilterPrimary>
           <FilterSearch
             id="estoque-busca"
-            label="Buscar"
+            label={t("Buscar")}
             value={busca}
             onChange={setBusca}
-            placeholder="Buscar produto pelo nome ou código"
+            placeholder={t("Buscar produto pelo nome ou código")}
           />
         </FilterPrimary>
         {podeEscrever ? (
           <FilterActions>
             <div className="ml-auto flex gap-2">
               <Button onClick={() => abrirMovimento(null)}>
-                <Plus className="mr-2 h-4 w-4" /> Novo movimento
+                <Plus className="mr-2 h-4 w-4" /> {t("Novo movimento")}
               </Button>
             </div>
           </FilterActions>
@@ -311,8 +313,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
           role="status"
           className="rounded-lg border border-warning/40 bg-warning-bg px-3.5 py-2.5 text-sm text-warning-fg"
         >
-          O catálogo tem mais de 2.000 produtos. A lista abaixo é uma amostra — use a busca pelo
-          nome ou código para encontrar os demais.
+          {t("O catálogo tem mais de 2.000 produtos. A lista abaixo é uma amostra — use a busca pelo nome ou código para encontrar os demais.")}
         </p>
       )}
 
@@ -326,7 +327,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
             subcopy="Os produtos com controle de estoque aparecem aqui, do menor saldo para o maior."
             primary={
               podeEscrever
-                ? { label: "Novo movimento", onClick: () => abrirMovimento(null) }
+                ? { label: marcar(t("Novo movimento")), onClick: () => abrirMovimento(null) }
                 : undefined
             }
           />
@@ -340,7 +341,7 @@ function AbaSaldos({ podeEscrever }: { podeEscrever: boolean }) {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="font-medium">{p.nome}</p>
-              <p className="text-sm text-text-muted">{p.codigo || "Sem código"}</p>
+              <p className="text-sm text-text-muted">{p.codigo || t("Sem código")}</p>
             </div>
             <span className={"font-medium tabular-nums " + classeDoSaldo(p.quantidade)}>
               {p.quantidade}
@@ -420,11 +421,11 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Data</TableHead>
-          <TableHead>Produto</TableHead>
-          <TableHead>Tipo</TableHead>
-          <TableHead className="text-right">Quantidade</TableHead>
-          <TableHead>Observação</TableHead>
+          <TableHead>{t("Data")}</TableHead>
+          <TableHead>{t("Produto")}</TableHead>
+          <TableHead>{t("Tipo")}</TableHead>
+          <TableHead className="text-right">{t("Quantidade")}</TableHead>
+          <TableHead>{t("Observação")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -443,7 +444,7 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
                 ) : null}
               </TableCell>
               <TableCell>
-                <Badge variant={VARIANTE_TIPO[m.tipo]}>{ROTULO_TIPO[m.tipo]}</Badge>
+                <Badge variant={VARIANTE_TIPO[m.tipo]}>{t(ROTULO_TIPO[m.tipo])}</Badge>
               </TableCell>
               <TableCell className="text-right font-medium tabular-nums">
                 {sinal}
@@ -463,12 +464,12 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
         <FilterPrimary>
           <FilterSelect
             id="estoque-tipo"
-            label="Tipo"
+            label={t("Tipo")}
             value={tipo}
             onChange={setTipo}
             options={[
               { value: "entrada", label: "Entrada" },
-              { value: "saida", label: "Saída" },
+              { value: "saida", label: marcar(t("Saída")) },
               { value: "ajuste", label: "Ajuste" },
             ]}
             allLabel="Todos os tipos"
@@ -478,7 +479,7 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
           <FilterActions>
             <div className="ml-auto flex gap-2">
               <Button onClick={() => abrirMovimento(null)}>
-                <Plus className="mr-2 h-4 w-4" /> Novo movimento
+                <Plus className="mr-2 h-4 w-4" /> {t("Novo movimento")}
               </Button>
             </div>
           </FilterActions>
@@ -495,7 +496,7 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
             subcopy="Entradas, saídas e ajustes registrados à mão ficam aqui — o razão do estoque."
             primary={
               podeEscrever
-                ? { label: "Novo movimento", onClick: () => abrirMovimento(null) }
+                ? { label: marcar(t("Novo movimento")), onClick: () => abrirMovimento(null) }
                 : undefined
             }
           />
@@ -511,13 +512,13 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
           return (
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="font-medium">{produto?.nome ?? "Produto removido"}</p>
+                <p className="font-medium">{produto?.nome ?? t("Produto removido")}</p>
                 <p className="text-sm text-text-muted">
                   {new Date(m.created_at).toLocaleString(tagIdioma)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant={VARIANTE_TIPO[m.tipo]}>{ROTULO_TIPO[m.tipo]}</Badge>
+                <Badge variant={VARIANTE_TIPO[m.tipo]}>{t(ROTULO_TIPO[m.tipo])}</Badge>
                 <span className="font-medium tabular-nums">
                   {sinal}
                   {m.quantidade}
@@ -571,13 +572,13 @@ function AbaSugestoes() {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Código</TableHead>
-          <TableHead>Produto</TableHead>
-          <TableHead className="text-right">Saldo</TableHead>
-          <TableHead className="text-right">Média/dia</TableHead>
-          <TableHead className="text-right">Cobertura</TableHead>
-          <TableHead className="text-right">Sugerido</TableHead>
-          <TableHead className="text-right">Valor</TableHead>
+          <TableHead>{t("Código")}</TableHead>
+          <TableHead>{t("Produto")}</TableHead>
+          <TableHead className="text-right">{t("Saldo")}</TableHead>
+          <TableHead className="text-right">{t("Média/dia")}</TableHead>
+          <TableHead className="text-right">{t("Cobertura")}</TableHead>
+          <TableHead className="text-right">{t("Sugerido")}</TableHead>
+          <TableHead className="text-right">{t("Valor")}</TableHead>
           <TableHead className="w-0" />
         </TableRow>
       </TableHeader>
@@ -598,7 +599,7 @@ function AbaSugestoes() {
             <TableCell className="text-right">
               <Button variant="ghost" size="sm" asChild>
                 <Link href={`/app/compras?novo=1&produto=${s.product_id}&qtd=${s.qtd_sugerida}`}>
-                  Criar compra
+                  {t("Criar compra")}
                 </Link>
               </Button>
             </TableCell>
@@ -611,10 +612,9 @@ function AbaSugestoes() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-text-muted">
-        Sugestão por cobertura: recompor até o alvo de {resposta?.alvo_dias ?? 14} dias, medido
-        sobre as saídas dos últimos {resposta?.janela_dias ?? 30} dias.
+        {t("Sugestão por cobertura: recompor até o alvo de")} {resposta?.alvo_dias ?? 14} {t("dias, medido sobre as saídas dos últimos")} {resposta?.janela_dias ?? 30} {t("dias.")}
         {resposta?.amostra_parcial
-          ? " Amostra parcial: há mais itens do que a análise lê por vez."
+          ? t(" Amostra parcial: há mais itens do que a análise lê por vez.")
           : ""}
       </p>
 
@@ -638,13 +638,13 @@ function AbaSugestoes() {
             <div>
               <p className="font-medium">{s.nome}</p>
               <p className="text-sm text-text-muted">
-                Cobertura {s.cobertura_dias != null ? `${s.cobertura_dias} d` : "—"} · sugerido{" "}
+                {t("Cobertura")} {s.cobertura_dias != null ? `${s.cobertura_dias} d` : "—"} {t("· sugerido")}{" "}
                 {s.qtd_sugerida}
               </p>
             </div>
             <Button variant="ghost" size="sm" asChild>
               <Link href={`/app/compras?novo=1&produto=${s.product_id}&qtd=${s.qtd_sugerida}`}>
-                Criar compra
+                {t("Criar compra")}
               </Link>
             </Button>
           </div>
@@ -667,6 +667,7 @@ function DialogNovoMovimento({
   produtoPrefill: string | null;
   aoRegistrar: () => void;
 }) {
+  const t = useT();
   const [produtoId, setProdutoId] = React.useState(produtoPrefill ?? "");
   const [tipo, setTipo] = React.useState<Movimento["tipo"]>("entrada");
   const [quantidade, setQuantidade] = React.useState("");
@@ -686,12 +687,12 @@ function DialogNovoMovimento({
     setSubmetendo(true);
     setErroServidor(null);
     try {
-      if (!produtoId) throw new Error("Escolha o produto.");
+      if (!produtoId) throw new Error(t("Escolha o produto."));
       if (!Number.isInteger(qtdNumerica) || qtdNumerica === 0) {
-        throw new Error("Quantidade inteira diferente de zero.");
+        throw new Error(t("Quantidade inteira diferente de zero."));
       }
       if (tipo !== "ajuste" && qtdNumerica < 0) {
-        throw new Error("Entrada e saída pedem quantidade positiva.");
+        throw new Error(t("Entrada e saída pedem quantidade positiva."));
       }
       await apiClient.post("/api/v1/inventory/movements", {
         product_id: produtoId,
@@ -699,7 +700,7 @@ function DialogNovoMovimento({
         quantidade: qtdNumerica,
         observacao: observacao.trim() || undefined,
       });
-      nexusToast.success("Movimento registrado.");
+      nexusToast.success(t("Movimento registrado."));
       aoRegistrar();
       onOpenChange(false);
       setProdutoId("");
@@ -707,7 +708,7 @@ function DialogNovoMovimento({
       setQuantidade("");
       setObservacao("");
     } catch (e) {
-      setErroServidor(mensagemDeErro(e, "Erro ao registrar o movimento."));
+      setErroServidor(mensagemDeErro(e, t("Erro ao registrar o movimento.")));
     } finally {
       setSubmetendo(false);
     }
@@ -717,23 +718,23 @@ function DialogNovoMovimento({
     <Dialog open={aberto} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Novo movimento</DialogTitle>
+          <DialogTitle>{t("Novo movimento")}</DialogTitle>
           <DialogDescription>
-            Entrada soma, saída subtrai; ajuste é o delta com sinal, para corrigir saldo.
+            {t("Entrada soma, saída subtrai; ajuste é o delta com sinal, para corrigir saldo.")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Produto *</Label>
+            <Label>{t("Produto *")}</Label>
             <Select
               value={produtoId || "nada"}
               onValueChange={(v) => setProdutoId(v === "nada" ? "" : v)}
             >
-              <SelectTrigger aria-label="Produto">
-                <SelectValue placeholder="Produto com controle de estoque" />
+              <SelectTrigger aria-label={t("Produto")}>
+                <SelectValue placeholder={t("Produto com controle de estoque")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="nada">Produto…</SelectItem>
+                <SelectItem value="nada">{t("Produto…")}</SelectItem>
                 {produtos.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     {p.codigo ? `${p.codigo} · ` : ""}
@@ -743,49 +744,49 @@ function DialogNovoMovimento({
               </SelectContent>
             </Select>
             {produtoSel ? (
-              <p className="text-sm text-text-muted">Saldo atual: {produtoSel.quantidade}</p>
+              <p className="text-sm text-text-muted">{t("Saldo atual:")} {produtoSel.quantidade}</p>
             ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label>Tipo *</Label>
+            <Label>{t("Tipo *")}</Label>
             <Select value={tipo} onValueChange={(v) => setTipo(v as Movimento["tipo"])}>
-              <SelectTrigger aria-label="Tipo do movimento">
+              <SelectTrigger aria-label={t("Tipo do movimento")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="entrada">Entrada</SelectItem>
-                <SelectItem value="saida">Saída</SelectItem>
-                <SelectItem value="ajuste">Ajuste</SelectItem>
+                <SelectItem value="entrada">{t("Entrada")}</SelectItem>
+                <SelectItem value="saida">{t("Saída")}</SelectItem>
+                <SelectItem value="ajuste">{t("Ajuste")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="mov-qtd">
-              {tipo === "ajuste" ? "Delta (com sinal) *" : "Quantidade *"}
+              {tipo === "ajuste" ? t("Delta (com sinal) *") : t("Quantidade *")}
             </Label>
             <Input
               id="mov-qtd"
               inputMode="numeric"
               value={quantidade}
               onChange={(e) => setQuantidade(e.target.value)}
-              placeholder={tipo === "ajuste" ? "Ex.: -3 ou 5" : "Ex.: 10"}
+              placeholder={tipo === "ajuste" ? t("Ex.: -3 ou 5") : t("Ex.: 10")}
             />
             {saidaAcimaDoSaldo ? (
               <p className="text-sm text-error-fg">
-                Estoque insuficiente (saldo {produtoSel?.quantidade}).
+                {t("Estoque insuficiente (saldo")} {produtoSel?.quantidade}).
               </p>
             ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mov-obs">Observação</Label>
+            <Label htmlFor="mov-obs">{t("Observação")}</Label>
             <Input
               id="mov-obs"
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
-              placeholder="Nota fiscal, contagem de inventário, motivo do ajuste…"
+              placeholder={t("Nota fiscal, contagem de inventário, motivo do ajuste…")}
               maxLength={500}
             />
           </div>
@@ -794,7 +795,7 @@ function DialogNovoMovimento({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button onClick={submeter} disabled={submetendo}>
             <Plus className="mr-2 h-4 w-4" />

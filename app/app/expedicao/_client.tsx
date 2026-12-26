@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -665,9 +666,7 @@ export function ExpedicaoClient({
         >
           <Warning size={16} className="shrink-0 text-warning-fg" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-warning-fg">
-            {t(
-              t("Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar."),
-            )}
+            {t("Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar.")}
           </p>
           <Button size="sm" variant="outline" onClick={() => router.refresh()}>
             {t("Tentar novamente")}
@@ -1278,7 +1277,7 @@ function LinhaDaCarga({
               <span className="tabular-nums">
                 {diasParada === 1
                   ? t("Montagem parada há 1 dia")
-                  : t(`Montagem parada há ${diasParada} dias`)}
+                  : preencher(t("Montagem parada há {va} dias"), { va: diasParada })}
               </span>
             )}
           </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -61,11 +62,12 @@ import type { PontoMapa } from "./_mapa";
 import { ROTULO_STATUS_COMERCIAL, STATUS_COMERCIAL, type Prospect } from "@/lib/schemas/prospeccao";
 
 import { rolarPara } from "@/lib/ui/movimento";
+import { marcar } from "@/lib/i18n/dicionario";
 /** Origem comercial do prospect — nome cru de provider (google_places) não é linguagem de vendedor (§1 da spec 19). */
 const ROTULO_ORIGEM: Record<string, string> = {
-  google_places: "Busca de prospecção",
-  osm_overpass: "Busca de prospecção",
-  maps_browser: "Busca de prospecção",
+  google_places: marcar("Busca de prospecção"),
+  osm_overpass: marcar("Busca de prospecção"),
+  maps_browser: marcar("Busca de prospecção"),
   maps_arquivo: "Arquivo importado",
   maps_scraper: "Arquivo importado",
 };
@@ -174,7 +176,7 @@ const FIT_COR: Record<string, string> = {
 const FIT_ROTULO: Record<string, string> = {
   potencial: "Potencial",
   duvidoso: "Duvidoso",
-  sem_potencial: "Sem potencial (IA)",
+  sem_potencial: marcar("Sem potencial (IA)"),
 };
 
 /** Selo da qualificação automática pelo laya local (0260) — a primeira triagem. */
@@ -931,7 +933,7 @@ export function EmpresasTab({
         detalhes: [] as string[],
       };
       toast.success(
-        t(`CRM: ${r.criados} criados, ${r.vinculados} vinculados, ${r.recusados} recusados`),
+        preencher(t("CRM: {va} criados, {vb} vinculados, {vc} recusados"), { va: r.criados, vb: r.vinculados, vc: r.recusados }),
       );
       if (Array.isArray(r.detalhes) && r.detalhes.length > 0)
         toast.info(r.detalhes.slice(0, 3).join(" "));
@@ -1008,7 +1010,7 @@ export function EmpresasTab({
 
   async function ignorar(id: string, nome: string) {
     const sim = await confirmar({
-      title: t(`Marcar "${nome}" como sem interesse?`),
+      title: preencher(t("Marcar \"{va}\" como sem interesse?"), { va: nome }),
       confirmLabel: t("Ignorar"),
     });
     if (!sim) return;
@@ -1032,7 +1034,7 @@ export function EmpresasTab({
 
   async function excluir(id: string, nome: string) {
     const ok = await confirmar({
-      title: t(`Excluir "${nome}" da base? (LGPD)`),
+      title: preencher(t("Excluir \"{va}\" da base? (LGPD)"), { va: nome }),
       confirmLabel: t("Excluir"),
     });
     if (!ok) return;
@@ -1157,7 +1159,7 @@ export function EmpresasTab({
               id="f-estado"
               value={filtros.estado}
               onChange={(e) => mudar({ estado: e.target.value.toUpperCase() }, true)}
-              placeholder="SC"
+              placeholder={t("SC")}
               maxLength={2}
               className="h-9"
             />
@@ -1383,14 +1385,14 @@ export function EmpresasTab({
             )}
             {rota && (
               <Button size="sm" variant="ghost" onClick={() => setRotaIds(null)}>
-                {t("Limpar rota")} ({rota.km} km)
+                {t("Limpar rota")} ({rota.km} {t("km)")}
               </Button>
             )}
           </div>
           {rota && (
             <Card className="hover-raise p-3">
               <p className="mb-2 text-sm font-medium">
-                {t("Rota")} · {rota.pontos.length} {t("paradas")} · {rota.km} km
+                {t("Rota")} · {rota.pontos.length} {t("paradas")} · {rota.km} {t("km")}
               </p>
               <ol className="space-y-1 text-sm">
                 {rota.pontos.map((p, i) => (
@@ -1767,7 +1769,7 @@ export function EmpresasTab({
               </a>
             )}
             <p className="text-muted-foreground">
-              {t("Origem")}: {t(ROTULO_ORIGEM[detalhe.provider] ?? "Cadastro externo")} ·{" "}
+              {t("Origem")}: {t(ROTULO_ORIGEM[detalhe.provider] ?? t("Cadastro externo"))} ·{" "}
               {t("Score")} {detalhe.score}
               {detalhe.latitude !== null &&
                 ` · ${detalhe.latitude.toFixed(4)}, ${detalhe.longitude?.toFixed(4)}`}

@@ -168,7 +168,7 @@ export function TabelasClient({
             />
           </div>
           <Button onClick={criar} disabled={criando}>
-            {t(criando ? "Salvando…" : "Criar tabela")}
+            {t(criando ? "Salvando…" : t("Criar tabela"))}
           </Button>
         </div>
       )}
@@ -210,7 +210,7 @@ export function TabelasClient({
           </ul>
           {podeEditar && (
             <Button onClick={salvarPrecos} disabled={salvando}>
-              {t(salvando ? "Salvando…" : "Salvar preços")}
+              {t(salvando ? "Salvando…" : t("Salvar preços"))}
             </Button>
           )}
         </div>

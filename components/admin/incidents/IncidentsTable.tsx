@@ -14,6 +14,7 @@ import {
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
 import { IncidentSeverityBadge, IncidentStatusBadge } from "@/components/admin/incidents/badges";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -125,8 +126,8 @@ export function IncidentsTable({
       chave={(row) => row.id}
       vazio={{
         icon: Warning,
-        headline: "Nenhum incidente encontrado",
-        subcopy: "Ajuste os filtros para ver outros incidentes.",
+        headline: marcar("Nenhum incidente encontrado"),
+        subcopy: marcar("Ajuste os filtros para ver outros incidentes."),
       }}
       paginacao={{
         temProxima: hasNextPage,

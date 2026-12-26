@@ -33,6 +33,7 @@ import { SeloDeAutoria } from "@/components/operacao/SeloDeAutoria";
 import { useT } from "@/hooks/i18n/useT";
 
 import { mensagemDeErro } from "./_mapping";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Onde o dono do negócio transforma o funil que veio de fábrica no funil dele.
@@ -71,8 +72,8 @@ export type Papel = "nenhum" | "won" | "lost";
  */
 const ROTULO_DO_PAPEL: Readonly<Record<Papel, string>> = {
   nenhum: "Nada especial",
-  won: "Aqui o cliente fecha",
-  lost: "Aqui o cliente desiste",
+  won: marcar("Aqui o cliente fecha"),
+  lost: marcar("Aqui o cliente desiste"),
 };
 
 export function papelDaEtapa(etapa: EtapaDoFunil): Papel {
@@ -193,9 +194,9 @@ const LARGURA = { ordem: "sm:w-[76px]", papel: "sm:w-56", arquivar: "sm:w-[104px
  * antigo, que é exatamente o defeito que estes rótulos existem para consertar.
  */
 export const ROTULO = {
-  nome: "Nome da coluna (clique para renomear)",
+  nome: marcar("Nome da coluna (clique para renomear)"),
   ordem: "Ordem",
-  papel: "O que acontece nesta coluna",
+  papel: marcar("O que acontece nesta coluna"),
 } as const;
 
 export function StagesSection({
@@ -321,16 +322,12 @@ export function StagesSection({
       <div className="space-y-1">
         <h3 className="text-sm font-semibold">{t("Etapas deste funil")}</h3>
         <p className="max-w-3xl text-sm leading-relaxed text-text-muted">
-          {t(
-            "Estas são as colunas do seu quadro, na ordem em que o cliente avança. Você pode renomear, criar, reordenar e arquivar.",
-          )}
+          {t("Estas são as colunas do seu quadro, na ordem em que o cliente avança. Você pode renomear, criar, reordenar e arquivar.")}
         </p>
         <p className="max-w-3xl text-sm leading-relaxed text-text-muted">
           {t("Duas colunas têm papel especial: a")} <strong>{t("de fechamento")}</strong>{" "}
           {t("é onde o negócio vira venda, e a")} <strong>{t("de perda")}</strong>{" "}
-          {t(
-            "é onde ele se perde. Cada funil precisa de uma de cada — por isso a marcação se muda de lugar, não se apaga.",
-          )}
+          {t("é onde ele se perde. Cada funil precisa de uma de cada — por isso a marcação se muda de lugar, não se apaga.")}
         </p>
       </div>
 
@@ -517,9 +514,7 @@ export function StagesSection({
                   ) : arquivandoAqui.negocios === null ? (
                     <p className="text-sm leading-relaxed">
                       {t("Arquivar")} «{etapa.name}»?{" "}
-                      {t(
-                        "A coluna sai do quadro e para de receber negócios novos. Nada é apagado — o histórico de quem passou por ela continua guardado —, mas",
-                      )}{" "}
+                      {t("A coluna sai do quadro e para de receber negócios novos. Nada é apagado — o histórico de quem passou por ela continua guardado —, mas")}{" "}
                       <strong>{t("não dá para trazer a coluna de volta por aqui")}</strong>.
                     </p>
                   ) : destinos.length === 0 ? (
@@ -529,9 +524,7 @@ export function StagesSection({
                       {contagemDeNegocios(arquivandoAqui.negocios, t)}{" "}
                       {arquivandoAqui.negocios === 1
                         ? t("está nesta etapa e não há outra coluna em aberto para recebê-lo.")
-                        : t(
-                            "estão nesta etapa e não há outra coluna em aberto para recebê-los.",
-                          )}{" "}
+                        : t("estão nesta etapa e não há outra coluna em aberto para recebê-los.")}{" "}
                       {t("Crie uma etapa antes de arquivar")} «{etapa.name}».
                     </p>
                   ) : (
@@ -582,9 +575,7 @@ export function StagesSection({
                       data-testid={`arquivar-perde-passo-${etapa.id}`}
                     >
                       {t("Esta etapa é a que o assistente usa para")} «{t(ROTULO_DO_PASSO[passo])}».{" "}
-                      {t(
-                        "Arquivando, ele para de mover o card nesse passo até você escolher outra etapa em",
-                      )}{" "}
+                      {t("Arquivando, ele para de mover o card nesse passo até você escolher outra etapa em")}{" "}
                       <a className="underline underline-offset-2" href={`#${ancoraMapeamento}`}>
                         «{t("Para onde o card vai em cada passo")}»
                       </a>

@@ -132,12 +132,10 @@ export function AgentRowMenu({ agent }: Props) {
           aoFechar={(o) => !o && setArchiveOpen(false)}
           title={
             <>
-              {t("Arquivar")} &ldquo;{agent.name}&rdquo;?
+              {t("Arquivar")} {"“"}{agent.name}{"”?"}
             </>
           }
-          description={t(
-            "O agent deixa de responder gatilhos e some das listas ativas. Versões publicadas são preservadas para auditoria. Não é possível desarquivar pela UI nesta versão.",
-          )}
+          description={t("O agent deixa de responder gatilhos e some das listas ativas. Versões publicadas são preservadas para auditoria. Não é possível desarquivar pela UI nesta versão.")}
           confirmLabel={t("Arquivar")}
           onConfirm={() =>
             run(t("Agent arquivado."), () => archiveAgentAction(agent.id))

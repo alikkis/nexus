@@ -19,6 +19,7 @@ import {
   AdminDataTableSkeleton,
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -183,8 +184,8 @@ export function PlatformAdminsTable({ data }: PlatformAdminsTableProps) {
       chave={(row) => row.id}
       vazio={{
         icon: ShieldCheck,
-        headline: "Nenhum platform admin encontrado",
-        subcopy: "Platform admins são configurados exclusivamente via DBA.",
+        headline: marcar("Nenhum platform admin encontrado"),
+        subcopy: marcar("Platform admins são configurados exclusivamente via DBA."),
       }}
     />
   );

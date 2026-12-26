@@ -58,17 +58,17 @@ interface Lacuna {
  * ressalva sai apenas quando um desses dois passos está na lacuna — anexá-la
  * sempre seria ruído no caso comum.
  */
-function ressalvaDeFechamento(steps: string[]): string {
+function ressalvaDeFechamento(steps: string[], t: (texto: string) => string = (texto) => texto): string {
   const fechamento = steps.filter((s) => s === "won" || s === "lost");
   if (fechamento.length === 0) return "";
   const nomes = fechamento.map((s) => `«${ROTULO_DO_PASSO[s as LeadStage]}»`).join(" e ");
   return (
-    ` ${nomes} ${plural(fechamento.length, "é exceção", "são exceção")}: ${plural(fechamento.length, "ele só pode apontar", "eles só podem apontar")} ` +
+    ` ${nomes} ${plural(fechamento.length, t("é exceção"), t("são exceção"))}: ${plural(fechamento.length, t("ele só pode apontar"), t("eles só podem apontar"))} ` +
     `para a etapa de fechamento ou de perda do funil. Se o seu funil não tem essas etapas, isso é com quem instalou o sistema.`
   );
 }
 
-export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
+export function montaLacunas(gaps: EvolutionPayload["gaps"], t: (texto: string) => string = (texto) => texto): Lacuna[] {
   const out: Lacuna[] = [];
 
   for (const p of gaps.unmapped_agent_steps) {
@@ -81,7 +81,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
       // mandaria o dono da clínica arrumar um funil que já está certo. O texto conta
       // a CONSEQUÊNCIA e devolve a decisão para quem conhece o próprio negócio.
       texto:
-        `No funil "${p.pipeline_name}", ${p.steps.length} ${plural(p.steps.length, "passo do atendimento não tem", "passos do atendimento não têm")} ` +
+        `No funil "${p.pipeline_name}", ${p.steps.length} ${plural(p.steps.length, t("passo do atendimento não tem"), t("passos do atendimento não têm"))} ` +
         // "card" e não "cartão": é o nome que a tela do conserto usa na opção
         // «Não mover o card». Um objeto, um nome — senão o usuário lê sobre
         // "cartão" aqui e procura essa palavra lá.
@@ -89,13 +89,13 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `não se move — ele fica onde está. Às vezes isso é proposital: nem todo funil precisa de uma etapa para cada passo. ` +
         `Mas se você esperava ver esses clientes andarem sozinhos no quadro, é aqui que falta o vínculo — e você mesmo ` +
         `escolhe, passo a passo, para qual etapa o card vai.` +
-        ressalvaDeFechamento(p.steps),
+        ressalvaDeFechamento(p.steps, t),
       // ⚠️ ESTE LINK É O QUE FECHA O CICLO. Antes ele apontava para o quadro com o
       // verbo "Ver", porque não existia lugar nenhum no produto para escrever
       // `agent_stage_hint` — o painel relatava uma lacuna e parava aí. Agora leva
       // à tela que a conserta, e o verbo diz o que se faz lá.
       href: "/app/settings/tenant/pipelines",
-      cta: marcar("Escolher a etapa de cada passo"),
+      cta: marcar(t("Escolher a etapa de cada passo")),
     });
   }
 
@@ -103,11 +103,11 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
     out.push({
       chave: "knowledge-empty",
       texto:
-        `${gaps.knowledge_empty} ${plural(gaps.knowledge_empty, "pergunta de cliente não encontrou", "perguntas de clientes não encontraram")} ` +
+        `${gaps.knowledge_empty} ${plural(gaps.knowledge_empty, t("pergunta de cliente não encontrou"), t("perguntas de clientes não encontraram"))} ` +
         `resposta nos seus materiais. São os assuntos que ainda faltam escrever — cada um deles é uma conversa em que o ` +
         `agente teve que improvisar ou passar adiante.`,
       href: "/app/ai/knowledge/sources",
-      cta: marcar("Abrir a base de conhecimento"),
+      cta: marcar(t("Abrir a base de conhecimento")),
     });
   }
 
@@ -120,7 +120,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `já existe — só está escrito com palavras diferentes das que o cliente usa. Vale reescrever esses materiais com as ` +
         `perguntas do jeito que chegam.`,
       href: "/app/ai/knowledge/sources",
-      cta: marcar("Abrir a base de conhecimento"),
+      cta: marcar(t("Abrir a base de conhecimento")),
     });
   }
 
@@ -132,7 +132,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `atendimento encaminhar e usou o atendimento padrão. Se isso se repete, falta cadastrar esse assunto no roteador ` +
         `do seu número.`,
       href: "/app/ai/routers",
-      cta: marcar("Abrir os roteadores"),
+      cta: marcar(t("Abrir os roteadores")),
     });
   }
 
@@ -144,7 +144,7 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
         `por problema técnico, e ela caiu no atendimento padrão. Isso não é configuração: é a IA que não respondeu na hora. ` +
         `Se o número for alto, vale conferir a conexão com o provedor de IA.`,
       href: "/app/ai/credentials",
-      cta: marcar("Conferir a conexão de IA"),
+      cta: marcar(t("Conferir a conexão de IA")),
     });
   }
 
@@ -166,16 +166,16 @@ export function montaLacunas(gaps: EvolutionPayload["gaps"]): Lacuna[] {
  * pergunta encontrou resposta nos seus materiais" tendo havido ZERO perguntas.
  * O guarda tem que ter o tamanho da afirmação.
  */
-export function boaNoticia(buscas: number, decisoes: number, funis: number): string {
+export function boaNoticia(buscas: number, decisoes: number, funis: number, t: (texto: string) => string = (texto) => texto): string {
   const partes: string[] = [];
   if (buscas > 0) partes.push("toda pergunta encontrou resposta nos seus materiais");
   if (decisoes > 0) partes.push("toda conversa achou para onde ir");
   if (funis > 0) partes.push("todo passo do atendimento tem uma etapa do funil que o recebe");
 
   const faltando: string[] = [];
-  if (buscas === 0) faltando.push("ninguém consultou sua base de conhecimento");
+  if (buscas === 0) faltando.push(t("ninguém consultou sua base de conhecimento"));
   if (decisoes === 0) faltando.push("nenhuma conversa foi encaminhada");
-  if (funis === 0) faltando.push("você ainda não tem nenhum funil montado");
+  if (funis === 0) faltando.push(t("você ainda não tem nenhum funil montado"));
 
   // Nenhuma evidência: a tela não tem o que elogiar, e dizer "nada travando"
   // seco seria elogio. Abre pelo motivo, não pela boa notícia.
@@ -199,14 +199,14 @@ export function EvolutionGaps({
   decisoes: number;
 }) {
   const t = useT();
-  const lacunas = montaLacunas(gaps);
+  const lacunas = montaLacunas(gaps, t);
 
   if (lacunas.length === 0) {
     return (
       <Card className="flex items-start gap-3 p-5" data-testid="gaps-vazio">
         <CheckCircle size={20} className="mt-0.5 shrink-0 text-success-fg" aria-hidden />
         <p className="text-sm leading-relaxed">
-          {boaNoticia(buscas, decisoes, gaps.pipelines_evaluated)}
+          {boaNoticia(buscas, decisoes, gaps.pipelines_evaluated, t)}
         </p>
       </Card>
     );

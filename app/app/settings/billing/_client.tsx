@@ -208,7 +208,7 @@ export function BillingClient({
                 <p className="mt-0.5">
                   {t("Regularize o pagamento para voltar. Detalhes em")}{" "}
                   <Link className="underline" href="/account-suspended">
-                    /account-suspended
+                    {t("/account-suspended")}
                   </Link>
                   .
                 </p>
@@ -270,7 +270,7 @@ export function BillingClient({
             {dados.avisos.map((aviso, i) => (
               <li key={`${aviso.etapa}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
                 <Badge variant={aviso.resultado === "enviado" ? "success" : "warning"}>
-                  D-{aviso.etapa}
+                  {t("D-")}{aviso.etapa}
                 </Badge>
                 <span className="text-muted-foreground">{aviso.canal ?? t("canal não informado")}</span>
                 <span className={cn("min-w-0 flex-1", aviso.resultado === "enviado" ? "text-text" : "text-warning-fg")}>

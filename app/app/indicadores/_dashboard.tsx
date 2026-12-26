@@ -55,6 +55,7 @@ import {
 } from "@/lib/ui/icons";
 
 import type { DadosIndicadores } from "./_indicadores";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   ORDEM_PADRAO,
   ordenarCidades as ordenarLinhasDeCidades,
@@ -82,44 +83,44 @@ const WIDGETS: {
 }[] = [
   {
     id: "evolucao",
-    titulo: "Evolução de venda",
-    descricao: "Vendido no mês, objetivo, previsão e as duas comparações.",
+    titulo: marcar("Evolução de venda"),
+    descricao: marcar("Vendido no mês, objetivo, previsão e as duas comparações."),
     categoria: "Todos",
   },
   {
     id: "carteira",
-    titulo: "Carteira de clientes",
-    descricao: "Ativos, inativos, prospects e o ciclo médio da carteira.",
+    titulo: marcar("Carteira de clientes"),
+    descricao: marcar("Ativos, inativos, prospects e o ciclo médio da carteira."),
     categoria: "Fidelização",
   },
   {
     id: "positivacao",
-    titulo: "Positivação",
-    descricao: "Quantos clientes compraram no mês e a fatia da base.",
+    titulo: marcar("Positivação"),
+    descricao: marcar("Quantos clientes compraram no mês e a fatia da base."),
     categoria: "Fidelização",
   },
   {
     id: "abc",
-    titulo: "Curva ABC de clientes",
-    descricao: "Concentração de faturamento por faixa de cliente.",
+    titulo: marcar("Curva ABC de clientes"),
+    descricao: marcar("Concentração de faturamento por faixa de cliente."),
     categoria: "Fidelização",
   },
   {
     id: "ecommerce",
     titulo: "E-commerce B2B",
-    descricao: "Pedidos do e-commerce no período (sem fonte nesta instalação).",
+    descricao: marcar("Pedidos do e-commerce no período (sem fonte nesta instalação)."),
     categoria: "Expansão",
   },
   {
     id: "ranking",
-    titulo: "Quantidade e valor por vendedor",
-    descricao: "Ranking do mês com ticket, meta e total por vendedor.",
+    titulo: marcar("Quantidade e valor por vendedor"),
+    descricao: marcar("Ranking do mês com ticket, meta e total por vendedor."),
     categoria: "Aquisição",
   },
   {
     id: "cidades",
-    titulo: "Pedidos por cidade",
-    descricao: "Quantidade de pedidos e valor total por cidade no dia e no mês.",
+    titulo: marcar("Pedidos por cidade"),
+    descricao: marcar("Quantidade de pedidos e valor total por cidade no dia e no mês."),
     categoria: "Aquisição",
   },
 ];
@@ -301,7 +302,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
         clientesPeriodo: cidadeModo === "dia" ? (dia?.clientes ?? null) : (c.clientes ?? null),
         ufDivergentePeriodo:
           cidadeModo === "dia" ? Boolean(dia?.ufDivergente) : Boolean(c.ufDivergente),
-        semCidade: c.cidade === "Sem cidade",
+        semCidade: c.cidade === t("Sem cidade"),
       };
     })
     .filter((c) => c.pedidosPeriodo > 0);
@@ -786,9 +787,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
           <Card className="flex min-h-[12rem] flex-col justify-center p-4 text-center">
             <p className="text-sm font-semibold tracking-wide">{t("E-COMMERCE B2B")}</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {t(
-                "Nenhuma loja de e-commerce conectada nesta instalação. O widget aparece quando houver fonte de pedidos online.",
-              )}
+              {t("Nenhuma loja de e-commerce conectada nesta instalação. O widget aparece quando houver fonte de pedidos online.")}
             </p>
           </Card>
         )}
@@ -1163,9 +1162,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
                                       variant="warning"
                                       className="px-2 py-0 text-[12px] leading-5"
                                       data-testid={`cidade-${chave}-revisar`}
-                                      title={t(
-                                        "Nome da cidade não reconhecido no IBGE; revise o cadastro dos clientes",
-                                      )}
+                                      title={t("Nome da cidade não reconhecido no IBGE; revise o cadastro dos clientes")}
                                     >
                                       {t("revisar")}
                                     </Badge>
@@ -1351,9 +1348,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
                     {t("Como calculamos")}
                   </summary>
                   <p className="mt-1">
-                    {t(
-                      "Pedidos do período; Faturado = soma dos pedidos; Recebido = pagamentos dos títulos ligados a estes pedidos; Participação = do valor dos pedidos no período.",
-                    )}
+                    {t("Pedidos do período; Faturado = soma dos pedidos; Recebido = pagamentos dos títulos ligados a estes pedidos; Participação = do valor dos pedidos no período.")}
                   </p>
                 </details>
                 <p className="mt-1">
@@ -1474,16 +1469,14 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
             rows={5}
             value={iaInstrucoes}
             onChange={(e) => setIaInstrucoes(e.target.value)}
-            placeholder={t(
-              "Exemplo: apresentar o desempenho de vendas por estado, nos últimos 3 meses.",
-            )}
+            placeholder={t("Exemplo: apresentar o desempenho de vendas por estado, nos últimos 3 meses.")}
           />
           <div className="flex flex-wrap gap-2">
             {[
-              "Comparativo de vendas",
-              "Ranking de clientes por vendas",
-              "Valor vendido por estado",
-              "Vendedores sem pedido",
+              t("Comparativo de vendas"),
+              t("Ranking de clientes por vendas"),
+              t("Valor vendido por estado"),
+              t("Vendedores sem pedido"),
             ].map((ideia) => (
               <button
                 key={ideia}
@@ -1561,9 +1554,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
           <DialogHeader>
             <DialogTitle>{t("Salvar esta vista como painel")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "Nesta versão o painel vale só para esta sessão. Salvar no servidor é um próximo passo.",
-              )}
+              {t("Nesta versão o painel vale só para esta sessão. Salvar no servidor é um próximo passo.")}
             </DialogDescription>
           </DialogHeader>
           <Input
@@ -1598,9 +1589,7 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
           <DialogHeader>
             <DialogTitle>{t("Editar painel")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "Nesta versão o painel vale só para esta sessão; ainda não há gravação no servidor.",
-              )}
+              {t("Nesta versão o painel vale só para esta sessão; ainda não há gravação no servidor.")}
             </DialogDescription>
           </DialogHeader>
           <Input

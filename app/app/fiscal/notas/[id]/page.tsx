@@ -230,11 +230,11 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={VARIANTE_STATUS[entrada.status]}>{ROTULO_DA_ENTRADA[entrada.status]}</Badge>
+        <Badge variant={VARIANTE_STATUS[entrada.status]}>{t(ROTULO_DA_ENTRADA[entrada.status])}</Badge>
         <Badge variant={VARIANTE_CONFERENCIA[entrada.conferencia_status]}>
-          {ROTULO_DA_CONFERENCIA[entrada.conferencia_status]}
+          {t(ROTULO_DA_CONFERENCIA[entrada.conferencia_status])}
         </Badge>
-        <Badge variant="outline">{ROTULO_DA_SITUACAO[entrada.situacao_fiscal]}</Badge>
+        <Badge variant="outline">{t(ROTULO_DA_SITUACAO[entrada.situacao_fiscal])}</Badge>
         {entrada.tipo_documento === "resumo" && (
           <Badge variant="neutral">{t("Resumo — sem XML completo")}</Badge>
         )}

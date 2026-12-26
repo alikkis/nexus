@@ -87,7 +87,7 @@ export function BrainNoPainel({ contactId }: { contactId: string }) {
         <div className={`${CARD_REF} mt-2 space-y-1.5 text-xs`}>
           <div>
             <Badge variant={ctx.historico.atraso_dias > 0 ? "warning" : "success"}>
-              {ROTULO_RECOMPRA[ctx.historico.situacao]}
+              {t(ROTULO_RECOMPRA[ctx.historico.situacao])}
             </Badge>
           </div>
           <p className="leading-relaxed text-muted-foreground">{ctx.resumo}</p>

@@ -31,17 +31,21 @@ import type { Textos } from "./textos";
  * "não configurado") e campos completos para ativar. Devolve a primeira frase
  * legível que impede salvar/ativar — a mesma que o servidor cobra de novo.
  */
-function validarCamposRtc(rtc: RtcConfigForm, exigirCompleto: boolean): string | null {
+function validarCamposRtc(
+  rtc: RtcConfigForm,
+  exigirCompleto: boolean,
+  t: (texto: string) => string = (texto) => texto,
+): string | null {
   const cativsn = rtc.cativsn.trim();
   const cst = rtc.cst.trim();
   const cclass = rtc.cclassTrib.trim();
   if (cativsn !== "" && !CATIVSN_NA_TELA.includes(cativsn as (typeof CATIVSN_NA_TELA)[number])) {
-    return "cAtivSN inválido: use 01 a 04 (mercadoria) ou 90 (não tributável).";
+    return t("cAtivSN inválido: use 01 a 04 (mercadoria) ou 90 (não tributável).");
   }
-  if (cst !== "" && !/^\d{3}$/.test(cst)) return "Informe o CST do IBS/CBS (3 dígitos).";
-  if (cclass !== "" && !/^\d{6}$/.test(cclass)) return "Informe o cClassTrib do IBS/CBS (6 dígitos).";
+  if (cst !== "" && !/^\d{3}$/.test(cst)) return t("Informe o CST do IBS/CBS (3 dígitos).");
+  if (cclass !== "" && !/^\d{6}$/.test(cclass)) return t("Informe o cClassTrib do IBS/CBS (6 dígitos).");
   if (cst !== "" && cclass !== "" && cclass.slice(0, 3) !== cst) {
-    return "cClassTrib do IBS/CBS coerente com o CST (os 3 primeiros dígitos são o CST).";
+    return t("cClassTrib do IBS/CBS coerente com o CST (os 3 primeiros dígitos são o CST).");
   }
   if (conflitoCativsn90(cativsn, cclass) && cativsn === "90" && cclass !== "") {
     return MENSAGEM_CATIVSN_90;
@@ -60,16 +64,16 @@ function validarCamposRtc(rtc: RtcConfigForm, exigirCompleto: boolean): string |
   }
   if (!exigirCompleto) return null;
   if (cativsn === "") {
-    return "Informe o cAtivSN da empresa (01 a 04 para mercadoria, 90 para não tributável).";
+    return t("Informe o cAtivSN da empresa (01 a 04 para mercadoria, 90 para não tributável).");
   }
-  if (cst === "") return "Informe o CST do IBS/CBS (3 dígitos).";
-  if (cclass === "") return "Informe o cClassTrib do IBS/CBS (6 dígitos).";
+  if (cst === "") return t("Informe o CST do IBS/CBS (3 dígitos).");
+  if (cclass === "") return t("Informe o cClassTrib do IBS/CBS (6 dígitos).");
   if (rtc.modo === "regular") {
     const pi = numeroDoTexto(rtc.pIbsUf);
     const pm = numeroDoTexto(rtc.pIbsMun);
     const pc = numeroDoTexto(rtc.pCbs);
     if (pi === null || pm === null || pc === null) {
-      return "No regime regular, informe pIBSUF, pIBSMun e pCBS.";
+      return t("No regime regular, informe pIBSUF, pIBSMun e pCBS.");
     }
   }
   return null;
@@ -96,7 +100,7 @@ export function ConfigFiscal({
     configInicial?.proximo_numero != null ? String(configInicial.proximo_numero) : "",
   );
   const [natureza, setNatureza] = React.useState(
-    configInicial?.natureza_operacao ?? "Venda de mercadoria",
+    configInicial?.natureza_operacao ?? t("Venda de mercadoria"),
   );
   const [cfop, setCfop] = React.useState(configInicial?.cfop_padrao ?? "5102");
   const [documento, setDocumento] = React.useState(configInicial?.emitente_documento ?? "");
@@ -201,14 +205,12 @@ export function ConfigFiscal({
   }): Promise<{ ok: boolean; erro?: string }> {
     const ativarRtc = opcoes?.ativarRtc === true;
     if (ativarRtc && rtc.modo === "") {
-      const msg = t(
-        "Escolha o modo do RTC (Simples Nacional no DAS ou Regime regular) para ativar.",
-      );
+      const msg = t("Escolha o modo do RTC (Simples Nacional no DAS ou Regime regular) para ativar.");
       setErroRtc(msg);
       toast.error(msg);
       return { ok: false, erro: msg };
     }
-    const erroValidacao = validarCamposRtc(rtc, rtc.modo !== "");
+    const erroValidacao = validarCamposRtc(rtc, rtc.modo !== "", t);
     if (erroValidacao) {
       const msg = t(erroValidacao);
       setErroRtc(msg);
@@ -222,7 +224,7 @@ export function ConfigFiscal({
       await apiClient.put("/api/v1/fiscal-settings", {
         serie: serie.trim() || "1",
         proximo_numero: proximoNumero.trim() === "" ? null : Number(proximoNumero),
-        natureza_operacao: natureza.trim() || "Venda de mercadoria",
+        natureza_operacao: natureza.trim() || t("Venda de mercadoria"),
         cfop_padrao: cfop.trim() || "5102",
         emitente_documento: documento.trim() === "" ? null : documento.trim(),
         ie: ie.trim() === "" ? null : ie.trim(),
@@ -256,7 +258,7 @@ export function ConfigFiscal({
         // Quem muda o caminho agora é o envio do arquivo, e só ele.
         ...(certSenha !== "" ? { certificado_senha: certSenha } : {}),
       });
-      toast.success(t(ativarRtc ? "RTC ativado" : "Configuração salva"));
+      toast.success(t(ativarRtc ? t("RTC ativado") : t("Configuração salva")));
       setErroRtc(null);
       setCertSenha("");
       setVersaoProntidao((v) => v + 1);
@@ -330,22 +332,20 @@ export function ConfigFiscal({
               onChange={(e) => setProximoNumero(e.target.value.replace(/\D/g, ""))}
             />
             <p className="text-[12px] text-text-subtle">
-              {t(
-                "O número que a próxima nota vai usar. Quem vem de outro sistema põe o último número emitido + 1 — a sequência continua de lá. Vazio = a emissão recusa.",
-              )}
+              {t("O número que a próxima nota vai usar. Quem vem de outro sistema põe o último número emitido + 1 — a sequência continua de lá. Vazio = a emissão recusa.")}
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="crt">CRT</Label>
+            <Label htmlFor="crt">{t("CRT")}</Label>
             <select
               id="crt"
               className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
               value={crt}
               onChange={(e) => setCrt(e.target.value)}
             >
-              <option value="1">1 — Simples Nacional</option>
-              <option value="2">2 — Simples, excesso</option>
-              <option value="3">3 — Regime normal</option>
+              <option value="1">{t("1 — Simples Nacional")}</option>
+              <option value="2">{t("2 — Simples, excesso")}</option>
+              <option value="3">{t("3 — Regime normal")}</option>
             </select>
           </div>
           <div className="space-y-1.5">
@@ -353,7 +353,7 @@ export function ConfigFiscal({
             <Input id="doc" value={documento} onChange={(e) => setDocumento(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="ie">IE</Label>
+            <Label htmlFor="ie">{t("IE")}</Label>
             <Input id="ie" value={ie} onChange={(e) => setIe(e.target.value)} />
           </div>
         </div>
@@ -403,11 +403,11 @@ export function ConfigFiscal({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="uf">UF</Label>
+              <Label htmlFor="uf">{t("UF")}</Label>
               <Input id="uf" value={uf} onChange={(e) => setUf(e.target.value)} maxLength={2} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cep">CEP</Label>
+              <Label htmlFor="cep">{t("CEP")}</Label>
               <Input id="cep" value={cep} onChange={(e) => setCep(e.target.value)} />
             </div>
           </div>
@@ -503,9 +503,7 @@ export function ConfigFiscal({
             <p className="text-xs text-muted-foreground" data-testid="fiscal-cert-situacao">
               {certEnviado
                 ? t("Certificado gravado no servidor.")
-                : t(
-                    "O certificado não está no servidor. Envie o arquivo .pfx — sem ele a nota não é transmitida.",
-                  )}
+                : t("O certificado não está no servidor. Envie o arquivo .pfx — sem ele a nota não é transmitida.")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -537,9 +535,7 @@ export function ConfigFiscal({
             <span>
               <span className="block font-medium">{t("Buscar notas automaticamente")}</span>
               <span className="block text-xs text-muted-foreground">
-                {t(
-                  "Consulta a distribuição DF-e no intervalo abaixo. Desligado, só o botão Sincronizar busca.",
-                )}
+                {t("Consulta a distribuição DF-e no intervalo abaixo. Desligado, só o botão Sincronizar busca.")}
               </span>
             </span>
           </label>
@@ -564,9 +560,7 @@ export function ConfigFiscal({
             <span>
               <span className="block font-medium">{t("Manifestar ciência automaticamente")}</span>
               <span className="block text-xs text-muted-foreground">
-                {t(
-                  "Só a ciência (210210) é automática. Confirmação, desconhecimento e não realizada continuam exigindo decisão de um gerente — a spec 21 §12 proíbe manifestar sozinho.",
-                )}
+                {t("Só a ciência (210210) é automática. Confirmação, desconhecimento e não realizada continuam exigindo decisão de um gerente — a spec 21 §12 proíbe manifestar sozinho.")}
               </span>
             </span>
           </label>

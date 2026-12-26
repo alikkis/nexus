@@ -58,9 +58,7 @@ export function PipelinesClient({
       <NexusEmptyState
         icon={GitBranch}
         headline={t("Você ainda não tem nenhum funil.")}
-        subcopy={t(
-          "Enquanto for assim, o agente atende normalmente, mas não tem para onde levar o card de ninguém — não há etapas para onde mover. Criar o funil é feito por quem instalou o sistema, direto no banco; depois ele aparece aqui para você escolher a etapa de cada passo.",
-        )}
+        subcopy={t("Enquanto for assim, o agente atende normalmente, mas não tem para onde levar o card de ninguém — não há etapas para onde mover. Criar o funil é feito por quem instalou o sistema, direto no banco; depois ele aparece aqui para você escolher a etapa de cada passo.")}
       />
     );
   }
@@ -144,20 +142,20 @@ function PipelineEditor({ pipeline }: { pipeline: PipelineRow }) {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="space-y-1">
-          <Label className="text-xs">Lead</Label>
-          <Input aria-label="Lead" value={lead} onChange={(e) => setLead(e.target.value)} />
+          <Label className="text-xs">{t("Lead")}</Label>
+          <Input aria-label={t("Lead")} value={lead} onChange={(e) => setLead(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">Deal</Label>
-          <Input aria-label="Deal" value={deal} onChange={(e) => setDeal(e.target.value)} />
+          <Label className="text-xs">{t("Deal")}</Label>
+          <Input aria-label={t("Deal")} value={deal} onChange={(e) => setDeal(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">Won</Label>
-          <Input aria-label="Won" value={won} onChange={(e) => setWon(e.target.value)} />
+          <Label className="text-xs">{t("Won")}</Label>
+          <Input aria-label={t("Won")} value={won} onChange={(e) => setWon(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">Lost</Label>
-          <Input aria-label="Lost" value={lost} onChange={(e) => setLost(e.target.value)} />
+          <Label className="text-xs">{t("Lost")}</Label>
+          <Input aria-label={t("Lost")} value={lost} onChange={(e) => setLost(e.target.value)} />
         </div>
       </div>
 
@@ -173,9 +171,7 @@ function PipelineEditor({ pipeline }: { pipeline: PipelineRow }) {
       <div className="space-y-2">
         <Label className="text-xs">{t("Campos do lead neste funil")}</Label>
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Aparecem no dossiê do negócio. No follow-up, você escolhe em qual campo gravar a resposta.",
-          )}
+          {t("Aparecem no dossiê do negócio. No follow-up, você escolhe em qual campo gravar a resposta.")}
         </p>
         {fields.map((f, i) => (
           <div

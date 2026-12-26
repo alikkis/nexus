@@ -105,7 +105,7 @@ export default async function ManifestacoesPage() {
                       "—"
                     )}
                   </TableCell>
-                  <TableCell>{ROTULO_DA_MANIFESTACAO[m.evento] ?? m.evento}</TableCell>
+                  <TableCell>{t(ROTULO_DA_MANIFESTACAO[m.evento] ?? m.evento)}</TableCell>
                   <TableCell>
                     <Badge variant={m.resultado === "sucesso" ? "success" : "error"}>
                       {m.resultado}

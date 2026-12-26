@@ -279,9 +279,7 @@ export function CampanhaDeRecuperacao({ contatos }: { contatos: ClienteInativo[]
             </div>
 
             <p className="text-xs text-muted-foreground">
-              {t(
-                "O WhatsApp da empresa também tem um limite diário próprio (o aquecimento do número). Vale o menor dos dois — a campanha nunca acelera por cima do número.",
-              )}
+              {t("O WhatsApp da empresa também tem um limite diário próprio (o aquecimento do número). Vale o menor dos dois — a campanha nunca acelera por cima do número.")}
             </p>
             {inicio && fim && fim < inicio && (
               <p className="text-xs text-destructive">

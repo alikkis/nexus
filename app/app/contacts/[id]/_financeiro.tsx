@@ -98,7 +98,7 @@ export function FinanceiroDoContato({
       )}
       {podeEditar && (
         <Button onClick={salvar} disabled={salvando}>
-          {t(salvando ? "Salvando…" : "Salvar financeiro")}
+          {t(salvando ? "Salvando…" : t("Salvar financeiro"))}
         </Button>
       )}
     </Card>

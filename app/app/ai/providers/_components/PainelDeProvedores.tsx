@@ -182,9 +182,7 @@ export function PainelDeProvedores() {
         subtitle={
           <>
             {t("Seu sistema usa inteligência artificial em")} {dados.pontos.length}{" "}
-            {t(
-              "lugares diferentes. Aqui você vê qual está atendendo cada um — e troca, se quiser.",
-            )}
+            {t("lugares diferentes. Aqui você vê qual está atendendo cada um — e troca, se quiser.")}
           </>
         }
       />
@@ -192,9 +190,7 @@ export function PainelDeProvedores() {
       {semChave && (
         <Card className="mb-6 border-warning/40 bg-warning-bg p-4" data-testid="aviso-sem-chave">
           <p className="text-sm">
-            {t(
-              "Você ainda não cadastrou nenhuma chave de provedor. Enquanto isso, tudo usa a chave que veio na instalação.",
-            )}{" "}
+            {t("Você ainda não cadastrou nenhuma chave de provedor. Enquanto isso, tudo usa a chave que veio na instalação.")}{" "}
             <Link className="underline underline-offset-4" href="/app/ai/credentials">
               {t("Cadastrar uma chave")}
             </Link>
@@ -425,13 +421,11 @@ function CartaoDoPonto({
                   aria-label={t("Modelo")}
                   value={modelId}
                   onChange={(e) => setModelId(e.target.value)}
-                  placeholder="ex.: meta-llama/llama-3.3-70b-instruct"
+                  placeholder={t("ex.: meta-llama/llama-3.3-70b-instruct")}
                   data-testid={`modelo-${ponto.id}`}
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {t(
-                    "O catálogo deste provedor ainda não foi baixado. Digite o identificador do modelo como o provedor o nomeia — a lista completa aparece sozinha depois da primeira sincronização.",
-                  )}
+                  {t("O catálogo deste provedor ainda não foi baixado. Digite o identificador do modelo como o provedor o nomeia — a lista completa aparece sozinha depois da primeira sincronização.")}
                 </p>
               </>
             ) : (
@@ -478,9 +472,7 @@ function CartaoDoPonto({
                 data-testid={`base-url-${ponto.id}`}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                {t(
-                  "Deixe em branco para usar o endereço oficial do provedor. Use isto para apontar para um gateway compatível com a API da OpenAI — inclusive um modelo rodando na sua própria máquina.",
-                )}
+                {t("Deixe em branco para usar o endereço oficial do provedor. Use isto para apontar para um gateway compatível com a API da OpenAI — inclusive um modelo rodando na sua própria máquina.")}
               </p>
             </div>
           )}

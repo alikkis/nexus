@@ -94,7 +94,7 @@ export function OrgMemoryClient({ initialState }: Props) {
     setContent(versionContent);
     setHistoryTarget(null);
     toast.info(
-      `${t("Conteúdo da")} v${versionNumber} ${t('carregado no editor. Clique em "Publicar versão" para confirmar.')}`,
+      `${t("Conteúdo da")} v${versionNumber} ${t("carregado no editor. Clique em \"Publicar versão\" para confirmar.")}`,
     );
   }
 
@@ -137,14 +137,12 @@ export function OrgMemoryClient({ initialState }: Props) {
             <div>
               <CardTitle>{t("Documento da organização")}</CardTitle>
               <CardDescription>
-                {t(
-                  'O texto-base que qualquer agente de IA lê antes de responder — como a "política da casa" que todo atendente novo teria que decorar.',
-                )}
+                {t("O texto-base que qualquer agente de IA lê antes de responder — como a \"política da casa\" que todo atendente novo teria que decorar.")}
               </CardDescription>
             </div>
             {document ? (
               <Badge variant="success">
-                v{document.version_number} {t("ativa")}
+                {t("v")}{document.version_number} {t("ativa")}
               </Badge>
             ) : (
               <Badge variant="neutral">{t("Nenhuma versão publicada ainda")}</Badge>
@@ -155,9 +153,7 @@ export function OrgMemoryClient({ initialState }: Props) {
           <Textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder={t(
-              "Ex.: Nunca prometa desconto sem confirmar com um humano. Horário de atendimento: 9h–18h, seg-sex. Sempre chame o cliente pelo primeiro nome.",
-            )}
+            placeholder={t("Ex.: Nunca prometa desconto sem confirmar com um humano. Horário de atendimento: 9h–18h, seg-sex. Sempre chame o cliente pelo primeiro nome.")}
             className="min-h-[220px] font-mono text-[13px]"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -190,7 +186,7 @@ export function OrgMemoryClient({ initialState }: Props) {
                       onClick={() => setHistoryTarget(v)}
                       className="flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent-soft"
                     >
-                      <span className="font-mono text-xs">v{v.version_number}</span>
+                      <span className="font-mono text-xs">{t("v")}{v.version_number}</span>
                       <span className="text-xs text-muted-foreground">{formatDate(v.created_at, tagDoIdioma)}</span>
                       {document?.version_id === v.id && (
                         <Badge variant="success" className="text-[12px]">
@@ -212,9 +208,7 @@ export function OrgMemoryClient({ initialState }: Props) {
             <div>
               <CardTitle>{t("Aprendizados")}</CardTitle>
               <CardDescription>
-                {t(
-                  "Fatos e correções pontuais que os agentes também levam em conta — adicionados à mão ou aprendidos automaticamente pelo sistema a partir de conversas reais.",
-                )}
+                {t("Fatos e correções pontuais que os agentes também levam em conta — adicionados à mão ou aprendidos automaticamente pelo sistema a partir de conversas reais.")}
               </CardDescription>
             </div>
             <Button variant="secondary" size="sm" onClick={() => setFormOpen((v) => !v)}>
@@ -275,9 +269,7 @@ export function OrgMemoryClient({ initialState }: Props) {
             <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
               {showArchived
                 ? t("Nenhum aprendizado arquivado.")
-                : t(
-                    'Nenhum aprendizado ainda. Use "+ Novo aprendizado" para ensinar algo que os agentes devem lembrar em toda conversa — ou aguarde o sistema sugerir aprendizados automaticamente a partir do atendimento real.',
-                  )}
+                : t("Nenhum aprendizado ainda. Use \"+ Novo aprendizado\" para ensinar algo que os agentes devem lembrar em toda conversa — ou aguarde o sistema sugerir aprendizados automaticamente a partir do atendimento real.")}
             </p>
           ) : (
             <ol className="flex flex-col gap-2">
@@ -326,7 +318,7 @@ export function OrgMemoryClient({ initialState }: Props) {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {t("Versão")} v{historyTarget?.version_number}
+              {t("Versão")} {t("v")}{historyTarget?.version_number}
             </DialogTitle>
             <DialogDescription>
               {historyTarget ? `${t("Publicada em")} ${formatDate(historyTarget.created_at, tagDoIdioma)}` : null}

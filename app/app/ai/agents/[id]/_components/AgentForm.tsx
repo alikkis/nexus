@@ -475,7 +475,7 @@ export function AgentForm(props: Props) {
     if (pubN && draftN) {
       return (
         <Badge variant="secondary">
-          {t("Publicado")} v{pubN} + {t("Rascunho")} v{draftN}
+          {t("Publicado")} {t("v")}{pubN} + {t("Rascunho")} {t("v")}{draftN}
         </Badge>
       );
     }
@@ -493,7 +493,7 @@ export function AgentForm(props: Props) {
               : undefined
           }
         >
-          {t("Publicado")} v{pubN}
+          {t("Publicado")} {t("v")}{pubN}
           {obsoleta ? ` ${t("(rascunho v")}${obsoleta}${t(" superado)")}` : ""}
         </Badge>
       );
@@ -501,7 +501,7 @@ export function AgentForm(props: Props) {
     if (draftN)
       return (
         <Badge variant="outline">
-          {t("Rascunho")} v{draftN}
+          {t("Rascunho")} {t("v")}{draftN}
         </Badge>
       );
     // Sem rascunho e sem publicada: o formulário abriu da última versão que
@@ -675,9 +675,7 @@ export function AgentForm(props: Props) {
                 <p className="text-xs text-destructive">{validation.priority}</p>
               ) : null}
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Quando mais de um agente puder atender a mesma conversa, o de número maior tenta primeiro. Se você só tem um agente, pode deixar como está.",
-                )}
+                {t("Quando mais de um agente puder atender a mesma conversa, o de número maior tenta primeiro. Se você só tem um agente, pode deixar como está.")}
               </p>
             </div>
           </Card>
@@ -971,9 +969,7 @@ export function AgentForm(props: Props) {
               </Label>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Em vez de um bloco único, a resposta sai em bolhas separadas, espaçadas pelo mesmo ritmo anti-banimento do envio. O agente também é instruído a escrever em parágrafos curtos.",
-              )}
+              {t("Em vez de um bloco único, a resposta sai em bolhas separadas, espaçadas pelo mesmo ritmo anti-banimento do envio. O agente também é instruído a escrever em parágrafos curtos.")}
             </p>
             {form.split_messages ? (
               <div className="space-y-1">
@@ -1000,9 +996,7 @@ export function AgentForm(props: Props) {
           <Card className="hover-raise space-y-2 p-4">
             <h3 className="text-sm font-medium">{t("O que o agente pode fazer")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Ligue por jornada de trabalho. O agente só consegue fazer o que estiver ligado aqui — e o que estiver ligado, ele fará sozinho durante o atendimento.",
-              )}
+              {t("Ligue por jornada de trabalho. O agente só consegue fazer o que estiver ligado aqui — e o que estiver ligado, ele fará sozinho durante o atendimento.")}
             </p>
             <ToolPicker
               value={form.tool_ids}
@@ -1068,9 +1062,7 @@ export function AgentForm(props: Props) {
               </Label>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Diferente de passar a conversa: aqui o agente continua atendendo. Quando esbarra em algo que só uma pessoa resolve — aprovar um desconto, por exemplo — ele abre um pedido interno e retoma assim que for respondido.",
-              )}
+              {t("Diferente de passar a conversa: aqui o agente continua atendendo. Quando esbarra em algo que só uma pessoa resolve — aprovar um desconto, por exemplo — ele abre um pedido interno e retoma assim que for respondido.")}
             </p>
           </Card>
 
@@ -1078,9 +1070,7 @@ export function AgentForm(props: Props) {
           <Card className="hover-raise space-y-3 p-4">
             <h3 className="text-sm font-medium">{t("Follow-up")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Retomar sozinho quem parou de responder, para o interessado não sumir sem ninguém perceber.",
-              )}
+              {t("Retomar sozinho quem parou de responder, para o interessado não sumir sem ninguém perceber.")}
             </p>
             <div className="flex items-center gap-2">
               <Switch
@@ -1094,9 +1084,7 @@ export function AgentForm(props: Props) {
               </Label>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Os fluxos abaixo só entram em ação para um cliente se este agente estiver publicado com follow-up habilitado.",
-              )}
+              {t("Os fluxos abaixo só entram em ação para um cliente se este agente estiver publicado com follow-up habilitado.")}
             </p>
             <FollowupFlowPicker
               value={form.followup.flow_pointer_ids}

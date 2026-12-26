@@ -95,9 +95,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
     if (!telefoneLimpo && !data?.telefone) {
       proximosErros.telefone = t("Informe o telefone com o código do país, por exemplo +55 11 99999-9999.");
     } else if (telefoneLimpo && !telefoneDoRelatorioValido(telefoneLimpo)) {
-      proximosErros.telefone = t(
-        "Telefone inválido. Use DDD e número, por exemplo (47) 99675-1010 ou +5547996751010.",
-      );
+      proximosErros.telefone = t("Telefone inválido. Use DDD e número, por exemplo (47) 99675-1010 ou +5547996751010.");
     }
 
     if (Object.keys(proximosErros).length > 0) {
@@ -157,9 +155,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
         <div>
           <h2 className="text-sm font-semibold">{t("Relatório diário no WhatsApp")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t(
-              "Um resumo do dia com vendas, notas, atividade e campanhas. Sai todos os dias às 18:00, no fuso da organização.",
-            )}
+            {t("Um resumo do dia com vendas, notas, atividade e campanhas. Sai todos os dias às 18:00, no fuso da organização.")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -214,7 +210,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="Ex.: (47) 99675-1010"
+              placeholder={t("Ex.: (47) 99675-1010")}
             />
           </FormField>
 
@@ -260,9 +256,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {t(
-                "Nenhum número configurado. Ligue o relatório e informe quem recebe: é para lá que o resumo das 18:00 vai.",
-              )}
+              {t("Nenhum número configurado. Ligue o relatório e informe quem recebe: é para lá que o resumo das 18:00 vai.")}
             </p>
           )}
 

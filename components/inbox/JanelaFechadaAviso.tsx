@@ -176,9 +176,7 @@ export function JanelaFechadaAviso({
         // ainda não os coleta, então o envio vai falhar na plataforma.
         <p className="mt-2 text-[12px] text-warning-fg">
           {fraseComTrechos(
-            t(
-              "Este modelo pede {n} parâmetro(s), que ainda não dá para preencher aqui. Envie por {link} ou escolha um modelo sem parâmetros.",
-            ),
+            t("Este modelo pede {n} parâmetro(s), que ainda não dá para preencher aqui. Envie por {link} ou escolha um modelo sem parâmetros."),
             {
               n: atual?.slots?.length ?? 0,
               link: <strong>{t("Conexões → Templates")}</strong>,

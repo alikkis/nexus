@@ -67,7 +67,7 @@ export function TenantSwitcher() {
               dizendo qual empresa está ativa, e o menu aberto mostra o nome
               inteiro. */}
           <span className="hidden max-w-[160px] truncate sm:inline">
-            {active?.name ?? "Selecionar org"}
+            {active?.name ?? t("Selecionar org")}
           </span>
           <CaretDown size={12} aria-hidden />
         </Button>

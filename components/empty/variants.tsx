@@ -44,9 +44,7 @@ export function EmptyKanban({ primary, secondary }: VariantProps = {}) {
     <EmptyState
       icon={Kanban}
       headline={t("Quadro vazio")}
-      subcopy={t(
-        "Ainda não há nenhum cliente aqui. Assim que a primeira conversa começar, o cartão aparece nesta coluna.",
-      )}
+      subcopy={t("Ainda não há nenhum cliente aqui. Assim que a primeira conversa começar, o cartão aparece nesta coluna.")}
       primary={primary}
       secondary={secondary}
     />
@@ -85,9 +83,7 @@ export function EmptyPipeline({ primary, secondary }: VariantProps = {}) {
     <EmptyState
       icon={GitBranch}
       headline={t("Nenhum funil ainda")}
-      subcopy={t(
-        "Um funil é o caminho que o cliente percorre até fechar. Crie o primeiro para ter um quadro.",
-      )}
+      subcopy={t("Um funil é o caminho que o cliente percorre até fechar. Crie o primeiro para ter um quadro.")}
       primary={primary}
       secondary={secondary}
     />
@@ -168,9 +164,7 @@ export function EmptyAgenda({ primary, secondary }: VariantProps = {}) {
       // O vazio diz de onde VEM o próximo agendamento, em vez de constatar a
       // ausência. "Nenhum agendamento encontrado" é verdadeiro e inútil: quem
       // acabou de instalar não sabe o que fazer com essa frase.
-      subcopy={t(
-        "Agendamentos aparecem aqui quando alguém marca pela tela, quando o agente marca por você, ou quando chegam da agenda do Google conectada.",
-      )}
+      subcopy={t("Agendamentos aparecem aqui quando alguém marca pela tela, quando o agente marca por você, ou quando chegam da agenda do Google conectada.")}
       primary={primary}
       secondary={secondary}
     />

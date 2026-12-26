@@ -174,7 +174,7 @@ export function SecoesComerciais({ contactId }: { contactId: string }) {
               <li key={p.nome} className={`${CARD_REF} text-xs`}>
                 <div className="truncate font-medium">{p.nome}</div>
                 <div className="text-muted-foreground tabular-nums">
-                  {p.qtd} un. · {comoMoeda(p.total, "BRL")}
+                  {p.qtd} {t("un. ·")} {comoMoeda(p.total, "BRL")}
                 </div>
               </li>
             ))}

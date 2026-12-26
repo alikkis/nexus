@@ -34,6 +34,7 @@
  * dos primeiros recebe. Três caixas de texto sem isso são uma promessa que o
  * operador não tem como conferir.
  */
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -369,18 +370,18 @@ export function DialogoDisparo({
   const ritmo =
     segundosAgenda === 60
       ? t("1 por minuto")
-      : t(`1 a cada ${segundosAgenda} segundos`);
+      : preencher(t("1 a cada {va} segundos"), { va: segundosAgenda });
   const resumoDaAgenda = [
-    t(`${ids.length} empresas`),
+    preencher(t("{va} empresas"), { va: ids.length }),
     ritmo,
     t(resumoDosDias(dias)),
     janelasValidas.length > 0
-      ? janelasValidas.map((j) => t(`das ${j.inicio} às ${j.fim}`)).join(` ${t("e")} `)
+      ? janelasValidas.map((j) => preencher(t("das {va} às {vb}"), { va: j.inicio, vb: j.fim })).join(` ${t("e")} `)
       : t("sem restrição de horário"),
     dataInicio && dataFim
-      ? t(`de ${diaCurto(dataInicio)} a ${diaCurto(dataFim)}`)
+      ? preencher(t("de {va} a {vb}"), { va: diaCurto(dataInicio), vb: diaCurto(dataFim) })
       : dataInicio
-        ? t(`a partir de ${diaCurto(dataInicio)}`)
+        ? preencher(t("a partir de {va}"), { va: diaCurto(dataInicio) })
         : t("sem data final"),
   ].join(", ");
 
@@ -500,7 +501,7 @@ export function DialogoDisparo({
     <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t(`Enviar mensagem para ${ids.length} empresas`)}</DialogTitle>
+          <DialogTitle>{preencher(t("Enviar mensagem para {va} empresas"), { va: ids.length })}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -537,9 +538,7 @@ export function DialogoDisparo({
                 {templatesPorCategoria.length > 0
                   ? t("Cada categoria sai com o próprio modelo:")
                   : templateNome
-                    ? t(
-                        `Modelo: ${templateNome}${templateIdioma ? ` (${templateIdioma})` : ""}.`,
-                      )
+                    ? preencher(t("Modelo: {va}{vb}."), { va: templateNome, vb: templateIdioma ? ` (${templateIdioma})` : "" })
                     : t("O modelo e os parâmetros foram definidos no assistente da campanha.")}
               </p>
               {templatesPorCategoria.length > 0 && (
@@ -572,7 +571,7 @@ export function DialogoDisparo({
               return (
                 <div key={i} className="space-y-1.5">
                   <Label htmlFor={`disparo-mensagem-${i}`}>
-                    {t(`Mensagem ${i + 1} (opcional)`)}
+                    {preencher(t("Mensagem {va} (opcional)"), { va: i + 1 })}
                   </Label>
                   <textarea
                     id={`disparo-mensagem-${i}`}
@@ -599,9 +598,7 @@ export function DialogoDisparo({
 
             <p className="text-xs text-muted-foreground">
               {preenchidas.length > 1
-                ? t(
-                    `As ${preenchidas.length} mensagens se alternam: a 1ª no primeiro envio, a 2ª no segundo, e assim por diante, voltando à 1ª. Cada empresa recebe UMA. Quem responde entra na conversa no Inbox.`,
-                  )
+                ? preencher(t("As {va} mensagens se alternam: a 1ª no primeiro envio, a 2ª no segundo, e assim por diante, voltando à 1ª. Cada empresa recebe UMA. Quem responde entra na conversa no Inbox."), { va: preenchidas.length })
                 : t("A mesma mensagem para todas. Quem responde entra na conversa no Inbox.")}
             </p>
           </div>
@@ -633,18 +630,14 @@ export function DialogoDisparo({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Espera esse tempo entre uma mensagem e a seguinte — de 1s a 10min. 60s é o ritmo que não queima o número; mais devagar é mais seguro e a campanha leva mais tempo.",
-            )}
+            {t("Espera esse tempo entre uma mensagem e a seguinte — de 1s a 10min. 60s é o ritmo que não queima o número; mais devagar é mais seguro e a campanha leva mais tempo.")}
           </p>
 
           {modo === "agendar" && (
             <div className="space-y-3 rounded-xl border p-3">
               <p className="text-sm font-medium">{t("Quando ele pode mandar")}</p>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "O relógio é o da organização — o mesmo fuso das outras janelas de envio do produto, não o relógio do servidor. O agendamento manda uma mensagem por vez, no intervalo escolhido, e para sozinho quando acaba a lista ou o período.",
-                )}
+                {t("O relógio é o da organização — o mesmo fuso das outras janelas de envio do produto, não o relógio do servidor. O agendamento manda uma mensagem por vez, no intervalo escolhido, e para sozinho quando acaba a lista ou o período.")}
               </p>
 
               <div className="flex flex-wrap gap-3">
@@ -737,9 +730,7 @@ export function DialogoDisparo({
               <p className="font-medium">{t("Agendamento salvo.")}</p>
               <p className="text-muted-foreground">{resumoDaAgenda}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {t(
-                  "Pode acompanhar pelos envios da campanha. Ele para sozinho quando a lista acaba ou o período termina.",
-                )}
+                {t("Pode acompanhar pelos envios da campanha. Ele para sozinho quando a lista acaba ou o período termina.")}
               </p>
             </div>
           )}
@@ -775,12 +766,8 @@ export function DialogoDisparo({
               {!plano.pode_enviar && (
                 <p className="rounded-lg bg-amber-500/15 p-2 text-xs">
                   {plano.bloqueio === "numero_qualidade_red"
-                    ? t(
-                        "O número oficial está com qualidade RED na Meta. O envio fica bloqueado até a qualidade voltar para GREEN — revise o conteúdo e o público dos últimos envios.",
-                      )
-                    : t(
-                        "Não há número de WhatsApp conectado. Escaneie o QR Code em Conexões para liberar o envio.",
-                      )}
+                    ? t("O número oficial está com qualidade RED na Meta. O envio fica bloqueado até a qualidade voltar para GREEN — revise o conteúdo e o público dos últimos envios.")
+                    : t("Não há número de WhatsApp conectado. Escaneie o QR Code em Conexões para liberar o envio.")}
                 </p>
               )}
 
@@ -793,7 +780,7 @@ export function DialogoDisparo({
               {plano.variacoes > 1 && (
                 <div className="text-xs">
                   <p className="mb-1 font-medium">
-                    {t(`${plano.variacoes} mensagens alternando`)}
+                    {preencher(t("{va} mensagens alternando"), { va: plano.variacoes })}
                   </p>
                   <p className="text-muted-foreground">
                     {t("A ordem dos primeiros envios será:")}{" "}
@@ -840,12 +827,12 @@ export function DialogoDisparo({
         <DialogFooter>
           {modo === "agendar" && !agendado && (
             <Button disabled={ocupado || !podeAgendar} onClick={() => void agendar()}>
-              {t(`Agendar para ${ids.length} empresas`)}
+              {preencher(t("Agendar para {va} empresas"), { va: ids.length })}
             </Button>
           )}
           {modo === "agora" && plano?.pode_enviar && !resultado && (
             <Button disabled={ocupado} onClick={() => void chamar(false)}>
-              {t(`Enviar para ${plano.serao_enviados} empresas`)}
+              {preencher(t("Enviar para {va} empresas"), { va: plano.serao_enviados })}
             </Button>
           )}
           <Button variant="outline" onClick={onFechar}>

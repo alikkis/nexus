@@ -103,7 +103,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
         toast.error(
           t(
             body?.error?.message ??
-              "Não funcionou. Confira se a fonte está ativa e se o funil/estágio ainda existem.",
+              t("Não funcionou. Confira se a fonte está ativa e se o funil/estágio ainda existem."),
           ),
         );
         return;
@@ -174,16 +174,14 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
               </summary>
               <div className="mt-3 space-y-4 text-sm text-muted-foreground">
                 <div>
-                  <p className="font-medium text-text">WordPress / Elementor</p>
+                  <p className="font-medium text-text">{t("WordPress / Elementor")}</p>
                   <p>
-                    {t(
-                      'Cole o endereço acima no campo "Action" (ou "URL de envio") do seu formulário.',
-                    )}
+                    {t("Cole o endereço acima no campo \"Action\" (ou \"URL de envio\") do seu formulário.")}
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium text-text">Zapier / n8n</p>
-                  <p>{t('Use a ação "Webhooks" → POST, apontando para o endereço acima.')}</p>
+                  <p className="font-medium text-text">{t("Zapier / n8n")}</p>
+                  <p>{t("Use a ação \"Webhooks\" → POST, apontando para o endereço acima.")}</p>
                 </div>
                 <div>
                   <p className="font-medium text-text">{t("Formulário próprio")}</p>
@@ -271,9 +269,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
       aberto={excluindo}
       aoFechar={setExcluindo}
       title={t("Excluir esta fonte?")}
-      description={t(
-        "O endereço para de funcionar imediatamente. Leads já recebidos continuam no seu funil — só a captação futura é interrompida. Essa ação não pode ser desfeita.",
-      )}
+      description={t("O endereço para de funcionar imediatamente. Leads já recebidos continuam no seu funil — só a captação futura é interrompida. Essa ação não pode ser desfeita.")}
       confirmLabel={t("Excluir")}
       busy={del.isPending}
       onConfirm={async () => {

@@ -24,6 +24,7 @@ import { ApiError } from "@/lib/api/types";
 import { ROTULO_DO_PASSO } from "@/lib/leads/agent-mapping";
 import { ArrowRight, Warning } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Onde o dono do negócio diz ao agente para onde levar o card em cada momento do
@@ -57,13 +58,13 @@ export const ancoraDoMapeamento = (pipelineId: string) => `mapeamento-${pipeline
  * adivinhar o vocabulário de CRM.
  */
 const QUANDO_ACONTECE: Readonly<Record<LeadStage, string>> = {
-  new: "a pessoa acabou de chamar e ninguém respondeu ainda",
-  contacted: "o agente já respondeu pela primeira vez",
-  qualifying: "o agente está entendendo o que a pessoa precisa",
-  qualified: "o agente já entendeu a necessidade",
-  negotiating: "conversa de preço, proposta ou agendamento",
+  new: marcar("a pessoa acabou de chamar e ninguém respondeu ainda"),
+  contacted: marcar("o agente já respondeu pela primeira vez"),
+  qualifying: marcar("o agente está entendendo o que a pessoa precisa"),
+  qualified: marcar("o agente já entendeu a necessidade"),
+  negotiating: marcar("conversa de preço, proposta ou agendamento"),
   won: "a pessoa fechou",
-  lost: "a pessoa desistiu ou parou de responder",
+  lost: marcar("a pessoa desistiu ou parou de responder"),
 } as const;
 
 /**
@@ -116,23 +117,15 @@ export function motivoDaListaVazia(
   if (etapas.some((e) => serveParaOPasso(passo, e))) {
     // Sem direção ("acima"): o passo que segura a etapa pode estar em qualquer
     // linha, inclusive abaixo desta.
-    return t(
-      "As etapas que serviriam para este passo já estão sendo usadas por outros passos. Libere uma delas para poder escolhê-la aqui.",
-    );
+    return t("As etapas que serviriam para este passo já estão sendo usadas por outros passos. Libere uma delas para poder escolhê-la aqui.");
   }
   if (passo === "won") {
-    return t(
-      "Este funil não tem nenhuma etapa marcada como fechamento, então não há para onde levar o card quando a pessoa fecha. Marque uma etapa como «aqui o cliente fecha» em «Etapas deste funil».",
-    );
+    return t("Este funil não tem nenhuma etapa marcada como fechamento, então não há para onde levar o card quando a pessoa fecha. Marque uma etapa como «aqui o cliente fecha» em «Etapas deste funil».");
   }
   if (passo === "lost") {
-    return t(
-      "Este funil não tem nenhuma etapa marcada como perda, então não há para onde levar o card quando a pessoa desiste. Marque uma etapa como «aqui o cliente desiste» em «Etapas deste funil».",
-    );
+    return t("Este funil não tem nenhuma etapa marcada como perda, então não há para onde levar o card quando a pessoa desiste. Marque uma etapa como «aqui o cliente desiste» em «Etapas deste funil».");
   }
-  return t(
-    "Este funil só tem etapas de fechamento e de perda, então não há etapa comum para receber o card neste passo. Crie as etapas do meio do caminho em «Etapas deste funil».",
-  );
+  return t("Este funil só tem etapas de fechamento e de perda, então não há etapa comum para receber o card neste passo. Crie as etapas do meio do caminho em «Etapas deste funil».");
 }
 
 /**
@@ -256,9 +249,7 @@ export function AgentMappingSection({
             segundo funil que não existe. O título diz o que a seção FAZ. */}
         <h3 className="text-sm font-semibold">{t("Para onde o card vai em cada passo")}</h3>
         <p className="max-w-3xl text-sm leading-relaxed text-text-muted">
-          {t(
-            "Quando o agente avança no atendimento, o card do cliente pode andar sozinho no seu funil. Escolha para qual etapa ele vai em cada momento. Deixar em «não mover» é uma escolha válida — o card fica onde está e o agente segue trabalhando.",
-          )}
+          {t("Quando o agente avança no atendimento, o card do cliente pode andar sozinho no seu funil. Escolha para qual etapa ele vai em cada momento. Deixar em «não mover» é uma escolha válida — o card fica onde está e o agente segue trabalhando.")}
         </p>
       </div>
 
@@ -342,9 +333,7 @@ export function AgentMappingSection({
           <Warning size={18} className="mt-0.5 shrink-0 text-warning-fg" aria-hidden />
           <p className="text-sm leading-relaxed">
             {erro}{" "}
-            {t(
-              "As escolhas voltaram para o que está gravado agora — confira e escolha de novo.",
-            )}
+            {t("As escolhas voltaram para o que está gravado agora — confira e escolha de novo.")}
           </p>
         </Card>
       )}

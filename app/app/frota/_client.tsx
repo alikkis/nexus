@@ -178,9 +178,7 @@ function Veiculos({
   async function apagar(v: VeiculoDaFrota) {
     const ok = await confirmar({
       title: t("Apagar veículo?"),
-      description: t(
-        "O histórico de rotas já confirmadas continua intacto. Para tirar da operação sem apagar, use Desativar.",
-      ),
+      description: t("O histórico de rotas já confirmadas continua intacto. Para tirar da operação sem apagar, use Desativar."),
       confirmLabel: t("Apagar"),
       danger: true,
     });
@@ -208,7 +206,7 @@ function Veiculos({
             <Input
               value={novo.placa}
               onChange={(e) => setNovo({ ...novo, placa: e.target.value })}
-              placeholder="ABC1D23"
+              placeholder={t("ABC1D23")}
               required
             />
           </Campo>
@@ -484,9 +482,7 @@ function Motoristas({
   async function apagar(m: MotoristaDaFrota) {
     const ok = await confirmar({
       title: t("Apagar motorista?"),
-      description: t(
-        "O histórico de rotas continua intacto. Para tirar da operação sem apagar, use Desativar.",
-      ),
+      description: t("O histórico de rotas continua intacto. Para tirar da operação sem apagar, use Desativar."),
       confirmLabel: t("Apagar"),
       danger: true,
     });

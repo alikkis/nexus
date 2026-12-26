@@ -14,6 +14,7 @@ import { useSaudeDoMotor } from "@/hooks/observabilidade/useSaudeDoMotor";
 import { AvisoMotorIndisponivel } from "@/components/observabilidade/AvisoMotorIndisponivel";
 import type { AcaoDaDecisao } from "@/lib/leads/laya-decisao";
 import type { RiskBucket } from "@/lib/leads/risk-radar";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   ArrowRight,
   CheckCircle,
@@ -27,7 +28,7 @@ const RISK_META: Record<
   Exclude<RiskBucket, "em_dia">,
   { label: string; variant: "error" | "warning" | "info" }
 > = {
-  critico: { label: "Crítico", variant: "error" },
+  critico: { label: marcar("Crítico"), variant: "error" },
   em_risco: { label: "Em risco", variant: "warning" },
   em_voo: { label: "Em voo", variant: "info" },
 };
@@ -151,16 +152,14 @@ export function RiskRadarList() {
               : t("demandas abertas sem próximo passo")}
           </p>
           <p className="mb-2 text-xs text-muted-foreground">
-            {t(
-              "Ninguém marcou o que acontece a seguir. Cada uma é alguém esperando sem que nada esteja combinado.",
-            )}
+            {t("Ninguém marcou o que acontece a seguir. Cada uma é alguém esperando sem que nada esteja combinado.")}
           </p>
           <ul className="flex flex-col gap-1">
             {semPasso.slice(0, 8).map((d) => (
               <li key={d.id} className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="truncate">{d.contact_name ?? t("Contato sem nome")}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {t("aberta há")} {d.horas_aberta}h
+                  {t("aberta há")} {d.horas_aberta}{t("h")}
                 </span>
               </li>
             ))}

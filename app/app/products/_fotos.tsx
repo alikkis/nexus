@@ -182,7 +182,7 @@ export function FotosDoProduto({
             onClick={() => void apagar(fotos[0]!.id)}
             aria-label={t("Apagar foto")}
           >
-            ×
+            {t("×")}
           </Button>
         </>
       )}

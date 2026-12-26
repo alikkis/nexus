@@ -26,6 +26,7 @@ import { DICIONARIO } from "@/lib/i18n/dicionario";
 const RAIZ = join(__dirname, "..", "..");
 
 const TELAS_TRADUZIDAS = [
+  "components",
   "components/auth",
   "components/inbox",
   "app/app/settings/profile/_form.tsx",
@@ -38,9 +39,46 @@ const TELAS_TRADUZIDAS = [
   "app/app/settings/canal-oficial",
   "app/app/sentinel",
   "app/app/fiscal",
+  "app/app/prospeccao",
+  "app/app/radar",
+  "app/app/team",
+  "app/app/lgpd",
+  "app/app/webhooks",
+  "app/app/notas",
+  "app/app/compras",
+  "app/app/estoque",
+  "app/app/indicadores",
+  "app/app/products",
   "components/fiscal",
   "app/app/expedicao",
   "app/app/pedidos",
+  "app/app/_components",
+  "app/app/agenda",
+  "app/app/audit",
+  "app/app/busca",
+  "app/app/campanhas",
+  "app/app/carteira",
+  "app/app/clientes",
+  "app/app/comissoes",
+  "app/app/faturamento",
+  "app/app/financeiro",
+  "app/app/frota",
+  "app/app/inbox",
+  "app/app/integrations",
+  "app/app/inteligencia",
+  "app/app/kanban",
+  "app/app/laboratorio",
+  "app/app/leads",
+  "app/app/metrics",
+  "app/app/meu-dia",
+  "app/app/pipelines",
+  "app/app/recuperacao",
+  "app/app/relatorios",
+  "app/app/settings",
+  "app/app/tarefas",
+  "app/app/templates",
+  "app/app/titulos",
+  "app/app/venda-automatica",
 ];
 
 /**
@@ -50,7 +88,19 @@ const TELAS_TRADUZIDAS = [
 const NOMES_NATIVOS = new Set(["Português (BR)", "Українська"]);
 
 /** Propriedades cujo valor é identificador de código, não texto de tela. */
-const CHAVES_QUE_NAO_SAO_TEXTO = new Set(["tag", "value", "keys", "id", "tipo", "key", "href"]);
+const CHAVES_QUE_NAO_SAO_TEXTO = new Set(["tag", "value", "keys", "id", "tipo", "key", "href", "categoria"]);
+
+/**
+ * Valores em português que são DADO enviado à API (não texto de tela). Ficam
+ * como literal de propósito: traduzi-los mudaria o dado gravado no servidor.
+ * Cada um tem o motivo ao lado; a lista é fechada e revisada à mão.
+ */
+const VALORES_DE_DADOS = new Set([
+  "Não informada", // cidade de fallback enviada em POST /prospecting/campaigns
+  "Área do mapa", // rótulo gravado no servidor por POST de busca por área
+  "Lead de Teste", // nome do lead de teste enviado ao webhook de entrada
+  "erro", // valor de filtro/estado de nota (chave de dado), não texto de tela
+]);
 
 const ATRIBUTOS_DE_TEXTO = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
 
@@ -153,7 +203,8 @@ describe("telas migradas: texto sempre passa por t()", () => {
           ts.isPropertyAssignment(no) &&
           !CHAVES_QUE_NAO_SAO_TEXTO.has(no.name.getText(fonte)) &&
           ts.isStringLiteral(no.initializer) &&
-          pareceportuguês(no.initializer.text)
+          pareceportuguês(no.initializer.text) &&
+          !VALORES_DE_DADOS.has(no.initializer.text)
         ) {
           const l = fonte.getLineAndCharacterOfPosition(no.getStart()).line + 1;
           soltos.push(`${rel}:${l} → ${no.initializer.text.slice(0, 80)}`);

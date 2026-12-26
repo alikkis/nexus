@@ -151,7 +151,7 @@ export function GastosDaCampanha({
             href="/api/v1/prospecting/relatorio-gastos?formato=csv"
             className="text-xs font-medium text-foreground underline underline-offset-4"
           >
-            CSV
+            {t("CSV")}
           </a>
         </div>
       </div>

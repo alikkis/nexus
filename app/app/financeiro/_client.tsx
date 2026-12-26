@@ -236,9 +236,7 @@ export function FinanceiroClient({
     <div className="space-y-6 p-6">
       <NexusPageHeader
         title={t("Financeiro")}
-        subtitle={t(
-          "Centro financeiro integrado às vendas: receber, pagar, cobranças, fluxo e conciliação.",
-        )}
+        subtitle={t("Centro financeiro integrado às vendas: receber, pagar, cobranças, fluxo e conciliação.")}
       />
 
       {kpis === null ? (
@@ -273,9 +271,7 @@ export function FinanceiroClient({
 
       {amostraKpis && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
-          {t(
-            "A base passou do teto de leitura: os números deste painel são da amostra carregada, não da carteira inteira.",
-          )}
+          {t("A base passou do teto de leitura: os números deste painel são da amostra carregada, não da carteira inteira.")}
         </p>
       )}
 
@@ -441,7 +437,7 @@ export function FinanceiroClient({
                           <TableCell className="whitespace-nowrap tabular-nums">
                             {new Date(`${l.vencimento}T12:00:00Z`).toLocaleDateString(tagIdioma)}
                             {l.dias_atraso > 0 && (
-                              <span className="block text-xs text-error-fg">+{l.dias_atraso}d</span>
+                              <span className="block text-xs text-error-fg">+{l.dias_atraso}{t("d")}</span>
                             )}
                           </TableCell>
                           <TableCell>
@@ -709,9 +705,7 @@ function AbaPagar() {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Baixa e cancelamento de pagável são fase futura: o status nasce na importação da nota fiscal.",
-          )}
+          {t("Baixa e cancelamento de pagável são fase futura: o status nasce na importação da nota fiscal.")}
         </p>
       </Card>
 
@@ -766,7 +760,7 @@ function AbaPagar() {
                     <TableCell className="whitespace-nowrap tabular-nums">
                       {new Date(`${p.vencimento}T12:00:00Z`).toLocaleDateString(tagIdioma)}
                       {atrasoDias > 0 && (
-                        <span className="block text-xs text-error-fg">+{atrasoDias}d</span>
+                        <span className="block text-xs text-error-fg">+{atrasoDias}{t("d")}</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap tabular-nums">
@@ -841,9 +835,7 @@ function AbaCobrancas({ aoAbrirTitulos }: { aoAbrirTitulos: () => void }) {
       </NexusKpiGrid>
 
       <p className="text-xs text-muted-foreground">
-        {t(
-          "A baixa e a negociação do título vivem em Títulos; aqui é o painel do que está atrasado.",
-        )}
+        {t("A baixa e a negociação do título vivem em Títulos; aqui é o painel do que está atrasado.")}
       </p>
 
       <NexusDataTable<Recebivel>
@@ -883,7 +875,7 @@ function AbaCobrancas({ aoAbrirTitulos }: { aoAbrirTitulos: () => void }) {
                   <TableCell className="whitespace-nowrap tabular-nums">
                     {new Date(`${l.vencimento}T12:00:00Z`).toLocaleDateString(tagIdioma)}
                     {l.dias_atraso > 0 && (
-                      <span className="block text-xs text-error-fg">+{l.dias_atraso}d</span>
+                      <span className="block text-xs text-error-fg">+{l.dias_atraso}{t("d")}</span>
                     )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap tabular-nums">
@@ -1047,9 +1039,7 @@ function AbaFluxo() {
         }
       />
       <p className="text-xs text-muted-foreground">
-        {t(
-          "Dias sem vencimento não aparecem. A posição acumulada já parte do líquido vencido de hoje.",
-        )}
+        {t("Dias sem vencimento não aparecem. A posição acumulada já parte do líquido vencido de hoje.")}
       </p>
     </div>
   );

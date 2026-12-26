@@ -206,16 +206,12 @@ export function ProdutosDoContato({ contactId }: { contactId: string }) {
               {t("Sugerir reposição")}
             </DialogTitle>
             <DialogDescription>
-              {t(
-                "Calculado do intervalo real entre as compras deste cliente. Não é palpite de IA: cada linha mostra o ciclo e há quantos dias ele comprou.",
-              )}
+              {t("Calculado do intervalo real entre as compras deste cliente. Não é palpite de IA: cada linha mostra o ciclo e há quantos dias ele comprou.")}
             </DialogDescription>
           </DialogHeader>
           {reposicao.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {t(
-                "Nenhum produto com histórico suficiente para calcular um ciclo (precisa de pelo menos duas compras).",
-              )}
+              {t("Nenhum produto com histórico suficiente para calcular um ciclo (precisa de pelo menos duas compras).")}
             </p>
           ) : (
             <ul className="divide-y rounded-lg border border-border">
@@ -224,13 +220,13 @@ export function ProdutosDoContato({ contactId }: { contactId: string }) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-text">{s.nome}</p>
                     <p className="text-xs text-muted-foreground">
-                      {t("ciclo de")} {s.cicloDias}d · {t("comprou há")} {s.diasDesde}d
+                      {t("ciclo de")} {s.cicloDias}{t("d ·")} {t("comprou há")} {s.diasDesde}{t("d")}
                     </p>
                   </div>
                   <Badge variant={s.venceEm <= 0 ? "warning" : "neutral"}>
                     {s.venceEm <= 0 ? t("atrasado") : `${t("em")} ${s.venceEm}d`}
                   </Badge>
-                  <span className="tabular-nums font-medium">{s.qtdSugerida} un.</span>
+                  <span className="tabular-nums font-medium">{s.qtdSugerida} {t("un.")}</span>
                 </li>
               ))}
             </ul>
@@ -246,9 +242,7 @@ export function ProdutosDoContato({ contactId }: { contactId: string }) {
               {t("Mix e risco da carteira do cliente")}
             </DialogTitle>
             <DialogDescription>
-              {t(
-                "Concentração calculada dos últimos pedidos. Categoria de produto não entra porque o cadastro do Nexus não tem esse campo preenchido.",
-              )}
+              {t("Concentração calculada dos últimos pedidos. Categoria de produto não entra porque o cadastro do Nexus não tem esse campo preenchido.")}
             </DialogDescription>
           </DialogHeader>
           <dl className="grid grid-cols-2 gap-4 text-sm">

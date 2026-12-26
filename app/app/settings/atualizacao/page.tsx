@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 
 import { loadAuthUser } from "@/lib/auth/server";
 import { UpdatePanel } from "./_components/UpdatePanel";
+import { marcar } from "@/lib/i18n/dicionario";
 
-export const metadata = { title: "Atualização do sistema" };
+export const metadata = { title: marcar("Atualização do sistema") };
 export const dynamic = "force-dynamic";
 
 /**

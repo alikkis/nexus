@@ -325,9 +325,7 @@ export function EvolutionClient({ defaultRange }: { defaultRange: { from: string
         <div className="flex-1">
           <p className="text-sm font-medium">{t("Período analisado")}</p>
           <p className="text-xs text-text-muted">
-            {t(
-              "Todos os números desta página são só deste intervalo. Mude as datas para comparar um mês com o outro.",
-            )}
+            {t("Todos os números desta página são só deste intervalo. Mude as datas para comparar um mês com o outro.")}
           </p>
         </div>
         <div className="flex gap-3">
@@ -360,9 +358,7 @@ export function EvolutionClient({ defaultRange }: { defaultRange: { from: string
 
       {q.error ? (
         <Card className="p-6 text-sm" data-testid="evolution-erro">
-          {t(
-            "Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, avise quem cuida da sua instalação.",
-          )}
+          {t("Não conseguimos carregar os números agora. Recarregue a página em alguns instantes — se continuar assim, avise quem cuida da sua instalação.")}
         </Card>
       ) : !q.data ? (
         <Carregando />
@@ -395,23 +391,17 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
           <NexusKpi
             label={t("Regras que você ensinou")}
             value={num(learned.memory_entries)}
-            hint={t(
-              "Instruções publicadas na Memória da IA. Valem para toda conversa, de todos os agentes.",
-            )}
+            hint={t("Instruções publicadas na Memória da IA. Valem para toda conversa, de todos os agentes.")}
           />
           <NexusKpi
             label={t("Melhorias que você aprovou")}
             value={num(learned.proposals_applied)}
-            hint={t(
-              "Sugestões que o sistema tirou dos próprios atendimentos e que você revisou e aceitou.",
-            )}
+            hint={t("Sugestões que o sistema tirou dos próprios atendimentos e que você revisou e aceitou.")}
           />
           <NexusKpi
             label={t("Habilidades instaladas")}
             value={num(learned.skills_installed)}
-            hint={t(
-              "Skills que o agente passou a carregar quando a conversa pede — por exemplo, fechar um agendamento.",
-            )}
+            hint={t("Skills que o agente passou a carregar quando a conversa pede — por exemplo, fechar um agendamento.")}
           />
         </div>
         <Card className="hover-raise p-4">
@@ -426,9 +416,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
               // equivalente a "os três contadores são zero". O ramo "aprendeu algo
               // mas não tem data" era inalcançável.
               <Vazio
-                texto={t(
-                  "Seu agente ainda não aprendeu nada neste período. Ele aprende de três jeitos: você publica uma regra na Memória da IA, aprova uma sugestão de melhoria na aba Propostas do agente, ou instala uma habilidade em Skills da IA.",
-                )}
+                texto={t("Seu agente ainda não aprendeu nada neste período. Ele aprende de três jeitos: você publica uma regra na Memória da IA, aprova uma sugestão de melhoria na aba Propostas do agente, ou instala uma habilidade em Skills da IA.")}
                 acoes={[
                   { href: "/app/ai/memory", label: t("Publicar uma regra") },
                   { href: "/app/ai/agents", label: t("Ver sugestões de melhoria") },
@@ -450,48 +438,36 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
         <div className="grid gap-3 lg:grid-cols-3">
           <GraficoDiario
             titulo={t("Habilidades usadas")}
-            significa={t(
-              "Quantas vezes o agente puxou uma habilidade especializada para dar conta da conversa.",
-            )}
+            significa={t("Quantas vezes o agente puxou uma habilidade especializada para dar conta da conversa.")}
             dados={activity.series.skill_activations}
             cor="hsl(262 83% 58%)"
             vazio={
               <Vazio
-                texto={t(
-                  "Nenhuma habilidade foi usada. Ou o agente ainda não tem nenhuma instalada, ou as conversas do período não pediram nenhuma.",
-                )}
+                texto={t("Nenhuma habilidade foi usada. Ou o agente ainda não tem nenhuma instalada, ou as conversas do período não pediram nenhuma.")}
                 acoes={[{ href: "/app/ai/skills", label: t("Ver habilidades disponíveis") }]}
               />
             }
           />
           <GraficoDiario
             titulo={t("Conversas encaminhadas")}
-            significa={t(
-              "Quantas vezes o sistema leu o que o cliente queria e escolheu qual atendimento devia responder.",
-            )}
+            significa={t("Quantas vezes o sistema leu o que o cliente queria e escolheu qual atendimento devia responder.")}
             dados={activity.series.router_decisions}
             cor="hsl(199 89% 48%)"
             vazio={
               <Vazio
-                texto={t(
-                  "Nenhuma conversa foi encaminhada. Isso só acontece em números que têm um roteador configurado — sem ele, tudo cai no atendimento padrão.",
-                )}
+                texto={t("Nenhuma conversa foi encaminhada. Isso só acontece em números que têm um roteador configurado — sem ele, tudo cai no atendimento padrão.")}
                 acoes={[{ href: "/app/ai/routers", label: t("Configurar um roteador") }]}
               />
             }
           />
           <GraficoDiario
             titulo={t("Consultas aos seus materiais")}
-            significa={t(
-              "Quantas vezes o agente foi procurar a resposta no que você escreveu, em vez de improvisar.",
-            )}
+            significa={t("Quantas vezes o agente foi procurar a resposta no que você escreveu, em vez de improvisar.")}
             dados={activity.series.knowledge_searches}
             cor="hsl(142 76% 36%)"
             vazio={
               <Vazio
-                texto={t(
-                  "O agente não consultou seus materiais. Ou não há nada publicado na base de conhecimento, ou as conversas não chegaram a precisar.",
-                )}
+                texto={t("O agente não consultou seus materiais. Ou não há nada publicado na base de conhecimento, ou as conversas não chegaram a precisar.")}
                 acoes={[{ href: "/app/ai/knowledge/sources", label: t("Publicar material") }]}
               />
             }
@@ -511,15 +487,11 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
           />
           <Ranking
             titulo={t("Assuntos mais procurados")}
-            significa={t(
-              "O que os clientes mais quiseram, segundo o que o roteador entendeu de cada conversa.",
-            )}
+            significa={t("O que os clientes mais quiseram, segundo o que o roteador entendeu de cada conversa.")}
             contagem={activity.by_intent}
             vazio={
               <Vazio
-                texto={t(
-                  "Nenhuma conversa foi classificada por assunto. Os assuntos são os que você cadastra no roteador do seu número.",
-                )}
+                texto={t("Nenhuma conversa foi classificada por assunto. Os assuntos são os que você cadastra no roteador do seu número.")}
                 acoes={[{ href: "/app/ai/routers", label: t("Cadastrar assuntos") }]}
               />
             }
@@ -564,9 +536,7 @@ function Conteudo({ payload }: { payload: NonNullable<ReturnType<typeof useEvolu
       <Bloco
         testId="bloco-travando"
         titulo={t("O que está travando")}
-        descricao={t(
-          "Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes quem cuida da sua instalação.",
-        )}
+        descricao={t("Cada linha aqui é uma coisa que está limitando seu agente, e o que fazer a respeito — às vezes você mesmo, às vezes quem cuida da sua instalação.")}
       >
         <EvolutionGaps gaps={gaps} buscas={buscas} decisoes={decisoes} />
       </Bloco>

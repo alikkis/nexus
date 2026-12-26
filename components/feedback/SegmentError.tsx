@@ -53,7 +53,7 @@ export function SegmentError({ error, reset, segment }: SegmentErrorProps) {
           {t("Tente novamente em instantes. Se persistir, contate o suporte com o ID abaixo.")}
         </p>
         <div className="mt-4 break-all rounded-md bg-muted px-3 py-2 font-mono text-xs">
-          ID: {displayId}
+          {t("ID:")} {displayId}
         </div>
         <div className="mt-4 flex justify-center gap-2">
           <Button type="button" variant="outline" onClick={copyId}>

@@ -10,6 +10,7 @@
  * Colar um link `https://` continua valendo: quem já hospeda a imagem num CDN
  * não precisa subir nada.
  */
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
@@ -19,11 +20,12 @@ import { Input } from "@/components/ui/input";
 import { useT } from "@/hooks/i18n/useT";
 import { ApiError, type ApiErrorBody } from "@/lib/api/types";
 import { caminhoDaReferencia } from "@/lib/channels/templates/midia";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const FORMATOS: Record<string, { accept: string; dica: string }> = {
-  image: { accept: "image/jpeg,image/png", dica: "JPG ou PNG, até 5 MB." },
-  video: { accept: "video/mp4", dica: "MP4, até 16 MB." },
-  document: { accept: "application/pdf", dica: "PDF, até 20 MB." },
+  image: { accept: "image/jpeg,image/png", dica: marcar("JPG ou PNG, até 5 MB.") },
+  video: { accept: "video/mp4", dica: marcar("MP4, até 16 MB.") },
+  document: { accept: "application/pdf", dica: marcar("PDF, até 20 MB.") },
 };
 
 export function CampoDeMidia({
@@ -113,7 +115,7 @@ export function CampoDeMidia({
           ? t("Arquivo enviado — o link é renovado automaticamente em cada envio.")
           : linkPublico
             ? t("Link público será baixado pela Meta no envio.")
-            : t(`Use um link https:// público ou envie um arquivo. ${formato.dica}`)}
+            : preencher(t("Use um link https:// público ou envie um arquivo. {va}"), { va: t(formato.dica) })}
       </p>
     </div>
   );

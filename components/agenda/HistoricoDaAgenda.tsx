@@ -16,6 +16,7 @@ import { corDaTrilha } from "./paleta";
 import { ROTULO_DA_SITUACAO } from "@/lib/agenda/tipos";
 
 import type { Agendamento, Pessoa, SituacaoDoAgendamento } from "./tipos";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * As quatro divisões do histórico.
@@ -26,8 +27,8 @@ import type { Agendamento, Pessoa, SituacaoDoAgendamento } from "./tipos";
  * hoje; passados e cancelados são consulta.
  */
 const ABAS = [
-  { id: "proximos", rotulo: "Próximos" },
-  { id: "aguardando", rotulo: "Aguardando confirmação" },
+  { id: "proximos", rotulo: marcar("Próximos") },
+  { id: "aguardando", rotulo: marcar("Aguardando confirmação") },
   { id: "passados", rotulo: "Passados" },
   { id: "cancelados", rotulo: "Cancelados" },
 ] as const;

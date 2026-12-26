@@ -7,6 +7,7 @@ import type { UsageRange } from "@/hooks/useAdminUsage";
 import { formatCentsUSD } from "@/lib/money";
 import { useT } from "@/hooks/i18n/useT";
 import { AdminDataTable, type ColunaAdmin } from "@/components/admin/AdminDataTable";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Formatters
@@ -126,8 +127,8 @@ export function UsageTable({ tenants, range }: UsageTableProps) {
   const colunas = colunasAdmin(t);
   const vazio = {
     icon: ChartBar,
-    headline: "Nenhum tenant encontrado",
-    subcopy: "Não há dados de uso no período selecionado.",
+    headline: marcar("Nenhum tenant encontrado"),
+    subcopy: marcar("Não há dados de uso no período selecionado."),
   };
 
   // Vazio SEM a barra de cima — o original devolvia só o EmptyState, e a

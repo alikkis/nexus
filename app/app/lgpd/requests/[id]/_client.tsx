@@ -16,23 +16,24 @@ import { PreviewPanel } from "./PreviewPanel";
 import { ApproveButton } from "./ApproveButton";
 import { AuditTrail } from "./AuditTrail";
 import type { LgpdRequestStatus, LgpdRequestType } from "@/hooks/useLgpdRequests";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   id: string;
 }
 
 const TYPE_LABELS: Record<LgpdRequestType, string> = {
-  redact: "Anonimização cliente",
-  data_request: "Solicitação de dados",
-  store_redact: "Anonimização tenant",
+  redact: marcar("Anonimização cliente"),
+  data_request: marcar("Solicitação de dados"),
+  store_redact: marcar("Anonimização tenant"),
 };
 
 const STATUS_LABELS: Record<LgpdRequestStatus, string> = {
   received: "Recebido",
   processing: "Processando",
-  completed: "Concluído",
+  completed: marcar("Concluído"),
   failed: "Falhou",
-  pending_review: "Revisão pendente",
+  pending_review: marcar("Revisão pendente"),
 };
 
 const STATUS_VARIANT: Record<
@@ -169,9 +170,9 @@ export function LgpdRequestDetail({ id }: Props) {
             <Row label={t("Origem")} value={request.source ?? "—"} />
             <Row label={t("Escopo")} value={request.scope} />
             <Row label={t("Tentativas")} value={String(request.attempts)} />
-            {request.contact_id && <Row label="Contact ID" value={request.contact_id} mono />}
+            {request.contact_id && <Row label={t("Contact ID")} value={request.contact_id} mono />}
             {request.external_customer_id && (
-              <Row label="External customer ID" value={request.external_customer_id} />
+              <Row label={t("External customer ID")} value={request.external_customer_id} />
             )}
             {request.completed_at && (
               <Row

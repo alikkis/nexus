@@ -133,8 +133,8 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
             {resumo.precisam_de_atencao > 0
               ? `${resumo.precisam_de_atencao} ${t(
                   resumo.precisam_de_atencao === 1
-                    ? "capacidade pede uma decisão sua"
-                    : "capacidades pedem uma decisão sua",
+                    ? t("capacidade pede uma decisão sua")
+                    : t("capacidades pedem uma decisão sua"),
                 )}.`
               : t("Nada pedindo decisão no momento.")}
             {versao_lida
@@ -159,9 +159,7 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
           data-testid="uso-vazio"
           className="rounded-2xl border border-border/60 p-4 text-sm text-muted-foreground"
         >
-          {t(
-            "Este agente ainda não tem nenhuma capacidade ligada, e nenhuma foi usada. Ligue o que ele pode fazer na aba Configuração.",
-          )}
+          {t("Este agente ainda não tem nenhuma capacidade ligada, e nenhuma foi usada. Ligue o que ele pode fazer na aba Configuração.")}
         </p>
       ) : (
         <ul className="grid gap-2">

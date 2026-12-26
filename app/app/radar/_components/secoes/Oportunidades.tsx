@@ -162,22 +162,20 @@ export function OportunidadesDoRadar() {
                       <Badge variant={VARIANTE_NIVEL[l.nivel]}>{ROTULO_NIVEL[l.nivel]}</Badge>
                       <span
                         className="ml-auto text-xs text-muted-foreground tabular-nums"
-                        title={t(
-                          "Score 0–100: urgência (atraso contra o ciclo do cliente) 50%, ticket médio 30%, frequência de compra 20%.",
-                        )}
+                        title={t("Score 0–100: urgência (atraso contra o ciclo do cliente) 50%, ticket médio 30%, frequência de compra 20%.")}
                       >
-                        score {l.score}
+                        {t("score")} {l.score}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground tabular-nums">
-                      {t("Última compra há")} {l.dias_sem_compra}d
+                      {t("Última compra há")} {l.dias_sem_compra}{t("d")}
                       {intervalo != null && (
                         <>
                           {" "}
-                          · {t("padrão a cada")} ~{Math.round(intervalo)}d
+                          · {t("padrão a cada")} ~{Math.round(intervalo)}{t("d")}
                         </>
                       )}{" "}
-                      · +{l.atraso_dias}d
+                      · +{l.atraso_dias}{t("d")}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {t("Ticket médio")} {comoMoeda(l.ticket_medio_cents, "BRL")}
@@ -190,7 +188,7 @@ export function OportunidadesDoRadar() {
                       {zap && (
                         <Button size="sm" variant="outline" asChild>
                           <a href={zap} target="_blank" rel="noopener noreferrer">
-                            WhatsApp
+                            {t("WhatsApp")}
                           </a>
                         </Button>
                       )}
@@ -218,7 +216,7 @@ export function OportunidadesDoRadar() {
           {situacao !== "" && (
             <Button size="sm" variant="ghost" onClick={() => mudarSituacao("")}>
               {t("Limpar filtro do gráfico")}:{" "}
-              {ROTULO_RECOMPRA[situacao as keyof typeof ROTULO_RECOMPRA] ?? situacao}
+              {t(ROTULO_RECOMPRA[situacao as keyof typeof ROTULO_RECOMPRA] ?? situacao)}
             </Button>
           )}
         </div>

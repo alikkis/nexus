@@ -30,6 +30,7 @@ import { usePipelines, usePipelineStages } from "@/hooks/webhooks/useWebhookSour
 import { TRIGGER_LABELS, ACTION_LABELS, type TriggerEvent, type ActionType } from "./labels";
 import { ActionConfigForm, defaultActionConfig, type ActionItem } from "./ActionConfigForm";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   open: boolean;
@@ -61,13 +62,13 @@ const LEAD_FIELDS: CuratedField[] = [
 ];
 const STAGE_FIELD: CuratedField = {
   value: "event.to_stage_id",
-  label: "Etapa de destino",
+  label: marcar("Etapa de destino"),
   op: "eq",
   kind: "stage",
 };
 const MESSAGE_FIELDS: CuratedField[] = [
-  { value: "event.body_preview", label: "Texto da mensagem", op: "contains" },
-  { value: "contact.tags", label: "Tags do contato", op: "contains" },
+  { value: "event.body_preview", label: marcar("Texto da mensagem"), op: "contains" },
+  { value: "contact.tags", label: marcar("Tags do contato"), op: "contains" },
 ];
 const TAG_ADDED_FIELD: CuratedField = {
   value: "event.added_tags",
@@ -86,7 +87,7 @@ const CURATED_FIELDS: Record<TriggerEvent, CuratedField[]> = {
   "contact.tag_added": [TAG_ADDED_FIELD],
 };
 
-const OP_LABELS: Record<Op, string> = { eq: "é", neq: "não é", contains: "contém" };
+const OP_LABELS: Record<Op, string> = { eq: marcar("é"), neq: marcar("não é"), contains: marcar("contém") };
 
 function emptyCondition(): ConditionRow {
   return { field: "", op: "eq", value: "" };
@@ -169,7 +170,7 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
     };
     const parsed = createAutomationRuleSchema.safeParse(payload);
     if (!parsed.success) {
-      toast.error(t(parsed.error.issues[0]?.message ?? "Revise os campos da automação."));
+      toast.error(t(parsed.error.issues[0]?.message ?? t("Revise os campos da automação.")));
       return;
     }
     try {
@@ -192,9 +193,7 @@ export function RuleEditor({ open, onOpenChange, rule }: Props) {
         <SheetHeader>
           <SheetTitle>{isEdit ? t("Editar automação") : t("Nova automação")}</SheetTitle>
           <SheetDescription>
-            {t(
-              "Monte a regra em três passos: quando algo acontece, opcionalmente confira uma condição, e então dispare uma ou mais ações.",
-            )}
+            {t("Monte a regra em três passos: quando algo acontece, opcionalmente confira uma condição, e então dispare uma ou mais ações.")}
           </SheetDescription>
         </SheetHeader>
 

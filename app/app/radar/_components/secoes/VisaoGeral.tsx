@@ -165,9 +165,7 @@ export function VisaoGeralDoRadar() {
     <div className="space-y-6">
       {amostraParcial && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
-          {t(
-            "A base passou de 25.000 pedidos: os números desta tela são da amostra carregada, não da carteira inteira.",
-          )}
+          {t("A base passou de 25.000 pedidos: os números desta tela são da amostra carregada, não da carteira inteira.")}
         </p>
       )}
       <FiltrosDoRadar linhas={linhasRadar} vendedores={vendedores} onAtualizar={recarregar} />
@@ -214,9 +212,7 @@ export function VisaoGeralDoRadar() {
             </p>
             <p
               className="mt-0.5 text-xs text-muted-foreground"
-              title={t(
-                "Soma do ticket médio de cada cliente com recompra atrasada. É uma estimativa de valor por cliente, não receita garantida.",
-              )}
+              title={t("Soma do ticket médio de cada cliente com recompra atrasada. É uma estimativa de valor por cliente, não receita garantida.")}
             >
               {comoMoeda(r.potencialCents, "BRL")} {t("estimados")}
             </p>
@@ -248,7 +244,7 @@ export function VisaoGeralDoRadar() {
                   {l.nome}
                 </Link>
                 <span className="text-muted-foreground">
-                  +{l.atraso_dias}d · {comoMoeda(l.ticket_medio_cents, "BRL")}
+                  +{l.atraso_dias}{t("d ·")} {comoMoeda(l.ticket_medio_cents, "BRL")}
                 </span>
               </li>
             ))}
@@ -439,13 +435,13 @@ export function VisaoGeralDoRadar() {
                     {c.nome}
                   </Link>
                   <span className="text-muted-foreground tabular-nums">
-                    {c.dias_sem_compra}d · {comoMoeda(c.total_historico_cents, "BRL")}
+                    {c.dias_sem_compra}{t("d ·")} {comoMoeda(c.total_historico_cents, "BRL")}
                   </span>
                   <span className="ml-auto flex gap-2">
                     {zap && (
                       <Button size="sm" variant="outline" asChild>
                         <a href={zap} target="_blank" rel="noopener noreferrer">
-                          WhatsApp
+                          {t("WhatsApp")}
                         </a>
                       </Button>
                     )}

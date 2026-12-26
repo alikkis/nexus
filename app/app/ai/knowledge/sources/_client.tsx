@@ -98,9 +98,7 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
         >
           <p className="text-sm font-medium">{t("O agente ainda não conhece o seu negócio")}</p>
           <p className="mx-auto mt-1 max-w-prose text-sm text-text-muted">
-            {t(
-              "Comece pelo que ele mais vai precisar: as perguntas que se repetem, e a política que você mais explica. Ele passa a consultar isso antes de responder, em vez de improvisar.",
-            )}
+            {t("Comece pelo que ele mais vai precisar: as perguntas que se repetem, e a política que você mais explica. Ele passa a consultar isso antes de responder, em vez de improvisar.")}
           </p>
         </div>
       ) : (
@@ -126,9 +124,7 @@ export function AcervoClient({ initialSources, initialChave, agentes }: Props) {
             {arquivados.length === 1 ? t("arquivado") : t("arquivados")}
           </summary>
           <p className="mt-2 text-xs text-text-muted">
-            {t(
-              "Material arquivado não é consultado por nenhum assistente, e não é apagado — o histórico do que o agente já soube continua existindo.",
-            )}
+            {t("Material arquivado não é consultado por nenhum assistente, e não é apagado — o histórico do que o agente já soube continua existindo.")}
           </p>
           <ul className="mt-3 space-y-1 text-sm">
             {arquivados.map((s) => (

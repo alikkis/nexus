@@ -60,7 +60,7 @@ export function MatchReplyForm({
     };
     const parsed = matchReplyConfigSchema.safeParse(candidate);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Configuração inválida.");
+      setError(parsed.error.issues[0]?.message ?? t("Configuração inválida."));
       return;
     }
     setError(null);
@@ -102,7 +102,7 @@ export function MatchReplyForm({
                 aria-label={`Texto da regra ${index + 1}`}
                 value={branch.pattern}
                 onChange={(e) => atualizar(index, { pattern: e.target.value })}
-                placeholder="texto a casar"
+                placeholder={t("texto a casar")}
               />
               <Button
                 type="button"
@@ -130,13 +130,13 @@ export function MatchReplyForm({
               const usados = new Set(branches.map((b) => b.id));
               const next = [
                 ...branches,
-                { id: novoId(usados), label: marcar("Nova regra"), op: "contains" as const, pattern: "ok" },
+                { id: novoId(usados), label: marcar(t("Nova regra")), op: "contains" as const, pattern: "ok" },
               ];
               setBranches(next);
               commit({ branches: next, graceMin, saveTo, ifExists });
             }}
           >
-            <Plus size={14} aria-hidden className="mr-1" /> Adicionar regra
+            <Plus size={14} aria-hidden className="mr-1" /> {t("Adicionar regra")}
           </Button>
         )}
       </div>
@@ -156,7 +156,7 @@ export function MatchReplyForm({
         <p className="text-xs text-text-muted">{ESPERA_PELA_RESPOSTA.ajuda}</p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="match-reply-save">Gravar a resposta em</Label>
+        <Label htmlFor="match-reply-save">{t("Gravar a resposta em")}</Label>
         <Select
           value={
             saveTo?.kind === "contact_name"
@@ -193,7 +193,7 @@ export function MatchReplyForm({
         </Select>
         {saveTo?.kind === "lead_custom" && !camposUnicos.some((c) => c.key === saveTo.key) && (
           <Input
-            aria-label="Chave do campo personalizado"
+            aria-label={t("Chave do campo personalizado")}
             value={saveTo.key}
             onChange={(e) => {
               const next: ReplySaveTo = { kind: "lead_custom", key: e.target.value };

@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
@@ -796,7 +797,7 @@ export function Roteirizador({
         // rota segue devolvendo 200 — por isso o `catch` abaixo não vê isso.
         // Sem separar os dois, a falha de serviço virava "endereço não achado".
         comErro += d.estados.filter((e) => e.estado === "erro").length;
-        setProgressoGeo(d.restantes > 0 ? t(`Faltam ${d.restantes}…`) : t("Pronto."));
+        setProgressoGeo(d.restantes > 0 ? preencher(t("Faltam {va}…"), { va: d.restantes }) : t("Pronto."));
         ultima = (await recarregar()) ?? ultima;
         // Um lote sem estado nenhum não é "faltam N": é a rota sem alvo (sem
         // endereço ou contato fora do alcance). Sem esta saída, `restantes > 0`
@@ -874,9 +875,7 @@ export function Roteirizador({
     if (
       rota?.carga.status === "em_rota" &&
       !(await confirmar({
-        title: t(
-          t("A rota está em andamento — o motorista verá a nova sequência. Reotimizar mesmo assim?"),
-        ),
+        title: t("A rota está em andamento — o motorista verá a nova sequência. Reotimizar mesmo assim?"),
         confirmLabel: t("Reotimizar"),
       }))
     )
@@ -894,9 +893,7 @@ export function Roteirizador({
         const noMapa = await geocodificarTudo("otimizar");
         if (noMapa === 0) {
           toast.error(
-            t(
-              t("Nenhuma parada localizada — sem endereço não há ordem. Corrija o cadastro ou marque no mapa."),
-            ),
+            t("Nenhuma parada localizada — sem endereço não há ordem. Corrija o cadastro ou marque no mapa."),
           );
           return;
         }
@@ -1137,9 +1134,7 @@ export function Roteirizador({
     if (
       rota?.carga.status === "em_rota" &&
       !(await confirmar({
-        title: t(
-          t("A rota está em andamento — o motorista verá a nova sequência. Reotimizar mesmo assim?"),
-        ),
+        title: t("A rota está em andamento — o motorista verá a nova sequência. Reotimizar mesmo assim?"),
         confirmLabel: t("Reotimizar"),
       }))
     )
@@ -1748,9 +1743,7 @@ export function Roteirizador({
                   value={referenciaEntrada}
                   onChange={(e) => setReferenciaEntrada(e.target.value)}
                   maxLength={160}
-                  placeholder={t(
-                    t("Referência para o motorista: “portão azul”, “entrada pelos fundos”"),
-                  )}
+                  placeholder={t("Referência para o motorista: “portão azul”, “entrada pelos fundos”")}
                   aria-label={t("Referência da entrada")}
                   className="h-9 bg-surface text-text"
                 />
@@ -2239,9 +2232,7 @@ export function Roteirizador({
                     </details>
                     {comCoord.length === 0 && paradasOrdenadas.length > 0 && (
                       <p className="text-[12px] text-text-subtle">
-                        {t(
-                          t("Ainda sem parada no mapa: ao calcular, localizamos os endereços primeiro."),
-                        )}
+                        {t("Ainda sem parada no mapa: ao calcular, localizamos os endereços primeiro.")}
                       </p>
                     )}
                     {comCoord.length > 0 && semCoord.length > 0 && (
@@ -2338,9 +2329,7 @@ export function Roteirizador({
                 <div className="space-y-3 p-3.5">
                   {veiculosAtivos.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        t("Nenhum veículo na frota. Sem placa e capacidade cadastradas, a carga continua saindo num veículo só."),
-                      )}{" "}
+                      {t("Nenhum veículo na frota. Sem placa e capacidade cadastradas, a carga continua saindo num veículo só.")}{" "}
                       <Link
                         href="/app/frota"
                         className="text-accent-ink underline underline-offset-2"
@@ -2451,9 +2440,7 @@ export function Roteirizador({
                       <p className="text-[12px] text-text-subtle">
                         {saida
                           ? t("É a hora que transforma a janela do cliente e o ETA em horário.")
-                          : t(
-                              t("Sem hora de saída a janela de entrega não é aplicada — o solver declara."),
-                            )}
+                          : t("Sem hora de saída a janela de entrega não é aplicada — o solver declara.")}
                       </p>
 
                       <div className="grid gap-1.5">
@@ -2484,9 +2471,7 @@ export function Roteirizador({
 
                       {!coberturaCompleta && (
                         <p className="text-[12px] text-warning-fg">
-                          {`${rota.paradas.length - atribuicoesValidas.length} ${t(
-                            t("parada(s) sem veículo — toda parada precisa de um veículo selecionado."),
-                          )}`}
+                          {`${rota.paradas.length - atribuicoesValidas.length} ${t("parada(s) sem veículo — toda parada precisa de um veículo selecionado.")}`}
                         </p>
                       )}
 
@@ -2505,9 +2490,7 @@ export function Roteirizador({
 
                       {propostaMulti && propostaMulti.entregas_nao_alocadas.length > 0 && (
                         <p className="text-[12px] text-warning-fg">
-                          {`${propostaMulti.entregas_nao_alocadas.length} ${t(
-                            t("entrega(s) não couberam na frota escolhida."),
-                          )}`}
+                          {`${propostaMulti.entregas_nao_alocadas.length} ${t("entrega(s) não couberam na frota escolhida.")}`}
                         </p>
                       )}
 

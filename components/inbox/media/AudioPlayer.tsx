@@ -128,7 +128,7 @@ export function AudioPlayer({ messageId, isOutbound }: Props) {
             : "bg-primary/10 text-primary",
         )}
       >
-        {RATES[rateIdx]}x
+        {RATES[rateIdx]}{t("x")}
       </button>
     </div>
   );

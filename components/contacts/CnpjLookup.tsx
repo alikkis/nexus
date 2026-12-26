@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
@@ -77,7 +78,7 @@ export function CnpjLookup({
       }>(`/api/v1/contacts/cnpj-lookup?cnpj=${digitos}`);
       const r = resposta.data;
       if (r.ja_cadastrado) {
-        setAviso(t(`Já cadastrado como "${r.nome ?? "contato"}".`));
+        setAviso(preencher(t("Já cadastrado como \"{va}\"."), { va: r.nome ?? "contato" }));
         return;
       }
       aoPreencher(r);

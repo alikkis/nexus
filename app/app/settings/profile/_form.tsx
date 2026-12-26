@@ -132,7 +132,7 @@ export function ProfileForm({
                 <SelectItem value={SEM_PREFERENCIA_DE_IDIOMA}>
                   {t("Seguir o idioma da empresa")}
                 </SelectItem>
-                <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                <SelectItem value="pt-BR">{t("Português (BR)")}</SelectItem>
                 <SelectItem value="uk">Українська</SelectItem>
               </SelectContent>
             </Select>
@@ -153,7 +153,7 @@ export function ProfileForm({
           </FormField>
         </div>
         <FormField
-          label="Avatar URL"
+          label={t("Avatar URL")}
           id="avatar_url"
           hint={t("O upload ainda não está disponível: cole a URL pública de uma imagem.")}
         >

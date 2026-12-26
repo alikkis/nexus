@@ -351,9 +351,7 @@ export function ToolPicker({ value, onChange, disabled }: Props) {
             className="space-y-1 rounded-2xl border border-border/60 p-3"
           >
             <p className="pb-1 text-xs text-muted-foreground">
-              {t(
-                "Cada linha é uma capacidade. O nome em cinza é como ela aparece para quem integra o sistema por fora.",
-              )}
+              {t("Cada linha é uma capacidade. O nome em cinza é como ela aparece para quem integra o sistema por fora.")}
             </p>
             {catalogo.map((capacidade) => {
               const marcada = value.includes(capacidade.name);

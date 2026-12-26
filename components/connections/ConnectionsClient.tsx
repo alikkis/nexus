@@ -166,7 +166,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
       invalidate();
       setQr({ sessionId: res.data.id, title: t("Conectar novo WhatsApp") });
     } catch (err) {
-      toast.error(errMsg(err, marcar("Não foi possível iniciar a conexão."), t));
+      toast.error(errMsg(err, marcar(t("Não foi possível iniciar a conexão.")), t));
     } finally {
       setCreating(false);
     }
@@ -185,7 +185,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
         invalidate();
         setQr({ sessionId: c.id, title: `${t("Reconectar")} ${channelLabel(c, t)}` });
       } catch (err) {
-        toast.error(errMsg(err, marcar("Não foi possível reconectar."), t));
+        toast.error(errMsg(err, marcar(t("Não foi possível reconectar.")), t));
       } finally {
         setBusyId(null);
       }
@@ -224,7 +224,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
             : t("Número voltou a atender e vender."),
         );
       } catch (err) {
-        toast.error(errMsg(err, marcar("Não foi possível mudar o uso do número."), t));
+        toast.error(errMsg(err, marcar(t("Não foi possível mudar o uso do número.")), t));
       } finally {
         setSalvandoFinalidade(null);
       }
@@ -282,17 +282,13 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
           <p className="font-medium">{t("O serviço do WhatsApp não está configurado.")}</p>
           <p className="mt-1">
             {t("Faltam o endereço e a chave do serviço (")}
-            <code>WAHA_API_BASE_URL</code> {t("e")} <code>WAHA_API_KEY</code>
-            {t(
-              ") nas variáveis de ambiente desta instalação. Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR — excluir um número também o desconecta do aparelho, e sem o serviço isso não acontece.",
-            )}
+            <code>{t("WAHA_API_BASE_URL")}</code> {t("e")} <code>{t("WAHA_API_KEY")}</code>
+            {t(") nas variáveis de ambiente desta instalação. Enquanto isso, não dá para conectar, reconectar nem excluir os números pareados por QR — excluir um número também o desconecta do aparelho, e sem o serviço isso não acontece.")}
           </p>
           <p className="mt-1">
             {t("Se você roda tudo na mesma máquina, o container sobe com")}{" "}
-            <code>docker compose up -d waha</code>
-            {t(
-              ". Já apareceu aqui o caso oposto: o container no ar e o endereço configurado apontando para um lugar que não existe — subir o container de novo não conserta isso.",
-            )}
+            <code>{t("docker compose up -d waha")}</code>
+            {t(". Já apareceu aqui o caso oposto: o container no ar e o endereço configurado apontando para um lugar que não existe — subir o container de novo não conserta isso.")}
           </p>
         </div>
       )}
@@ -301,9 +297,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
         <div className="rounded-lg border border-warning bg-warning-bg p-4 text-sm text-warning-fg">
           <p className="font-medium">{t("Esta instalação está com o banco atrasado.")}</p>
           <p className="mt-1">
-            {t(
-              "Falta aplicar a migration que registra canal excluído. Até lá, um número que você excluir continua aparecendo nesta lista.",
-            )}
+            {t("Falta aplicar a migration que registra canal excluído. Até lá, um número que você excluir continua aparecendo nesta lista.")}
           </p>
         </div>
       )}
@@ -318,14 +312,10 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
         <Card className="hover-raise flex flex-col items-center gap-3 p-8 text-center">
           <Warning size={28} className="text-error-fg" aria-hidden />
           <p className="text-sm text-error-fg">
-            {t(
-              "Não foi possível carregar seus números — esta lista não está mostrando o que existe.",
-            )}
+            {t("Não foi possível carregar seus números — esta lista não está mostrando o que existe.")}
           </p>
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Não conecte um número novo por causa disto: recarregue a página. Se persistir, o servidor do sistema está fora do ar.",
-            )}
+            {t("Não conecte um número novo por causa disto: recarregue a página. Se persistir, o servidor do sistema está fora do ar.")}
           </p>
         </Card>
       ) : list.length === 0 ? (
@@ -396,9 +386,7 @@ export function ConnectionsClient({ wahaConfigured }: { wahaConfigured: boolean 
                     </div>
                     {c.finalidade === "expedicao" && (
                       <p className="text-[12px] text-muted-foreground">
-                        {t(
-                          "Os avisos de “seu pedido saiu para entrega” saem por este número. O atendimento continua no número comercial.",
-                        )}
+                        {t("Os avisos de “seu pedido saiu para entrega” saem por este número. O atendimento continua no número comercial.")}
                       </p>
                     )}
                   </div>
@@ -503,8 +491,8 @@ export function frasesDoImpacto(
     [
       contar(
         impact.history.agent_versions,
-        marcar("versão de agente"),
-        marcar("versões de agente"),
+        marcar(t("versão de agente")),
+        marcar(t("versões de agente")),
         t,
       ),
       contar(
@@ -515,8 +503,8 @@ export function frasesDoImpacto(
       ),
       contar(
         impact.configuration.channel_knobs,
-        marcar("ajuste de proteção de envio"),
-        marcar("ajustes de proteção de envio"),
+        marcar(t("ajuste de proteção de envio")),
+        marcar(t("ajustes de proteção de envio")),
         t,
       ),
     ],
@@ -592,7 +580,7 @@ function ExcluirCanalDialog({
       );
       onDeleted();
     } catch (err) {
-      toast.error(errMsg(err, marcar("Não foi possível excluir o canal."), t));
+      toast.error(errMsg(err, marcar(t("Não foi possível excluir o canal.")), t));
     } finally {
       setExcluindo(false);
     }
@@ -612,9 +600,7 @@ function ExcluirCanalDialog({
                 <p>{t("Verificando o que está ligado a este número…")}</p>
               ) : isError || !impact ? (
                 <p>
-                  {t(
-                    "Não foi possível verificar o que está ligado a este número. A exclusão continua possível — quem decide apagar ou arquivar é o servidor, e ele preserva o histórico quando existe.",
-                  )}
+                  {t("Não foi possível verificar o que está ligado a este número. A exclusão continua possível — quem decide apagar ou arquivar é o servidor, e ele preserva o histórico quando existe.")}
                 </p>
               ) : (
                 <ul className="list-disc space-y-1 pl-5">
@@ -716,9 +702,7 @@ function QrDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {t(
-              "No celular: WhatsApp → Aparelhos conectados → Conectar um aparelho → escaneie o código.",
-            )}
+            {t("No celular: WhatsApp → Aparelhos conectados → Conectar um aparelho → escaneie o código.")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 py-2">
@@ -745,9 +729,7 @@ function QrDialog({
             // única ação que de fato resolve.
             <div className="flex flex-col items-center gap-3 text-center">
               <p className="text-sm text-error-fg">
-                {t(
-                  "Este número foi desvinculado do WhatsApp. Para usá-lo de novo é preciso parear outra vez.",
-                )}
+                {t("Este número foi desvinculado do WhatsApp. Para usá-lo de novo é preciso parear outra vez.")}
               </p>
               <Button
                 size="sm"
@@ -758,7 +740,7 @@ function QrDialog({
                     await onForcePair(sessionId);
                     setStatus("STARTING");
                   } catch (err) {
-                    toast.error(errMsg(err, marcar("Não foi possível gerar um novo QR."), t));
+                    toast.error(errMsg(err, marcar(t("Não foi possível gerar um novo QR.")), t));
                   } finally {
                     setPairing(false);
                   }

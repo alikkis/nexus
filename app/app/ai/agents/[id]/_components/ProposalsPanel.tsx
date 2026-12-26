@@ -68,9 +68,7 @@ export function ProposalsPanel({
         <Brain size={28} className="text-muted-foreground" aria-hidden />
         <p className="text-sm font-medium">{t("Nenhuma proposta ainda")}</p>
         <p className="max-w-sm text-xs text-muted-foreground">
-          {t(
-            "O assistente aprende com as conversas reais e propõe melhorias aqui. Você decide o que entra — nada é aplicado sozinho.",
-          )}
+          {t("O assistente aprende com as conversas reais e propõe melhorias aqui. Você decide o que entra — nada é aplicado sozinho.")}
         </p>
       </div>
     );

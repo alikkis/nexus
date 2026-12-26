@@ -259,9 +259,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
           )}
           {motorOcupado && (
             <p className="text-xs text-text-muted" data-testid="dossie-motor-ocupado">
-              {t(
-                "O automático está executando este follow-up agora — as ações abaixo podem ser recusadas por alguns instantes.",
-              )}
+              {t("O automático está executando este follow-up agora — as ações abaixo podem ser recusadas por alguns instantes.")}
             </p>
           )}
         </div>
@@ -412,9 +410,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
           aberto
           aoFechar={(o) => !o && setCancelando(false)}
           title={t("Cancelar este follow-up?")}
-          description={t(
-            "O lead não receberá mais mensagens deste fluxo. Diferente de pausar, isto não pode ser desfeito.",
-          )}
+          description={t("O lead não receberá mais mensagens deste fluxo. Diferente de pausar, isto não pode ser desfeito.")}
           cancelLabel={t("Voltar")}
           confirmLabel={t("Cancelar follow-up")}
           onConfirm={() => {
@@ -428,9 +424,7 @@ export function DossieDoFollowup({ id, canWrite }: Props) {
           <DialogHeader>
             <DialogTitle>{t("Por onde seguir?")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "Este passo tem mais de um caminho no fluxo. Escolher por você seria decidir o rumo do atendimento sem perguntar.",
-              )}
+              {t("Este passo tem mais de um caminho no fluxo. Escolher por você seria decidir o rumo do atendimento sem perguntar.")}
             </DialogDescription>
           </DialogHeader>
           <ul className="flex flex-col gap-2">

@@ -78,9 +78,7 @@ export function MergeDialog({ queueItemId, open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>{t("Resolver merge de clientes")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "Comparação dos candidatos detectados. A resolução automática via API ainda não está disponível neste MVP — entre em contato com o admin para mesclar via SQL.",
-            )}
+            {t("Comparação dos candidatos detectados. A resolução automática via API ainda não está disponível neste MVP — entre em contato com o admin para mesclar via SQL.")}
           </DialogDescription>
         </DialogHeader>
 

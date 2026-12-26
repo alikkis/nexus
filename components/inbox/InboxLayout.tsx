@@ -316,13 +316,9 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
   const motivoDaJanela =
     janela.tipo === "fechada"
       ? janela.fechadaHaMs === null
-        ? t(
-            "O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.",
-          )
+        ? t("O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.")
         : preencher(
-            t(
-              "A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.",
-            ),
+            t("A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma."),
             { tempo: formatarDecorrido(janela.fechadaHaMs, unidadesDeDecorrido(t)) },
           )
       : null;
@@ -582,9 +578,7 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
               <NexusErrorState
                 variant="denied"
                 title={t("Conversa fora do seu acesso")}
-                description={t(
-                  "Ela pode ter sido arquivada, excluída ou estar em outro escopo de atendimento.",
-                )}
+                description={t("Ela pode ter sido arquivada, excluída ou estar em outro escopo de atendimento.")}
                 onRetry={() => handleSelect(null)}
                 retryLabel={t("Voltar para as conversas")}
                 className="max-w-md"
@@ -611,16 +605,16 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
                 {t("Escolha uma conversa na lista para ler o histórico e responder.")}
               </p>
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-                <Atalho>J</Atalho>
-                <Atalho>K</Atalho>
+                <Atalho>{t("J")}</Atalho>
+                <Atalho>{t("K")}</Atalho>
                 <span>
                   {fraseComTrechos(t("{nav} — navegar · {resp} — responder · {ajuda} — atalhos"), {
                     nav: (
                       <>
-                        <Atalho>J</Atalho> <Atalho>K</Atalho>
+                        <Atalho>{t("J")}</Atalho> <Atalho>{t("K")}</Atalho>
                       </>
                     ),
-                    resp: <Atalho>R</Atalho>,
+                    resp: <Atalho>{t("R")}</Atalho>,
                     ajuda: <Atalho>?</Atalho>,
                   })}
                 </span>

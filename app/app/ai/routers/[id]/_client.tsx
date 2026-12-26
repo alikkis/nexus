@@ -281,9 +281,7 @@ export function RouterEditorClient({
                   : t("Número removido")}
               </p>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "O número não pode ser trocado depois de criado — crie outro roteador para um número diferente.",
-                )}
+                {t("O número não pode ser trocado depois de criado — crie outro roteador para um número diferente.")}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -330,12 +328,8 @@ export function RouterEditorClient({
               </Select>
               <p className="text-xs text-muted-foreground">
                 {classifierModels.length === 0
-                  ? t(
-                      "Nenhuma chave de IA utilizável nesta organização — cadastre uma em Agentes IA › Credenciais para poder escolher o modelo.",
-                    )
-                  : t(
-                      "Só aparecem modelos de provedores com chave cadastrada aqui. Se a conta do provedor estiver sem crédito, a identificação falha e tudo cai no fallback.",
-                    )}
+                  ? t("Nenhuma chave de IA utilizável nesta organização — cadastre uma em Agentes IA › Credenciais para poder escolher o modelo.")
+                  : t("Só aparecem modelos de provedores com chave cadastrada aqui. Se a conta do provedor estiver sem crédito, a identificação falha e tudo cai no fallback.")}
               </p>
             </div>
           </Card>
@@ -364,9 +358,7 @@ export function RouterEditorClient({
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Quando a IA não tem certeza do que o cliente quer, ela chama este agente em vez de travar a conversa.",
-                )}
+                {t("Quando a IA não tem certeza do que o cliente quer, ela chama este agente em vez de travar a conversa.")}
               </p>
             </div>
           </Card>
@@ -388,9 +380,7 @@ export function RouterEditorClient({
               <div className="min-w-0">
                 <h3 className="text-sm font-medium">{t("Intenções")}</h3>
                 <p className="text-xs text-muted-foreground">
-                  {t(
-                    "Cada intenção descreve uma situação e diz qual agente deve assumir a conversa quando o cliente quer aquilo.",
-                  )}
+                  {t("Cada intenção descreve uma situação e diz qual agente deve assumir a conversa quando o cliente quer aquilo.")}
                 </p>
               </div>
               {canManage && (
@@ -402,9 +392,7 @@ export function RouterEditorClient({
 
             {draftMembers.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                {t(
-                  "Nenhuma intenção ainda. Sem intenções, toda conversa cai direto no agente de fallback (ou fica sem resposta automática, se você não escolher um).",
-                )}
+                {t("Nenhuma intenção ainda. Sem intenções, toda conversa cai direto no agente de fallback (ou fica sem resposta automática, se você não escolher um).")}
               </p>
             ) : (
               <ul className="flex flex-col gap-3">
@@ -445,12 +433,10 @@ export function RouterEditorClient({
           aoFechar={(o) => !o && setDeleteOpen(false)}
           title={
             <>
-              {t("Excluir")} &ldquo;{router.name}&rdquo;?
+              {t("Excluir")} {"“"}{router.name}{"”?"}
             </>
           }
-          description={t(
-            "O número volta a ser atendido pelos gatilhos normais dos agentes (sem roteamento por intenção). As intenções deste roteador são apagadas junto. Não é possível desfazer.",
-          )}
+          description={t("O número volta a ser atendido pelos gatilhos normais dos agentes (sem roteamento por intenção). As intenções deste roteador são apagadas junto. Não é possível desfazer.")}
           confirmLabel={t("Excluir")}
           onConfirm={handleDelete}
         />
@@ -529,9 +515,7 @@ function IntentRow({
           aria-label={t("Quando escolher esta intenção")}
           value={member.intent_description}
           onChange={(e) => onChange({ intent_description: e.target.value })}
-          placeholder={t(
-            "Escreva como explicaria para um atendente novo: em que situação o cliente cai aqui.",
-          )}
+          placeholder={t("Escreva como explicaria para um atendente novo: em que situação o cliente cai aqui.")}
           disabled={disabled}
           rows={2}
           maxLength={2000}
@@ -588,7 +572,7 @@ function ExamplesInput({
             aria-label={`${t("Remover exemplo")} ${ex}`}
           >
             {ex}
-            <span className="text-muted-foreground group-hover:text-destructive">×</span>
+            <span className="text-muted-foreground group-hover:text-destructive">{t("×")}</span>
           </button>
         ))}
         {value.length === 0 ? (
@@ -656,9 +640,7 @@ function TestPanel({
       <CardHeader className="p-0">
         <CardTitle className="text-sm">{t("Testar classificação")}</CardTitle>
         <CardDescription>
-          {t(
-            "Escreva uma frase como um cliente escreveria e veja qual intenção e qual agente o roteador escolheria — sem afetar nenhuma conversa real.",
-          )}
+          {t("Escreva uma frase como um cliente escreveria e veja qual intenção e qual agente o roteador escolheria — sem afetar nenhuma conversa real.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 p-0">

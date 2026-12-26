@@ -82,9 +82,7 @@ function Pendentes({
     return (
       <Vazio
         titulo={t("Nenhuma proposta esperando você")}
-        detalhe={t(
-          "Quando o assistente sugerir um próximo passo, ele aparece aqui — e some daqui assim que você decidir.",
-        )}
+        detalhe={t("Quando o assistente sugerir um próximo passo, ele aparece aqui — e some daqui assim que você decidir.")}
       />
     );
   }
@@ -135,9 +133,7 @@ function Historico({ itens }: { itens: DecisaoPassada[] }) {
     return (
       <Vazio
         titulo={t("Nenhuma decisão registrada ainda")}
-        detalhe={t(
-          "Aprovar e ignorar viram registro — os dois. Quando você decidir a primeira, ela fica aqui.",
-        )}
+        detalhe={t("Aprovar e ignorar viram registro — os dois. Quando você decidir a primeira, ela fica aqui.")}
       />
     );
   }

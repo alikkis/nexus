@@ -97,9 +97,7 @@ export function SkillsClient({ initialState }: Props) {
             <div>
               <CardTitle>{t("Skills instaladas")}</CardTitle>
               <CardDescription>
-                {t(
-                  "O que seus agentes já sabem fazer além da conversa comum — cada skill só entra em ação quando o assunto pede.",
-                )}
+                {t("O que seus agentes já sabem fazer além da conversa comum — cada skill só entra em ação quando o assunto pede.")}
               </CardDescription>
             </div>
             {canManage && (
@@ -127,9 +125,7 @@ export function SkillsClient({ initialState }: Props) {
         <CardContent className="flex flex-col gap-4">
           {installed.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-              {t(
-                'Nenhuma skill instalada ainda. Instale uma pronta do catálogo abaixo ou envie a sua em "Enviar skill (.zip)".',
-              )}
+              {t("Nenhuma skill instalada ainda. Instale uma pronta do catálogo abaixo ou envie a sua em \"Enviar skill (.zip)\".")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -177,9 +173,7 @@ export function SkillsClient({ initialState }: Props) {
           <div className="flex items-start gap-2 rounded-2xl bg-accent-soft p-3 text-xs text-text">
             <Info className="mt-0.5 shrink-0" aria-hidden />
             <p>
-              {t(
-                "Para personalizar uma skill instalada, basta reenviar um .zip com o mesmo nome — a sua versão passa a valer no lugar da do catálogo. Não há editor dentro do sistema nesta fase.",
-              )}
+              {t("Para personalizar uma skill instalada, basta reenviar um .zip com o mesmo nome — a sua versão passa a valer no lugar da do catálogo. Não há editor dentro do sistema nesta fase.")}
             </p>
           </div>
         </CardContent>
@@ -189,17 +183,13 @@ export function SkillsClient({ initialState }: Props) {
         <CardHeader>
           <CardTitle>{t("Catálogo")}</CardTitle>
           <CardDescription>
-            {t(
-              "Skills prontas, mantidas pela plataforma, disponíveis para instalar com um clique.",
-            )}
+            {t("Skills prontas, mantidas pela plataforma, disponíveis para instalar com um clique.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {catalog.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-              {t(
-                "Nenhuma skill nova no catálogo — você já instalou tudo que a plataforma oferece hoje.",
-              )}
+              {t("Nenhuma skill nova no catálogo — você já instalou tudo que a plataforma oferece hoje.")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">

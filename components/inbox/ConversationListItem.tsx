@@ -166,7 +166,7 @@ export function ConversationListItem({
   const isAi = comando.quem === "automatico";
   const dot = COR_DO_COMANDO[comando.quem] ?? COR_DO_COMANDO.ninguem;
   const rotuloDoComando = t(
-    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? "Sem responsável",
+    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? t("Sem responsável"),
   );
 
   // O número DA EMPRESA por onde esta conversa chegou — não o do cliente. Com

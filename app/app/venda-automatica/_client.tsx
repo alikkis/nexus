@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import {
   ArrowsClockwise,
@@ -30,6 +31,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { apiClient } from "@/lib/api/client";
 
 import { NovaCampanhaDaSelecao, type SelecaoInicial } from "./_nova-da-selecao";
+import { marcar } from "@/lib/i18n/dicionario";
 /**
  * Tela da Venda Automática (spec 18 §21–§25): lista de campanhas à esquerda,
  * painel + fila + timeline à direita. Tudo que muda passa pelas rotas
@@ -92,10 +94,10 @@ const ROTULOS_DE_STATUS: Record<string, string> = {
   responded: "Respondeu",
   qualified_lead: "Lead qualificado",
   opportunity: "Oportunidade",
-  order: "Pedido",
-  no_response: "Sem resposta",
-  not_interested: "Não interessado",
-  invalid_contact: "Contato inválido",
+  order: marcar("Pedido"),
+  no_response: marcar("Sem resposta"),
+  not_interested: marcar("Não interessado"),
+  invalid_contact: marcar("Contato inválido"),
   failed: "Falhou",
 };
 
@@ -104,17 +106,17 @@ const ROTULOS_DE_EVENTO: Record<string, string> = {
   descartada: "Descartada na triagem",
   enviada: "Primeira mensagem enviada",
   followup_enviado: "Follow-up enviado",
-  sem_followup: "Sem follow-up (fim da sequência)",
+  sem_followup: marcar("Sem follow-up (fim da sequência)"),
   classificada: "Resposta classificada",
   humano_assumiu: "Humano assumiu",
-  ignorada: "Ignorada por operador",
+  ignorada: marcar("Ignorada por operador"),
   bloqueado: "Bloqueado (opt-out)",
   reenfileirada: "Reenfileirada",
-  sem_sessao: "Sem sessão de canal",
-  sem_modelo: "Sem modelo/LLM configurado",
-  sem_funil: "Sem funil de entrada",
+  sem_sessao: marcar("Sem sessão de canal"),
+  sem_modelo: marcar("Sem modelo/LLM configurado"),
+  sem_funil: marcar("Sem funil de entrada"),
   falha_envio: "Falha no envio",
-  cota_esgotada: "Cota diária esgotada",
+  cota_esgotada: marcar("Cota diária esgotada"),
 };
 
 function rotulo(status: string, mapa: Record<string, string>, t: (s: string) => string): string {
@@ -224,7 +226,7 @@ export function VendaAutomaticaClient({
     const novo = c.status === "active" ? "paused" : "active";
     try {
       await apiClient.patch(`/api/v1/automatic-sales/campaigns/${c.id}`, { status: novo });
-      toast.success(t(novo === "active" ? "Campanha retomada" : "Campanha pausada"));
+      toast.success(t(novo === "active" ? t("Campanha retomada") : t("Campanha pausada")));
       await recarregarCampanhas();
       if (selecionada === c.id) await carregar(c.id);
     } catch (e) {
@@ -234,7 +236,7 @@ export function VendaAutomaticaClient({
 
   async function excluir(c: CampanhaVa): Promise<void> {
     const aprovado = await confirmar({
-      title: t(`Excluir a campanha "${c.nome}" e toda a fila dela?`),
+      title: preencher(t("Excluir a campanha \"{va}\" e toda a fila dela?"), { va: c.nome }),
       confirmLabel: t("Excluir"),
     });
     if (!aprovado) return;
@@ -259,7 +261,7 @@ export function VendaAutomaticaClient({
   ): Promise<void> {
     try {
       await apiClient.post<{ data: unknown }>(`/api/v1/automatic-sales/queue/${linha.id}`, { acao });
-      toast.success(t(`Ação "${rotulo(acao, {}, t)}" aplicada`));
+      toast.success(preencher(t("Ação \"{va}\" aplicada"), { va: rotulo(acao, {}, t) }));
       if (selecionada) await carregar(selecionada, filtro);
     } catch (e) {
       showApiError(e);
@@ -323,7 +325,7 @@ export function VendaAutomaticaClient({
                               : "neutral"
                         }
                       >
-                        {rotulo(c.status, { active: "Ativa", paused: "Pausada", completed: "Concluída" }, t)}
+                        {rotulo(c.status, { active: "Ativa", paused: "Pausada", completed: marcar("Concluída") }, t)}
                       </Badge>
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground">
@@ -438,7 +440,7 @@ export function VendaAutomaticaClient({
                               >
                                 {rotulo(
                                   l.interest_level,
-                                  { alto: "Alto", medio: "Médio", baixo: "Baixo", recusou: "Recusou" },
+                                  { alto: "Alto", medio: marcar("Médio"), baixo: "Baixo", recusou: "Recusou" },
                                   t,
                                 )}
                               </Badge>

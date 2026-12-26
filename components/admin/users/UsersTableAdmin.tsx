@@ -14,6 +14,7 @@ import {
   AdminDataTableSkeleton,
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Role badge
@@ -174,8 +175,8 @@ export function UsersTableAdmin({
       chave={(row) => `${row.user_id}:${row.organization_id}`}
       vazio={{
         icon: Users,
-        headline: "Nenhum usuário encontrado",
-        subcopy: "Ajuste os filtros para refinar a busca.",
+        headline: marcar("Nenhum usuário encontrado"),
+        subcopy: marcar("Ajuste os filtros para refinar a busca."),
       }}
       paginacao={{
         temProxima: hasNextPage,

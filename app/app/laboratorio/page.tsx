@@ -4,6 +4,8 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 
 import { NexusPageHeader } from "@/components/nexus-ui/layout/NexusPageHeader";
 import { LaboratorioClient } from "./_components/LaboratorioClient";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +19,13 @@ export const dynamic = "force-dynamic";
 export default async function LaboratorioPage() {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
+  const idioma = normalizarIdioma(user.locale ?? null);
   if (!activeOrg) redirect("/app");
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
       <NexusPageHeader
-        title="Laboratório do agente"
-        subtitle="Seis clientes simulados testam a campanha antes dela falar com gente de verdade. Cada rodada gasta IA de verdade e demora alguns minutos."
+        title={traduzir("Laboratório do agente", idioma)}
+        subtitle={traduzir("Seis clientes simulados testam a campanha antes dela falar com gente de verdade. Cada rodada gasta IA de verdade e demora alguns minutos.", idioma)}
       />
       <LaboratorioClient />
     </main>

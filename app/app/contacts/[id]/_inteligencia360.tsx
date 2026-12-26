@@ -68,7 +68,7 @@ export function InteligenciaDoContato({
     if (h.situacao !== "ok") {
       insights.push({
         id: "situacao",
-        text: `${ROTULO_RECOMPRA[h.situacao]}: ${t("há")} ${h.dias_sem_compra} ${t("dias sem compra")}. ${t("Última")}: ${h.ultima_compra}, ${t("ticket médio")}: ${comoMoeda(h.ticket_medio_cents, "BRL")}.`,
+        text: `${t(ROTULO_RECOMPRA[h.situacao])}: ${t("há")} ${h.dias_sem_compra} ${t("dias sem compra")}. ${t("Última")}: ${h.ultima_compra}, ${t("ticket médio")}: ${comoMoeda(h.ticket_medio_cents, "BRL")}.`,
         actionLabel: t("Ver pedidos"),
         onAction: () => {
           document.querySelector<HTMLElement>('[data-tab="compras"]')?.click();

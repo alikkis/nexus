@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 
@@ -120,9 +121,9 @@ export function EquipeDaCarga({
           carregando={carregando}
           erro={erro}
           vazio={t("Nenhum veículo cadastrado ainda.")}
-          semResultado={(termo) => t(`Nenhum veículo para “${termo}”.`)}
+          semResultado={(termo) => preencher(t("Nenhum veículo para “{va}”."), { va: termo })}
           cadastrarLabel={t("Cadastrar veículo")}
-          cadastrarComTermo={(termo) => t(`Cadastrar “${termo}”`)}
+          cadastrarComTermo={(termo) => preencher(t("Cadastrar “{va}”"), { va: termo })}
           podeCadastrar={podeGerenciar}
           semPermissao={t("Peça a um administrador para cadastrar")}
           aoSelecionar={(id) => {
@@ -149,9 +150,9 @@ export function EquipeDaCarga({
           carregando={carregando}
           erro={erro}
           vazio={t("Nenhum motorista cadastrado ainda.")}
-          semResultado={(termo) => t(`Nenhum motorista para “${termo}”.`)}
+          semResultado={(termo) => preencher(t("Nenhum motorista para “{va}”."), { va: termo })}
           cadastrarLabel={t("Cadastrar motorista")}
-          cadastrarComTermo={(termo) => t(`Cadastrar “${termo}”`)}
+          cadastrarComTermo={(termo) => preencher(t("Cadastrar “{va}”"), { va: termo })}
           podeCadastrar={podeGerenciar}
           semPermissao={t("Peça a um administrador para cadastrar")}
           aoSelecionar={(id) => {

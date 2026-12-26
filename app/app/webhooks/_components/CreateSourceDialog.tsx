@@ -102,9 +102,7 @@ export function CreateSourceDialog({ open, onOpenChange, onCreated }: Props) {
         <DialogHeader>
           <DialogTitle>{t("Nova fonte de captação")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "Dê um nome e diga em qual funil o contato deve entrar quando alguém preencher seu formulário.",
-            )}
+            {t("Dê um nome e diga em qual funil o contato deve entrar quando alguém preencher seu formulário.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="space-y-4">

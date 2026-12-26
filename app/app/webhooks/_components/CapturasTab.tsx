@@ -33,13 +33,14 @@ import {
 import { useWebhookSources } from "@/hooks/webhooks/useWebhookSources";
 import { CapturaDetail } from "./CapturaDetail";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const TODAS = "__todas__";
 
 export const DESFECHO_LABEL: Record<DesfechoDaCaptacao, string> = {
   criado: "Virou lead",
   duplicado: "Reenvio",
-  recusado: "Não entrou",
+  recusado: marcar("Não entrou"),
 };
 
 const DESFECHO_VARIANTE: Record<DesfechoDaCaptacao, "success" | "neutral" | "error"> = {
@@ -231,9 +232,7 @@ export function CapturasTab() {
               <p className="text-sm text-muted-foreground">
                 {temFiltro
                   ? t("Nenhuma captação com esses filtros. Tente ampliar o período.")
-                  : t(
-                      "Ninguém preencheu seus formulários ainda. Assim que o primeiro envio chegar, ele aparece aqui — com os dados, o horário e a origem.",
-                    )}
+                  : t("Ninguém preencheu seus formulários ainda. Assim que o primeiro envio chegar, ele aparece aqui — com os dados, o horário e a origem.")}
               </p>
             </CardContent>
           </Card>

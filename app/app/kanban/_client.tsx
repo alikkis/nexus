@@ -361,9 +361,7 @@ export function FunisClient({
                   ) : (
                     <p className="text-sm leading-relaxed">
                       {t("Arquivar")} «{funil.name}»?{" "}
-                      {t(
-                        "Ele sai desta lista e para de receber negócio novo. O histórico continua guardado, e nada é apagado.",
-                      )}
+                      {t("Ele sai desta lista e para de receber negócio novo. O histórico continua guardado, e nada é apagado.")}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2">

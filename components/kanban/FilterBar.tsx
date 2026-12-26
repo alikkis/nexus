@@ -22,6 +22,7 @@ import {
   type LeadFilters,
 } from "@/lib/kanban/filters";
 import { cn } from "@/lib/utils";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface FilterBarProps {
   filters: LeadFilters;
@@ -30,7 +31,7 @@ interface FilterBarProps {
 }
 
 const STATUS_OPTIONS: Array<{ value: NonNullable<LeadFilters["status"]>; label: string }> = [
-  { value: "all", label: "Todos" },
+  { value: "all", label: marcar("Todos") },
   { value: "open", label: "Abertos" },
   { value: "won", label: "Ganhos" },
   { value: "lost", label: "Perdidos" },

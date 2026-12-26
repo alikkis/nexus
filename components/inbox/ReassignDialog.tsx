@@ -64,9 +64,7 @@ export function ReassignDialog({ conversationId, open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>{t("Transferir conversa")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "A transferência é imediata: o atendente escolhido vira o responsável agora e a mudança fica registrada no histórico.",
-            )}
+            {t("A transferência é imediata: o atendente escolhido vira o responsável agora e a mudança fica registrada no histórico.")}
           </DialogDescription>
         </DialogHeader>
 

@@ -98,7 +98,7 @@ export function ConfiguracoesDaEntrada({
         // Campos da emissão viajam como estão: esta tela não os edita, mas o
         // PUT substitui a linha inteira. Omiti-los gravaria `null` por cima.
         serie: config?.serie ?? "1",
-        natureza_operacao: config?.natureza_operacao ?? "Venda de mercadoria",
+        natureza_operacao: config?.natureza_operacao ?? t("Venda de mercadoria"),
         cfop_padrao: config?.cfop_padrao ?? "5102",
         emitente_documento: documento.trim() === "" ? null : documento.trim(),
         ie: ie.trim() === "" ? null : ie.trim(),

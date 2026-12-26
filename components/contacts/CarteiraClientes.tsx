@@ -1243,18 +1243,14 @@ export function CarteiraClientes({
             <NexusEmptyState
               icon={MagnifyingGlass}
               headline={t("Nenhum cliente encontrado")}
-              subcopy={t(
-                "Nenhum cliente atende aos filtros aplicados. Ajuste a busca ou limpe os filtros.",
-              )}
+              subcopy={t("Nenhum cliente atende aos filtros aplicados. Ajuste a busca ou limpe os filtros.")}
               primary={{ label: t("Limpar filtros"), onClick: limparTudo }}
             />
           ) : (
             <NexusEmptyState
               icon={UsersThree}
               headline={t("Sua carteira está vazia")}
-              subcopy={t(
-                "Clientes aparecem aqui quando são cadastrados ou importados. Cadastre um cliente para começar.",
-              )}
+              subcopy={t("Clientes aparecem aqui quando são cadastrados ou importados. Cadastre um cliente para começar.")}
               primary={{ label: t("Ir para Clientes"), href: "/app/contacts" }}
             />
           )}
@@ -1380,9 +1376,7 @@ export function CarteiraClientes({
             <DialogDescription>
               {jaContatadoAoAbrirWhats
                 ? t("Este cliente já está marcado como contatado na carteira.")
-                : t(
-                    "Abrir o WhatsApp não altera o status. Quer marcar este cliente como contatado agora?",
-                  )}
+                : t("Abrir o WhatsApp não altera o status. Quer marcar este cliente como contatado agora?")}
             </DialogDescription>
           </DialogHeader>
           {erroAcao ? (

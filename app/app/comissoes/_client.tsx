@@ -169,7 +169,7 @@ export function ComissoesClient({
       [
         "﻿" +
           paraCSV(
-            ["Data", "Pedido", "Cliente", "Vendedor", "Total (R$)", "Comissão (R$)", "Situação"],
+            ["Data", "Pedido", "Cliente", "Vendedor", t("Total (R$)"), t("Comissão (R$)"), t("Situação")],
             linhas.map((l) => [
               new Date(l.data_emissao).toLocaleDateString(tagIdioma),
               numeroDoPedido(l.numero),
@@ -181,7 +181,7 @@ export function ComissoesClient({
                 ? l.baixado_cents >= l.comissao_cents
                   ? "Baixada"
                   : `Parcial (${(l.baixado_cents / 100).toFixed(2)})`
-                : "A pagar",
+                : t("A pagar"),
             ]),
           ),
       ],
@@ -203,7 +203,7 @@ export function ComissoesClient({
         actions={
           linhas.length > 0 ? (
             <Button size="sm" variant="outline" onClick={exportar}>
-              Excel
+              {t("Excel")}
             </Button>
           ) : undefined
         }

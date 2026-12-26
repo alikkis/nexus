@@ -14,12 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLoseLead } from "@/hooks/kanban/useUpdateLead";
 import { CANONICAL_LOST_REASONS } from "@/lib/schemas/leads";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const REASON_LABELS: Record<(typeof CANONICAL_LOST_REASONS)[number], string> = {
   requested_by_customer: "Cliente solicitou cancelamento",
-  price: "Preço",
-  no_response: "Sem resposta do cliente",
-  product_unavailable: "Produto indisponível",
+  price: marcar("Preço"),
+  no_response: marcar("Sem resposta do cliente"),
+  product_unavailable: marcar("Produto indisponível"),
   cancelled_by_store: "Cancelado pela loja",
   cancelled_by_customer: "Cancelado pelo cliente",
   payment_failed: "Falha no pagamento",

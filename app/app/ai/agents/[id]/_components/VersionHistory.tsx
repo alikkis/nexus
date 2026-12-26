@@ -135,7 +135,7 @@ export function VersionHistory({ agentId, versions, readOnly }: Props) {
               <Badge variant={STATUS_VARIANT[v.status] ?? "outline"} className="text-xs">
                 {t(STATUS_LABEL_PT[v.status] ?? v.status)}
               </Badge>
-              <span className="font-mono">v{v.version_number}</span>
+              <span className="font-mono">{t("v")}{v.version_number}</span>
               <span className="text-xs text-muted-foreground">
                 {new Date(v.created_at).toLocaleString(tagDoIdioma)}
               </span>
@@ -189,9 +189,7 @@ export function VersionHistory({ agentId, versions, readOnly }: Props) {
             <>
               {t("Uma nova versão idêntica a v")}
               {revertTarget.version_number}
-              {t(
-                " será criada e publicada imediatamente. A versão atualmente publicada vira superseded.",
-              )}
+              {t(" será criada e publicada imediatamente. A versão atualmente publicada vira superseded.")}
             </>
           }
           confirmLabel={t("Confirmar revert")}

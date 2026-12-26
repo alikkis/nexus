@@ -733,7 +733,7 @@ export function SentinelClient({
                     {quando(detalhe.ocorrencia.primeira_vista_em, tagDeIdioma)}
                   </span>
                   <span>{t("Última vez:")} {quando(detalhe.ocorrencia.ultima_vista_em, tagDeIdioma)}</span>
-                  <span>{t("Repetições:")} {detalhe.ocorrencia.vezes_vista}×</span>
+                  <span>{t("Repetições:")} {detalhe.ocorrencia.vezes_vista}{t("×")}</span>
                   {detalhe.ocorrencia.ignorada_motivo ? (
                     <span className="sm:col-span-2">
                       {t("Ignorada:")} {detalhe.ocorrencia.ignorada_motivo}

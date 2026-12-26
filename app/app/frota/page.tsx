@@ -4,6 +4,8 @@ import { COLUNAS_DO_MOTORISTA, COLUNAS_DO_VEICULO, type MotoristaDaFrota, type V
 import { createClient } from "@/lib/supabase/server";
 
 import { FrotaClient } from "./_client";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function FrotaPage() {
   const user = await requireAuth();
+  const idioma = normalizarIdioma(user.locale ?? null);
   const org = await resolveActiveOrg(user);
   const podeEditar = !!org && ROLE_RANK[org.role] >= ROLE_RANK.manager;
 
@@ -50,10 +53,9 @@ export default async function FrotaPage() {
   return (
     <div className="flex h-full flex-col gap-6 p-6">
       <header className="min-w-0">
-        <h1 className="text-2xl font-medium tracking-tight text-text">Frota</h1>
+        <h1 className="text-2xl font-medium tracking-tight text-text">{traduzir("Frota", idioma)}</h1>
         <p className="text-sm text-muted-foreground">
-          Veículos e motoristas que a expedição pode usar. Capacidade e jornada daqui são o que o otimizador
-          multi-veículo respeita.
+          {traduzir("Veículos e motoristas que a expedição pode usar. Capacidade e jornada daqui são o que o otimizador multi-veículo respeita.", idioma)}
         </p>
       </header>
 

@@ -79,7 +79,7 @@ function LinhaCliente({
           {row.nome}
         </Link>
         <p className="truncate text-xs text-muted-foreground">
-          {ROTULO_RECOMPRA[row.situacao]} · {t("há")} {row.dias_sem_compra}d {t("sem comprar")} ·{" "}
+          {t(ROTULO_RECOMPRA[row.situacao])} · {t("há")} {row.dias_sem_compra}{t("d")} {t("sem comprar")} ·{" "}
           {comoMoeda(row.faturamento_cents, "BRL")} {t("acumulado")}
         </p>
       </div>
@@ -135,7 +135,7 @@ export function NexusIntelligence() {
     try {
       await apiClient.post<{ data: { id: string } }>("/api/v1/tarefas", {
         titulo: `${t("Retomar")} ${row.nome}`,
-        descricao: `${ROTULO_RECOMPRA[row.situacao]} — ${t("há")} ${row.dias_sem_compra} ${t("dias sem comprar")}. ${t("Última")}: ${row.ultima_compra}.`,
+        descricao: `${t(ROTULO_RECOMPRA[row.situacao])} — ${t("há")} ${row.dias_sem_compra} ${t("dias sem comprar")}. ${t("Última")}: ${row.ultima_compra}.`,
         tipo: "retorno",
         contact_id: row.contact_id,
       });
@@ -157,7 +157,7 @@ export function NexusIntelligence() {
       for (const row of alvos) {
         await apiClient.post<{ data: { id: string } }>("/api/v1/tarefas", {
           titulo: `${t("Retomar")} ${row.nome}`,
-          descricao: `${ROTULO_RECOMPRA[row.situacao]} — ${t("há")} ${row.dias_sem_compra} ${t("dias sem comprar")}.`,
+          descricao: `${t(ROTULO_RECOMPRA[row.situacao])} — ${t("há")} ${row.dias_sem_compra} ${t("dias sem comprar")}.`,
           tipo: "retorno",
           contact_id: row.contact_id,
         });
@@ -260,9 +260,7 @@ export function NexusIntelligence() {
         <div className="min-w-0">
           <Canvas graph={graph} selectedIds={selectedIds} onSelect={selecionarNos} />
           <p className="mt-2 text-xs text-muted-foreground">
-            {t(
-              "Clique para selecionar · Shift+clique para combinar · tracejado = derivado por regra.",
-            )}
+            {t("Clique para selecionar · Shift+clique para combinar · tracejado = derivado por regra.")}
           </p>
         </div>
 
@@ -281,7 +279,7 @@ export function NexusIntelligence() {
                     aria-label={`${t("Remover do contexto")}: ${n.label}`}
                     className="nexus-transition inline-flex items-center gap-1 rounded-full border border-border bg-surface-elevated px-3 py-0.5 text-xs leading-5 font-medium text-text-muted hover:border-accent"
                   >
-                    {n.label} ×
+                    {n.label} {t("×")}
                   </button>
                 ))}
               </div>
@@ -304,9 +302,7 @@ export function NexusIntelligence() {
                   {lista.length > 0 && lista.length <= 10 ? (
                     <NexusConfirmDialog
                       title={`${t("Criar")} ${lista.length} ${t("tarefa(s)?")}`}
-                      description={t(
-                        "Uma tarefa de retorno por cliente do contexto. Dá para desfazer em Tarefas.",
-                      )}
+                      description={t("Uma tarefa de retorno por cliente do contexto. Dá para desfazer em Tarefas.")}
                       confirmLabel={t("Criar tarefas")}
                       busy={busyTask}
                       onConfirm={criarTarefasEmLote}

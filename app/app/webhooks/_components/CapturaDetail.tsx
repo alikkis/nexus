@@ -135,9 +135,7 @@ export function CapturaDetail({ captura, onOpenChange }: Props) {
               <Linha rotulo={t("Endereço IP")}>
                 {captura.remote_ip ?? (
                   <span className="text-muted-foreground">
-                    {t(
-                      "não identificado — sua instalação não está atrás de um proxy que informe a origem",
-                    )}
+                    {t("não identificado — sua instalação não está atrás de um proxy que informe a origem")}
                   </span>
                 )}
               </Linha>

@@ -11,6 +11,7 @@ import { falhaObsoleta } from "@/lib/system/update-run";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // Sem `cd <pasta>`: o instalador não fixa o nome da pasta do clone
 // (REPO_DIR é configurável, default "nexus" minúsculo) — quem tem
@@ -43,9 +44,9 @@ function comandoDeVolta(fromVersion: string | undefined): string {
 }
 
 const PASSOS = [
-  { chave: "backup", texto: "Guardando uma cópia de segurança dos seus dados" },
-  { chave: "codigo", texto: "Baixando a versão nova" },
-  { chave: "banco", texto: "Atualizando o banco de dados" },
+  { chave: "backup", texto: marcar("Guardando uma cópia de segurança dos seus dados") },
+  { chave: "codigo", texto: marcar("Baixando a versão nova") },
+  { chave: "banco", texto: marcar("Atualizando o banco de dados") },
   { chave: "app", texto: "Reiniciando o sistema" },
 ] as const;
 
@@ -132,9 +133,7 @@ export function UpdatePanel() {
           })}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
-          {t(
-            "O sistema sai do ar por alguns instantes e volta sozinho. Pode deixar esta página aberta.",
-          )}
+          {t("O sistema sai do ar por alguns instantes e volta sozinho. Pode deixar esta página aberta.")}
         </p>
       </Layout>
     );
@@ -152,12 +151,10 @@ export function UpdatePanel() {
       <Layout titulo={`${t("A atualização para a versão")} ${alvo} ${t("não deu certo")}`}>
         <p className="text-sm">
           {t("Voltei o sistema para a versão")} {anterior},{" "}
-          {t(
-            "que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão",
-          )}{" "}
+          {t("que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão")}{" "}
           {anterior}{" "}
           {t("funciona com ele. Se quiser desfazer também o banco, use a cópia de segurança feita antes da tentativa (")}
-          <code>bash hostgator-setup-kit/restore.sh</code>).
+          <code>{t("bash hostgator-setup-kit/restore.sh")}</code>).
         </p>
         <DetalhesTecnicos texto={data.run.log_tail} />
         <Saida
@@ -186,13 +183,9 @@ export function UpdatePanel() {
         <p className="text-sm">
           {t("E eu")} <strong>{t("não consegui")}</strong>{" "}
           {t("voltar sozinho para a versão")} {anterior}:{" "}
-          {t(
-            "o sistema pode estar rodando a versão",
-          )}{" "}
+          {t("o sistema pode estar rodando a versão")}{" "}
           {alvo}{" "}
-          {t(
-            "com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.",
-          )}
+          {t("com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.")}
         </p>
         <DetalhesTecnicos texto={data.run.log_tail} />
         <Saida
@@ -212,9 +205,7 @@ export function UpdatePanel() {
       <Layout titulo={t("Não sei dizer como terminou")}>
         <p className="text-sm">
           {t("Comecei a atualização para a versão")} {alvo}{" "}
-          {t(
-            "mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.",
-          )}
+          {t("mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.")}
         </p>
         <DetalhesTecnicos texto={data.run.log_tail} />
         <Saida
@@ -233,9 +224,7 @@ export function UpdatePanel() {
     return (
       <Layout titulo={t("Atualização automática indisponível")}>
         <p className="text-sm">
-          {t(
-            "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.",
-          )}
+          {t("Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.")}
         </p>
         <Comando comando={COMANDO_MANUAL} />
         <p className="mt-3 text-sm text-muted-foreground">
@@ -254,18 +243,14 @@ export function UpdatePanel() {
         <p className="text-sm">
           {t("O servidor não conseguiu comparar a sua versão (")}
           <strong>{versao}</strong>
-          {t(
-            ") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.",
-          )}{" "}
+          {t(") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.")}{" "}
           <strong>
             {t("Não quer dizer que esteja desatualizado, nem que esteja em dia")}
           </strong>
           : {t("quer dizer que eu não sei.")}
         </p>
         <p className="mt-3 text-sm">
-          {t(
-            "Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:",
-          )}
+          {t("Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:")}
         </p>
         <Comando comando={COMANDO_MANUAL} />
       </Layout>
@@ -300,16 +285,12 @@ export function UpdatePanel() {
         <Layout titulo={t("Ainda não há nenhuma versão publicada")}>
           {falhaDesatualizada && <AvisoTentativaAntiga alvo={alvo} log={data.run?.log_tail} />}
           <p className="text-sm">
-            {t(
-              "Este projeto ainda não tem nenhuma versão publicada para comparar com a sua instalação — normal em um fork novo ou recém-criado a partir do código-fonte.",
-            )}{" "}
+            {t("Este projeto ainda não tem nenhuma versão publicada para comparar com a sua instalação — normal em um fork novo ou recém-criado a partir do código-fonte.")}{" "}
             <strong>{t("Não há nada a atualizar agora")}</strong>,{" "}
             {t("e isso não é um problema.")}
           </p>
           <p className="mt-3 text-sm">
-            {t(
-              "Quando sair a primeira versão publicada, ela aparece aqui sozinha. Quem tem acesso ao servidor pode conferir a qualquer momento com o comando abaixo — ele não muda nada sem avisar:",
-            )}
+            {t("Quando sair a primeira versão publicada, ela aparece aqui sozinha. Quem tem acesso ao servidor pode conferir a qualquer momento com o comando abaixo — ele não muda nada sem avisar:")}
           </p>
           <Comando comando={COMANDO_MANUAL} />
         </Layout>
@@ -321,15 +302,11 @@ export function UpdatePanel() {
         <p className="text-sm">
           {t("Seu sistema roda uma versão mais nova do que a última publicada, então")}{" "}
           <strong>{t("não há nada a atualizar")}</strong>.{" "}
-          {t(
-            "É assim mesmo quando a instalação acompanha o desenvolvimento, e nada aqui está errado por causa disso — a marca da sua versão é",
-          )}{" "}
+          {t("É assim mesmo quando a instalação acompanha o desenvolvimento, e nada aqui está errado por causa disso — a marca da sua versão é")}{" "}
           <strong>{versao}</strong>.
         </p>
         <p className="mt-3 text-sm">
-          {t(
-            "Quando sair uma versão publicada mais nova que a sua, ela aparece aqui sozinha. Quem tem acesso ao servidor pode conferir a qualquer momento com o comando abaixo — ele não muda nada sem avisar:",
-          )}
+          {t("Quando sair uma versão publicada mais nova que a sua, ela aparece aqui sozinha. Quem tem acesso ao servidor pode conferir a qualquer momento com o comando abaixo — ele não muda nada sem avisar:")}
         </p>
         <Comando comando={COMANDO_MANUAL} />
       </Layout>
@@ -422,9 +399,7 @@ function BotaoAtualizar({
           {isPending ? t("Iniciando…") : t("Atualizar agora")}
         </Button>
         <span className="text-sm text-muted-foreground">
-          {t(
-            "O sistema sai do ar por cerca de 2 minutos e volta sozinho. Faço uma cópia de segurança dos seus dados antes.",
-          )}
+          {t("O sistema sai do ar por cerca de 2 minutos e volta sozinho. Faço uma cópia de segurança dos seus dados antes.")}
         </span>
       </div>
       {erro && <p className="mt-3 text-sm text-error-fg">{erro}</p>}
@@ -486,9 +461,7 @@ function AvisoTentativaAntiga({ alvo, log }: { alvo: string; log: string | undef
         <p className="mb-1 font-medium">⚠️ {t("Tentativa antiga")}</p>
         <p>
           {t("A atualização para a versão")} {alvo}{" "}
-          {t(
-            "não deu certo numa tentativa anterior — desde então o sistema foi adiante por conta própria, e este estado não é mais o que está no ar.",
-          )}
+          {t("não deu certo numa tentativa anterior — desde então o sistema foi adiante por conta própria, e este estado não é mais o que está no ar.")}
         </p>
       </div>
       <DetalhesTecnicos texto={log} />

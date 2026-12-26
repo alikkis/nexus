@@ -118,7 +118,7 @@ export function KanbanCardActions({ lead, pipelineId }: KanbanCardActionsProps) 
                     {a.name}
                     {a.version_number != null && (
                       <span className="ml-1.5 font-mono text-[12px] text-text-muted">
-                        v{a.version_number}
+                        {t("v")}{a.version_number}
                       </span>
                     )}
                   </DropdownMenuItem>

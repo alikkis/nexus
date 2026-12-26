@@ -10,6 +10,7 @@ import type {
   TenantIntegrations,
 } from "@/hooks/useTenantDetail";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -39,10 +40,10 @@ export const NUVEMSHOP_LABEL: Record<string, string> = {
   connecting: "Conectando",
   healthy: "Conectado",
   token_expired: "Token expirado",
-  scope_missing: "Permissão faltando",
+  scope_missing: marcar("Permissão faltando"),
   disconnected: "Desconectado",
   rate_limited: "Limitado (rate limit)",
-  error: "Com erro",
+  error: marcar("Com erro"),
 };
 
 export const NUVEMSHOP_VARIANT: Record<string, "success" | "warning" | "error" | "neutral"> = {
@@ -103,7 +104,7 @@ export function TenantOverview({ organization, counts, integrations }: TenantOve
         <div>
           <InfoRow label={t("Plano")} value={<Badge variant="neutral" className="capitalize">{plan}</Badge>} />
           <InfoRow label={t("Razão social")} value={organization.legal_name} />
-          <InfoRow label="CNPJ" value={organization.cnpj} />
+          <InfoRow label={t("CNPJ")} value={organization.cnpj} />
           <InfoRow label={t("Onboarding concluído")} value={formatDate(organization.onboarded_at, tagDoIdioma)} />
           <InfoRow label={t("Criado em")} value={formatDate(organization.created_at, tagDoIdioma)} />
           {organization.suspended_at && (
@@ -134,7 +135,7 @@ export function TenantOverview({ organization, counts, integrations }: TenantOve
           </h2>
           <div>
             <InfoRow
-              label="Nuvemshop"
+              label={t("Nuvemshop")}
               value={
                 <Badge variant={nuvemshopVariant}>{nuvemshopLabel}</Badge>
               }
@@ -145,7 +146,7 @@ export function TenantOverview({ organization, counts, integrations }: TenantOve
                 value={formatDate(integrations.nuvemshop_connected_at, tagDoIdioma)}
               />
             )}
-            <InfoRow label="WAHA sessions" value={counts.waha_sessions_count} />
+            <InfoRow label={t("WAHA sessions")} value={counts.waha_sessions_count} />
           </div>
         </div>
 

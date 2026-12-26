@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -613,7 +614,7 @@ export function PedidosClient({
         showApiError(e);
       }
     }
-    toast.success(t(`${ok} de ${alvos.length} aprovados`));
+    toast.success(preencher(t("{va} de {vb} aprovados"), { va: ok, vb: alvos.length }));
     await recarregar(filtros);
   }
 
@@ -631,7 +632,7 @@ export function PedidosClient({
     const paraExpedicaoTexto =
       paraExpedicao === 1
         ? t("1 irá para a expedição — pedido em aberto não avança por aqui.")
-        : t(`${paraExpedicao} irão para a expedição — pedido em aberto não avança por aqui.`);
+        : preencher(t("{va} irão para a expedição — pedido em aberto não avança por aqui."), { va: paraExpedicao });
     if (alvos.length === 0) {
       if (paraExpedicao > 0) {
         toast.info(paraExpedicaoTexto);
@@ -653,12 +654,8 @@ export function PedidosClient({
     }
     toast.success(
       paraExpedicao > 0
-        ? t(
-            `${ok} de ${alvos.length} avançados · ${
-              paraExpedicao === 1 ? t("1 irá para a expedição") : `${paraExpedicao} irão para a expedição`
-            }`,
-          )
-        : t(`${ok} de ${alvos.length} avançados`),
+        ? preencher(t("{va} de {vb} avançados · {vc}"), { va: ok, vb: alvos.length, vc: paraExpedicao === 1 ? t("1 irá para a expedição") : `${paraExpedicao} irão para a expedição` })
+        : preencher(t("{va} de {vb} avançados"), { va: ok, vb: alvos.length }),
     );
     await recarregar(filtros);
   }
@@ -675,10 +672,8 @@ export function PedidosClient({
     // baixou, e pedido com nota ativa é recusado. Sem esta confirmação, um
     // clique na barra de massa cancelava N pedidos sem o operador ver o efeito.
     const confirmado = await confirmar({
-      title: t(`Cancelar ${alvos.length} pedido(s)?`),
-      description: t(
-        t("O cancelamento é definitivo e não há como reverter o status. O estoque baixado por estes pedidos volta; pedido com nota ativa é recusado e fica como está."),
-      ),
+      title: preencher(t("Cancelar {va} pedido(s)?"), { va: alvos.length }),
+      description: t("O cancelamento é definitivo e não há como reverter o status. O estoque baixado por estes pedidos volta; pedido com nota ativa é recusado e fica como está."),
       confirmLabel: t("Cancelar pedidos"),
       cancelLabel: t("Voltar"),
     });
@@ -693,16 +688,14 @@ export function PedidosClient({
         showApiError(e);
       }
     }
-    toast.success(t(`${ok} de ${alvos.length} cancelados`));
+    toast.success(preencher(t("{va} de {vb} cancelados"), { va: ok, vb: alvos.length }));
     await recarregar(filtros);
   }
 
   async function excluirEmMassa() {
     const alvos = pedidos.filter((p) => selecionados.includes(p.id));
     const confirmado = await confirmar({
-      title: t(
-        `Excluir ${alvos.length} pedido(s)? Estoque baixado volta. Com NF ou em carga, o pedido é pulado com aviso.`,
-      ),
+      title: preencher(t("Excluir {va} pedido(s)? Estoque baixado volta. Com NF ou em carga, o pedido é pulado com aviso."), { va: alvos.length }),
       confirmLabel: t("Excluir"),
     });
     if (!confirmado) {
@@ -717,7 +710,7 @@ export function PedidosClient({
         showApiError(e);
       }
     }
-    toast.success(t(`${ok} de ${alvos.length} excluídos`));
+    toast.success(preencher(t("{va} de {vb} excluídos"), { va: ok, vb: alvos.length }));
     await recarregar(filtros);
   }
 
@@ -735,9 +728,7 @@ export function PedidosClient({
       // Texto de confirmação que promete o contrário do que o botão faz não é
       // detalhe: é o operador autorizando uma escrita que ele acha que não
       // acontece.
-      description: t(
-        t("O worker entra no Mercos, cria os pedidos novos e revisa os pedidos recentes ainda em aberto. Cliente, endereço e itens de um pedido já importado são atualizados quando mudaram lá — e a carga dele é marcada para reconferir. Pedido com nota emitida, entregue ou cancelado não é reescrito."),
-      ),
+      description: t("O worker entra no Mercos, cria os pedidos novos e revisa os pedidos recentes ainda em aberto. Cliente, endereço e itens de um pedido já importado são atualizados quando mudaram lá — e a carga dele é marcada para reconferir. Pedido com nota emitida, entregue ou cancelado não é reescrito."),
       confirmLabel: t("Importar pedidos Mercos"),
     });
     if (!confirmado) return;
@@ -803,18 +794,12 @@ export function PedidosClient({
         const atualizados = ultima.orders_updated ?? 0;
         toast.success(
           atualizados > 0
-            ? t(
-                `${ultima.orders_new} pedido(s) novo(s), ${ultima.items_new} item(ns), ${ultima.customers_new} cliente(s) novo(s). ${atualizados} pedido(s) já existente(s) foram atualizados pelo Mercos — confira a expedição.`,
-              )
-            : t(
-                `${ultima.orders_new} pedido(s) novo(s), ${ultima.items_new} item(ns), ${ultima.customers_new} cliente(s) novo(s).`,
-              ),
+            ? preencher(t("{va} pedido(s) novo(s), {vb} item(ns), {vc} cliente(s) novo(s). {vd} pedido(s) já existente(s) foram atualizados pelo Mercos — confira a expedição."), { va: ultima.orders_new, vb: ultima.items_new, vc: ultima.customers_new, vd: atualizados })
+            : preencher(t("{va} pedido(s) novo(s), {vb} item(ns), {vc} cliente(s) novo(s)."), { va: ultima.orders_new, vb: ultima.items_new, vc: ultima.customers_new }),
         );
       } else if (ultima.status === "partial") {
         toast.warning(
-          t(
-            `${ultima.orders_new} pedido(s) entraram, mas ${ultima.errors.length} falha(s) ficaram para conferir.`,
-          ),
+          preencher(t("{va} pedido(s) entraram, mas {vb} falha(s) ficaram para conferir."), { va: ultima.orders_new, vb: ultima.errors.length }),
         );
       } else if (ultima.status === "error") {
         toast.error(t("A importação falhou. Veja o histórico da execução no log do worker."));
@@ -836,7 +821,7 @@ export function PedidosClient({
       [
         "\uFEFF" +
           paraCSV(
-            ["Número", "Cliente", "Data", "Total (R$)", "Status", "Origem"],
+            [t("Número"), "Cliente", "Data", t("Total (R$)"), "Status", "Origem"],
             alvo.map((p) => [
               numeroDoPedido(p.numero),
               p.cliente_nome,
@@ -1069,9 +1054,7 @@ export function PedidosClient({
         >
           <Warning size={16} className="shrink-0 text-warning-fg" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-warning-fg">
-            {t(
-              t("Sem conexão. A lista pode estar desatualizada; os pedidos voltam quando a rede voltar."),
-            )}
+            {t("Sem conexão. A lista pode estar desatualizada; os pedidos voltam quando a rede voltar.")}
           </p>
           <Button size="sm" variant="outline" onClick={() => router.refresh()}>
             {t("Tentar novamente")}

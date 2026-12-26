@@ -44,6 +44,7 @@ import {
   restanteDoItem,
 } from "@/lib/compras/quantidade-digitada";
 import { Package } from "@/lib/ui/icons";
+import { marcar } from "@/lib/i18n/dicionario";
 
 type Item = {
   id: string;
@@ -80,15 +81,15 @@ const VARIANTE: Record<string, React.ComponentProps<typeof Badge>["variant"]> = 
 
 const CONFIRMA: Record<Acao, { titulo: string; descricao: string; botao: string }> = {
   enviar: {
-    titulo: "Enviar este pedido?",
+    titulo: marcar("Enviar este pedido?"),
     descricao:
-      "O pedido sai de rascunho e passa a valer para o fornecedor. Depois disso ele só pode ser cancelado ou recebido.",
-    botao: "Enviar pedido",
+      marcar("O pedido sai de rascunho e passa a valer para o fornecedor. Depois disso ele só pode ser cancelado ou recebido."),
+    botao: marcar("Enviar pedido"),
   },
   cancelar: {
-    titulo: "Cancelar este pedido?",
-    descricao: "O pedido é cancelado. Itens já recebidos (se houver) não são desfeitos por aqui.",
-    botao: "Cancelar pedido",
+    titulo: marcar("Cancelar este pedido?"),
+    descricao: marcar("O pedido é cancelado. Itens já recebidos (se houver) não são desfeitos por aqui."),
+    botao: marcar("Cancelar pedido"),
   },
 };
 
@@ -175,7 +176,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
     if (temProblema) return;
     const itens = linhas();
     if (itens.length === 0) {
-      setErroRecebimento("Digite ao menos uma quantidade maior que zero.");
+      setErroRecebimento(t("Digite ao menos uma quantidade maior que zero."));
       return;
     }
     setSubmetendo(true);
@@ -185,13 +186,13 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
         `/api/v1/purchase-orders/${encodeURIComponent(id)}/receber`,
         { itens },
       );
-      nexusToast.success("Recebimento registrado no estoque.");
+      nexusToast.success(t("Recebimento registrado no estoque."));
       setRecebendo(false);
       setQuantidades({});
       await carregar();
     } catch (e) {
       // Sem toast: o erro tem lugar na tela, e o que foi digitado fica.
-      setErroRecebimento(mensagemDeErro(e, "Não foi possível registrar o recebimento."));
+      setErroRecebimento(mensagemDeErro(e, t("Não foi possível registrar o recebimento.")));
     } finally {
       setSubmetendo(false);
     }
@@ -206,7 +207,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
       await apiClient.patch(`/api/v1/purchase-orders/${encodeURIComponent(id)}`, {
         status: a === "enviar" ? "enviado" : "cancelado",
       });
-      nexusToast.success(a === "enviar" ? "Pedido enviado." : "Pedido cancelado.");
+      nexusToast.success(a === "enviar" ? t("Pedido enviado.") : t("Pedido cancelado."));
       setAcao(null);
       await carregar();
     } catch (e) {
@@ -232,7 +233,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
           icon={Package}
           headline="Pedido de compra não encontrado"
           subcopy="Ele pode ter sido removido ou pertence a outra organização."
-          primary={{ label: "Voltar para compras", href: "/app/compras" }}
+          primary={{ label: marcar(t("Voltar para compras")), href: "/app/compras" }}
         />
       </div>
     );
@@ -246,7 +247,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
           headline="Erro ao carregar o pedido"
           subcopy={erro}
           primary={{
-            label: "Tentar de novo",
+            label: marcar(t("Tentar de novo")),
             onClick: () => {
               setEstado("loading");
               void carregar();
@@ -270,25 +271,25 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
     <div className="space-y-6 p-6">
       <NexusPageHeader
         title={`Compra #${pedido.numero}`}
-        subtitle={fornecedor ?? "Sem fornecedor"}
+        subtitle={fornecedor ?? t("Sem fornecedor")}
         navigation={
           <Link href="/app/compras" className="hover:text-text">
-            ← Compras
+            {t("← Compras")}
           </Link>
         }
         actions={
           podeAcoes ? (
             <div className="flex flex-wrap gap-2">
               {pedido.status === "rascunho" ? (
-                <Button onClick={() => setAcao("enviar")}>Enviar ao fornecedor</Button>
+                <Button onClick={() => setAcao("enviar")}>{t("Enviar ao fornecedor")}</Button>
               ) : null}
               {pedido.status === "enviado" && !recebendo ? (
                 <Button onClick={abrirRecebimento}>
-                  <Package className="mr-2 h-4 w-4" /> Receber no estoque
+                  <Package className="mr-2 h-4 w-4" /> {t("Receber no estoque")}
                 </Button>
               ) : null}
               <Button variant="outline" onClick={() => setAcao("cancelar")}>
-                Cancelar pedido
+                {t("Cancelar pedido")}
               </Button>
             </div>
           ) : null
@@ -306,12 +307,12 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
           {rotuloStatusCompra(pedido.status)}
         </Badge>
         <span className="text-sm text-text-muted">
-          Criado em {new Date(pedido.created_at).toLocaleDateString(tagIdioma)}
+          {t("Criado em")} {new Date(pedido.created_at).toLocaleDateString(tagIdioma)}
         </span>
         {totalRecebido > 0 ? (
           <span className="text-sm text-text-muted">
-            {totalRecebido}/{totalQtd} unidades recebidas ·{" "}
-            <span className="tabular-nums">{comoMoeda(custoRecebidoCents, "BRL")}</span> de{" "}
+            {totalRecebido}/{totalQtd} {t("unidades recebidas ·")}{" "}
+            <span className="tabular-nums">{comoMoeda(custoRecebidoCents, "BRL")}</span> {t("de")}{" "}
             <span className="tabular-nums">{comoMoeda(custoTotalCents, "BRL")}</span>
           </span>
         ) : null}
@@ -327,12 +328,12 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Código</TableHead>
-              <TableHead>Produto</TableHead>
-              <TableHead className="text-right">Qtd</TableHead>
-              <TableHead className="text-right">Recebido</TableHead>
-              <TableHead className="text-right">Custo unit.</TableHead>
-              <TableHead className="text-right">Subtotal</TableHead>
+              <TableHead>{t("Código")}</TableHead>
+              <TableHead>{t("Produto")}</TableHead>
+              <TableHead className="text-right">{t("Qtd")}</TableHead>
+              <TableHead className="text-right">{t("Recebido")}</TableHead>
+              <TableHead className="text-right">{t("Custo unit.")}</TableHead>
+              <TableHead className="text-right">{t("Subtotal")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -358,7 +359,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
             ))}
             <TableRow>
               <TableCell colSpan={5} className="text-right text-sm text-text-muted">
-                Total
+                {t("Total")}
               </TableCell>
               <TableCell className="text-right font-semibold">
                 {comoMoeda(totalCents, "BRL")}
@@ -370,19 +371,19 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
 
       {recebendo ? (
         <section
-          aria-label="Receber no estoque"
+          aria-label={t("Receber no estoque")}
           className="space-y-3 rounded-2xl border border-border bg-surface p-4"
         >
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-base font-medium text-text">Receber no estoque</h2>
+              <h2 className="text-base font-medium text-text">{t("Receber no estoque")}</h2>
               <p className="text-sm text-text-muted">
-                Digite quanto chegou de cada item. O que ficar em zero não entra.
+                {t("Digite quanto chegou de cada item. O que ficar em zero não entra.")}
               </p>
             </div>
             <p role="status" aria-live="polite" className="text-sm text-text-muted">
               <span className="font-medium text-text tabular-nums">{totalADigitar}</span>{" "}
-              {totalADigitar === 1 ? "unidade" : "unidades"} para receber ·{" "}
+              {totalADigitar === 1 ? "unidade" : "unidades"} {t("para receber ·")}{" "}
               <span className="tabular-nums">{comoMoeda(custoADigitarCents, "BRL")}</span>
             </p>
           </div>
@@ -400,7 +401,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
                         {i.produto_nome}
                       </label>
                       <p className="text-xs text-text-muted">
-                        {i.produto_codigo || "—"} · restante {restanteDe(i)}
+                        {i.produto_codigo || "—"} {t("· restante")} {restanteDe(i)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -448,14 +449,14 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
               }}
               disabled={submetendo}
             >
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               onClick={() => void receberDigitado()}
               disabled={submetendo || temProblema}
               data-testid="confirmar-recebimento"
             >
-              {submetendo ? "Registrando…" : "Confirmar recebimento"}
+              {submetendo ? "Registrando…" : t("Confirmar recebimento")}
             </Button>
           </div>
         </section>
@@ -464,19 +465,19 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
       <Dialog open={acao !== null} onOpenChange={(v) => !v && setAcao(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{acao ? CONFIRMA[acao].titulo : ""}</DialogTitle>
-            <DialogDescription>{acao ? CONFIRMA[acao].descricao : ""}</DialogDescription>
+            <DialogTitle>{acao ? t(CONFIRMA[acao].titulo) : ""}</DialogTitle>
+            <DialogDescription>{acao ? t(CONFIRMA[acao].descricao) : ""}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAcao(null)} disabled={submetendo}>
-              Voltar
+              {t("Voltar")}
             </Button>
             <Button
               variant={acao === "cancelar" ? "destructive" : "default"}
               disabled={submetendo}
               onClick={() => acao && void executar(acao)}
             >
-              {acao && submetendo ? "Aplicando…" : acao ? CONFIRMA[acao].botao : ""}
+              {acao && submetendo ? t("Aplicando…") : acao ? t(CONFIRMA[acao].botao) : ""}
             </Button>
           </DialogFooter>
         </DialogContent>

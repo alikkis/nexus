@@ -212,9 +212,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
                 disabled={enviando}
               />
               <p className="text-xs text-text-muted">
-                {t(
-                  "PDF, Markdown ou texto, até 20 MB. Um PDF só de imagens escaneadas não tem letra nenhuma para ler — envie uma versão com texto selecionável.",
-                )}
+                {t("PDF, Markdown ou texto, até 20 MB. Um PDF só de imagens escaneadas não tem letra nenhuma para ler — envie uma versão com texto selecionável.")}
               </p>
             </div>
           ) : null}
@@ -235,8 +233,8 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
               />
               {ePerguntaEResposta(tipo) ? (
                 <p className="text-xs text-text-muted">
-                  {t("Uma linha")} <code>## Pergunta:</code> {t("e uma")}{" "}
-                  <code>## Resposta:</code> {t("por item, separados por uma linha em branco.")}
+                  {t("Uma linha")} <code>{t("## Pergunta:")}</code> {t("e uma")}{" "}
+                  <code>{t("## Resposta:")}</code> {t("por item, separados por uma linha em branco.")}
                 </p>
               ) : null}
             </div>
@@ -244,9 +242,7 @@ export function NovoMaterialDialog({ aberto, onFechar, onCriado, podeIndexar }: 
 
           {!podeIndexar ? (
             <p className="text-xs text-warning-fg" data-testid="material-aviso-sem-chave">
-              {t(
-                "Sem uma chave da OpenAI, o material fica guardado e esperando — o agente só passa a conhecê-lo depois que a chave for cadastrada.",
-              )}
+              {t("Sem uma chave da OpenAI, o material fica guardado e esperando — o agente só passa a conhecê-lo depois que a chave for cadastrada.")}
             </p>
           ) : null}
         </div>

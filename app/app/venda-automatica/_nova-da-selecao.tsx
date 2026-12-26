@@ -30,6 +30,7 @@
  * IA — que é o comportamento do diálogo "Nova campanha", não deste. Misturar
  * os dois faria esta tela prometer texto fixo e entregar texto gerado.
  */
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
@@ -151,7 +152,7 @@ export function NovaCampanhaDaSelecao({
       return;
     }
     if (!Number.isInteger(limiteEfetivo) || limiteEfetivo < 1 || limiteEfetivo > TETO_CAMPANHA) {
-      toast.error(t(`Limite diário entre 1 e ${TETO_CAMPANHA}.`));
+      toast.error(preencher(t("Limite diário entre 1 e {va}."), { va: TETO_CAMPANHA }));
       return;
     }
     if (empresas.length === 0) {
@@ -207,8 +208,8 @@ export function NovaCampanhaDaSelecao({
             {carregando
               ? t("carregando empresas…")
               : total !== null
-                ? t(`${empresas.length} de ${total} empresas`)
-                : t(`${empresas.length} empresas`)}
+                ? preencher(t("{va} de {vb} empresas"), { va: empresas.length, vb: total })
+                : preencher(t("{va} empresas"), { va: empresas.length })}
             {` · ${comWhatsapp} ${t("com WhatsApp")}`}
           </p>
         </div>
@@ -244,12 +245,12 @@ export function NovaCampanhaDaSelecao({
           </div>
           {temMais && empresas.length < TETO_CAMPANHA && (
             <Button variant="outline" size="sm" onClick={() => void trazerMais()} disabled={trazendoMais}>
-              {trazendoMais ? t("Buscando…") : t(`Trazer mais (faltam ${total !== null ? Math.max(0, total - empresas.length) : "?"})`)}
+              {trazendoMais ? t("Buscando…") : preencher(t("Trazer mais (faltam {va})"), { va: total !== null ? Math.max(0, total - empresas.length) : "?" })}
             </Button>
           )}
           {empresas.length >= TETO_CAMPANHA && (
             <p className="text-xs text-muted-foreground">
-              {t(`Teto de ${TETO_CAMPANHA} por campanha: o resto fica para a próxima.`)}
+              {preencher(t("Teto de {va} por campanha: o resto fica para a próxima."), { va: TETO_CAMPANHA })}
             </p>
           )}
         </>
@@ -309,10 +310,10 @@ export function NovaCampanhaDaSelecao({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={() => void criar()} disabled={salvando || carregando}>
-          {salvando ? t("Criando…") : t(`Criar e enfileirar ${empresas.length} empresas`)}
+          {salvando ? t("Criando…") : preencher(t("Criar e enfileirar {va} empresas"), { va: empresas.length })}
         </Button>
         <p className="text-xs text-muted-foreground">
-          {t(`As mensagens saem uma a cada ${Number.isInteger(cooldownNum) ? cooldownNum : 60}s. Sem sessão conectada, a fila espera.`)}
+          {preencher(t("As mensagens saem uma a cada {va}s. Sem sessão conectada, a fila espera."), { va: Number.isInteger(cooldownNum) ? cooldownNum : 60 })}
         </p>
       </div>
     </Card>

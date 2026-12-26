@@ -87,7 +87,7 @@ function ReguaAbandono({ horas, padrao, podeEditar }: { horas: number; padrao: n
   if (!podeEditar) {
     return (
       <p className="text-xs text-muted-foreground">
-        {t("Uma conversa conta como perdida no silêncio após")} <strong>{horas}h</strong>{" "}
+        {t("Uma conversa conta como perdida no silêncio após")} <strong>{horas}{t("h")}</strong>{" "}
         {t("sem resposta")}
         {horas === padrao ? ` ${t("(padrão do sistema)")}` : ""}.
       </p>
@@ -185,7 +185,7 @@ export function AtritoPanel({ podeEditarRegua }: { podeEditarRegua: boolean }) {
           não está na tela é ruído, e ruído compete com o que importava. */}
       {temMedidaAusente ? (
         <p className="text-xs text-muted-foreground">
-          {t('"—" significa que não houve dado suficiente para medir, e não que o valor seja zero.')}
+          {t("\"—\" significa que não houve dado suficiente para medir, e não que o valor seja zero.")}
         </p>
       ) : null}
     </section>

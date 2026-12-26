@@ -85,9 +85,7 @@ export function AprovacoesDoOperador() {
           toast.success(t("Passo aprovado e executado."));
         } else {
           toast.error(
-            t(
-              "O passo foi aprovado, mas a execução falhou. A decisão e a falha ficam registradas na auditoria.",
-            ),
+            t("O passo foi aprovado, mas a execução falhou. A decisão e a falha ficam registradas na auditoria."),
           );
         }
       } else {
@@ -159,9 +157,7 @@ export function AprovacoesDoOperador() {
           {t("Aprovações do Operador")}
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">
-          {t(
-            "Cada passo crítico pedido pelo Operador espera a sua decisão. Aprovar executa somente aquele passo, uma única vez.",
-          )}
+          {t("Cada passo crítico pedido pelo Operador espera a sua decisão. Aprovar executa somente aquele passo, uma única vez.")}
         </p>
       </div>
 
@@ -180,9 +176,7 @@ export function AprovacoesDoOperador() {
         <NexusEmptyState
           icon={ShieldCheck}
           headline={t("Nenhuma aprovação pendente")}
-          subcopy={t(
-            "Nada do Operador está esperando decisão agora. Quando ele pedir uma ação crítica, o passo aparece aqui antes de executar.",
-          )}
+          subcopy={t("Nada do Operador está esperando decisão agora. Quando ele pedir uma ação crítica, o passo aparece aqui antes de executar.")}
         />
       ) : (
         <ul className="space-y-3">
@@ -255,9 +249,7 @@ export function AprovacoesDoOperador() {
                         </Button>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {t(
-                          "Aprovar executa somente este passo, uma única vez. Outros passos críticos exigem aprovação própria.",
-                        )}
+                        {t("Aprovar executa somente este passo, uma única vez. Outros passos críticos exigem aprovação própria.")}
                       </p>
                     </>
                   ) : expirado || item.status === "expired" ? (
@@ -273,9 +265,7 @@ export function AprovacoesDoOperador() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        {t(
-          "As decisões e execuções ficam registradas na Auditoria. Passos que expiram não são executados.",
-        )}
+        {t("As decisões e execuções ficam registradas na Auditoria. Passos que expiram não são executados.")}
       </p>
 
       {decisaoAberta?.tipo === "aprovar" ? (
@@ -308,9 +298,7 @@ export function AprovacoesDoOperador() {
                 : t("Sem detalhes adicionais.")}
             </p>
             <p className="rounded-lg bg-warning-bg p-2 text-warning-fg">
-              {t(
-                "Aprovar executa este passo agora, uma única vez. Outros passos críticos do mesmo pedido continuam pendentes e precisam de aprovação própria.",
-              )}
+              {t("Aprovar executa este passo agora, uma única vez. Outros passos críticos do mesmo pedido continuam pendentes e precisam de aprovação própria.")}
             </p>
             <p className="text-xs text-muted-foreground">
               {t("A decisão fica registrada na auditoria com o seu usuário.")}
@@ -343,9 +331,7 @@ export function AprovacoesDoOperador() {
                 : t("Agente não identificado")}
             </p>
             <p className="rounded-lg bg-warning-bg p-2 text-warning-fg">
-              {t(
-                "Rejeitar encerra este pedido sem executar: nada é enviado nem alterado. Se precisar, o Operador terá de pedir de novo.",
-              )}
+              {t("Rejeitar encerra este pedido sem executar: nada é enviado nem alterado. Se precisar, o Operador terá de pedir de novo.")}
             </p>
           </div>
         </NexusConfirmDialog>

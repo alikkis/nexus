@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -153,9 +154,9 @@ function agendaDaCampanha(c: CampanhaDescoberta, t: (texto: string) => string): 
   const dias = [...new Set(janelas.flatMap((j) => j.dias ?? []))].sort((a, b) => a - b);
   return [
     dias.length > 0 && dias.length < 7 ? t(resumoDosDias(dias)) : null,
-    janelas.map((j) => t(`das ${j.inicio} às ${j.fim}`)).join(` ${t("e")} `),
+    janelas.map((j) => preencher(t("das {va} às {vb}"), { va: j.inicio, vb: j.fim })).join(` ${t("e")} `),
     c.data_inicio && c.data_fim
-      ? t(`de ${diaCurto(c.data_inicio)} a ${diaCurto(c.data_fim)}`)
+      ? preencher(t("de {va} a {vb}"), { va: diaCurto(c.data_inicio), vb: diaCurto(c.data_fim) })
       : null,
   ]
     .filter(Boolean)
@@ -256,7 +257,7 @@ function BarraDeEnvio({ resumo }: { resumo: ResumoDeEnvio | null | undefined }) 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium">{t(`${resumo.enviados} de ${resumo.total} confirmadas`)}</span>
+        <span className="font-medium">{preencher(t("{va} de {vb} confirmadas"), { va: resumo.enviados, vb: resumo.total })}</span>
         <span className="text-muted-foreground">{resumo.percentual}%</span>
       </div>
       <div
@@ -279,20 +280,18 @@ function BarraDeEnvio({ resumo }: { resumo: ResumoDeEnvio | null | undefined }) 
         prometer entrega que não existiu.
       */}
       <p className="text-xs text-muted-foreground">
-        {resumo.pendentes > 0 ? t(`${resumo.pendentes} pendentes`) : t("Nada pendente")}
-        {resumo.aceitas > resumo.enviados ? ` · ${t(`${resumo.aceitas} aceitas pelo canal`)}` : ""}
+        {resumo.pendentes > 0 ? preencher(t("{va} pendentes"), { va: resumo.pendentes }) : t("Nada pendente")}
+        {resumo.aceitas > resumo.enviados ? ` · ${preencher(t("{va} aceitas pelo canal"), { va: resumo.aceitas })}` : ""}
         {resumo.sem_confirmacao > 0
-          ? ` · ${t(`${resumo.sem_confirmacao} sem confirmação`)}`
+          ? ` · ${preencher(t("{va} sem confirmação"), { va: resumo.sem_confirmacao })}`
           : ""}
-        {resumo.falhas > 0 ? ` · ${t(`${resumo.falhas} recusadas`)}` : ""}
+        {resumo.falhas > 0 ? ` · ${preencher(t("{va} recusadas"), { va: resumo.falhas })}` : ""}
       </p>
       {resumo.falhas_de_pagamento > 0 && (
         // A barra não sobe para quem nunca recebeu. Sem dizer POR QUE, o card
         // parece travado; com a causa, o próximo passo é abrir o controle.
         <p className="text-xs text-warning-fg">
-          {t(
-            `${resumo.falhas_de_pagamento} não saíram por pagamento pendente — abra o controle para reenviar.`,
-          )}
+          {preencher(t("{va} não saíram por pagamento pendente — abra o controle para reenviar."), { va: resumo.falhas_de_pagamento })}
         </p>
       )}
     </div>
@@ -469,8 +468,8 @@ export function CampanhasTab({
             {cardsFiltrados.length === cards.length
               ? cards.length === 1
                 ? t("1 campanha")
-                : t(`${cards.length} campanhas`)
-              : t(`${cardsFiltrados.length} de ${cards.length} campanhas`)}
+                : preencher(t("{va} campanhas"), { va: cards.length })
+              : preencher(t("{va} de {vb} campanhas"), { va: cardsFiltrados.length, vb: cards.length })}
           </span>
           {(busca || statusFiltro !== "todas" || tipoFiltro !== "todas") && (
             <Button type="button" size="sm" variant="ghost" onClick={limparFiltros}>
@@ -516,7 +515,7 @@ export function CampanhasTab({
           primary={
             podeOperar && origem !== "recuperacao"
               ? {
-                  label: t(rotuloCriarPrimeira ?? "Criar primeira campanha"),
+                  label: t(rotuloCriarPrimeira ?? t("Criar primeira campanha")),
                   onClick: aoCriarPrimeira ?? (() => router.push("/app/prospeccao/nova")),
                 }
               : undefined
@@ -631,9 +630,7 @@ export function CampanhasTab({
                         <Badge
                           variant="outline"
                           className="h-5 px-2 text-xs font-normal"
-                          title={t(
-                            "Audiência: todos os clientes cadastrados nas cidades do recorte — campanha por região, não prospecção.",
-                          )}
+                          title={t("Audiência: todos os clientes cadastrados nas cidades do recorte — campanha por região, não prospecção.")}
                         >
                           {t("Por região")} · {contatoIds.length}
                         </Badge>
@@ -642,9 +639,7 @@ export function CampanhasTab({
                         <Badge
                           variant="outline"
                           className="h-5 px-2 text-xs font-normal"
-                          title={t(
-                            "Audiência: clientes que já compraram e pararam — recuperação, não prospecção.",
-                          )}
+                          title={t("Audiência: clientes que já compraram e pararam — recuperação, não prospecção.")}
                         >
                           {t("Recuperação")} · {contatoIds.length}
                         </Badge>
@@ -732,9 +727,7 @@ export function CampanhasTab({
             <AlertDialogTitle>{t("Excluir campanha?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {aExcluir
-                ? t(
-                    `A campanha "${aExcluir.nome}" e o histórico de envios dela serão apagados. As empresas que receberam por ela voltam a ficar disponíveis para outras campanhas. As buscas continuam salvas, mas deixam de pertencer a esta campanha. Não dá para desfazer.`,
-                  )
+                ? preencher(t("A campanha \"{va}\" e o histórico de envios dela serão apagados. As empresas que receberam por ela voltam a ficar disponíveis para outras campanhas. As buscas continuam salvas, mas deixam de pertencer a esta campanha. Não dá para desfazer."), { va: aExcluir.nome })
                 : null}
             </AlertDialogDescription>
           </AlertDialogHeader>

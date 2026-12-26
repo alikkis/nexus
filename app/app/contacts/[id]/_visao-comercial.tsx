@@ -187,7 +187,7 @@ function UltimaCompra({ dados }: { dados: VisaoComercialDados }) {
                 {item.nome}
               </span>
               <span className="shrink-0 text-xs text-text-subtle tabular-nums">
-                {item.quantidade} un. · {comoMoeda(item.subtotalCents, "BRL")}
+                {item.quantidade} {t("un. ·")} {comoMoeda(item.subtotalCents, "BRL")}
               </span>
             </li>
           ))}
@@ -535,7 +535,7 @@ export function VisaoComercial({
   const semTitulo = !financeiro.temTitulo;
   const saldo = financeiro.saldoAbertoCents;
   const saldoTexto = comoMoeda(saldo, "BRL");
-  const saldoTom = saldo > 0 ? "em aberto" : saldo < 0 ? "crédito" : "quitado";
+  const saldoTom = saldo > 0 ? "em aberto" : saldo < 0 ? t("crédito") : "quitado";
 
   return (
     <div className="space-y-4">
@@ -551,9 +551,7 @@ export function VisaoComercial({
           >
             <p className="text-sm font-medium text-text">{t("Ainda sem compras registradas.")}</p>
             <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-              {t(
-                "Rascunhos e cancelados não contam como compra; eles ficam na aba Pedidos.",
-              )}
+              {t("Rascunhos e cancelados não contam como compra; eles ficam na aba Pedidos.")}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4">
               <Link
@@ -673,9 +671,7 @@ export function VisaoComercial({
                   {t("O total pago e o saldo saem dos títulos financeiros.")}
                 </p>
                 <p className="mt-0.5">
-                  {t(
-                    "Nenhum título foi gerado para este cliente — pedido importado chega como entregue e não passa pelo faturamento daqui. Para lançar, use o financeiro.",
-                  )}
+                  {t("Nenhum título foi gerado para este cliente — pedido importado chega como entregue e não passa pelo faturamento daqui. Para lançar, use o financeiro.")}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button

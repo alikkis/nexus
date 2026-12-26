@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * O status do tenant — as MESMAS paleta e rótulos duplicados antes em
@@ -25,7 +26,7 @@ export const ORG_STATUS_VARIANTS: Record<
 };
 
 export const ORG_STATUS_LABELS: Record<string, string> = {
-  active: "Ativo",
+  active: marcar("Ativo"),
   onboarding: "Onboarding",
   suspended: "Suspenso",
   redacted: "Redigido",

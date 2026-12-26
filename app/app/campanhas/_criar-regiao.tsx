@@ -281,9 +281,7 @@ export function CriarCampanhaPorRegiao({
 
         <div className="space-y-5">
           <p className="text-sm text-muted-foreground">
-            {t(
-              "Vai falar com todos os clientes cadastrados nas cidades escolhidas — quem já comprou e quem ainda não —, uma mensagem por minuto, por um número não oficial.",
-            )}
+            {t("Vai falar com todos os clientes cadastrados nas cidades escolhidas — quem já comprou e quem ainda não —, uma mensagem por minuto, por um número não oficial.")}
           </p>
 
           <div className="space-y-2">
@@ -385,9 +383,7 @@ export function CriarCampanhaPorRegiao({
             )}
             {numeros !== null && numeros.length > 0 && (
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Só números por QR aparecem aqui: a campanha envia texto livre, e o número oficial exige modelo aprovado.",
-                )}
+                {t("Só números por QR aparecem aqui: a campanha envia texto livre, e o número oficial exige modelo aprovado.")}
               </p>
             )}
           </div>
@@ -515,9 +511,7 @@ export function CriarCampanhaPorRegiao({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            {t(
-              "O WhatsApp do número também tem um limite diário próprio (o aquecimento). Vale o menor dos dois — a campanha nunca acelera por cima do número.",
-            )}
+            {t("O WhatsApp do número também tem um limite diário próprio (o aquecimento). Vale o menor dos dois — a campanha nunca acelera por cima do número.")}
           </p>
           {inicio && fim && fim < inicio && (
             <p className="text-xs text-destructive">

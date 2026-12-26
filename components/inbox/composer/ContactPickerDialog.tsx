@@ -148,7 +148,7 @@ export function ContactPickerDialog({
 
         <div className="max-h-48 overflow-y-auto rounded-2xl border border-border">
           {list.isLoading && contacts.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Carregando…</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("Carregando…")}</p>
           ) : contacts.length === 0 ? (
             <p className="px-3 py-4 text-center text-sm text-muted-foreground">
               {debounced
@@ -230,7 +230,7 @@ export function ContactPickerDialog({
               </button>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="manual-contact-name">Nome (opcional)</Label>
+              <Label htmlFor="manual-contact-name">{t("Nome (opcional)")}</Label>
               <Input
                 id="manual-contact-name"
                 value={manualName}
@@ -240,7 +240,7 @@ export function ContactPickerDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="manual-contact-phone">Telefone</Label>
+              <Label htmlFor="manual-contact-phone">{t("Telefone")}</Label>
               <Input
                 id="manual-contact-phone"
                 value={manualPhone}

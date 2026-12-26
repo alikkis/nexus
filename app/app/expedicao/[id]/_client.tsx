@@ -1474,9 +1474,7 @@ export function CargaClient({
                                 <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning bg-warning-bg px-2 py-1.5 text-xs text-warning-fg">
                                   <span>
                                     {i.reconferir_motivo ??
-                                      t(
-                                        t("Este pedido mudou no Mercos depois de entrar na carga."),
-                                      )}{" "}
+                                      t("Este pedido mudou no Mercos depois de entrar na carga.")}{" "}
                                     <span className="text-muted-foreground">
                                       {t("Confira a mercadoria e o destino antes da entrega.")}
                                     </span>

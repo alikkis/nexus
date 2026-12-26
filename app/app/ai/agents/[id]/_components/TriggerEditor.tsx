@@ -155,9 +155,7 @@ export function TriggerEditor({ value, onChange, disabled }: Props) {
           spellCheck={false}
         />
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Deixe em branco para o agente responder a tudo. Se preencher, ele só entra quando a mensagem contiver uma dessas palavras — separe por barra vertical (|). Aceita expressão regular, para quem já conhece.",
-          )}
+          {t("Deixe em branco para o agente responder a tudo. Se preencher, ele só entra quando a mensagem contiver uma dessas palavras — separe por barra vertical (|). Aceita expressão regular, para quem já conhece.")}
         </p>
       </div>
 

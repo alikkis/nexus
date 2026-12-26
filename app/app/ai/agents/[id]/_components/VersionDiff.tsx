@@ -113,9 +113,9 @@ export function VersionDiff({ versionA, versionB }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 text-sm">
-        <Badge variant="outline">v{versionA.version_number}</Badge>
+        <Badge variant="outline">{t("v")}{versionA.version_number}</Badge>
         <span className="text-muted-foreground">→</span>
-        <Badge variant="outline">v{versionB.version_number}</Badge>
+        <Badge variant="outline">{t("v")}{versionB.version_number}</Badge>
       </div>
 
       <Section title={t("Configuração")}>
@@ -131,8 +131,8 @@ export function VersionDiff({ versionA, versionB }: Props) {
             <thead>
               <tr className="text-left text-muted-foreground">
                 <th scope="col" className="py-1 pr-3">{t("Campo")}</th>
-                <th scope="col" className="py-1 pr-3">v{versionA.version_number}</th>
-                <th scope="col" className="py-1">v{versionB.version_number}</th>
+                <th scope="col" className="py-1 pr-3">{t("v")}{versionA.version_number}</th>
+                <th scope="col" className="py-1">{t("v")}{versionB.version_number}</th>
               </tr>
             </thead>
             <tbody>

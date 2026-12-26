@@ -65,9 +65,7 @@ export function BasesDoAgente({ materiais, value, onChange, disabled = false }: 
       <div>
         <h3 className="text-sm font-medium">{t("O que ele consulta antes de responder")}</h3>
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Marque o material do seu negócio que este assistente pode ler. Ele procura ali antes de responder, em vez de improvisar — e cita de onde tirou.",
-          )}
+          {t("Marque o material do seu negócio que este assistente pode ler. Ele procura ali antes de responder, em vez de improvisar — e cita de onde tirou.")}
         </p>
       </div>
 
@@ -119,9 +117,7 @@ export function BasesDoAgente({ materiais, value, onChange, disabled = false }: 
 
       {value.length === 0 && materiais.length > 0 ? (
         <p data-testid="agente-sem-base-marcada" className="text-xs text-muted-foreground">
-          {t(
-            "Sem nenhum material marcado, ele conversa normalmente — mas responde só com o que o modelo já sabe, e a ferramenta de busca nem entra na conversa dele.",
-          )}
+          {t("Sem nenhum material marcado, ele conversa normalmente — mas responde só com o que o modelo já sabe, e a ferramenta de busca nem entra na conversa dele.")}
         </p>
       ) : null}
 
@@ -129,9 +125,7 @@ export function BasesDoAgente({ materiais, value, onChange, disabled = false }: 
         <p data-testid="agente-acervo-de-fora" className="text-xs text-warning-fg">
           {t("Você tem")} {materiais.length}{" "}
           {materiais.length === 1 ? t("material") : t("materiais")}{" "}
-          {t(
-            "no acervo e este assistente não lê nenhum. Ele vai responder de improviso sobre assuntos que já estão escritos.",
-          )}
+          {t("no acervo e este assistente não lê nenhum. Ele vai responder de improviso sobre assuntos que já estão escritos.")}
         </p>
       ) : null}
 

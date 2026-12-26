@@ -198,12 +198,10 @@ export function CredentialCard({ credential, canWrite, usageCount }: Props) {
           aoFechar={(o) => !o && setDeleteOpen(false)}
           title={
             <>
-              {t("Remover credencial")} &ldquo;{credential.label}&rdquo;?
+              {t("Remover credencial")} {"“"}{credential.label}{"”?"}
             </>
           }
-          description={t(
-            "Agents que usam esta credencial vão falhar ao executar. Esta ação não pode ser desfeita.",
-          )}
+          description={t("Agents que usam esta credencial vão falhar ao executar. Esta ação não pode ser desfeita.")}
           confirmLabel={t("Remover")}
           busyLabel={t("Remover")}
           busy={isPending}

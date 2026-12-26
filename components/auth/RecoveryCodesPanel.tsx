@@ -79,9 +79,7 @@ export function RecoveryCodesPanel({ codes, onAcknowledge }: RecoveryCodesPanelP
       <div className="rounded-2xl border border-border bg-muted/40 p-4">
         <p className="mb-3 text-sm text-muted-foreground">
           {fraseComTrechos(
-            t(
-              "Salve esses 10 códigos em um local seguro. Cada um pode ser usado {unica} para entrar caso você perca acesso ao autenticador. Eles {nao}.",
-            ),
+            t("Salve esses 10 códigos em um local seguro. Cada um pode ser usado {unica} para entrar caso você perca acesso ao autenticador. Eles {nao}."),
             {
               unica: <strong>{t("uma única vez")}</strong>,
               nao: <strong>{t("não serão mostrados novamente")}</strong>,

@@ -277,7 +277,7 @@ export function ConfigTab({
           {campo("preco_detalhe", t("Preço por enriquecimento (R$)"), "number")}
         </div>
         <Button onClick={salvar} disabled={salvando}>
-          {t(salvando ? "Salvando…" : "Salvar configuração")}
+          {t(salvando ? "Salvando…" : t("Salvar configuração"))}
         </Button>
       </Card>
 

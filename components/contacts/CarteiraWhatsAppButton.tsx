@@ -56,7 +56,7 @@ export function CarteiraWhatsAppButton({
           title={t(alvo.explicacao)}
         >
           <ChatCircle size={16} aria-hidden />
-          <span>{t(ROTULO_CURTO[alvo.motivo] ?? "WhatsApp indisponível")}</span>
+          <span>{t(ROTULO_CURTO[alvo.motivo] ?? t("WhatsApp indisponível"))}</span>
         </Button>
       );
     }
@@ -86,7 +86,7 @@ export function CarteiraWhatsAppButton({
           onClick={() => aoClicar?.()}
         >
           <ChatCircle size={16} aria-hidden />
-          <span>WhatsApp</span>
+          <span>{t("WhatsApp")}</span>
         </a>
       </Button>
     );

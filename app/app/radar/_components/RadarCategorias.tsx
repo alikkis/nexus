@@ -172,7 +172,7 @@ export function RadarCategorias({
           >
             {l.nome}
           </Link>
-          <Badge variant="warning">{ROTULO_RECOMPRA[l.situacao]}</Badge>
+          <Badge variant="warning">{t(ROTULO_RECOMPRA[l.situacao])}</Badge>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{motivoDe(l, t)}</p>
         <p className="mt-1 text-xs text-muted-foreground tabular-nums">
@@ -184,7 +184,7 @@ export function RadarCategorias({
           {zap && (
             <Button size="sm" variant="outline" className="h-7 text-xs" asChild>
               <a href={zap} target="_blank" rel="noopener noreferrer">
-                WhatsApp
+                {t("WhatsApp")}
               </a>
             </Button>
           )}

@@ -77,10 +77,10 @@ export function Cabecalho360({
             {tag}
           </Badge>
         ))}
-        {contact.tipo_pessoa === "J" && <Badge variant="info">PJ</Badge>}
-        {contact.tipo_pessoa === "F" && <Badge variant="neutral">PF</Badge>}
+        {contact.tipo_pessoa === "J" && <Badge variant="info">{t("PJ")}</Badge>}
+        {contact.tipo_pessoa === "F" && <Badge variant="neutral">{t("PF")}</Badge>}
         {h && h.situacao !== "ok" && (
-          <Badge variant="warning">{ROTULO_RECOMPRA[h.situacao]}</Badge>
+          <Badge variant="warning">{t(ROTULO_RECOMPRA[h.situacao])}</Badge>
         )}
         {h && h.situacao === "ok" && <Badge variant="success">{t("Em dia")}</Badge>}
         {contact.is_blocked && <Badge variant="warning">{t("Bloqueado")}</Badge>}

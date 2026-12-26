@@ -75,6 +75,7 @@ function Tabela({
   nomeArquivo: string;
   comClasse?: boolean;
 }) {
+  const t = useT();
   if (linhas.length === 0) {
     return <p className="text-sm text-muted-foreground">{textos.vazio}</p>;
   }
@@ -98,7 +99,7 @@ function Tabela({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40">
-              <TableHead>Nome</TableHead>
+              <TableHead>{t("Nome")}</TableHead>
               <TableHead className="text-right">{textos.qtd}</TableHead>
               <TableHead className="text-right">{textos.total}</TableHead>
               <TableHead className="text-right">{textos.ticket}</TableHead>

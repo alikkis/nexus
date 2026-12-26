@@ -208,7 +208,7 @@ export function ClientesParaAgir() {
                             : "info"
                       }
                     >
-                      {ROTULO_RECOMPRA[l.situacao] ?? l.situacao}
+                      {t(ROTULO_RECOMPRA[l.situacao] ?? l.situacao)}
                     </Badge>
                   </span>
                 </li>
@@ -268,7 +268,6 @@ function brl(cents: number): string {
 
 export function SalesRoadmap() {
   const t = useT();
-  const tagDoIdioma = useTagDeIdioma();
   const roadmap = useQuery({
     queryKey: ["nexus", "roadmap-dashboard"],
     staleTime: 10 * 60_000,

@@ -79,7 +79,7 @@ export function BulkActionBar({
           toast.success(
             ownerId === null
               ? `${n} lead${n > 1 ? "s" : ""} ${t("sem responsável.")}`
-              : `${n} lead${n > 1 ? "s" : ""} ${t(n > 1 ? "atribuídos." : "atribuído.")}`,
+              : `${n} lead${n > 1 ? "s" : ""} ${t(n > 1 ? t("atribuídos.") : t("atribuído."))}`,
           );
           onClear();
         },
@@ -133,7 +133,7 @@ export function BulkActionBar({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Stage</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Stage")}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {stages.map((s) => (
               <DropdownMenuItem key={s.id} onClick={() => runMove(s.id)}>
@@ -160,7 +160,7 @@ export function BulkActionBar({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" variant="outline" disabled={bulk.isPending}>
-              Tag…
+              {t("Tag…")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
@@ -202,7 +202,7 @@ export function BulkActionBar({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {t("Excluir")} {selectedIds.length} lead(s)?
+              {t("Excluir")} {selectedIds.length} {t("lead(s)?")}
             </DialogTitle>
             <DialogDescription>
               {t("Esta ação remove os leads selecionados. Não pode ser desfeita.")}

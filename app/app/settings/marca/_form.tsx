@@ -43,6 +43,7 @@ import {
 } from "@/lib/branding/resolve";
 import { marcaDaOrganizacaoSchema } from "@/lib/schemas/settings";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   /**
@@ -71,18 +72,18 @@ interface Props {
 
 /** Mensagem por código de recusa da server action. */
 const ERRO_EM_PORTUGUES: Record<string, string> = {
-  validation_failed: "Algum campo não está no formato esperado.",
-  unauthenticated: "Sua sessão expirou. Entre de novo para salvar.",
-  forbidden_tenant: "Não consegui identificar sua empresa. Recarregue a página.",
-  forbidden_role: "Só quem administra esta empresa pode mudar a marca.",
+  validation_failed: marcar("Algum campo não está no formato esperado."),
+  unauthenticated: marcar("Sua sessão expirou. Entre de novo para salvar."),
+  forbidden_tenant: marcar("Não consegui identificar sua empresa. Recarregue a página."),
+  forbidden_role: marcar("Só quem administra esta empresa pode mudar a marca."),
   // A sessão está com um fator cadastrado mas não confirmado AGORA. Sem esta
   // linha o toast mostraria o código cru — a action passou a cobrar o segundo
   // fator, e o gate de MFA das telas não alcança Server Action.
-  mfa_required: "Confirme o código do seu aplicativo de duas etapas e tente de novo.",
+  mfa_required: marcar("Confirme o código do seu aplicativo de duas etapas e tente de novo."),
   // NUNCA "salvo com uma ressalva": este código existe justamente porque a
   // gravação não casou nenhuma linha, e a tela dizer "salvo" quando nada foi
   // gravado é a forma exata do defeito que a função SQL veio fechar.
-  nao_gravou: "A alteração não chegou ao banco — nada foi mudado. Tente de novo.",
+  nao_gravou: marcar("A alteração não chegou ao banco — nada foi mudado. Tente de novo."),
 };
 
 const CLASSE_DO_TOM: Record<Tom, string> = {
@@ -249,7 +250,7 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
         router.refresh();
         return;
       }
-      toast.error(t(ERRO_EM_PORTUGUES[resultado.error] ?? "Não consegui salvar a marca agora."));
+      toast.error(t(ERRO_EM_PORTUGUES[resultado.error] ?? t("Não consegui salvar a marca agora.")));
       // Recusa que esta tela não sabe nomear não pode virar só um toast genérico:
       // o texto cru é o que torna o problema diagnosticável para quem tem acesso
       // ao servidor. Falhar fechado na ação, aberto na informação.
@@ -332,18 +333,14 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
         {derivada ? (
           <div className="space-y-2">
             <p className="text-sm text-text-muted">
-              {t(
-                "A partir da sua cor o sistema monta esta escala e escolhe, dentro dela, o tom que vai nos botões:",
-              )}
+              {t("A partir da sua cor o sistema monta esta escala e escolhe, dentro dela, o tom que vai nos botões:")}
             </p>
             <TiraDeTons tons={derivada.rampa} legenda={legenda} />
             {/* Fato de desenho do produto, não diagnóstico desta cor: o modo
                 escuro parte de um tom mais claro da escala por construção. Sem
                 esta linha, ver dois tons marcados na escala parece incoerência. */}
             <p className="text-xs text-text-muted">
-              {t(
-                "No modo escuro o sistema usa naturalmente um tom mais claro da escala, para a cor não se perder no fundo escuro.",
-              )}
+              {t("No modo escuro o sistema usa naturalmente um tom mais claro da escala, para a cor não se perder no fundo escuro.")}
             </p>
           </div>
         ) : null}
@@ -412,9 +409,7 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
 
         {!serializacao.css && resolvida.cor ? (
           <p className="text-sm text-error-fg">
-            {t(
-              "Do jeito que está, esta cor não chegaria à tela: o sistema continuaria com a cor que já usa.",
-            )}
+            {t("Do jeito que está, esta cor não chegaria à tela: o sistema continuaria com a cor que já usa.")}
           </p>
         ) : null}
       </Card>
@@ -430,14 +425,10 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-sm text-text-muted">
           <li>
-            {t(
-              "O título da aba do navegador continua com o nome do sistema, e não com o da sua empresa.",
-            )}
+            {t("O título da aba do navegador continua com o nome do sistema, e não com o da sua empresa.")}
           </li>
           <li>
-            {t(
-              "A tela de entrada é sempre a do sistema: quando alguém digita a senha, ainda não dá para saber de qual empresa ele é.",
-            )}
+            {t("A tela de entrada é sempre a do sistema: quando alguém digita a senha, ainda não dá para saber de qual empresa ele é.")}
           </li>
           {/*
             Este item dizia "os e-mails, o PDF de LGPD e o autenticador também
@@ -448,19 +439,13 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
             papéis num documento com peso legal.
           */}
           <li>
-            {t(
-              "Os e-mails que este sistema envia (convite de time, pedidos de LGPD) já saem com o nome da sua empresa.",
-            )}
+            {t("Os e-mails que este sistema envia (convite de time, pedidos de LGPD) já saem com o nome da sua empresa.")}
           </li>
           <li>
-            {t(
-              'O relatório de LGPD entregue ao cliente traz a RAZÃO SOCIAL da sua empresa, e não o nome aqui de cima — é ela que responde legalmente pelos dados. Confira o campo "Razão social" em Configurações → Organização.',
-            )}
+            {t("O relatório de LGPD entregue ao cliente traz a RAZÃO SOCIAL da sua empresa, e não o nome aqui de cima — é ela que responde legalmente pelos dados. Confira o campo \"Razão social\" em Configurações → Organização.")}
           </li>
           <li>
-            {t(
-              "O aplicativo de verificação em duas etapas continua registrando o nome do sistema: o cadastro acontece antes de saber de qual empresa a pessoa é.",
-            )}
+            {t("O aplicativo de verificação em duas etapas continua registrando o nome do sistema: o cadastro acontece antes de saber de qual empresa a pessoa é.")}
           </li>
           {/*
             Esta linha dizia "o logo continua sendo o de quem instalou o
@@ -469,9 +454,7 @@ export function FormularioDaMarcaDaOrganizacao({ gravada, instalacao, ambiente }
             frase ausente, porque quem a lê para de procurar o campo.
           */}
           <li>
-            {t(
-              "O logo que você subir aqui aparece no menu lateral, para quem trabalha nesta empresa. A tela de entrada continua com o logo de quem instalou o sistema: ali ainda não dá para saber de qual empresa a pessoa é.",
-            )}
+            {t("O logo que você subir aqui aparece no menu lateral, para quem trabalha nesta empresa. A tela de entrada continua com o logo de quem instalou o sistema: ali ainda não dá para saber de qual empresa a pessoa é.")}
           </li>
         </ul>
       </Card>

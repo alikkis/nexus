@@ -7,12 +7,12 @@ import { Label } from "@/components/ui/label";
 import { useReactivateTenant } from "@/hooks/useReactivateTenant";
 import { useSuspendTenant } from "@/hooks/useSuspendTenant";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Schema
 // ---------------------------------------------------------------------------
 
-const motivoSchema = z.string().min(10, "Mínimo 10 caracteres").max(500, "Máximo 500 caracteres");
 
 // ---------------------------------------------------------------------------
 // Props
@@ -36,20 +36,20 @@ function textosDe(acao: AcaoTenant) {
     ? {
         titulo: "Suspender tenant",
         descricao:
-          "A suspensão bloqueará o acesso dos usuários deste tenant à plataforma. Esta ação pode ser revertida.",
-        rotulo: "Motivo da suspensão",
-        placeholder: "Descreva o motivo da suspensão (mínimo 10 caracteres)...",
+          marcar("A suspensão bloqueará o acesso dos usuários deste tenant à plataforma. Esta ação pode ser revertida."),
+        rotulo: marcar("Motivo da suspensão"),
+        placeholder: marcar("Descreva o motivo da suspensão (mínimo 10 caracteres)..."),
         pendente: "Suspendendo...",
-        confirmar: "Confirmar suspensão",
+        confirmar: marcar("Confirmar suspensão"),
       }
     : {
         titulo: "Reativar tenant",
         descricao:
-          "A reativação restabelece o acesso dos usuários deste tenant à plataforma. Informe o motivo da reativação para o registro de auditoria.",
-        rotulo: "Motivo da reativação",
-        placeholder: "Descreva o motivo da reativação (mínimo 10 caracteres)...",
+          marcar("A reativação restabelece o acesso dos usuários deste tenant à plataforma. Informe o motivo da reativação para o registro de auditoria."),
+        rotulo: marcar("Motivo da reativação"),
+        placeholder: marcar("Descreva o motivo da reativação (mínimo 10 caracteres)..."),
         pendente: "Reativando...",
-        confirmar: "Confirmar reativação",
+        confirmar: marcar("Confirmar reativação"),
       };
 }
 
@@ -75,6 +75,7 @@ export function TenantReasonDialog({
   organizationId,
 }: TenantReasonDialogProps) {
   const t = useT();
+  const motivoSchema = z.string().min(10, t("Mínimo 10 caracteres")).max(500, t("Máximo 500 caracteres"));
   const [motivo, setMotivo] = useState("");
   const suspender = useSuspendTenant();
   const reativar = useReactivateTenant();

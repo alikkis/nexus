@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
@@ -80,7 +81,7 @@ export function ImportarArquivoDialog({
         negocios: pronto.negocios.slice(0, 500),
       });
       const r = corpo?.data ?? { novas: 0, duplicadas: 0, recusadas: 0, total: 0 };
-      toast.success(t(`Arquivo: ${r.novas} novas, ${r.duplicadas} duplicadas, ${r.recusadas} recusadas`));
+      toast.success(preencher(t("Arquivo: {va} novas, {vb} duplicadas, {vc} recusadas"), { va: r.novas, vb: r.duplicadas, vc: r.recusadas }));
       onImportado();
       fechar();
     } catch (e) {

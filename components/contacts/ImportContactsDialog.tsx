@@ -67,9 +67,7 @@ export function ImportContactsDialog({ open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>{t("Importar clientes de planilha")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "Envie um arquivo .csv com cabeçalho — colunas reconhecidas: nome, telefone, email, cpf, nascimento, tags. Excel: use “Salvar como” → “CSV UTF-8”. Máximo de 500 linhas por arquivo.",
-            )}
+            {t("Envie um arquivo .csv com cabeçalho — colunas reconhecidas: nome, telefone, email, cpf, nascimento, tags. Excel: use “Salvar como” → “CSV UTF-8”. Máximo de 500 linhas por arquivo.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -87,7 +85,7 @@ export function ImportContactsDialog({ open, onOpenChange }: Props) {
                 />
                 {file && (
                   <p className="text-xs text-muted-foreground">
-                    {file.name} · {(file.size / 1024).toFixed(1)} KB
+                    {file.name} · {(file.size / 1024).toFixed(1)} {t("KB")}
                   </p>
                 )}
               </div>

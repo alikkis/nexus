@@ -200,8 +200,8 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
         <TabsList>
           <TabsTrigger value="general">{t("Geral")}</TabsTrigger>
           <TabsTrigger value="model">{t("Modelo")}</TabsTrigger>
-          <TabsTrigger value="rag">RAG</TabsTrigger>
-          <TabsTrigger value="guardrails">Guardrails</TabsTrigger>
+          <TabsTrigger value="rag">{t("RAG")}</TabsTrigger>
+          <TabsTrigger value="guardrails">{t("Guardrails")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">
@@ -274,9 +274,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
-                <Label>Temperature (0–2)</Label>
+                <Label>{t("Temperature (0–2)")}</Label>
                 <Input
-                  aria-label="Temperature (0–2)"
+                  aria-label={t("Temperature (0–2)")}
                   type="number"
                   step="0.05"
                   min={0}
@@ -287,9 +287,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Max tokens (64–4096)</Label>
+                <Label>{t("Max tokens (64–4096)")}</Label>
                 <Input
-                  aria-label="Max tokens (64–4096)"
+                  aria-label={t("Max tokens (64–4096)")}
                   type="number"
                   step="1"
                   min={64}
@@ -320,9 +320,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
           <Card className="hover-raise space-y-4 p-4">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1">
-                <Label>Top K (1–20)</Label>
+                <Label>{t("Top K (1–20)")}</Label>
                 <Input
-                  aria-label="Top K (1–20)"
+                  aria-label={t("Top K (1–20)")}
                   type="number"
                   step="1"
                   min={1}
@@ -333,9 +333,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Similarity threshold (0–1)</Label>
+                <Label>{t("Similarity threshold (0–1)")}</Label>
                 <Input
-                  aria-label="Similarity threshold (0–1)"
+                  aria-label={t("Similarity threshold (0–1)")}
                   type="number"
                   step="0.01"
                   min={0}
@@ -348,9 +348,9 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Confidence threshold (0–1)</Label>
+                <Label>{t("Confidence threshold (0–1)")}</Label>
                 <Input
-                  aria-label="Confidence threshold (0–1)"
+                  aria-label={t("Confidence threshold (0–1)")}
                   type="number"
                   step="0.01"
                   min={0}
@@ -362,9 +362,7 @@ export function AgentEditor({ agentId, initialData, readOnly = false }: Props) {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Top K = quantos trechos buscar. Similarity threshold = mínimo de relevância (cosine). Confidence = limiar abaixo do qual o agent escala para humano.",
-              )}
+              {t("Top K = quantos trechos buscar. Similarity threshold = mínimo de relevância (cosine). Confidence = limiar abaixo do qual o agent escala para humano.")}
             </p>
           </Card>
         </TabsContent>

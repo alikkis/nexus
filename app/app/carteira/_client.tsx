@@ -80,10 +80,10 @@ export function CarteiraClient({
             [
               "Cliente",
               "Telefone",
-              "Situação",
-              "Última compra",
-              "Dias parado",
-              "Total histórico (R$)",
+              t("Situação"),
+              t("Última compra"),
+              t("Dias parado"),
+              t("Total histórico (R$)"),
             ],
             visiveis.map((l) => [
               l.nome,
@@ -122,7 +122,7 @@ export function CarteiraClient({
         actions={
           visiveis.length > 0 ? (
             <Button size="sm" variant="outline" onClick={exportar}>
-              Excel
+              {t("Excel")}
             </Button>
           ) : undefined
         }
@@ -130,9 +130,7 @@ export function CarteiraClient({
 
       {amostraParcial && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
-          {t(
-            "A carteira passou de 10.000 contatos: os totais abaixo são da amostra carregada, não da base inteira.",
-          )}
+          {t("A carteira passou de 10.000 contatos: os totais abaixo são da amostra carregada, não da base inteira.")}
         </p>
       )}
 

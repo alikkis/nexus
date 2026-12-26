@@ -119,9 +119,7 @@ function Verificacoes({ g }: { g: NonNullable<TestResponse["data"]["guardrails"]
           ))}
         </ul>
         <p className="mt-2">
-          {t(
-            "Estas só acontecem numa conversa real, com um cliente de verdade do outro lado. Para ver a lista inteira do que é conferido — e o que cada verificação protege — abra a aba",
-          )}{" "}
+          {t("Estas só acontecem numa conversa real, com um cliente de verdade do outro lado. Para ver a lista inteira do que é conferido — e o que cada verificação protege — abra a aba")}{" "}
           <span className="font-medium text-foreground">{t("Confere antes de enviar")}</span>.
         </p>
       </details>
@@ -245,7 +243,7 @@ export function TestPanel({ agent, draft, published, readOnly }: Props) {
               id="test-name"
               value={contactName}
               onChange={(e) => setContactName(e.target.value)}
-              placeholder="Maria"
+              placeholder={t("Maria")}
               disabled={pending || readOnly}
             />
           </div>

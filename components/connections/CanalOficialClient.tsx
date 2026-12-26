@@ -88,7 +88,7 @@ export function CanalOficialClient() {
             </Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            WABA <span className="font-mono">{estado.wabaId}</span> · {t("número")}{" "}
+            {t("WABA")} <span className="font-mono">{estado.wabaId}</span> · {t("número")}{" "}
             <span className="font-mono">{estado.phoneNumberId}</span>
           </p>
         </Card>
@@ -99,7 +99,7 @@ export function CanalOficialClient() {
           <div>
             <h2 className="font-medium">{t("Cole isto no painel da Meta")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {t("Em")} <strong>WhatsApp → {t("Configuração")}</strong>
+              {t("Em")} <strong>{t("WhatsApp →")} {t("Configuração")}</strong>
               {t(", na seção de Webhook. Sem esse passo o canal envia, mas")}{" "}
               <strong>{t("não recebe")}</strong>
               {t(" — as respostas do cliente não chegam e a janela de 24 horas nunca abre.")}
@@ -128,7 +128,7 @@ export function CanalOficialClient() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("Os três valores vêm do seu app na Meta (")}
-          <strong>WhatsApp → {t("Configuração da API")}</strong>
+          <strong>{t("WhatsApp →")} {t("Configuração da API")}</strong>
           {t("). A credencial é")} <strong>{t("validada com a Meta antes de ser gravada")}</strong>
           {t(" — se o número não responder, nada é salvo.")}
         </p>

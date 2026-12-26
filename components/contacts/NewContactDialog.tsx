@@ -186,7 +186,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ie">{t("Inscrição estadual")}</Label>
-                  <Input id="ie" placeholder="ISENTO" {...form.register("ie")} />
+                  <Input id="ie" placeholder={t("ISENTO")} {...form.register("ie")} />
                 </div>
               </div>
             </fieldset>
@@ -204,7 +204,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
             </fieldset>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("Email")}</Label>
             <Input id="email" type="email" {...form.register("email")} />
           </div>
           <div className="space-y-2">
@@ -222,7 +222,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
           />
           <div className="space-y-2">
             <Label htmlFor="tagsRaw">{t("Tags (separadas por vírgula)")}</Label>
-            <Input id="tagsRaw" placeholder="vip, recompra" {...form.register("tagsRaw")} />
+            <Input id="tagsRaw" placeholder={t("vip, recompra")} {...form.register("tagsRaw")} />
           </div>
           {serverError && (
             <p className="text-sm text-error-fg">{serverError}</p>

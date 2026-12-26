@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
@@ -125,10 +126,8 @@ export function AcoesFiscais({
     // pedia confirmação; o da faixa digitada era um clique só — o mesmo efeito
     // fiscal irreversível, sem a mesma pausa.
     const ok = await confirmar({
-      title: t(`Inutilizar a numeração ${ini} a ${fim}?`),
-      description: t(
-        "A faixa é transmitida à SEFAZ e não tem como desfazer. Os números deixam de existir para esta série e ano; nota viva na faixa faz a SEFAZ recusar.",
-      ),
+      title: preencher(t("Inutilizar a numeração {va} a {vb}?"), { va: ini, vb: fim }),
+      description: t("A faixa é transmitida à SEFAZ e não tem como desfazer. Os números deixam de existir para esta série e ano; nota viva na faixa faz a SEFAZ recusar."),
       confirmLabel: t("Inutilizar faixa"),
       cancelLabel: t("Voltar"),
       danger: true,
@@ -173,9 +172,7 @@ export function AcoesFiscais({
   async function inutilizarLacunas() {
     const confirmado = await confirmar({
       title: t("Inutilizar todas as lacunas da numeração?"),
-      description: t(
-        "Isso envia a inutilização à SEFAZ e não tem como desfazer. Lacunas já cobertas não são reenviadas.",
-      ),
+      description: t("Isso envia a inutilização à SEFAZ e não tem como desfazer. Lacunas já cobertas não são reenviadas."),
       confirmLabel: t("Inutilizar lacunas"),
       danger: true,
     });

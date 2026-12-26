@@ -41,9 +41,7 @@ export function NovaCampanha({ categorias }: { categorias: MacroCategoria[] }) {
 
       <NexusPageHeader
         title={t("Nova campanha")}
-        subtitle={t(
-          "Escolha as cidades e categorias da sua base. Você vê as empresas antes de criar.",
-        )}
+        subtitle={t("Escolha as cidades e categorias da sua base. Você vê as empresas antes de criar.")}
         actions={
           <Button
             type="button"

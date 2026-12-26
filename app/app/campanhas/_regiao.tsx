@@ -38,9 +38,7 @@ export function CampanhaPorRegiaoTab({ podeOperar }: { podeOperar: boolean }) {
           <div className="space-y-1">
             <h2 className="text-base font-semibold">{t("Campanha por região")}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              {t(
-                "Mande mensagem para os clientes cadastrados nas cidades que você escolher — quem já comprou e quem ainda não. Uma mensagem por minuto, por um número não oficial — nada de API oficial.",
-              )}
+              {t("Mande mensagem para os clientes cadastrados nas cidades que você escolher — quem já comprou e quem ainda não. Uma mensagem por minuto, por um número não oficial — nada de API oficial.")}
             </p>
           </div>
         </div>

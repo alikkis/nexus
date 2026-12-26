@@ -22,9 +22,7 @@ export function AvisoSemConexao({ children }: { children?: React.ReactNode }) {
     <p role="status" className="flex items-center gap-1.5 text-sm text-warning-fg">
       <Warning size={14} aria-hidden />
       {children ??
-        t(
-          "Sem conexão. O que já carregou continua na tela; o resto vem quando a rede voltar.",
-        )}
+        t("Sem conexão. O que já carregou continua na tela; o resto vem quando a rede voltar.")}
     </p>
   );
 }
