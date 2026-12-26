@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { CheckCircle, CircleNotch, Warning, X } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
+import { useT } from "@/hooks/i18n/useT";
 
 export const BOTAO_PRIMARIO =
   "flex h-14 min-h-14 w-full items-center justify-center gap-2 rounded-[16px] px-4 text-[17px] font-semibold leading-none text-white transition-colors disabled:pointer-events-none disabled:opacity-60";
@@ -45,6 +46,7 @@ export function BottomSheet({
   testId?: string;
   fecharNoScrim?: boolean;
 }) {
+  const t = useT();
   const ref = React.useRef<HTMLDivElement>(null);
   const anterior = React.useRef<HTMLElement | null>(null);
   const titleId = React.useId();
@@ -100,7 +102,7 @@ export function BottomSheet({
       {fecharNoScrim ? (
         <button
           type="button"
-          aria-label="Fechar"
+          aria-label={t("Fechar")}
           tabIndex={-1}
           onClick={aoFechar}
           className="absolute inset-0 h-full w-full cursor-default bg-black/60"
@@ -147,7 +149,7 @@ export function BottomSheet({
           <button
             type="button"
             onClick={aoFechar}
-            aria-label="Fechar"
+            aria-label={t("Fechar")}
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full border"
             style={{
               borderColor: "var(--driver-border-strong)",

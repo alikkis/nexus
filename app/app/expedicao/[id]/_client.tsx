@@ -1203,7 +1203,7 @@ export function CargaClient({
                   {naoSeparados.length}
                 </span>
                 <span className="truncate text-[12px] text-muted-foreground">
-                  {separados.length} de {itens.length} {t("conferidos")}
+                  {separados.length} {t("de")} {itens.length} {t("conferidos")}
                 </span>
               </div>
               <p className="mt-2 text-[12px] text-text-subtle">
@@ -1475,7 +1475,7 @@ export function CargaClient({
                                   <span>
                                     {i.reconferir_motivo ??
                                       t(
-                                        "Este pedido mudou no Mercos depois de entrar na carga.",
+                                        t("Este pedido mudou no Mercos depois de entrar na carga."),
                                       )}{" "}
                                     <span className="text-muted-foreground">
                                       {t("Confira a mercadoria e o destino antes da entrega.")}
@@ -1731,7 +1731,7 @@ export function CargaClient({
                 maxLength={10}
                 value={placa}
                 onChange={(e) => setPlaca(mascaraPlaca(e.target.value))}
-                placeholder="ABC1D23"
+                placeholder={t("ABC1D23")}
               />
             </div>
             <div className="space-y-1.5">

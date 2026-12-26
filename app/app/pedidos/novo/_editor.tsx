@@ -1028,7 +1028,7 @@ export function OrderEditor({
               className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
               {t(
-                "Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso.",
+                t("Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso."),
               )}
             </p>
           ) : null}
@@ -1216,7 +1216,7 @@ export function OrderEditor({
                 className="flex items-center justify-between gap-2 rounded-2xl border p-3 text-sm"
               >
                 <p>
-                  💡 {r.nome} · {r.qtd} un · {t("a cada")} ~{r.dias} {t("dias")}? ({t("há")}{" "}
+                  💡 {r.nome} · {r.qtd} {t("un ·")} {t("a cada")} ~{r.dias} {t("dias")}? ({t("há")}{" "}
                   {r.dias} {t("dias")})
                 </p>
                 <Button
@@ -1238,7 +1238,7 @@ export function OrderEditor({
                 <ul className="mt-2 space-y-1 text-muted-foreground">
                   {historicoItens.slice(0, 8).map((h, i) => (
                     <li key={i}>
-                      {h.produto_nome} · {h.quantidade} un
+                      {h.produto_nome} · {h.quantidade} {t("un")}
                     </li>
                   ))}
                 </ul>
@@ -1572,7 +1572,7 @@ export function OrderEditor({
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {l.quantidade}
-                        {l.unidade ? ` ${l.unidade}` : ""} × {comoMoeda(unit, "BRL")}
+                        {l.unidade ? ` ${l.unidade}` : ""} {t("×")} {comoMoeda(unit, "BRL")}
                         {l.descontoPct > 0 ? ` · ${t("desconto")} ${l.descontoPct}%` : ""}
                         {l.origemPreco === "tabela"
                           ? ` · ${t("preço da tabela")}`
@@ -1593,7 +1593,7 @@ export function OrderEditor({
               </div>
               {descontoCents > 0 ? (
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{textos.desconto} (R$)</dt>
+                  <dt className="text-muted-foreground">{textos.desconto} {t("(R$)")}</dt>
                   <dd className="tabular-nums">− {comoMoeda(descontoCents, "BRL")}</dd>
                 </div>
               ) : null}

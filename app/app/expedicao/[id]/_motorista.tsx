@@ -1889,7 +1889,7 @@ export function ModoMotorista({
             className="inline-flex h-11 min-h-11 items-center text-xs"
             style={{ color: "var(--driver-subtle)" }}
           >
-            © OpenStreetMap contributors
+            {t("© OpenStreetMap contributors")}
           </a>
         </div>
       ) : null}
@@ -2386,7 +2386,7 @@ export function ModoMotorista({
                     className="flex items-baseline gap-2 px-3 py-2 text-[16px] leading-snug"
                     style={{ borderColor: "var(--driver-border)" }}
                   >
-                    <span className="shrink-0 font-bold tabular-nums">{it.quantidade}×</span>
+                    <span className="shrink-0 font-bold tabular-nums">{it.quantidade}{t("×")}</span>
                     <span className="min-w-0 flex-1">{it.nome}</span>
                   </li>
                 ))}
@@ -2645,7 +2645,7 @@ export function ModoMotorista({
                   outlineColor: "var(--driver-accent-ink)",
                 }}
               >
-                © OpenStreetMap contributors
+                {t("© OpenStreetMap contributors")}
               </a>
             </div>
           ) : null}

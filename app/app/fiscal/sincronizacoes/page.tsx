@@ -15,6 +15,7 @@ import { tagDeIdioma } from "@/lib/i18n/datas";
 import { createClient } from "@/lib/supabase/server";
 
 import { BotaoSincronizar } from "../_components/BotaoSincronizar";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ const VARIANTE: Record<string, "success" | "error" | "warning" | "neutral" | "in
  */
 export default async function SincronizacoesPage() {
   const { org, podeOperar, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
   const { data, count, error } = await supabase
@@ -72,28 +74,27 @@ export default async function SincronizacoesPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Histórico de sincronização"
-        subtitle="Cada consulta à SEFAZ, inclusive as que falharam — com o NSU de onde saiu e onde parou."
+        title={t("Histórico de sincronização")}
+        subtitle={t("Cada consulta à SEFAZ, inclusive as que falharam — com o NSU de onde saiu e onde parou.")}
         actions={podeOperar ? <BotaoSincronizar /> : undefined}
       />
 
-      <RecorteDaLista mostrados={logs.length} total={count ?? null} descricao="execuções" />
+      <RecorteDaLista mostrados={logs.length} total={count ?? null} descricao={t("execuções")} t={t} />
       {logs.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted-foreground">
-          Nenhuma sincronização executada ainda. O botão acima faz a primeira; depois disso, o cron
-          passa a registrar cada execução aqui.
+          {t("Nenhuma sincronização executada ainda. O botão acima faz a primeira; depois disso, o cron passa a registrar cada execução aqui.")}
         </p>
       ) : (
         <div className="hover-raise overflow-x-auto rounded-lg border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Quando</TableHead>
-                <TableHead>Origem</TableHead>
-                <TableHead>Resultado</TableHead>
-                <TableHead className="hidden lg:table-cell">NSU</TableHead>
-                <TableHead className="hidden text-right lg:table-cell">Docs</TableHead>
-                <TableHead className="hidden lg:table-cell">Mensagem</TableHead>
+                <TableHead>{t("Quando")}</TableHead>
+                <TableHead>{t("Origem")}</TableHead>
+                <TableHead>{t("Resultado")}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("NSU")}</TableHead>
+                <TableHead className="hidden text-right lg:table-cell">{t("Docs")}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("Mensagem")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -102,12 +103,12 @@ export default async function SincronizacoesPage() {
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {new Date(log.iniciado_em).toLocaleString(tagIdioma)}
                   </TableCell>
-                  <TableCell>{log.origem === "cron" ? "Automática" : "Manual"}</TableCell>
+                  <TableCell>{log.origem === "cron" ? t("Automática") : "Manual"}</TableCell>
                   <TableCell>
                     <Badge variant={VARIANTE[log.resultado] ?? "neutral"}>{log.resultado}</Badge>
                     {log.cstat && (
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        cStat {log.cstat}
+                        {t("cStat")} {log.cstat}
                       </span>
                     )}
                   </TableCell>
@@ -115,12 +116,12 @@ export default async function SincronizacoesPage() {
                     <span className="block">
                       {log.nsu_inicial ?? 0} → {log.nsu_final ?? 0}
                     </span>
-                    <span className="block">máx. {log.max_nsu ?? 0}</span>
+                    <span className="block">{t("máx.")} {log.max_nsu ?? 0}</span>
                   </TableCell>
                   <TableCell className="hidden text-right text-xs tabular-nums lg:table-cell">
-                    <span className="block">{log.docs_importados} importado(s)</span>
+                    <span className="block">{log.docs_importados} {t("importado(s)")}</span>
                     <span className="block text-muted-foreground">
-                      {log.docs_encontrados} encontrado(s) · {log.docs_erro} erro(s)
+                      {log.docs_encontrados} {t("encontrado(s) ·")} {log.docs_erro} {t("erro(s)")}
                     </span>
                   </TableCell>
                   <TableCell className="hidden max-w-80 text-xs text-muted-foreground lg:table-cell">

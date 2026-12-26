@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   ArrowsOutSimple,
   CaretLeft,
@@ -88,10 +89,10 @@ export function nomeDoClienteSemRepeticao(nome: string): string {
  */
 export function rotuloDaFonte(fonte: string | null | undefined): string | null {
   if (!fonte) return null;
-  if (fonte === "nominatim:rua") return "Pino de rua";
-  if (fonte === "nominatim:bairro") return "Pino de bairro";
-  if (fonte === "nominatim:cidade") return "Pino de cidade";
-  if (fonte.startsWith("aproximado:")) return "Pino aproximado";
+  if (fonte === "nominatim:rua") return marcar("Pino de rua");
+  if (fonte === "nominatim:bairro") return marcar("Pino de bairro");
+  if (fonte === "nominatim:cidade") return marcar("Pino de cidade");
+  if (fonte.startsWith("aproximado:")) return marcar("Pino aproximado");
   if (fonteEhPontoConfirmado(fonte)) return "Porta";
   return null;
 }
@@ -114,15 +115,15 @@ const TOM_DO_ESTADO: Record<
   { rotulo: string; variante: "neutral" | "info" | "warning" | "success" | "error" }
 > = {
   pendente: { rotulo: "Pendente", variante: "neutral" },
-  proxima: { rotulo: "Próxima", variante: "info" },
+  proxima: { rotulo: marcar("Próxima"), variante: "info" },
   atendimento: { rotulo: "Em atendimento", variante: "warning" },
   entregue: { rotulo: "Entregue", variante: "success" },
   problema: { rotulo: "Problema", variante: "error" },
 };
 
 const ROTULO_DO_ETA: Record<NonNullable<ParadaDaBancada["etaMotivo"]>, string> = {
-  sem_saida: "sem horário de saída",
-  nao_calculada: "rota não calculada",
+  sem_saida: marcar("sem horário de saída"),
+  nao_calculada: marcar("rota não calculada"),
 };
 
 /** O traço é o "sem valor" da origem: aqui ele não pode virar hora. */
@@ -139,7 +140,7 @@ const ALTURA_MINIMA_DA_COLUNA = 360;
 const ROTULO_DA_FONTE: Record<FonteDoCalculo, string> = {
   ruas: "Rota pelas ruas",
   aproximada: "Ordem aproximada (linha reta)",
-  nao_calculada: "Sem cálculo de rota",
+  nao_calculada: marcar("Sem cálculo de rota"),
 };
 
 export function BancadaRota({
@@ -310,7 +311,9 @@ export function BancadaRota({
                   </p>
                 ) : null}
                 {rotuloDaFonte(parada.geo_fonte) ? (
-                  <p className="text-[12px] opacity-80">{rotuloDaFonte(parada.geo_fonte)}</p>
+                  <p className="text-[12px] opacity-80">
+                    {t(rotuloDaFonte(parada.geo_fonte) as string)}
+                  </p>
                 ) : null}
                 {parada.geo_motivo ? (
                   <p className="text-[12px] opacity-80">{t(parada.geo_motivo)}</p>

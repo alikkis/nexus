@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { BotaoSincronizar } from "../_components/BotaoSincronizar";
 import { TabelaDeEntradas } from "../_components/TabelaDeEntradas";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
  * emitente, CNPJ, chave ou número.
  */
 export default async function NotasDeEntradaPage() {
-  const { org, podeOperar } = await contextoFiscal();
+  const { org, podeOperar, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const supabase = await createClient();
   const { data } = await supabase
     .from("fiscal_entradas")
@@ -28,8 +30,8 @@ export default async function NotasDeEntradaPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Todas as notas"
-        subtitle="NF-e emitidas contra o CNPJ da empresa, com situação na SEFAZ e o estágio da conferência."
+        title={t("Todas as notas")}
+        subtitle={t("NF-e emitidas contra o CNPJ da empresa, com situação na SEFAZ e o estágio da conferência.")}
         actions={podeOperar ? <BotaoSincronizar /> : undefined}
       />
       <TabelaDeEntradas inicial={(data ?? []) as unknown as EntradaFiscal[]} modo="todas" />

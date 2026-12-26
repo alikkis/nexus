@@ -157,7 +157,7 @@ export function ConfiguracoesDaEntrada({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="entrada-uf">UF</Label>
+            <Label htmlFor="entrada-uf">{t("UF")}</Label>
             <Input
               id="entrada-uf"
               value={uf}
@@ -179,9 +179,7 @@ export function ConfiguracoesDaEntrada({
               <option value="producao">{t("Produção")}</option>
             </select>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Homologação não devolve notas de terceiros: a distribuição DF-e real só existe em produção.",
-              )}
+              {t("Homologação não devolve notas de terceiros: a distribuição DF-e real só existe em produção.")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -213,12 +211,8 @@ export function ConfiguracoesDaEntrada({
         </div>
         <p className="text-sm text-muted-foreground">
           {certificadoPresente
-            ? t(
-                "O .pfx está no servidor. A senha só é gravada cifrada e nunca volta para a tela.",
-              )
-            : t(
-                "Sem o .pfx no servidor a sincronização não assina a consulta e a SEFAZ recusa.",
-              )}
+            ? t("O .pfx está no servidor. A senha só é gravada cifrada e nunca volta para a tela.")
+            : t("Sem o .pfx no servidor a sincronização não assina a consulta e a SEFAZ recusa.")}
         </p>
         {certificado && (
           <p className="text-xs text-muted-foreground">
@@ -310,9 +304,7 @@ export function ConfiguracoesDaEntrada({
           <span>
             <span className="block font-medium">{t("Manifestar ciência automaticamente")}</span>
             <span className="block text-xs text-muted-foreground">
-              {t(
-                "Só a ciência (210210). Os demais eventos continuam exigindo um gerente — a spec 21 §12 proíbe manifestar sozinho.",
-              )}
+              {t("Só a ciência (210210). Os demais eventos continuam exigindo um gerente — a spec 21 §12 proíbe manifestar sozinho.")}
             </span>
           </span>
         </label>

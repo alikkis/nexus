@@ -45,7 +45,7 @@ export function UltimaCompraCard({ ultima }: { ultima: ResumoDaUltimaCompra | nu
             <li key={`${item.nome}-${i}`} className="flex items-start justify-between gap-3 py-2">
               <span className="min-w-0 flex-1 truncate text-text">{item.nome}</span>
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {item.quantidade} un.
+                {item.quantidade} {t("un.")}
               </span>
               <span className="shrink-0 font-medium tabular-nums">
                 {comoMoeda(item.subtotalCents, "BRL")}

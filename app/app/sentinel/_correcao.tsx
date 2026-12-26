@@ -59,10 +59,9 @@ export function CorrecaoAprovada({
   if (ocorrencia.estado === "corrigida") {
     return (
       <section className="rounded-lg border border-success-bg bg-success-bg/20 p-4">
-        <h3 className="font-medium text-text">Correção aplicada</h3>
+        <h3 className="font-medium text-text">{t("Correção aplicada")}</h3>
         <p className="mt-1 text-sm text-text-muted">
-          Job antecipado com aprovação registrada. A reversão abaixo só vale enquanto o job
-          continua pendente com o horário que gravamos; depois de reclamado, ela é recusada.
+          {t("Job antecipado com aprovação registrada. A reversão abaixo só vale enquanto o job continua pendente com o horário que gravamos; depois de reclamado, ela é recusada.")}
         </p>
         <Button
           variant="outline"
@@ -83,7 +82,7 @@ export function CorrecaoAprovada({
             }
           }}
         >
-          {revertendo ? "Revertendo…" : "Reverter correção"}
+          {revertendo ? "Revertendo…" : t("Reverter correção")}
         </Button>
         {erro ? <p className="mt-2 text-sm text-destructive">{erro}</p> : null}
       </section>
@@ -93,10 +92,9 @@ export function CorrecaoAprovada({
   if (ocorrencia.estado !== "aprovada") {
     return (
       <section className="rounded-lg border border-border bg-surface-elevated/40 p-4">
-        <h3 className="font-medium text-text">Correção aprovada</h3>
+        <h3 className="font-medium text-text">{t("Correção aprovada")}</h3>
         <p className="mt-1 text-sm text-text-muted">
-          Aprove a ocorrência para habilitar a simulação. O Sentinel não executa nada antes
-          disso.
+          {t("Aprove a ocorrência para habilitar a simulação. O Sentinel não executa nada antes disso.")}
         </p>
       </section>
     );
@@ -115,7 +113,7 @@ export function CorrecaoAprovada({
       setSimulacao({ plano: resp.data.plano, job: resp.data.job });
     } catch (e) {
       showApiError(e);
-      setErro("Este caso não é elegível para correção. Veja o histórico para o motivo.");
+      setErro(t("Este caso não é elegível para correção. Veja o histórico para o motivo."));
     } finally {
       setSimulando(false);
     }
@@ -137,7 +135,7 @@ export function CorrecaoAprovada({
       await onAtualizar();
     } catch (e) {
       showApiError(e);
-      setErro("A execução foi recusada: o job mudou ou o plano expirou. Simule de novo.");
+      setErro(t("A execução foi recusada: o job mudou ou o plano expirou. Simule de novo."));
     } finally {
       setExecutando(false);
     }
@@ -146,37 +144,36 @@ export function CorrecaoAprovada({
   return (
     <section className="rounded-lg border border-border bg-surface-elevated/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-medium text-text">Correção aprovada (revisável)</h3>
+        <h3 className="font-medium text-text">{t("Correção aprovada (revisável)")}</h3>
         <Button variant="outline" size="sm" onClick={() => void simular()} disabled={simulando}>
-          {simulando ? "Simulando…" : "Simular correção"}
+          {simulando ? "Simulando…" : t("Simular correção")}
         </Button>
       </div>
       <p className="mt-1 text-sm text-text-muted">
-        Antecipar o job de manutenção pendente para agora. Não toca em nota, saldo, pagamento,
-        campanha nem envia mensagem ao cliente.
+        {t("Antecipar o job de manutenção pendente para agora. Não toca em nota, saldo, pagamento, campanha nem envia mensagem ao cliente.")}
       </p>
 
       {simulacao ? (
         <div className="mt-3 space-y-3 rounded-md border border-border bg-surface p-3 text-sm">
           <dl className="grid gap-2 sm:grid-cols-2">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-text-muted">Antes</dt>
+              <dt className="text-xs uppercase tracking-wide text-text-muted">{t("Antes")}</dt>
               <dd className="text-text">{quando(simulacao.plano.antes.run_after, tagDeIdioma)}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-text-muted">Depois</dt>
+              <dt className="text-xs uppercase tracking-wide text-text-muted">{t("Depois")}</dt>
               <dd className="text-text">{quando(simulacao.plano.depois.run_after, tagDeIdioma)}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-text-muted">Job</dt>
+              <dt className="text-xs uppercase tracking-wide text-text-muted">{t("Job")}</dt>
               <dd className="text-text">
-                {simulacao.job.kind} · {simulacao.job.status} · tentativa{" "}
+                {simulacao.job.kind} · {simulacao.job.status} {t("· tentativa")}{" "}
                 {simulacao.job.attempts}/{simulacao.job.max_attempts}
               </dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-text-muted">Reversão</dt>
-              <dd className="text-text">Disponível enquanto o job não for reclamado.</dd>
+              <dt className="text-xs uppercase tracking-wide text-text-muted">{t("Reversão")}</dt>
+              <dd className="text-text">{t("Disponível enquanto o job não for reclamado.")}</dd>
             </div>
           </dl>
 
@@ -187,11 +184,11 @@ export function CorrecaoAprovada({
               checked={confirmado}
               onChange={(e) => setConfirmado(e.target.checked)}
             />
-            <span>Revisei o antes/depois e confirmo a execução desta correção.</span>
+            <span>{t("Revisei o antes/depois e confirmo a execução desta correção.")}</span>
           </label>
 
           <Button size="sm" onClick={() => void executar()} disabled={!confirmado || executando}>
-            {executando ? "Executando…" : "Executar correção"}
+            {executando ? "Executando…" : t("Executar correção")}
           </Button>
         </div>
       ) : null}

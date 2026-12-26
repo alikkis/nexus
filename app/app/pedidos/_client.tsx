@@ -655,7 +655,7 @@ export function PedidosClient({
       paraExpedicao > 0
         ? t(
             `${ok} de ${alvos.length} avançados · ${
-              paraExpedicao === 1 ? "1 irá para a expedição" : `${paraExpedicao} irão para a expedição`
+              paraExpedicao === 1 ? t("1 irá para a expedição") : `${paraExpedicao} irão para a expedição`
             }`,
           )
         : t(`${ok} de ${alvos.length} avançados`),
@@ -677,7 +677,7 @@ export function PedidosClient({
     const confirmado = await confirmar({
       title: t(`Cancelar ${alvos.length} pedido(s)?`),
       description: t(
-        "O cancelamento é definitivo e não há como reverter o status. O estoque baixado por estes pedidos volta; pedido com nota ativa é recusado e fica como está.",
+        t("O cancelamento é definitivo e não há como reverter o status. O estoque baixado por estes pedidos volta; pedido com nota ativa é recusado e fica como está."),
       ),
       confirmLabel: t("Cancelar pedidos"),
       cancelLabel: t("Voltar"),
@@ -736,7 +736,7 @@ export function PedidosClient({
       // detalhe: é o operador autorizando uma escrita que ele acha que não
       // acontece.
       description: t(
-        "O worker entra no Mercos, cria os pedidos novos e revisa os pedidos recentes ainda em aberto. Cliente, endereço e itens de um pedido já importado são atualizados quando mudaram lá — e a carga dele é marcada para reconferir. Pedido com nota emitida, entregue ou cancelado não é reescrito.",
+        t("O worker entra no Mercos, cria os pedidos novos e revisa os pedidos recentes ainda em aberto. Cliente, endereço e itens de um pedido já importado são atualizados quando mudaram lá — e a carga dele é marcada para reconferir. Pedido com nota emitida, entregue ou cancelado não é reescrito."),
       ),
       confirmLabel: t("Importar pedidos Mercos"),
     });
@@ -753,7 +753,7 @@ export function PedidosClient({
         };
       }>("/api/v1/commercial-orders/importar-mercos", {});
       if (inicio.data.pausado) {
-        toast.info(t(inicio.data.motivo ?? "Mercos pausado por decisão do dono"));
+        toast.info(t(inicio.data.motivo ?? t("Mercos pausado por decisão do dono")));
         return;
       }
       const execucaoId = inicio.data.execucao!.id;
@@ -1070,7 +1070,7 @@ export function PedidosClient({
           <Warning size={16} className="shrink-0 text-warning-fg" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-warning-fg">
             {t(
-              "Sem conexão. A lista pode estar desatualizada; os pedidos voltam quando a rede voltar.",
+              t("Sem conexão. A lista pode estar desatualizada; os pedidos voltam quando a rede voltar."),
             )}
           </p>
           <Button size="sm" variant="outline" onClick={() => router.refresh()}>
@@ -1342,7 +1342,8 @@ export function PedidosClient({
         <RecorteDaLista
           mostrados={pedidos.length}
           total={totalNoPeriodo}
-          descricao="pedidos no período"
+          descricao={t("pedidos no período")}
+          t={t}
         />
       ) : null}
 
@@ -1633,13 +1634,13 @@ export function PedidosClient({
                     />
                   </TableHead>
                 )}
-                <TableHead>Nº</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Origem</TableHead>
-                <TableHead>PDF</TableHead>
+                <TableHead>{t("Nº")}</TableHead>
+                <TableHead>{t("Cliente")}</TableHead>
+                <TableHead>{t("Data")}</TableHead>
+                <TableHead className="text-right">{t("Total")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead>{t("Origem")}</TableHead>
+                <TableHead>{t("PDF")}</TableHead>
                 <TableHead>{textos.verDetalhe}</TableHead>
               </TableRow>
             </TableHeader>
@@ -1748,7 +1749,7 @@ export function PedidosClient({
       )}
       {pedidos.length > 0 && (
         <Button size="sm" variant="outline" onClick={exportar}>
-          {textos.exportar} (CSV)
+          {textos.exportar} {t("(CSV)")}
         </Button>
       )}
     </div>

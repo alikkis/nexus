@@ -155,9 +155,7 @@ export function AssociarProduto({
           <DialogHeader>
             <DialogTitle>{t("Associar item ao catálogo")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "O estoque e o custo deste item vão para o produto escolhido. Sem associação, a importação casa pelo código do fornecedor e cria um produto novo se não achar.",
-              )}
+              {t("O estoque e o custo deste item vão para o produto escolhido. Sem associação, a importação casa pelo código do fornecedor e cria um produto novo se não achar.")}
             </DialogDescription>
           </DialogHeader>
 

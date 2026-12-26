@@ -666,7 +666,7 @@ export function ExpedicaoClient({
           <Warning size={16} className="shrink-0 text-warning-fg" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-warning-fg">
             {t(
-              "Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar.",
+              t("Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar."),
             )}
           </p>
           <Button size="sm" variant="outline" onClick={() => router.refresh()}>

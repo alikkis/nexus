@@ -494,7 +494,7 @@ export function FechamentoCarga({
                           aria-hidden
                           className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[12px] text-text-subtle"
                         >
-                          R$
+                          {t("R$")}
                         </span>
                         <Input
                           id={`caixa-${l.chave}`}
@@ -533,7 +533,7 @@ export function FechamentoCarga({
                           aria-hidden
                           className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[12px] text-text-subtle"
                         >
-                          R$
+                          {t("R$")}
                         </span>
                         <Input
                           id={`caixa-${l.chave}`}

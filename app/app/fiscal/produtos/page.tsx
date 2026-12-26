@@ -15,6 +15,7 @@ import { exigirLeituraDeLista } from "@/lib/fiscal/erro-de-leitura";
 import { contextoFiscal } from "@/lib/fiscal/pagina";
 import { identificacaoDaEntrada } from "@/lib/schemas/fiscal-entrada";
 import { createClient } from "@/lib/supabase/server";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,8 @@ interface Item {
  * número que ninguém consegue conferir.
  */
 export default async function ProdutosDasNotasPage() {
-  const { org } = await contextoFiscal();
+  const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const supabase = await createClient();
   const { data, count, error } = await supabase
     .from("fiscal_document_items")
@@ -69,36 +71,35 @@ export default async function ProdutosDasNotasPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Produtos das notas"
-        subtitle="Os itens recebidos, com NCM, CFOP, quantidade e impostos — um por linha."
+        title={t("Produtos das notas")}
+        subtitle={t("Os itens recebidos, com NCM, CFOP, quantidade e impostos — um por linha.")}
         actions={
           <Link
             href="/app/fiscal/relatorios?tipo=produtos"
             className="text-sm text-accent-ink underline-offset-4 hover:underline"
           >
-            Produtos mais comprados →
+            {t("Produtos mais comprados →")}
           </Link>
         }
       />
 
-      <RecorteDaLista mostrados={itens.length} total={count ?? null} descricao="itens" />
+      <RecorteDaLista mostrados={itens.length} total={count ?? null} descricao={t("itens")} t={t} />
       {itens.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted-foreground">
-          Nenhum item normalizado ainda. Eles aparecem depois que o XML completo é baixado e a
-          sincronização grava os itens.
+          {t("Nenhum item normalizado ainda. Eles aparecem depois que o XML completo é baixado e a sincronização grava os itens.")}
         </p>
       ) : (
         <div className="hover-raise overflow-x-auto rounded-lg border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Produto</TableHead>
-                <TableHead>NCM / CFOP</TableHead>
-                <TableHead>Nota</TableHead>
-                <TableHead className="text-right">Qtd</TableHead>
-                <TableHead className="text-right">Unitário</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">ICMS / IPI</TableHead>
+                <TableHead>{t("Produto")}</TableHead>
+                <TableHead>{t("NCM / CFOP")}</TableHead>
+                <TableHead>{t("Nota")}</TableHead>
+                <TableHead className="text-right">{t("Qtd")}</TableHead>
+                <TableHead className="text-right">{t("Unitário")}</TableHead>
+                <TableHead className="text-right">{t("Total")}</TableHead>
+                <TableHead className="text-right">{t("ICMS / IPI")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

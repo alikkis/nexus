@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/hooks/i18n/useT";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { comoMoeda } from "@/lib/format/moeda";
@@ -61,6 +62,7 @@ export function OrderSummary({
     resumoDoPedido: string;
   };
 }) {
+  const t = useT();
   return (
     <>
       <Card
@@ -83,7 +85,7 @@ export function OrderSummary({
             <dd className="tabular-nums">{comoMoeda(totais.subtotal, "BRL")}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-muted-foreground">{textos.desconto} (R$)</dt>
+            <dt className="text-muted-foreground">{textos.desconto} {t("(R$)")}</dt>
             <dd>
               <Input
                 id="desconto"
@@ -114,7 +116,7 @@ export function OrderSummary({
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <dt className="text-muted-foreground">{textos.frete} (R$)</dt>
+            <dt className="text-muted-foreground">{textos.frete} {t("(R$)")}</dt>
             <dd>
               <Input
                 id="frete"

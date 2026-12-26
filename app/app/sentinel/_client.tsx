@@ -39,6 +39,8 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { marcar } from "@/lib/i18n/dicionario";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { ALVOS_DE_GESTOR, TRANSICOES } from "@/lib/sentinel/estado";
 import {
@@ -69,22 +71,22 @@ import type {
 const TERMINAIS = new Set<EstadoOcorrencia>(["corrigida", "ignorada", "encerrada"]);
 
 const ROTULO_ESTADO: Record<EstadoOcorrencia, string> = {
-  nova: "Nova",
-  investigando: "Investigando",
-  acao_necessaria: "Ação necessária",
-  aprovada: "Aprovada",
-  corrigida: "Corrigida",
-  ignorada: "Ignorada",
-  recorrente: "Recorrente",
-  encerrada: "Encerrada",
+  nova: marcar("Nova"),
+  investigando: marcar("Investigando"),
+  acao_necessaria: marcar("Ação necessária"),
+  aprovada: marcar("Aprovada"),
+  corrigida: marcar("Corrigida"),
+  ignorada: marcar("Ignorada"),
+  recorrente: marcar("Recorrente"),
+  encerrada: marcar("Encerrada"),
 };
 
 const ROTULO_SEVERIDADE: Record<Severidade, string> = {
-  info: "Info",
-  baixa: "Baixa",
-  media: "Média",
-  alta: "Alta",
-  critica: "Crítica",
+  info: marcar("Info"),
+  baixa: marcar("Baixa"),
+  media: marcar("Média"),
+  alta: marcar("Alta"),
+  critica: marcar("Crítica"),
 };
 
 const VARIANTE_SEVERIDADE: Record<Severidade, "neutral" | "info" | "warning" | "error"> = {
@@ -155,15 +157,15 @@ function planoDe(ocorrencia: OcorrenciaSentinel): Recomendacao | null {
 }
 
 const ROTULO_RISCO: Record<Recomendacao["risco"], string> = {
-  baixo: "Risco baixo",
-  medio: "Risco médio",
-  alto: "Risco alto",
+  baixo: marcar("Risco baixo"),
+  medio: marcar("Risco médio"),
+  alto: marcar("Risco alto"),
 };
 
 const ROTULO_REVERSIBILIDADE: Record<Recomendacao["reversibilidade"], string> = {
-  reversivel: "Reversível",
-  parcial: "Parcialmente reversível",
-  irreversivel: "Irreversível",
+  reversivel: marcar("Reversível"),
+  parcial: marcar("Parcialmente reversível"),
+  irreversivel: marcar("Irreversível"),
 };
 
 const VARIANTE_RISCO: Record<Recomendacao["risco"], "success" | "warning" | "error"> = {
@@ -189,6 +191,7 @@ export function SentinelClient({
   podeAgir: boolean;
   podeGerir: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const tagDeIdioma = useTagDeIdioma();
   const [busca, setBusca] = React.useState("");
@@ -312,7 +315,7 @@ export function SentinelClient({
         estado: acao.para,
         ...(motivo.trim() ? { motivo: motivo.trim() } : {}),
       });
-      nexusToast.success(`Ocorrência marcada como ${ROTULO_ESTADO[acao.para].toLowerCase()}.`);
+      nexusToast.success(`Ocorrência marcada como ${t(ROTULO_ESTADO[acao.para]).toLowerCase()}.`);
       setAcao(null);
       setMotivo("");
       if (detalhe?.ocorrencia.id === acao.ocorrencia.id) {
@@ -340,7 +343,7 @@ export function SentinelClient({
       });
       setConfig(resp.data.configuracao);
       setConfigAberta(false);
-      nexusToast.success("Configuração do Sentinel salva.");
+      nexusToast.success(t("Configuração do Sentinel salva."));
       router.refresh();
     } catch (erro) {
       showApiError(erro);
@@ -355,14 +358,14 @@ export function SentinelClient({
   return (
     <div className="space-y-6 p-4 sm:p-6">
       <NexusPageHeader
-        title="Sentinel"
-        subtitle="O que está inconsistente na operação, com evidência e causa provável. Observa — não corrige sozinho."
+        title={t("Sentinel")}
+        subtitle={t("O que está inconsistente na operação, com evidência e causa provável. Observa — não corrige sozinho.")}
         actions={
           <>
             {podeGerir ? (
               <Button variant="outline" onClick={() => setConfigAberta(true)}>
                 <Gear className="size-4" aria-hidden />
-                Configurações
+                {t("Configurações")}
               </Button>
             ) : null}
             {podeGerir ? (
@@ -372,7 +375,7 @@ export function SentinelClient({
                 ) : (
                   <Play className="size-4" aria-hidden />
                 )}
-                {rodando ? "Varrendo…" : "Executar agora"}
+                {rodando ? "Varrendo…" : t("Executar agora")}
               </Button>
             ) : null}
           </>
@@ -385,31 +388,31 @@ export function SentinelClient({
           <div>
             <p className="font-medium text-text">
               {!ambienteLigado
-                ? "O Sentinel está desligado nesta instalação."
-                : "O Sentinel está desligado para esta organização."}
+                ? t("O Sentinel está desligado nesta instalação.")
+                : t("O Sentinel está desligado para esta organização.")}
             </p>
             <p className="text-text-muted">
               {!ambienteLigado
-                ? "SENTINEL_ENABLED=false no .env. O histórico continua visível."
-                : "Ligue em Configurações › Sentinel para voltar a varrer. O histórico continua visível."}
+                ? t("SENTINEL_ENABLED=false no .env. O histórico continua visível.")
+                : t("Ligue em Configurações › Sentinel para voltar a varrer. O histórico continua visível.")}
             </p>
           </div>
         </div>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Indicador rotulo="Abertas" valor={contagem.abertas} detalhe="não encerradas" />
+        <Indicador rotulo={t("Abertas")} valor={contagem.abertas} detalhe={t("não encerradas")} />
         <Indicador
-          rotulo="Alta prioridade"
+          rotulo={t("Alta prioridade")}
           valor={contagem.criticas}
-          detalhe="críticas e altas"
+          detalhe={t("críticas e altas")}
           tom={contagem.criticas > 0 ? "erro" : undefined}
         />
-        <Indicador rotulo="Ação necessária" valor={contagem.acao} detalhe="esperando decisão" />
+        <Indicador rotulo={t("Ação necessária")} valor={contagem.acao} detalhe={t("esperando decisão")} />
         <Indicador
-          rotulo="Recorrentes"
+          rotulo={t("Recorrentes")}
           valor={contagem.recorrentes}
-          detalhe="já aconteceram antes"
+          detalhe={t("já aconteceram antes")}
         />
       </div>
 
@@ -418,12 +421,12 @@ export function SentinelClient({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldCheck className="size-5 text-accent" aria-hidden />
-              Ocorrências
+              {t("Ocorrências")}
             </CardTitle>
             <p className="text-xs text-text-muted">
               {ultima
                 ? `Última varredura: ${quando(ultima.iniciado_em, tagDeIdioma)} · ${ultima.status} · ${duracao(ultima.duracao_ms)} · ${ultima.achados} achado(s)`
-                : "Nenhuma varredura registrada ainda."}
+                : t("Nenhuma varredura registrada ainda.")}
             </p>
           </div>
 
@@ -431,17 +434,17 @@ export function SentinelClient({
             <Input
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por título, regra ou id…"
-              aria-label="Buscar ocorrência"
+              placeholder={t("Buscar por título, regra ou id…")}
+              aria-label={t("Buscar ocorrência")}
             />
             <Select value={estadoFiltro} onValueChange={setEstadoFiltro}>
-              <SelectTrigger aria-label="Filtrar por estado">
-                <SelectValue placeholder="Estado" />
+              <SelectTrigger aria-label={t("Filtrar por estado")}>
+                <SelectValue placeholder={t("Situação")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="abertas">Abertas</SelectItem>
-                <SelectItem value="todas">Todas</SelectItem>
-                <SelectItem value="fechadas">Fechadas</SelectItem>
+                <SelectItem value="abertas">{t("Abertas")}</SelectItem>
+                <SelectItem value="todas">{t("Todas")}</SelectItem>
+                <SelectItem value="fechadas">{t("Fechadas")}</SelectItem>
                 {(
                   [
                     "nova",
@@ -455,34 +458,34 @@ export function SentinelClient({
                   ] as const
                 ).map((e) => (
                   <SelectItem key={e} value={e}>
-                    {ROTULO_ESTADO[e]}
+                    {t(ROTULO_ESTADO[e])}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={severidadeFiltro} onValueChange={setSeveridadeFiltro}>
-              <SelectTrigger aria-label="Filtrar por severidade">
-                <SelectValue placeholder="Severidade" />
+              <SelectTrigger aria-label={t("Filtrar por severidade")}>
+                <SelectValue placeholder={t("Severidade")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Toda severidade</SelectItem>
+                <SelectItem value="todas">{t("Toda severidade")}</SelectItem>
                 {(["critica", "alta", "media", "baixa", "info"] as const).map((s) => (
                   <SelectItem key={s} value={s}>
-                    {ROTULO_SEVERIDADE[s]}
+                    {t(ROTULO_SEVERIDADE[s])}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={categoriaFiltro} onValueChange={setCategoriaFiltro}>
-              <SelectTrigger aria-label="Filtrar por categoria">
-                <SelectValue placeholder="Categoria" />
+              <SelectTrigger aria-label={t("Filtrar por categoria")}>
+                <SelectValue placeholder={t("Categoria")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Toda categoria</SelectItem>
-                <SelectItem value="fiscal">Fiscal</SelectItem>
-                <SelectItem value="operacao">Operação</SelectItem>
-                <SelectItem value="financeiro">Financeiro</SelectItem>
-                <SelectItem value="campanha">Campanha</SelectItem>
+                <SelectItem value="todas">{t("Toda categoria")}</SelectItem>
+                <SelectItem value="fiscal">{t("Fiscal")}</SelectItem>
+                <SelectItem value="operacao">{t("Operação")}</SelectItem>
+                <SelectItem value="financeiro">{t("Financeiro")}</SelectItem>
+                <SelectItem value="campanha">{t("Campanha")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -494,13 +497,13 @@ export function SentinelClient({
               icon={CheckCircle}
               headline={
                 ocorrencias.length === 0
-                  ? "Nenhuma ocorrência — e isso é boa notícia"
-                  : "Nada com esse filtro"
+                  ? t("Nenhuma ocorrência — e isso é boa notícia")
+                  : t("Nada com esse filtro")
               }
               subcopy={
                 ocorrencias.length === 0
-                  ? "A última varredura não encontrou inconsistência em notas, pedidos, estoque, recebíveis, filas ou campanhas. Se quiser conferir de novo, execute uma varredura."
-                  : "Ajuste os filtros para ver outras ocorrências."
+                  ? t("A última varredura não encontrou inconsistência em notas, pedidos, estoque, recebíveis, filas ou campanhas. Se quiser conferir de novo, execute uma varredura.")
+                  : t("Ajuste os filtros para ver outras ocorrências.")
               }
             />
           ) : (
@@ -508,12 +511,12 @@ export function SentinelClient({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[110px]">Severidade</TableHead>
-                    <TableHead>Ocorrência</TableHead>
-                    <TableHead className="hidden md:table-cell">Categoria</TableHead>
-                    <TableHead className="w-[150px]">Estado</TableHead>
-                    <TableHead className="hidden lg:table-cell">Última vez</TableHead>
-                    <TableHead className="w-[90px] text-right">Ações</TableHead>
+                    <TableHead className="w-[110px]">{t("Severidade")}</TableHead>
+                    <TableHead>{t("Ocorrência")}</TableHead>
+                    <TableHead className="hidden md:table-cell">{t("Categoria")}</TableHead>
+                    <TableHead className="w-[150px]">{t("Situação")}</TableHead>
+                    <TableHead className="hidden lg:table-cell">{t("Última vez")}</TableHead>
+                    <TableHead className="w-[90px] text-right">{t("Ações")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -540,7 +543,7 @@ export function SentinelClient({
                           variant={VARIANTE_SEVERIDADE[o.severidade]}
                           className={o.severidade === "critica" ? "font-semibold" : undefined}
                         >
-                          {ROTULO_SEVERIDADE[o.severidade]}
+                          {t(ROTULO_SEVERIDADE[o.severidade])}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -563,14 +566,14 @@ export function SentinelClient({
                         {o.categoria}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={VARIANTE_ESTADO[o.estado]}>{ROTULO_ESTADO[o.estado]}</Badge>
+                        <Badge variant={VARIANTE_ESTADO[o.estado]}>{t(ROTULO_ESTADO[o.estado])}</Badge>
                       </TableCell>
                       <TableCell className="hidden text-xs text-text-muted lg:table-cell">
                         {quando(o.ultima_vista_em, tagDeIdioma)}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => void abrirDetalhe(o)}>
-                          Abrir
+                          {t("Abrir")}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -590,18 +593,18 @@ export function SentinelClient({
           {abrindo || !detalhe ? (
             <div className="flex items-center gap-2 py-8 text-sm text-text-muted">
               <CircleNotch className="size-4 animate-spin" aria-hidden />
-              Abrindo ocorrência…
-              <DialogTitle className="sr-only">Abrindo ocorrência</DialogTitle>
+              {t("Abrindo ocorrência…")}
+              <DialogTitle className="sr-only">{t("Abrindo ocorrência")}</DialogTitle>
             </div>
           ) : (
             <>
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={VARIANTE_SEVERIDADE[detalhe.ocorrencia.severidade]}>
-                    {ROTULO_SEVERIDADE[detalhe.ocorrencia.severidade]}
+                    {t(ROTULO_SEVERIDADE[detalhe.ocorrencia.severidade])}
                   </Badge>
                   <Badge variant={VARIANTE_ESTADO[detalhe.ocorrencia.estado]}>
-                    {ROTULO_ESTADO[detalhe.ocorrencia.estado]}
+                    {t(ROTULO_ESTADO[detalhe.ocorrencia.estado])}
                   </Badge>
                   <span className="text-xs text-text-muted">{detalhe.ocorrencia.regra}</span>
                 </div>
@@ -614,14 +617,14 @@ export function SentinelClient({
               <div className="space-y-4 text-sm">
                 {detalhe.ocorrencia.resumo ? (
                   <section>
-                    <h3 className="mb-1 font-medium text-text">O que foi encontrado</h3>
+                    <h3 className="mb-1 font-medium text-text">{t("O que foi encontrado")}</h3>
                     <p className="text-text-muted">{detalhe.ocorrencia.resumo}</p>
                   </section>
                 ) : null}
 
                 {detalhe.ocorrencia.causa_provavel ? (
                   <section>
-                    <h3 className="mb-1 font-medium text-text">Causa provável</h3>
+                    <h3 className="mb-1 font-medium text-text">{t("Causa provável")}</h3>
                     <p className="text-text-muted">{detalhe.ocorrencia.causa_provavel}</p>
                   </section>
                 ) : null}
@@ -631,10 +634,9 @@ export function SentinelClient({
                   if (!plano) {
                     return (
                       <section>
-                        <h3 className="mb-1 font-medium text-text">Plano de correção</h3>
+                        <h3 className="mb-1 font-medium text-text">{t("Plano de correção")}</h3>
                         <p className="text-text-muted">
-                          Sem plano registrado — ocorrência anterior à v1.1 ou regra sem
-                          recomendação. A evidência abaixo continua válida.
+                          {t("Sem plano registrado — ocorrência anterior à v1.1 ou regra sem recomendação. A evidência abaixo continua válida.")}
                         </p>
                       </section>
                     );
@@ -642,23 +644,23 @@ export function SentinelClient({
                   return (
                     <section className="rounded-lg border border-border bg-surface-elevated/50 p-4">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <h3 className="font-medium text-text">Plano de correção (revisável)</h3>
+                        <h3 className="font-medium text-text">{t("Plano de correção (revisável)")}</h3>
                         <Badge variant={VARIANTE_RISCO[plano.risco]}>
-                          {ROTULO_RISCO[plano.risco]}
+                          {t(ROTULO_RISCO[plano.risco])}
                         </Badge>
                         <Badge variant="neutral">
-                          {ROTULO_REVERSIBILIDADE[plano.reversibilidade]}
+                          {t(ROTULO_REVERSIBILIDADE[plano.reversibilidade])}
                         </Badge>
-                        <Badge variant="info">Confiança {plano.confianca}</Badge>
+                        <Badge variant="info">{t("Confiança")} {plano.confianca}</Badge>
                         {plano.exige_aprovacao ? (
-                          <Badge variant="warning">Exige aprovação</Badge>
+                          <Badge variant="warning">{t("Exige aprovação")}</Badge>
                         ) : null}
                       </div>
 
                       <p className="text-sm text-text">{plano.resumo}</p>
 
                       <h4 className="mt-3 text-xs font-medium tracking-wide text-text-muted uppercase">
-                        Passos
+                        {t("Passos")}
                       </h4>
                       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-text-muted">
                         {plano.passos.map((passo) => (
@@ -669,7 +671,7 @@ export function SentinelClient({
                       {plano.campos_pendentes.length > 0 ? (
                         <>
                           <h4 className="mt-3 text-xs font-medium tracking-wide text-text-muted uppercase">
-                            Campos pendentes
+                            {t("Campos pendentes")}
                           </h4>
                           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-text-muted">
                             {plano.campos_pendentes.map((campo) => (
@@ -681,14 +683,13 @@ export function SentinelClient({
 
                       {plano.limitacao ? (
                         <p className="mt-3 rounded-md border border-warning-bg bg-warning-bg/30 p-2 text-xs text-text-muted">
-                          <strong className="text-text">Limitação:</strong> {plano.limitacao}
+                          <strong className="text-text">{t("Limitação:")}</strong> {plano.limitacao}
                         </p>
                       ) : null}
 
                       <p className="mt-3 text-xs text-text-muted">
-                        Fontes: {plano.fonte.join(", ")}. Nada é executado automaticamente: aprovar
-                        registra a decisão e, quando a regra tem correção suportada, a execução é
-                        confirmada à parte.
+                        {t("Fontes:")} {plano.fonte.join(", ")}
+                        {t(". Nada é executado automaticamente: aprovar registra a decisão e, quando a regra tem correção suportada, a execução é confirmada à parte.")}
                       </p>
                     </section>
                   );
@@ -713,11 +714,11 @@ export function SentinelClient({
                       "qual valor?", "qual cst?") sem decodificar chaves. Os
                       campos vêm rotulados e o JSON bruto continua disponível,
                       recolhido, para quem quiser conferir a origem. */}
-                  <h3 className="mb-1 font-medium text-text">Evidência</h3>
+                  <h3 className="mb-1 font-medium text-text">{t("Evidência")}</h3>
                   <CamposDaEvidencia evidencia={detalhe.ocorrencia.evidencia} />
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs text-text-muted hover:text-text">
-                      Ver JSON bruto
+                      {t("Ver JSON bruto")}
                     </summary>
                     <pre className="mt-1 max-h-64 overflow-auto rounded-md border border-border bg-surface-elevated p-3 text-xs text-text-muted">
                       {JSON.stringify(detalhe.ocorrencia.evidencia, null, 2)}
@@ -726,21 +727,21 @@ export function SentinelClient({
                 </section>
 
                 <section className="grid gap-2 text-xs text-text-muted sm:grid-cols-2">
-                  <span>Entidade: {detalhe.ocorrencia.entidade_tipo}</span>
+                  <span>{t("Entidade:")} {detalhe.ocorrencia.entidade_tipo}</span>
                   <span>
-                    Vista pela primeira vez:{" "}
+                    {t("Vista pela primeira vez:")}{" "}
                     {quando(detalhe.ocorrencia.primeira_vista_em, tagDeIdioma)}
                   </span>
-                  <span>Última vez: {quando(detalhe.ocorrencia.ultima_vista_em, tagDeIdioma)}</span>
-                  <span>Repetições: {detalhe.ocorrencia.vezes_vista}×</span>
+                  <span>{t("Última vez:")} {quando(detalhe.ocorrencia.ultima_vista_em, tagDeIdioma)}</span>
+                  <span>{t("Repetições:")} {detalhe.ocorrencia.vezes_vista}×</span>
                   {detalhe.ocorrencia.ignorada_motivo ? (
                     <span className="sm:col-span-2">
-                      Ignorada: {detalhe.ocorrencia.ignorada_motivo}
+                      {t("Ignorada:")} {detalhe.ocorrencia.ignorada_motivo}
                     </span>
                   ) : null}
                   {detalhe.ocorrencia.motivo_encerramento ? (
                     <span className="sm:col-span-2">
-                      Encerramento: {detalhe.ocorrencia.motivo_encerramento}
+                      {t("Encerramento:")} {detalhe.ocorrencia.motivo_encerramento}
                     </span>
                   ) : null}
                 </section>
@@ -749,15 +750,15 @@ export function SentinelClient({
                   <Button asChild variant="outline" size="sm">
                     <Link href={detalhe.ocorrencia.href}>
                       <ArrowSquareOut className="size-4" aria-hidden />
-                      Abrir o registro
+                      {t("Abrir o registro")}
                     </Link>
                   </Button>
                 ) : null}
 
                 <section>
-                  <h3 className="mb-2 font-medium text-text">Histórico</h3>
+                  <h3 className="mb-2 font-medium text-text">{t("Histórico")}</h3>
                   {detalhe.eventos.length === 0 ? (
-                    <p className="text-text-muted">Sem eventos registrados.</p>
+                    <p className="text-text-muted">{t("Sem eventos registrados.")}</p>
                   ) : (
                     <ol className="space-y-2 border-l border-border pl-4">
                       {detalhe.eventos.map((evento) => (
@@ -795,16 +796,16 @@ export function SentinelClient({
                         {para === "investigando"
                           ? "Assumir"
                           : para === "acao_necessaria"
-                            ? "Pedir ação"
+                            ? t("Pedir ação")
                             : para === "corrigida"
-                              ? "Marcar corrigida"
+                              ? t("Marcar corrigida")
                               : para === "ignorada"
                                 ? "Ignorar"
                                 : para === "encerrada"
                                   ? "Encerrar"
                                   : para === "aprovada"
                                     ? "Aprovar"
-                                    : ROTULO_ESTADO[para]}
+                                    : t(ROTULO_ESTADO[para])}
                       </Button>
                     ))}
                   </section>
@@ -819,38 +820,38 @@ export function SentinelClient({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {acao ? ROTULO_ESTADO[acao.para] : "Mudar estado"} — {acao?.ocorrencia.titulo}
+              {acao ? t(ROTULO_ESTADO[acao.para]) : t("Mudar estado")} — {acao?.ocorrencia.titulo}
             </DialogTitle>
             <DialogDescription>
               {acao?.para === "ignorada"
-                ? "Ignorar exige motivo: é o que separa um falso positivo conhecido de um alerta que ninguém olhou."
-                : "O motivo é opcional, mas fica no histórico da ocorrência."}
+                ? t("Ignorar exige motivo: é o que separa um falso positivo conhecido de um alerta que ninguém olhou.")
+                : t("O motivo é opcional, mas fica no histórico da ocorrência.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="sentinel-motivo">Motivo</Label>
+            <Label htmlFor="sentinel-motivo">{t("Motivo")}</Label>
             <Textarea
               id="sentinel-motivo"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               placeholder={
                 acao?.para === "ignorada"
-                  ? "Por que isso não é um problema real?"
-                  : "O que foi feito ou por que está encerrando?"
+                  ? t("Por que isso não é um problema real?")
+                  : t("O que foi feito ou por que está encerrando?")
               }
               rows={3}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAcao(null)} disabled={salvando}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               onClick={() => void confirmarAcao()}
               disabled={salvando || (acao?.para === "ignorada" && motivo.trim().length < 3)}
             >
               {salvando ? <CircleNotch className="size-4 animate-spin" aria-hidden /> : null}
-              Confirmar
+              {t("Confirmar")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -859,20 +860,20 @@ export function SentinelClient({
       <Dialog open={configAberta} onOpenChange={setConfigAberta}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Configurações do Sentinel</DialogTitle>
+            <DialogTitle>{t("Configurações do Sentinel")}</DialogTitle>
             <DialogDescription>
               {linhaDeConfiguracaoExiste
-                ? "Vale para esta organização."
-                : "Ainda não há linha salva — estes são os padrões e serão gravados ao salvar."}
+                ? t("Vale para esta organização.")
+                : t("Ainda não há linha salva — estes são os padrões e serão gravados ao salvar.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <label className="flex items-center justify-between gap-4">
               <span className="text-sm">
-                <span className="block font-medium text-text">Varredura ligada</span>
+                <span className="block font-medium text-text">{t("Varredura ligada")}</span>
                 <span className="block text-xs text-text-muted">
-                  Desligar não apaga ocorrências nem histórico.
+                  {t("Desligar não apaga ocorrências nem histórico.")}
                 </span>
               </span>
               <Switch
@@ -883,7 +884,7 @@ export function SentinelClient({
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1">
-                <Label htmlFor="sentinel-intervalo">Intervalo (min)</Label>
+                <Label htmlFor="sentinel-intervalo">{t("Intervalo (min)")}</Label>
                 <Input
                   id="sentinel-intervalo"
                   type="number"
@@ -896,7 +897,7 @@ export function SentinelClient({
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="sentinel-retencao">Retenção (dias)</Label>
+                <Label htmlFor="sentinel-retencao">{t("Retenção (dias)")}</Label>
                 <Input
                   id="sentinel-retencao"
                   type="number"
@@ -909,7 +910,7 @@ export function SentinelClient({
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="sentinel-limite">Máx. ocorrências</Label>
+                <Label htmlFor="sentinel-limite">{t("Máx. ocorrências")}</Label>
                 <Input
                   id="sentinel-limite"
                   type="number"
@@ -924,8 +925,7 @@ export function SentinelClient({
             </div>
 
             <p className="text-xs text-text-muted">
-              A retenção só apaga ocorrências em estado terminal (corrigida, ignorada ou encerrada)
-              e tem piso de 30 dias no banco. Ocorrência aberta nunca é apagada.
+              {t("A retenção só apaga ocorrências em estado terminal (corrigida, ignorada ou encerrada) e tem piso de 30 dias no banco. Ocorrência aberta nunca é apagada.")}
             </p>
           </div>
 
@@ -935,11 +935,11 @@ export function SentinelClient({
               onClick={() => setConfigAberta(false)}
               disabled={salvandoConfig}
             >
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button onClick={() => void salvarConfig()} disabled={salvandoConfig}>
               {salvandoConfig ? <CircleNotch className="size-4 animate-spin" aria-hidden /> : null}
-              Salvar
+              {t("Salvar")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -959,6 +959,7 @@ function Indicador({
   detalhe: string;
   tom?: "erro";
 }) {
+  const t = useT();
   return (
     <Card>
       <CardContent className="pt-5">
@@ -991,8 +992,9 @@ function Indicador({
  * como JSON curto em vez de virar "[object Object]".
  */
 function CamposDaEvidencia({ evidencia }: { evidencia: unknown }) {
+  const t = useT();
   if (evidencia === null || evidencia === undefined) {
-    return <p className="text-sm text-text-muted">Sem evidência registrada.</p>;
+    return <p className="text-sm text-text-muted">{t("Sem evidência registrada.")}</p>;
   }
   if (typeof evidencia !== "object" || Array.isArray(evidencia)) {
     return (
@@ -1010,13 +1012,13 @@ function CamposDaEvidencia({ evidencia }: { evidencia: unknown }) {
 
   const valor = (v: unknown) => {
     if (v === null || v === undefined) return <span className="text-text-subtle">—</span>;
-    if (typeof v === "boolean") return v ? "sim" : "não";
+    if (typeof v === "boolean") return v ? t("sim") : t("não");
     if (typeof v === "number") return <span className="tabular-nums">{v}</span>;
     if (typeof v === "string") {
       if (v.startsWith("/app/")) {
         return (
           <Link href={v} className="font-medium text-accent-ink underline underline-offset-2">
-            abrir
+            {t("abrir")}
           </Link>
         );
       }
@@ -1036,7 +1038,7 @@ function CamposDaEvidencia({ evidencia }: { evidencia: unknown }) {
                 href={item}
                 className="font-medium text-accent-ink underline underline-offset-2"
               >
-                abrir {indice + 1}
+                {t("abrir")} {indice + 1}
               </Link>
             ) : (
               <span key={indice}>{typeof item === "string" ? item : JSON.stringify(item)}</span>

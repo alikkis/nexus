@@ -201,7 +201,7 @@ export function EquipeDaCarga({
               id="placa"
               value={placa}
               onChange={(e) => aoMudarVeiculo(e.target.value, veiculoTipo)}
-              placeholder="ABC1D23"
+              placeholder={t("ABC1D23")}
               autoComplete="off"
               className="h-10"
             />
@@ -581,7 +581,7 @@ function CadastroRapido({
               id="frota-placa"
               value={placa}
               onChange={(e) => setPlaca(e.target.value)}
-              placeholder="ABC1D23"
+              placeholder={t("ABC1D23")}
               autoComplete="off"
             />
           </div>

@@ -36,6 +36,11 @@ const TELAS_TRADUZIDAS = [
   "components/connections",
   "app/app/connections",
   "app/app/settings/canal-oficial",
+  "app/app/sentinel",
+  "app/app/fiscal",
+  "components/fiscal",
+  "app/app/expedicao",
+  "app/app/pedidos",
 ];
 
 /**
@@ -45,7 +50,7 @@ const TELAS_TRADUZIDAS = [
 const NOMES_NATIVOS = new Set(["Português (BR)", "Українська"]);
 
 /** Propriedades cujo valor é identificador de código, não texto de tela. */
-const CHAVES_QUE_NAO_SAO_TEXTO = new Set(["tag", "value", "keys", "id", "tipo", "key"]);
+const CHAVES_QUE_NAO_SAO_TEXTO = new Set(["tag", "value", "keys", "id", "tipo", "key", "href"]);
 
 const ATRIBUTOS_DE_TEXTO = new Set(["placeholder", "title", "aria-label", "alt", "label"]);
 

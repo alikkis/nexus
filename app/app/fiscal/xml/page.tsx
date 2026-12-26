@@ -4,6 +4,7 @@ import { COLUNAS_DA_ENTRADA, type EntradaFiscal } from "@/lib/schemas/fiscal-ent
 import { createClient } from "@/lib/supabase/server";
 
 import { TabelaDeEntradas } from "../_components/TabelaDeEntradas";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
  * caminho para destravar é manifestar.
  */
 export default async function XmlRecebidosPage() {
-  const { org } = await contextoFiscal();
+  const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const supabase = await createClient();
   const { data } = await supabase
     .from("fiscal_entradas")
@@ -28,8 +30,8 @@ export default async function XmlRecebidosPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="XML recebidos"
-        subtitle="Notas com o XML completo disponível para download e importação."
+        title={t("XML recebidos")}
+        subtitle={t("Notas com o XML completo disponível para download e importação.")}
       />
       <TabelaDeEntradas inicial={(data ?? []) as unknown as EntradaFiscal[]} modo="xml" />
     </div>

@@ -119,7 +119,7 @@ export function ImprimirLoteClient({
                   <p className="text-xs font-bold uppercase">{nomeOrganizacao}</p>
                 )}
                 <h2 className="text-lg font-bold">
-                  {t("Pedido")} Nº {p.numero}
+                  {t("Pedido")} {t("Nº")} {p.numero}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {new Date(p.created_at).toLocaleDateString(tagDoIdioma)} ·{" "}
@@ -138,12 +138,12 @@ export function ImprimirLoteClient({
                 <CampoCliente rotulo={c.rotuloDocumento} valor={c.documento} />
                 <CampoCliente rotulo={t("Inscrição estadual")} valor={c.ie} />
                 <CampoCliente rotulo={t("Telefone")} valor={c.fone} />
-                <CampoCliente rotulo="E-mail" valor={c.email} />
+                <CampoCliente rotulo={t("E-mail")} valor={c.email} />
               </div>
               <div>
                 <CampoCliente rotulo={t("Endereço")} valor={c.endereco} />
                 <CampoCliente rotulo={t("Bairro")} valor={c.bairro} />
-                <CampoCliente rotulo="CEP" valor={c.cep} />
+                <CampoCliente rotulo={t("CEP")} valor={c.cep} />
                 <CampoCliente
                   rotulo={t("Cidade / Estado")}
                   valor={[c.cidade, c.uf].filter(Boolean).join("/") || null}

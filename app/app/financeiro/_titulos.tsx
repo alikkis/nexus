@@ -321,6 +321,7 @@ export function AbaTitulos({
           mostrados={meta.pedidos_carregados}
           total={meta.total_pedidos}
           descricao={t("pedidos")}
+          t={t}
         />
       ) : null}
 
