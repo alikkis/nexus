@@ -48,7 +48,7 @@ const PEDIDO: PedidoPdfDados = {
       produto_codigo: "AG-5L",
       produto_nome: "Ґанок їжака — прибирання",
       quantidade: 3,
-      unidade: null,
+      unidade: "",
       preco_unit_cents: 5000,
       desconto_pct: 0,
       subtotal_cents: 15000,

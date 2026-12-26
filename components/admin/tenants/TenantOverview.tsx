@@ -10,6 +10,7 @@ import type {
   TenantIntegrations,
 } from "@/hooks/useTenantDetail";
 import { useT } from "@/hooks/i18n/useT";
+import { preencher } from "@/lib/i18n/frase";
 import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
@@ -146,7 +147,7 @@ export function TenantOverview({ organization, counts, integrations }: TenantOve
                 value={formatDate(integrations.nuvemshop_connected_at, tagDoIdioma)}
               />
             )}
-            <InfoRow label={t("WAHA sessions")} value={counts.waha_sessions_count} />
+            <InfoRow label={preencher(t("{canal} sessions"), { canal: "WAHA" })} value={counts.waha_sessions_count} />
           </div>
         </div>
 
