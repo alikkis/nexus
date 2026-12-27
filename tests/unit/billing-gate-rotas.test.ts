@@ -67,6 +67,10 @@ const AUTORIZACAO_PROPRIA: Readonly<Record<string, string>> = {
     "config pública por allowlist fechada (maps/branding/controller/source), rate limit por IP e nenhum dado de tenant ou segredo",
   "/v1/auth/login/route.ts":
     "login público do console (ADV-AUTH-11): corpo JSON estrito, 401 uniforme com piso de tempo, rate limit/lockout compartilhados e cookie Supabase só no sucesso/MFA",
+  "/v1/expedicao-bff/motorista/drivers/login/route.ts":
+    "fachada BFF do login público do app motorista (reexporta o handler ndm_ já allowlistado em /v1/motorista-app/drivers/login)",
+  "/v1/expedicao-bff/motorista/config/route.ts":
+    "fachada BFF do config público do app motorista (reexporta o handler allowlistado em /v1/motorista-app/config)",
 };
 
 function arquivos(dir: string): string[] {

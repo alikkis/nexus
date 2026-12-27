@@ -737,6 +737,11 @@ export const AUDIT_ACTIONS = [
   "motorista_app.proof_uploaded",
   "motorista_app.route_confirmed",
   /**
+   * Ciência de aviso do primeiro login (D-24/P5): versão + hash + data/hora
+   * registrados no BFF/auditoria, sem PII e sem chamar de consentimento.
+   */
+  "motorista_app.notice_acknowledged",
+  /**
   /**
    * Ponte MIT da Expedição (P1, C-05): ingress de webhook da zona. Auditoria
    * sem PII/segredo — só tipo do evento/motivo da rejeição/conflito.

@@ -10,7 +10,7 @@ Gerado em 2026-11-24T04:46:09.524Z.
 |---|---|
 | Telas (`page.tsx` com JSX) | **149** |
 | Resolvers/redirects (sem JSX) | 13 |
-| Handlers de API (`app/api/**/route.ts`) | **514** |
+| Handlers de API (`app/api/**/route.ts`) | **536** |
 | Layouts | 13 |
 | Páginas de erro (`error.tsx`) | 8 |
 | Estados de rota (`loading`/`not-found`/`template`/`default`) | 9 |
@@ -797,7 +797,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/auth/confirm` | GET | redirect | 154 | `app/auth/confirm/route.ts` |
 | `/icone-512` | GET | force-dynamic | 53 | `app/icone-512/route.ts` |
 
-## Delta de handlers desde o baseline de 17/11 (419 → 545)
+## Delta de handlers desde o baseline de 17/11 (419 → 559)
 
 Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-1711.txt`), não um número decorado. O total do gerador acima inclui dois `route.ts` fora de `app/api` (`/auth/confirm`, `/icone-512`); esta seção compara só `app/api/**`.
 
@@ -810,6 +810,7 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 | Expedição — BFF do console (P2+) | 15 | Rotas do console da Expedição (21 caminhos, inclui os 3 de `admin/*`): pedidos (lista/busca escopada, leitura com auditoria, criação idempotente por `Idempotency-Key`, edição estrita e exclusão via zona com token curto só no servidor), tracker (Bearer de cliente/motorista), publicação/despacho com gate C-08 em memória + outbox idempotente e pendências estruturadas, exportações CSV/JSON privadas e efêmeras com download `no-store` e `reports/:id` fechado 404, arquivos em bucket privado com MIME/magic/EXIF e 404 uniforme, membros com guarda de admin/último admin, socket/auth (JWT HS256 curto) e admin fail-closed (audit 200 no-store só para admin de sistema/token; login/impersonate 403). Sessão de console (cookie `nexus_session` opaco ou Supabase) com Origin/CSRF e escopos. | `/api/v1/expedicao/orders`<br>`/api/v1/expedicao/orders/:id`<br>`/api/v1/expedicao/orders/:id/tracker`<br>`/api/v1/expedicao/orders/:id/publish`<br>`/api/v1/expedicao/orders/:id/dispatch`<br>`/api/v1/expedicao/reports/export`<br>`/api/v1/expedicao/reports/:id`<br>`/api/v1/expedicao/exports/:id/download`<br>`/api/v1/expedicao/files`<br>`/api/v1/expedicao/files/:id`<br>`/api/v1/expedicao/members/:id`<br>`/api/v1/expedicao/socket/auth`<br>`/api/v1/expedicao/admin/audit`<br>`/api/v1/expedicao/admin/login`<br>`/api/v1/expedicao/admin/impersonate` |
 | Expedição — BFF de domínio (P1) | 7 | BFF `/api/v1/expedicao-bff/**` (A-03a/A-03b/C-04/C-08): sessão `exs_` revalidada e logout/revogação, PATCH de membro por manager, leitura de pedido e publicação com gate fail-closed/idempotência usando token curto Fleetbase só no servidor, upload/download de provas em bucket privado com MIME/magic/EXIF e 404 uniforme cross-org. | `/api/v1/expedicao-bff/session`<br>`/api/v1/expedicao-bff/session/logout`<br>`/api/v1/expedicao-bff/members/:id`<br>`/api/v1/expedicao-bff/orders/:id`<br>`/api/v1/expedicao-bff/orders/:id/publish`<br>`/api/v1/expedicao-bff/files`<br>`/api/v1/expedicao-bff/files/:id` |
 | Expedição — BFF P2+ driver/notificações (0401) | 5 | Rotas BFF P2+ do contrato G2 v1.16: cargas do motorista (Bearer `ndm_` hash-only ou token Fleetbase repassado à zona), troca de organização sempre negada, logout de dispositivo, evento de notificação com dedupe/opt-out e leitura/busca escopada à org da sessão de console (`nexus_session` + Origin/CSRF). | `/api/v1/expedicao/driver/orders`<br>`/api/v1/expedicao/driver/switch-organization`<br>`/api/v1/expedicao/driver/logout`<br>`/api/v1/expedicao/notifications`<br>`/api/v1/expedicao/notifications/:id` |
+| Expedição — BFF do motorista (D-24/P5) | 14 | Fachada fina sob `/api/v1/expedicao-bff/motorista/**` que reexporta o contrato N1 do app motorista (guard `ndm_`, envelope, idempotência e audit) e acrescenta `POST avisos/ciencia` (versão + hash + data/hora auditados); o app refeito fala só o BFF. | `/api/v1/expedicao-bff/motorista/:naoHabilitado*`<br>`/api/v1/expedicao-bff/motorista/avisos/ciencia`<br>`/api/v1/expedicao-bff/motorista/config`<br>`/api/v1/expedicao-bff/motorista/drivers/:driverId/manifests`<br>`/api/v1/expedicao-bff/motorista/drivers/:driverId/track`<br>`/api/v1/expedicao-bff/motorista/drivers/login`<br>`/api/v1/expedicao-bff/motorista/drivers/logout`<br>`/api/v1/expedicao-bff/motorista/drivers/me`<br>`/api/v1/expedicao-bff/motorista/manifest-stops/:stopId`<br>`/api/v1/expedicao-bff/motorista/manifests/:id/:recurso*`<br>`/api/v1/expedicao-bff/motorista/navigator/settings`<br>`/api/v1/expedicao-bff/motorista/orders`<br>`/api/v1/expedicao-bff/motorista/orders/:orderId/:recurso*`<br>`/api/v1/expedicao-bff/motorista/organizations/current` |
 | Observabilidade — painel | 1 | Painel de SLOs lido por platform_admin, alimentado pela série 0330–0332. | `/api/v1/admin/observabilidade` |
 | Outros | 1 | Sem razão declarada. | `/api/v1/commercial-orders/orcamentos-parados` |
 | Contatos | 2 | Crédito do cliente e busca de cidades — apoio à venda. | `/api/v1/contacts/:id/credito`<br>`/api/v1/contacts/cidades` |

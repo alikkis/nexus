@@ -43,6 +43,9 @@ export const PUBLIC_PATHS: RegExp[] = [
   // `autenticarSessaoBff`; o gate de cobrança também mora ali). Não é cookie
   // de sessão e o token nunca vai ao browser; sem esta linha o `proxy` responde
   // 401 por falta de cookie ANTES de a rota existir — medido no HOLD F-1.
+  // O mesmo namespace abriga a fachada BFF do app motorista (D-24/P5):
+  // `/api/v1/expedicao-bff/motorista/**` com Bearer `ndm_` validado DENTRO de
+  // cada rota (`requireMotoristaApp`), sem cookie de console.
   // Ancorado no namespace (`/expedicao-bff/`): `/expedicao-bff` sem barra ou
   // qualquer prefixo vizinho NÃO entra.
   /^\/api\/v1\/expedicao-bff\//,
