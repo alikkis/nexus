@@ -159,11 +159,18 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
     const res = await POST(req(AVISO));
     expect(res.status).toBe(201);
     expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("set-cookie")).toBeNull();
     const body = (await res.json()) as { data: Record<string, unknown> };
     expect(body.data.driver_id).toBe(CTX.driverId);
     expect(body.data.versao).toBe(AVISO.versao);
     expect(body.data.hash).toBe(AVISO.hash);
     expect(typeof body.data.reconhecido_em).toBe("string");
+    // Sem PII/token no corpo e na auditoria (ciência técnica, não consentimento).
+    const textoResposta = JSON.stringify(body);
+    expect(textoResposta).not.toContain("ndm_");
+    expect(textoResposta).not.toContain(CTX.driver.nome);
+    expect(textoResposta).not.toContain("telefone");
+    expect(textoResposta).not.toMatch(/token/i);
     expect(mocks.audit).toHaveBeenCalledWith(
       expect.objectContaining({
         action: "motorista_app.notice_acknowledged",
@@ -177,6 +184,18 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
         }),
       }),
     );
+    const auditArg = mocks.audit.mock.calls[0]?.[0] as { metadata?: Record<string, unknown> };
+    const textoAuditoria = JSON.stringify(auditArg);
+    expect(textoAuditoria).not.toContain("ndm_");
+    expect(textoAuditoria).not.toContain(CTX.driver.nome);
+    expect(Object.keys(auditArg.metadata ?? {}).sort()).toEqual([
+      "canal",
+      "driver_id",
+      "hash",
+      "ocorrido_em",
+      "reconhecido_em",
+      "versao",
+    ]);
     expect(mocks.iniciarIdempotenciaMotorista).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
@@ -200,19 +219,87 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
     expect(mocks.iniciarIdempotenciaMotorista).not.toHaveBeenCalled();
   });
 
-  it("nega sem Bearer válido (guard) e respeita rate limit da rota", async () => {
+  it("sem token (guard 401) e rate limit da rota: nega sem auditar, sem gravar e sem ecoar credencial/PII", async () => {
     const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
     mocks.requireMotoristaApp.mockResolvedValueOnce({
       ok: false,
-      response: new Response(JSON.stringify({ error: { code: "unauthenticated" } }), { status: 401 }),
+      response: new Response(JSON.stringify({ error: { code: "unauthenticated" } }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      }),
     });
     const negado = await POST(req(AVISO));
     expect(negado.status).toBe(401);
+    const textoNegado = await negado.text();
+    expect(textoNegado).not.toContain("ndm_");
+    expect(textoNegado).not.toContain(CTX.driver.nome);
+    expect(textoNegado).not.toMatch(/token/i);
     expect(mocks.audit).not.toHaveBeenCalled();
+    expect(mocks.iniciarIdempotenciaMotorista).not.toHaveBeenCalled();
 
     mocks.limitarRotaMotorista.mockResolvedValueOnce(60);
     const limitado = await POST(req(AVISO));
     expect(limitado.status).toBe(429);
     expect(limitado.headers.get("retry-after")).toBe("60");
+    expect(mocks.audit).not.toHaveBeenCalled();
+  });
+
+  it("token de outro motorista/tenant (papel, vínculo ou org negados) responde 403 sem auditar nem gravar", async () => {
+    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    for (const code of ["forbidden_role", "driver_not_linked", "tenant_suspended"]) {
+      mocks.requireMotoristaApp.mockResolvedValueOnce({
+        ok: false,
+        response: new Response(JSON.stringify({ error: { code } }), {
+          status: 403,
+          headers: { "content-type": "application/json" },
+        }),
+      });
+      const negado = await POST(req(AVISO));
+      expect(negado.status).toBe(403);
+      const texto = await negado.text();
+      expect(texto).not.toContain("ndm_");
+      expect(texto).not.toContain(CTX.driver.nome);
+    }
+    expect(mocks.audit).not.toHaveBeenCalled();
+    expect(mocks.iniciarIdempotenciaMotorista).not.toHaveBeenCalled();
+  });
+
+  it("Idempotency-Key é obrigatória: sem header a rota devolve 422 sem auditar e o helper real recusa", async () => {
+    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    mocks.iniciarIdempotenciaMotorista.mockResolvedValueOnce({
+      ok: false,
+      response: new Response(JSON.stringify({ error: { code: "validation_failed" } }), {
+        status: 422,
+        headers: { "content-type": "application/json" },
+      }),
+    });
+    const semChaveNaRota = await POST(req(AVISO, { "idempotency-key": "" }));
+    expect(semChaveNaRota.status).toBe(422);
+    expect(mocks.audit).not.toHaveBeenCalled();
+
+    const real = (await vi.importActual("@/lib/motorista-app/idempotencia")) as {
+      iniciarIdempotenciaMotorista: (
+        req: NextRequest,
+        admin: never,
+        ctx: typeof CTX,
+        args: { endpoint: string; body: unknown; requestId: string },
+      ) => Promise<{ ok: true } | { ok: false; response: Response }>;
+    };
+    const reqSemChave = new NextRequest(
+      "http://localhost/api/v1/expedicao-bff/motorista/avisos/ciencia",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(AVISO),
+      },
+    );
+    const semChave = await real.iniciarIdempotenciaMotorista(
+      reqSemChave,
+      {} as never,
+      CTX,
+      { endpoint: "POST avisos/ciencia", body: AVISO, requestId: "r-sem-chave" },
+    );
+    expect(semChave.ok).toBe(false);
+    if (!semChave.ok) expect(semChave.response.status).toBe(422);
   });
 });

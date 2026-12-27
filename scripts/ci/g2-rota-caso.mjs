@@ -84,6 +84,14 @@ export function metodosDoArquivo(src) {
 // Descobre rotas reais do BFF/Expedição no head. Qualquer route.ts novo sob
 // app/api/**/expedicao/** ou expedicao-bff/** entra no manifesto; se não houver
 // caso adversarial negativo no catálogo+mapa do QA, o validador reprova.
+// Decisão CTO 27/12/2026 (opção B): o BFF do motorista (N1/D-24) é fachada
+// fina que reexporta `/api/v1/motorista-app/**` e fica FORA do catálogo G2
+// 144/144; a cobertura adversarial própria mora em
+// tests/unit/expedicao-bff-motorista-rotas.test.ts (P5/G6). A isenção é
+// ESTREITA: só este prefixo; qualquer outra rota nova sob expedicao/expedicao-bff
+// continua exigindo caso adversarial no catálogo.
+export const FORA_DO_GATE_G2_PREFIXOS = ['/api/v1/expedicao-bff/motorista/'];
+
 export function descobrirRotasBff(root) {
   const achadas = [];
   const andar = (dir, out = []) => {
@@ -101,6 +109,7 @@ export function descobrirRotasBff(root) {
     const segmentos = rel.split('/').slice(2); // tira app/api
     if (!segmentos.includes('expedicao') && !segmentos.includes('expedicao-bff')) continue;
     const padrao = caminhoDaRota(rel);
+    if (FORA_DO_GATE_G2_PREFIXOS.some((prefixo) => padrao.startsWith(prefixo))) continue;
     const src = readFileSync(abs, 'utf8');
     let metodos = metodosDoArquivo(src);
     // O ingress de webhook exporta GET/DELETE/PUT/PATCH só para devolver 405;
@@ -270,15 +279,29 @@ async function selfTest(root) {
   const e1 = val.validarMapa(catalogo.casos, mut, mapaReal);
   if (!e1.some((e) => e.includes('rota SEM caso adversarial'))) falhas.push('rota nova sem caso NÃO foi reprovada pelo validador');
 
-  // 2) Descoberta real: route.ts novo num diretório temporário deve entrar no manifesto.
+  // 2) Descoberta real: route.ts novo num diretório temporário deve entrar no
+  // manifesto, EXCETO o prefixo BFF do motorista (N1/D-24, isento por decisão
+  // CTO); a isenção não alcança vizinho parecido nem outra rota sem caso.
   const tmp = mkdtempSync(join(tmpdir(), 'nexus-g2-bff-'));
   try {
     const dir = join(tmp, 'app/api/v1/expedicao-bff/nova-rota');
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'route.ts'), 'export async function GET() { return new Response("ok"); }\n');
+    const dirMotorista = join(tmp, 'app/api/v1/expedicao-bff/motorista/avisos/ciencia');
+    mkdirSync(dirMotorista, { recursive: true });
+    writeFileSync(join(dirMotorista, 'route.ts'), 'export async function POST() { return new Response("ok"); }\n');
+    const dirVizinho = join(tmp, 'app/api/v1/expedicao-bff/motorista-extra/rota-sem-caso');
+    mkdirSync(dirVizinho, { recursive: true });
+    writeFileSync(join(dirVizinho, 'route.ts'), 'export async function GET() { return new Response("ok"); }\n');
     const desc = descobrirRotasBff(tmp);
     if (!desc.some((r) => chave(r) === 'GET /api/v1/expedicao-bff/nova-rota')) {
       falhas.push('scanner não descobriu route.ts novo em app/api/v1/expedicao-bff/nova-rota');
+    }
+    if (desc.some((r) => r.padrao.startsWith('/api/v1/expedicao-bff/motorista/'))) {
+      falhas.push('prefixo isento /api/v1/expedicao-bff/motorista/ apareceu no manifesto');
+    }
+    if (!desc.some((r) => chave(r) === 'GET /api/v1/expedicao-bff/motorista-extra/rota-sem-caso')) {
+      falhas.push('isenção do motorista vazou para vizinho /api/v1/expedicao-bff/motorista-extra/');
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -295,7 +318,7 @@ async function selfTest(root) {
     console.error('SELF-TEST g2-rota-caso (BFF) FALHOU:\n - ' + falhas.join('\n - '));
     return 1;
   }
-  console.log('SELF-TEST g2-rota-caso (BFF) OK: rota nova sem caso reprova no validador; scanner descobre route.ts novo; [id]->:id e métodos conferem.');
+  console.log('SELF-TEST g2-rota-caso (BFF) OK: rota nova sem caso reprova no validador; prefixo isento /api/v1/expedicao-bff/motorista/ não entra e vizinho continua entrando; scanner descobre route.ts novo; [id]->:id e métodos conferem.');
   return 0;
 }
 
