@@ -52,6 +52,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   const ocorrido = ocorridoEmValido(parsed.data.ocorrido_em);
   if (!ocorrido.ok) return failApp("validation_failed", ocorrido.message, 422, { requestId });
 
+  // Organização resolvida do Bearer `ndm_` pelo guard (nunca do corpo).
+  const organization_id = auth.ctx.organizationId;
   const admin = createAdminClient();
   const inicio = await iniciarIdempotenciaMotorista(req, admin, auth.ctx, {
     endpoint: "POST avisos/ciencia",
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     await audit({
       action: "motorista_app.notice_acknowledged",
       actorUserId: auth.ctx.userId,
-      organizationId: auth.ctx.organizationId,
+      organizationId: organization_id,
       resourceType: "motorista_app_aviso",
       resourceId: auth.ctx.driverId,
       requestId,
