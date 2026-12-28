@@ -16,9 +16,19 @@ export interface PeriodoGerencia {
 
 const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+function partesDoDia(dia: string): { ano: number; mes: number; dia: number } {
+  const partes = dia.split("-");
+  return {
+    ano: Number(partes[0] ?? NaN),
+    mes: Number(partes[1] ?? NaN),
+    dia: Number(partes[2] ?? NaN),
+  };
+}
+
 export function diaValido(dia: string): boolean {
   if (!DIA_RE.test(dia)) return false;
-  const [ano, mes, d] = dia.split("-").map(Number);
+  const { ano, mes, dia: d } = partesDoDia(dia);
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || !Number.isInteger(d)) return false;
   const data = new Date(Date.UTC(ano, mes - 1, d, 12));
   return (
     data.getUTCFullYear() === ano &&
@@ -55,7 +65,7 @@ export function diaNoFuso(instante: string | Date, fuso: string): string {
 
 function diaParaUtcMeioDia(dia: string): number {
   if (!diaValido(dia)) throw new Error("dia_invalido");
-  const [ano, mes, d] = dia.split("-").map(Number);
+  const { ano, mes, dia: d } = partesDoDia(dia);
   return Date.UTC(ano, mes - 1, d, 12);
 }
 
