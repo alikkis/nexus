@@ -246,7 +246,10 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
         metadata: { event_type: eventType, motivo: "mesmo_event_id_payload_diferente" },
       });
     }
-    return ok({ duplicado: true, conflito: decisao === "conflito" }, { requestId, headers: NO_STORE });
+    return ok(
+      { recebido: true, duplicado: true, conflito: decisao === "conflito" },
+      { requestId, headers: NO_STORE },
+    );
   }
   if (!gravado) {
     return fail("internal_error", "Não foi possível registrar o evento.", 500, {

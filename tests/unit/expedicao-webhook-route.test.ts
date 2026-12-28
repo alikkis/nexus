@@ -369,7 +369,7 @@ describe("webhook ingress Expedição — rejeições e idempotência", () => {
     await chamar(request(corpo, { assinatura: cabecalho }));
     const res = await chamar(request(corpo, { assinatura: cabecalho }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ data: { duplicado: true, conflito: false } });
+    expect(await res.json()).toEqual({ data: { recebido: true, duplicado: true, conflito: false } });
     expect(mocks.inbox).toHaveLength(1);
     expect(mocks.audits.map((a) => a.action)).toEqual(["expedicao.webhook_recebido"]);
   });
@@ -383,7 +383,7 @@ describe("webhook ingress Expedição — rejeições e idempotência", () => {
 
     const res = await chamar(request(corpo2, { assinatura: assinar(SEGREDO, agora, corpo2) }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ data: { duplicado: true, conflito: true } });
+    expect(await res.json()).toEqual({ data: { recebido: true, duplicado: true, conflito: true } });
     expect(mocks.inbox).toHaveLength(1);
     expect(mocks.inbox[0]?.payload_hash).toBe(hashOriginal);
     expect(mocks.audits.map((a) => a.action)).toEqual([
@@ -490,7 +490,14 @@ describe("webhook ingress Expedição — rejeições e idempotência", () => {
     expect([r1.status, r2.status]).toEqual([200, 200]);
     const corpos = [await r1.json(), await r2.json()];
     expect(corpos.filter((b) => b.data?.recebido === true && b.data?.duplicado === false)).toHaveLength(1);
-    expect(corpos.filter((b) => b.data?.duplicado === true && b.data?.conflito === false)).toHaveLength(1);
+    expect(
+      corpos.filter(
+        (b) =>
+          b.data?.recebido === true &&
+          b.data?.duplicado === true &&
+          b.data?.conflito === false,
+      ),
+    ).toHaveLength(1);
     expect(mocks.inbox).toHaveLength(1);
     expect(mocks.audits.filter((a) => a.action === "expedicao.webhook_recebido")).toHaveLength(1);
   });
