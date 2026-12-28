@@ -250,6 +250,24 @@ const schema = z.object({
    */
   EXPEDICAO_GATE_COMPLEMENTO_URL: z.string().optional().default(""),
   EXPEDICAO_GATE_COMPLEMENTO_SECRET: z.string().optional().default(""),
+  /**
+   * Token anti-CSRF do console (cabeçalho `X-CSRF-Token` exigido nas mutações
+   * com cookie de sessão quando configurado). Ausente = valida só same-origin.
+   */
+  EXPEDICAO_CONSOLE_CSRF_TOKEN: z.string().optional().default(""),
+  /**
+   * Chave HS256 do SocketCluster da zona (>=32) usada por
+   * `GET /api/v1/expedicao/socket/auth` para cunhar o JWT curto do console.
+   */
+  EXPEDICAO_SOCKET_AUTH_KEY: z.string().optional().default(""),
+  /**
+   * Origin exato do console (ex.: `https://console...`) e token anti-CSRF
+   * esperado em `X-CSRF-Token` nas mutações com cookie `nexus_session`
+   * (mesmo contrato de `lib/expedicao-bff/console-sessao.ts`). Vazios =
+   * gate same-origin da própria requisição.
+   */
+  EXPEDICAO_BFF_ORIGEM: z.string().optional().default(""),
+  EXPEDICAO_BFF_CSRF_TOKEN: z.string().optional().default(""),
 
   // Postgres direto do Supabase (Settings → Database) — só as rotas de skills
   // instaláveis (import/install) usam `pg` cru (mesmo pool do agent-engine).
