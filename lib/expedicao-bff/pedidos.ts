@@ -165,9 +165,11 @@ export async function publicarPedidoBff(input: {
   versao: number;
   idempotencyKey: string;
   requestId: string;
+  rota?: string;
   opts?: OpcoesPedido;
 }): Promise<ResultadoPublicacaoBff> {
   const { sessao, orderId, versao, idempotencyKey, requestId } = input;
+  const rota = input.rota ?? `/api/v1/expedicao-bff/orders/${encodeURIComponent(orderId)}/publish`;
   if (!orderIdValido(orderId)) return { ok: false, status: 404, codigo: "not_found" };
   const opts = input.opts ?? {};
   const admin = createAdminClient();
@@ -199,9 +201,13 @@ export async function publicarPedidoBff(input: {
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: orderId,
+      resourceId: null,
       requestId,
       metadata: {
+        rota,
+        recurso: `order:${orderId}`,
+        company_uuid: sessao.companyUuid,
+        resultado: "negado",
         status: avaliacao.status,
         regras: avaliacao.pendencias.map((p) => p.regra),
       },
@@ -319,9 +325,16 @@ export async function publicarPedidoBff(input: {
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: orderId,
+      resourceId: null,
       requestId,
-      metadata: { versao, idempotency_key: idempotencyKey },
+      metadata: {
+        rota,
+        recurso: `order:${orderId}`,
+        company_uuid: sessao.companyUuid,
+        resultado: "ok",
+        versao,
+        idempotency_key: idempotencyKey,
+      },
     });
     return { ok: true, status: 200, data: resposta };
   } catch (erro) {

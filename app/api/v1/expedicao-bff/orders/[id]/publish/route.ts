@@ -49,6 +49,7 @@ export async function POST(
       versao: body.data.versao,
       idempotencyKey,
       requestId,
+      rota: req.nextUrl.pathname,
     });
     if (resultado.ok) return ok(resultado.data, { requestId, headers: NO_STORE });
     if (resultado.status === 404) return naoEncontrado(requestId);

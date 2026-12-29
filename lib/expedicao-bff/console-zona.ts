@@ -268,7 +268,7 @@ export async function criarPedidoConsole(input: {
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: id,
+      resourceId: null,
       requestId: input.requestId,
       metadata: {
         rota: "/api/v1/expedicao/orders",
@@ -327,7 +327,7 @@ export async function atualizarPedidoConsole(input: {
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: orderId,
+      resourceId: null,
       requestId: input.requestId,
       metadata: {
         rota: `/api/v1/expedicao/orders/${orderId}`,
@@ -371,7 +371,7 @@ export async function excluirPedidoConsole(input: {
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: orderId,
+      resourceId: null,
       requestId: input.requestId,
       metadata: {
         rota: `/api/v1/expedicao/orders/${orderId}`,
@@ -655,7 +655,7 @@ export async function registrarPublicacaoConsole(input: {
     actorUserId: sessao.userId,
     organizationId: sessao.organizationId,
     resourceType: "order",
-    resourceId: orderId,
+    resourceId: null,
     requestId,
     metadata: {
       rota,
