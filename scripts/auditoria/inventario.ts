@@ -362,6 +362,12 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     razao: "Gatilho agendado da rodada; organização suspensa é ignorada na origem (0329).",
   },
   {
+    prefixo: "app/api/internal/expedicao/gate/publicacao/",
+    area: "Expedição — gate de publicação (P1)",
+    razao:
+      "Complemento interno do gate de publicação do BFF (C-08/ADV-GATE-04): x-internal-secret em tempo constante, organização resolvida em expedicao_conexoes (nunca do corpo) e retorno { versao_atual, pendencias[] } reutilizando avaliarGateConsole do publish legado; sem duplicar regra nem relaxar.",
+  },
+  {
     prefixo: "app/api/internal/expedicao/sso/exchange/",
     area: "Expedição — ponte MIT (P1)",
     razao:
