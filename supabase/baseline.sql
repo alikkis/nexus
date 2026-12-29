@@ -41014,7 +41014,9 @@ comment on column public.fleet_drivers.cnh_validade is
 -- Apêndice idempotente da migration 20261229180000_0405_f2_travas_servidor:
 -- reemite fn_remover_pedido_da_carga (0353/0364) exigindo shipments.status =
 -- 'montando' e shipment_orders.status = 'na_carga'; em_rota/entregue/devolvido
--- devolve estado_invalido sem apagar nem renumerar. Mesmos grants.
+-- devolve estado_invalido sem apagar nem renumerar. Mesmos grants. A policy
+-- shipment_orders_write (0212) vira insert/update/delete com a mesma trava no
+-- DELETE direto via PostgREST.
 -- Entra ANTES da varredura anon (o último bloco do arquivo, de propósito).
 
 create or replace function public.fn_remover_pedido_da_carga(
@@ -41086,6 +41088,55 @@ comment on function public.fn_remover_pedido_da_carga(uuid, uuid, uuid) is
 
 revoke execute on function public.fn_remover_pedido_da_carga(uuid, uuid, uuid) from public, anon;
 grant execute on function public.fn_remover_pedido_da_carga(uuid, uuid, uuid) to authenticated, service_role;
+
+
+-- ─── D-02 no banco: fecha o DELETE direto via PostgREST ─────────────────────
+-- A policy única shipment_orders_write (0212) permitia DELETE/UPDATE diretos
+-- de qualquer agent, sem passar pela RPC e sem olhar o estado. Aqui ela é
+-- separada: insert/update seguem iguais; delete só passa quando a carga está
+-- `montando` e o item está `na_carga` — a mesma regra da RPC. O ON DELETE
+-- CASCADE de shipments não passa por RLS de filho, então excluir a carga
+-- (com a carga ainda não encerrada) continua funcionando.
+drop policy if exists shipment_orders_write on public.shipment_orders;
+drop policy if exists shipment_orders_insert on public.shipment_orders;
+drop policy if exists shipment_orders_update on public.shipment_orders;
+drop policy if exists shipment_orders_delete on public.shipment_orders;
+
+create policy shipment_orders_insert on public.shipment_orders
+  for insert with check (
+    public.fn_is_platform_admin()
+    or ((organization_id in (select public.fn_user_org_ids()))
+        and public.fn_role_at_least(organization_id, 'agent'))
+  );
+
+create policy shipment_orders_update on public.shipment_orders
+  for update
+  using (
+    public.fn_is_platform_admin()
+    or ((organization_id in (select public.fn_user_org_ids()))
+        and public.fn_role_at_least(organization_id, 'agent'))
+  )
+  with check (
+    public.fn_is_platform_admin()
+    or ((organization_id in (select public.fn_user_org_ids()))
+        and public.fn_role_at_least(organization_id, 'agent'))
+  );
+
+create policy shipment_orders_delete on public.shipment_orders
+  for delete using (
+    (
+      public.fn_is_platform_admin()
+      or ((organization_id in (select public.fn_user_org_ids()))
+          and public.fn_role_at_least(organization_id, 'agent'))
+    )
+    and status = 'na_carga'
+    and exists (
+      select 1 from public.shipments s
+       where s.id = shipment_orders.shipment_id
+         and s.organization_id = shipment_orders.organization_id
+         and s.status = 'montando'
+    )
+  );
 
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----

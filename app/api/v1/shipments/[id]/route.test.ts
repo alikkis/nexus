@@ -101,7 +101,7 @@ function tabelas(
               {
                 id: "o1",
                 numero: 1,
-                numero_mercos: "MERCOS-9001",
+                numero_mercos: 9001,
                 cliente_nome: "Cliente",
                 endereco_entrega: null,
                 total_cents: 0,
@@ -593,9 +593,9 @@ describe("GET /api/v1/shipments/[id] — sem N+1", () => {
     });
     expect(res.status).toBe(200);
     const corpo = (await res.json()) as {
-      data: { itens: { pedido: { numero_mercos?: string | null } | null }[] };
+      data: { itens: { pedido: { numero_mercos?: number | null } | null }[] };
     };
-    expect(corpo.data.itens[0]?.pedido?.numero_mercos).toBe("MERCOS-9001");
+    expect(corpo.data.itens[0]?.pedido?.numero_mercos).toBe(9001);
     const selectPedidos = chamadas.find(
       (c) =>
         c.tabela === "commercial_orders" &&
