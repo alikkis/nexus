@@ -162,6 +162,10 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
+vi.mock("@/lib/audit", () => ({
+  audit: vi.fn(async () => undefined),
+}));
+
 function corpoBase(extra: Record<string, unknown> = {}) {
   return {
     organization_id: ORG_A,
@@ -572,6 +576,53 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     }
   });
 
+  it("fluxo BFF real (publicarPedidoBff): 422 estruturado sem tocar expedicao_outbox nem chamar a zona", async () => {
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_URL", "https://complemento.example.invalid");
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
+    const urlsChamadas: string[] = [];
+    const fetchRota = vi.fn(
+      async (url: URL | string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+        urlsChamadas.push(String(url));
+        return chamar(new NextRequest(url, init));
+      },
+    );
+    vi.stubGlobal("fetch", fetchRota);
+    vi.resetModules();
+    const { publicarPedidoBff } = await import("@/lib/expedicao-bff/pedidos");
+    const sessao = {
+      id: "sessao-sintetica-gate",
+      organizationId: ORG_A,
+      userId: "usuario-sintetico-gate",
+      papel: "manager",
+      companyUuid: COMPANY_A,
+      scope: ["expedicao:read", "expedicao:write", "expedicao:manage"],
+      expiraEm: "2099-01-01T00:00:00.000Z",
+      jti: "jti-sintetico-gate",
+      efemera: true,
+    };
+    const resultado = await publicarPedidoBff({
+      sessao: sessao as never,
+      orderId: ORDER_A,
+      versao: 1,
+      idempotencyKey: "idem-sintetica-gate",
+      requestId: "req-sintetico-gate",
+      opts: {},
+    });
+    expect(resultado).toMatchObject({
+      ok: false,
+      status: 422,
+      codigo: "unprocessable_entity",
+      pendencias: [pendenciaGoogleEsperada()],
+    });
+    if (resultado.ok) throw new Error("publicação não deveria liberar");
+    expect(resultado.codigo).not.toBe("validation_failed");
+    expect(urlsChamadas).toHaveLength(1);
+    expect(urlsChamadas[0]).toBe(
+      "https://complemento.example.invalid/api/internal/expedicao/gate/publicacao",
+    );
+    expect(mocks.filtros.some((f) => f.tabela === "expedicao_outbox")).toBe(false);
+  });
+
   it("com correspondência, carga, destino e Google check confirmado completo → 200 sem pendências", async () => {
     comGoogleConfirmado();
     const res = await chamar(request(corpoBase()));
@@ -580,8 +631,29 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     expect(await res.json()).toEqual({ versao_atual: null, pendencias: [] });
   });
 
-  it("Google check justificado (sem_ficha_google/divergente) libera só a regra Google; corpo continua", async () => {
-    for (const status of ["sem_ficha_google", "divergente"] as const) {
+  it("todas as leituras de estado são escopadas por organization_id explícito", async () => {
+    comGoogleConfirmado();
+    const res = await chamar(request(corpoBase()));
+    expect(res.status).toBe(200);
+    const tabelasComOrg = new Set(
+      mocks.filtros
+        .filter((f) => f.coluna === "organization_id" && f.valor === ORG_A)
+        .map((f) => f.tabela),
+    );
+    expect([...tabelasComOrg].sort()).toEqual(
+      [
+        "expedicao_correspondencia",
+        "shipment_destination_google_checks",
+        "shipment_destinations",
+        "shipment_orders",
+        "shipments",
+      ].sort(),
+    );
+    expect(mocks.filtros.some((f) => f.valor === ORG_B)).toBe(false);
+  });
+
+  it("Google check justificado (sem_ficha_google/divergente/erro) libera só a regra Google; corpo continua", async () => {
+    for (const status of ["sem_ficha_google", "divergente", "erro"] as const) {
       comGoogleConfirmado();
       const check = mocks.googleChecks[0];
       if (!check) throw new Error("mock sem check");
