@@ -664,6 +664,7 @@ export function CargaMontagemF2Client({
           {emMontagem && podeOperar ? (
             <AdicionarPedidosF2
               cargaId={cargaId}
+              totalNaCarga={total}
               podeOperar={podeEditar}
               aoAdicionar={async () => {
                 await recarregar();

@@ -13,7 +13,10 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { ApiError } from "@/lib/api/types";
 import { apiClient } from "@/lib/api/client";
 import { resumoDaPagina } from "@/lib/expedicao/fila-da-expedicao";
-import { codigoVisivelDoPedido } from "@/lib/expedicao/montagem-f2/leitura";
+import {
+  LIMITE_DE_PEDIDOS_POR_CARGA,
+  codigoVisivelDoPedido,
+} from "@/lib/expedicao/montagem-f2/leitura";
 import { comoMoeda } from "@/lib/format/moeda";
 import { STATUS_EMBARCAVEIS } from "@/lib/schemas/expedicao";
 
@@ -61,10 +64,12 @@ function mensagemDoErro(e: unknown, fallback: string): string {
  */
 export function AdicionarPedidosF2({
   cargaId,
+  totalNaCarga,
   podeOperar,
   aoAdicionar,
 }: {
   cargaId: string;
+  totalNaCarga: number;
   podeOperar: boolean;
   aoAdicionar: () => Promise<void>;
 }) {
@@ -81,7 +86,9 @@ export function AdicionarPedidosF2({
   const [selecionados, setSelecionados] = React.useState<string[]>([]);
   const [salvando, setSalvando] = React.useState(false);
   const [erroAcao, setErroAcao] = React.useState<{ mensagem: string; ids: string[] } | null>(null);
+  const [erroLimite, setErroLimite] = React.useState<string | null>(null);
   const [aviso, setAviso] = React.useState<string | null>(null);
+  const vagas = Math.max(0, LIMITE_DE_PEDIDOS_POR_CARGA - totalNaCarga);
 
   const carregar = React.useCallback(async () => {
     setCarregando(true);
@@ -120,24 +127,54 @@ export function AdicionarPedidosF2({
   function alternar(id: string) {
     setAviso(null);
     setErroAcao(null);
-    setSelecionados((atual) =>
-      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id],
-    );
+    if (selecionados.includes(id)) {
+      setErroLimite(null);
+      setSelecionados((atual) => atual.filter((x) => x !== id));
+      return;
+    }
+    if (selecionados.length >= vagas) {
+      setErroLimite(
+        vagas === 0
+          ? `Esta carga já tem ${LIMITE_DE_PEDIDOS_POR_CARGA} pedidos (limite máximo). Remova algum pedido para incluir outro.`
+          : `Limite de ${LIMITE_DE_PEDIDOS_POR_CARGA} pedidos por carga: restam ${vagas} vaga(s). Desmarque algum para trocar.`,
+      );
+      return;
+    }
+    setErroLimite(null);
+    setSelecionados((atual) => (atual.includes(id) ? atual : [...atual, id]));
   }
 
   function selecionarPagina() {
     setAviso(null);
-    setSelecionados((atual) => {
-      const ids = new Set(atual);
-      for (const p of lista) ids.add(p.id);
-      return [...ids];
-    });
+    setErroAcao(null);
+    setErroLimite(null);
+    const novos = lista.map((p) => p.id).filter((id) => !selecionados.includes(id));
+    const espaco = Math.max(0, vagas - selecionados.length);
+    if (novos.length > espaco) {
+      const cabem = novos.slice(0, espaco);
+      if (cabem.length > 0) {
+        setSelecionados((atual) => [...new Set([...atual, ...cabem])]);
+      }
+      setErroLimite(
+        `Limite de ${LIMITE_DE_PEDIDOS_POR_CARGA} pedidos por carga (${totalNaCarga} já na carga): restam ${espaco} vaga(s); foram selecionados ${cabem.length} de ${novos.length} desta página.`,
+      );
+      return;
+    }
+    setSelecionados([...new Set([...selecionados, ...novos])]);
   }
 
   async function adicionar(ids: string[] = selecionados) {
     if (ids.length === 0 || salvando || !podeOperar) return;
+    if (totalNaCarga + ids.length > LIMITE_DE_PEDIDOS_POR_CARGA) {
+      setErroAcao(null);
+      setErroLimite(
+        `A carga tem ${totalNaCarga} pedido(s) e aceita no máximo ${LIMITE_DE_PEDIDOS_POR_CARGA}: cabem ${vagas} agora. Desmarque ${Math.max(0, ids.length - vagas)} pedido(s).`,
+      );
+      return;
+    }
     setSalvando(true);
     setErroAcao(null);
+    setErroLimite(null);
     setAviso(null);
     try {
       await apiClient.post(`/api/v1/shipments/${cargaId}/orders`, { order_ids: ids });
@@ -242,6 +279,17 @@ export function AdicionarPedidosF2({
           tentando={salvando}
           focarAoAparecer
         />
+        <ErroInline mensagem={erroLimite} focarAoAparecer />
+        {vagas === 0 ? (
+          <p
+            role="status"
+            data-testid="f2-adicionar-limite"
+            className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-xs text-warning-fg"
+          >
+            Esta carga já tem {LIMITE_DE_PEDIDOS_POR_CARGA} pedidos (limite máximo). Remova algum
+            pedido para incluir outro.
+          </p>
+        ) : null}
         {aviso ? (
           <p role="status" className="rounded-lg border border-success/30 bg-success-bg px-3 py-2 text-sm text-success-fg">
             {aviso}
@@ -269,7 +317,7 @@ export function AdicionarPedidosF2({
                 variant="outline"
                 className="min-h-11"
                 onClick={selecionarPagina}
-                disabled={lista.length === 0 || salvando}
+                disabled={lista.length === 0 || salvando || vagas === 0}
               >
                 Selecionar esta página ({lista.length})
               </Button>
@@ -408,15 +456,25 @@ export function AdicionarPedidosF2({
             ) : null}
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-              <span className="text-xs font-medium text-text tabular-nums" role="status">
-                {selecionados.length} selecionado(s)
+              <span
+                className="text-xs font-medium text-text tabular-nums"
+                role="status"
+                data-testid="f2-adicionar-selecao-status"
+              >
+                {selecionados.length} selecionado(s) ·{" "}
+                {Math.max(0, vagas - selecionados.length)} vaga(s) restante(s) de{" "}
+                {LIMITE_DE_PEDIDOS_POR_CARGA}
               </span>
               <Button
                 type="button"
                 variant="outline"
                 className="min-h-11"
                 onClick={() => void adicionar()}
-                disabled={selecionados.length === 0 || salvando}
+                disabled={
+                  selecionados.length === 0 ||
+                  salvando ||
+                  totalNaCarga + selecionados.length > LIMITE_DE_PEDIDOS_POR_CARGA
+                }
                 aria-busy={salvando}
                 data-testid="f2-adicionar-selecionados"
               >
