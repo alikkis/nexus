@@ -379,6 +379,7 @@ jobs:
         expedicao-lacunas-qa.spec.ts
         expedicao-acao-do-cabecalho.spec.ts expedicao-adicionar-por-item.spec.ts
         expedicao-editar-carga.spec.ts
+        expedicao-f2-preview.spec.ts
         expedicao-painel-busca-servidor.spec.ts
         expedicao-nova-barra-mobile.spec.ts
         expedicao-separar-todos.spec.ts
@@ -979,6 +980,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .superpowers/evidence/expedicao-f2/
           retention-days: 7
 
       # Diagnóstico sem secrets: chaves locais vazariam `.env.e2e` se o
