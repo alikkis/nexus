@@ -6714,6 +6714,9 @@ export type Database = {
           ativo: boolean;
           atualizados_em: string;
           capacidade_jornada_min: number;
+          cnh_categoria: string | null;
+          cnh_numero: string | null;
+          cnh_validade: string | null;
           criados_em: string;
           disponibilidade: Json;
           id: string;
@@ -6727,6 +6730,9 @@ export type Database = {
           ativo?: boolean;
           atualizados_em?: string;
           capacidade_jornada_min?: number;
+          cnh_categoria?: string | null;
+          cnh_numero?: string | null;
+          cnh_validade?: string | null;
           criados_em?: string;
           disponibilidade?: Json;
           id?: string;
@@ -6740,6 +6746,9 @@ export type Database = {
           ativo?: boolean;
           atualizados_em?: string;
           capacidade_jornada_min?: number;
+          cnh_categoria?: string | null;
+          cnh_numero?: string | null;
+          cnh_validade?: string | null;
           criados_em?: string;
           disponibilidade?: Json;
           id?: string;

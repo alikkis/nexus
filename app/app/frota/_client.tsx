@@ -394,12 +394,18 @@ type RascunhoMotorista = {
   nome: string;
   telefone: string;
   capacidade_jornada_min: string;
+  cnh_numero: string;
+  cnh_categoria: string;
+  cnh_validade: string;
 };
 
 const VAZIO_MOTORISTA: RascunhoMotorista = {
   nome: "",
   telefone: "",
   capacidade_jornada_min: "480",
+  cnh_numero: "",
+  cnh_categoria: "",
+  cnh_validade: "",
 };
 
 function paraRascunhoMotorista(m: MotoristaDaFrota): RascunhoMotorista {
@@ -407,6 +413,9 @@ function paraRascunhoMotorista(m: MotoristaDaFrota): RascunhoMotorista {
     nome: m.nome,
     telefone: m.telefone ?? "",
     capacidade_jornada_min: String(m.capacidade_jornada_min),
+    cnh_numero: m.cnh_numero ?? "",
+    cnh_categoria: m.cnh_categoria ?? "",
+    cnh_validade: m.cnh_validade ?? "",
   };
 }
 
@@ -415,7 +424,17 @@ function corpoDoMotorista(r: RascunhoMotorista) {
     nome: r.nome,
     telefone: r.telefone.trim() === "" ? null : r.telefone.trim(),
     capacidade_jornada_min: Number(r.capacidade_jornada_min),
+    cnh_numero: r.cnh_numero.trim() === "" ? null : r.cnh_numero.trim(),
+    cnh_categoria:
+      r.cnh_categoria.trim() === "" ? null : r.cnh_categoria.trim().toUpperCase(),
+    cnh_validade: r.cnh_validade.trim() === "" ? null : r.cnh_validade.trim(),
   };
+}
+
+function dataDaCnh(iso: string | null): string {
+  if (!iso) return "—";
+  const partes = iso.split("-");
+  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
 }
 
 function Motoristas({
@@ -504,7 +523,7 @@ function Motoristas({
     <div className="flex flex-col gap-4">
       {podeEditar ? (
         <form
-          className="grid gap-3 rounded-2xl border p-4 md:grid-cols-[1fr_180px_180px_auto]"
+          className="grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 xl:grid-cols-4"
           onSubmit={(e) => {
             e.preventDefault();
             void criar();
@@ -533,6 +552,29 @@ function Motoristas({
               onChange={(e) => setNovo({ ...novo, capacidade_jornada_min: e.target.value })}
             />
           </Campo>
+          <Campo rotulo={t("CNH (número)")}>
+            <Input
+              value={novo.cnh_numero}
+              onChange={(e) => setNovo({ ...novo, cnh_numero: e.target.value })}
+              placeholder={t("11 dígitos, opcional")}
+              inputMode="numeric"
+            />
+          </Campo>
+          <Campo rotulo={t("Categoria da CNH")}>
+            <Input
+              value={novo.cnh_categoria}
+              onChange={(e) => setNovo({ ...novo, cnh_categoria: e.target.value })}
+              placeholder={t("B, AB…")}
+              maxLength={2}
+            />
+          </Campo>
+          <Campo rotulo={t("Validade da CNH")}>
+            <Input
+              type="date"
+              value={novo.cnh_validade}
+              onChange={(e) => setNovo({ ...novo, cnh_validade: e.target.value })}
+            />
+          </Campo>
           <div className="flex items-end">
             <Button type="submit" disabled={salvando}>
               {t(salvando ? "Salvando…" : "Cadastrar")}
@@ -557,6 +599,9 @@ function Motoristas({
                 <TableHead>{t("Nome")}</TableHead>
                 <TableHead>{t("Telefone")}</TableHead>
                 <TableHead>{t("Jornada")}</TableHead>
+                <TableHead>{t("CNH")}</TableHead>
+                <TableHead>{t("Categoria")}</TableHead>
+                <TableHead>{t("Validade da CNH")}</TableHead>
                 <TableHead>{t("Situação")}</TableHead>
                 {podeEditar ? <TableHead className="w-[1%]" /> : null}
               </TableRow>
@@ -605,6 +650,49 @@ function Motoristas({
                         />
                       ) : (
                         t("{min} min").replace("{min}", String(m.capacidade_jornada_min))
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {emEdicao ? (
+                        <Input
+                          value={rascunho.cnh_numero}
+                          onChange={(e) =>
+                            setRascunho({ ...rascunho, cnh_numero: e.target.value })
+                          }
+                          aria-label={t("CNH (número)")}
+                          placeholder={t("opcional")}
+                          inputMode="numeric"
+                        />
+                      ) : (
+                        (m.cnh_numero ?? "—")
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {emEdicao ? (
+                        <Input
+                          value={rascunho.cnh_categoria}
+                          onChange={(e) =>
+                            setRascunho({ ...rascunho, cnh_categoria: e.target.value })
+                          }
+                          aria-label={t("Categoria da CNH")}
+                          maxLength={2}
+                        />
+                      ) : (
+                        (m.cnh_categoria ?? "—")
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {emEdicao ? (
+                        <Input
+                          type="date"
+                          value={rascunho.cnh_validade}
+                          onChange={(e) =>
+                            setRascunho({ ...rascunho, cnh_validade: e.target.value })
+                          }
+                          aria-label={t("Validade da CNH")}
+                        />
+                      ) : (
+                        dataDaCnh(m.cnh_validade)
                       )}
                     </TableCell>
                     <TableCell>
