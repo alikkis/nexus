@@ -580,6 +580,34 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     expect(await res.json()).toEqual({ versao_atual: null, pendencias: [] });
   });
 
+  it("Google check justificado (sem_ficha_google/divergente) libera só a regra Google; corpo continua", async () => {
+    for (const status of ["sem_ficha_google", "divergente"] as const) {
+      comGoogleConfirmado();
+      const check = mocks.googleChecks[0];
+      if (!check) throw new Error("mock sem check");
+      check.status = status;
+      check.justificativa_excecao = "Destino validado em campo; ficha Google indisponível.";
+      const limpo = await chamar(request(corpoBase()));
+      expect(limpo.status, status).toBe(200);
+      expect(await limpo.json(), status).toEqual({ versao_atual: null, pendencias: [] });
+      const comCorpo = await chamar(request(corpoBase({ force: true })));
+      expect(comCorpo.status, status).toBe(200);
+      const body = await comCorpo.json();
+      expect(
+        (body.pendencias as Array<{ regra: string }>).map((p) => p.regra),
+        status,
+      ).toEqual(["forca_desabilitada"]);
+
+      check.justificativa_excecao = null;
+      const semJustificativa = await chamar(request(corpoBase()));
+      expect(semJustificativa.status, status).toBe(200);
+      expect(await semJustificativa.json(), status).toEqual({
+        versao_atual: null,
+        pendencias: [pendenciaGoogleEsperada()],
+      });
+    }
+  });
+
   it("200 com pendências do avaliador do console, idênticas ao publish legado", async () => {
     comGoogleConfirmado();
     const { avaliarGateConsole } = await import("@/lib/expedicao-bff/console-zona");
