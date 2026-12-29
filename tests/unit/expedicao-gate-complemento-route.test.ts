@@ -260,9 +260,11 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
   it("a resposta 200 é aceita pelo parser estrito de verificarComplementoGateHttp", async () => {
     vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_URL", "https://complemento.example.invalid");
     vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
-    const fetchRota = vi.fn(async (url: URL | string, init?: RequestInit) => {
-      return chamar(new NextRequest(url, init));
-    });
+    const fetchRota = vi.fn(
+      async (url: URL | string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+        return chamar(new NextRequest(url, init));
+      },
+    );
     vi.stubGlobal("fetch", fetchRota);
     vi.resetModules();
     const mod = await import("@/lib/expedicao-bff/gate-publicacao");
