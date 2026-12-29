@@ -43,7 +43,8 @@ pelo servidor. Nenhum dado real, nenhum platform token/credencial no browser.
   fixado, sem redirect) quando a conexão da org não define `origem_url`.
 - `EXPEDICAO_GATE_SIGNING_SECRET` (≥32 chars): grant HMAC do gate C-08; ausente/
   curto fecha a publicação (503).
-- `EXPEDICAO_GATE_COMPLEMENTO_URL`/`_SECRET`: complemento Nexus que devolve
+- `EXPEDICAO_GATE_COMPLEMENTO_URL`/`_SECRET`: complemento Nexus interno
+  (`POST /api/internal/expedicao/gate/publicacao`) que devolve HTTP 200
   `{ versao_atual, pendencias[] }`; sem configuração o gate fecha (503).
 - `EXPEDICAO_BFF_TOKENS_RETENTION_DAYS`: retenção L5 (dias após
   `expira_em`/`revogado_em`) dos tokens curtos Fleetbase no cron
@@ -65,6 +66,39 @@ pelo servidor. Nenhum dado real, nenhum platform token/credencial no browser.
 - Tokens curtos Fleetbase expirados ou revogados além do prazo são expurgados
   por `fn_expedicao_bff_tokens_expurgar` (fail-closed para prazo/limite nulo ou
   <=0, só service role).
+
+## C-08 — complemento interno do gate (`/api/internal/expedicao/gate/publicacao`)
+
+`verificarComplementoGateHttp` chama o complemento com `x-internal-secret`
+comparado em tempo constante contra `EXPEDICAO_GATE_COMPLEMENTO_SECRET`
+(≥32 chars; ausente/curto → 503 fail-closed; header ausente/divergente → 401)
+e corpo JSON estrito `{organization_id, company_uuid, order_id, acao,
+versao_informada}`. Organização e company vêm de `expedicao_conexoes` ativa
+pela `company_uuid` (nunca do corpo).
+
+O complemento devolve HTTP 200 `{ versao_atual, pendencias[] }`; pendência não
+é erro HTTP ali — o BFF (`avaliarGatePublicacao`) converte a lista em 422
+`unprocessable_entity` com `details.pendencias`. As pendências combinam:
+
+- regras de corpo do publish legado (`avaliarGateConsole`: flags de burla,
+  origem lateral, CAS/versão, seleção >200, separação/conferência);
+- regras de estado **default-deny** (ADR-0004 / Google check): correspondência
+  `pedido_comercial` (`expedicao_correspondencia`, `fleetbase_id` = order da
+  zona), parada ativa (`shipment_orders`), carga (`shipments`), destinos
+  (`shipment_destinations`) e checagens Google
+  (`shipment_destination_google_checks`, via
+  `carregarGateGoogleDaCarga`/`avaliarGateGoogle`). Sem
+  correspondência/carga/destino ou com qualquer destino sem checagem Google
+  válida → pendência estruturada
+  `{ regra: "google_check", recurso: "order:<order_id>", motivo, como_resolver }`;
+  erro de leitura em qualquer etapa do estado → HTTP 503 `unavailable`
+  fail-closed (o BFF também fecha em 503, nunca lista vazia). Nunca
+  `pendencias: []` sem prova; só com todos os destinos em evidência válida a
+  lista fica vazia.
+
+`versao_atual` é `null` porque o pedido da zona não expõe versão CAS ao
+complemento; o BFF aplica a `versao_informada` recebida. Sem schema/migração;
+timeout de 5 s e asserções do gate não mudam.
 
 ## C-08 — enforcement na zona
 
