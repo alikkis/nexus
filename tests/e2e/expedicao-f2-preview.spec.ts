@@ -211,6 +211,12 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
   const mConferida = await medirTela(page, "1440-claro-carga-conferida", out);
   expect(mConferida.overflowX).toBe(false);
 
+  await setTheme(page, "dark");
+  await capturar(page, "f2-1440-escuro-carga-conferida");
+  await medirAxe(page, "1440-escuro-carga-conferida", out);
+  const mConferidaEscuro = await medirTela(page, "1440-escuro-carga-conferida", out);
+  expect(mConferidaEscuro.overflowX).toBe(false);
+
   writeFileSync(path.join(EVIDENCE, "medicoes-desktop.json"), JSON.stringify(out, null, 2));
 });
 
@@ -303,6 +309,49 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   await medirAxe(page, "390-escuro-montagem", out);
   const mMontagemEscuro = await medirTela(page, "390-escuro-montagem", out);
   expect(mMontagemEscuro.overflowX).toBe(false);
+
+  // Fluxo mobile completo: seleciona o pedido fictício, cria a carga e confere 1/2 → 2/2.
+  await setTheme(page, "light");
+  await page.getByRole("checkbox", { name: `Selecionar ${numero1}` }).click();
+  await expect(page.getByRole("heading", { name: "Na carga (1)" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuar: equipe (1)" }).click();
+  await expect(page.getByText("2 · Quem leva")).toBeVisible();
+  await page.getByText("Usar texto legado (sem cadastro)").click();
+  await page.locator("#placa").fill("ABC1D23");
+  await page.locator("#motorista").fill("Motorista F2 mobile");
+  await page.getByRole("button", { name: "Continuar: revisão" }).click();
+  await expect(page.getByRole("heading", { name: "Revisão da carga" })).toBeVisible();
+  await page.getByTestId("f2-criar-carga").click();
+  await page.waitForURL(/\/app\/expedicao\/preview\/montagem\/[0-9a-f-]+\?criada=1$/, {
+    timeout: 40_000,
+  });
+  await expect(page.getByRole("heading", { name: "Conferência por leitura" })).toBeVisible({
+    timeout: 30_000,
+  });
+
+  await setTheme(page, "light");
+  await capturar(page, "f2-390-claro-carga");
+  await medirAxe(page, "390-claro-carga", out);
+  const mCarga390Claro = await medirTela(page, "390-claro-carga", out);
+  expect(mCarga390Claro.overflowX).toBe(false);
+
+  await setTheme(page, "dark");
+  await capturar(page, "f2-390-escuro-carga");
+  await medirAxe(page, "390-escuro-carga", out);
+  const mCarga390Escuro = await medirTela(page, "390-escuro-carga", out);
+  expect(mCarga390Escuro.overflowX).toBe(false);
+
+  await setTheme(page, "light");
+  await page.getByTestId("f2-leitura").fill(String(p1.numero));
+  await page.getByRole("button", { name: "Marcar separação" }).click();
+  await expect(page.getByTestId("f2-conferidos")).toHaveText("1/2");
+  await page.getByTestId("f2-separar-todos").click();
+  await expect(page.getByTestId("f2-conferidos")).toHaveText("2/2");
+  await expect(page.getByTestId("f2-pendentes")).toHaveText("0");
+  await capturar(page, "f2-390-claro-carga-conferida");
+  await medirAxe(page, "390-claro-carga-conferida", out);
+  const mConf390 = await medirTela(page, "390-claro-carga-conferida", out);
+  expect(mConf390.overflowX).toBe(false);
 
   writeFileSync(path.join(EVIDENCE, "medicoes-mobile.json"), JSON.stringify(out, null, 2));
 });
