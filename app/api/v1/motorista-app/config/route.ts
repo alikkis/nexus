@@ -12,6 +12,11 @@ import type { NextRequest } from "next/server";
 import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { env } from "@/lib/env";
+import {
+  AVISO_N1_VERSAO,
+  RETENCAO_N1,
+  hashDoAviso,
+} from "@/lib/expedicao-bff/motorista-aviso";
 import { controladorDaInstalacao } from "@/lib/legal/controlador";
 import { failApp, hashDeIp, ipDaRequisicao, okApp } from "@/lib/motorista-app/http";
 
@@ -34,6 +39,20 @@ export async function GET(req: NextRequest): Promise<Response> {
   const marca = await marcaDaSaida(null);
   const baseLegal = env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const controller = controladorDaInstalacao();
+  const source = {
+    url: env.MOTORISTA_APP_SOURCE_URL.trim() || "https://github.com/spiesdan/nexus-motorista",
+    version: env.MOTORISTA_APP_VERSION.trim() || null,
+    commit: env.MOTORISTA_APP_COMMIT.trim() || null,
+  };
+  const aviso = {
+    versao: AVISO_N1_VERSAO,
+    hash: hashDoAviso({
+      controller,
+      branding: { name: marca.nome },
+      source,
+    }),
+    retencao: RETENCAO_N1,
+  };
 
   const res = okApp(
     {
@@ -48,12 +67,9 @@ export async function GET(req: NextRequest): Promise<Response> {
         primary: marca.accent,
       },
       controller,
+      aviso,
       api_base: origemSeparada ? baseLegal : "",
-      source: {
-        url: env.MOTORISTA_APP_SOURCE_URL.trim() || "https://github.com/spiesdan/nexus-motorista",
-        version: env.MOTORISTA_APP_VERSION.trim() || null,
-        commit: env.MOTORISTA_APP_COMMIT.trim() || null,
-      },
+      source,
     },
     { requestId, headers: { "Cache-Control": "public, max-age=60" } },
   );
