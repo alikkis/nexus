@@ -101,6 +101,7 @@ function tabelas(
               {
                 id: "o1",
                 numero: 1,
+                numero_mercos: "MERCOS-9001",
                 cliente_nome: "Cliente",
                 endereco_entrega: null,
                 total_cents: 0,
@@ -574,5 +575,34 @@ describe("GET /api/v1/shipments/[id] — sem N+1", () => {
     expect(contar("shipment_proofs")).toBe(1);
     expect(contar("financial_receivables")).toBe(1);
     expect(contar("contacts")).toBeLessThanOrEqual(2);
+  });
+
+  it("pedido da carga traz numero_mercos (select e resposta)", async () => {
+    vi.mocked(requireRole).mockResolvedValue({
+      ok: true,
+      user: { id: "u1", is_platform_admin: false },
+      org: { orgId: ORG_ID, role: "agent" },
+    } as never);
+    vi.mocked(createClient).mockResolvedValue({
+      from: fake(tabelas("montando", null, [ITEM_PADRAO])),
+    } as never);
+
+    const { GET } = await import("./route");
+    const res = await GET(new NextRequest("http://localhost/api/v1/shipments/s1"), {
+      params: Promise.resolve({ id: "s1" }),
+    });
+    expect(res.status).toBe(200);
+    const corpo = (await res.json()) as {
+      data: { itens: { pedido: { numero_mercos?: string | null } | null }[] };
+    };
+    expect(corpo.data.itens[0]?.pedido?.numero_mercos).toBe("MERCOS-9001");
+    const selectPedidos = chamadas.find(
+      (c) =>
+        c.tabela === "commercial_orders" &&
+        c.metodo === "select" &&
+        typeof c.args[0] === "string" &&
+        c.args[0].includes("numero_mercos"),
+    );
+    expect(selectPedidos).toBeDefined();
   });
 });
