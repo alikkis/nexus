@@ -268,6 +268,12 @@ const schema = z.object({
    */
   EXPEDICAO_BFF_ORIGEM: z.string().optional().default(""),
   EXPEDICAO_BFF_CSRF_TOKEN: z.string().optional().default(""),
+  /**
+   * Prévia F2 — montagem e despacho em `/app/expedicao/preview/montagem`
+   * (e `/[id]`). 1 liga; ausente/0/inválido = 404 (fail-closed). Lida só no
+   * servidor; a UI antiga de `/app/expedicao` continua sendo a de produção.
+   */
+  EXPEDICAO_F2_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
 
   // Postgres direto do Supabase (Settings → Database) — só as rotas de skills
   // instaláveis (import/install) usam `pg` cru (mesmo pool do agent-engine).

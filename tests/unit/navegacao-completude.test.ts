@@ -39,6 +39,8 @@ const NAV_ALLOWLIST: Record<string, string> = {
     "rota interna temporária da P3-Fase 0 (dados sintéticos), deliberadamente NÃO linkada no menu e sem substituir /app/expedicao; some na virada P7",
   "/app/expedicao/nova":
     "sub-fluxo de montar carga, alcançado pelo botão Nova carga da lista de Expedição — tarefa com começo, meio e fim, com endereço próprio para sobreviver ao F5 e ser enviada a quem vai separar",
+  "/app/expedicao/preview/montagem":
+    "prévia F2 da Expedição v2 (montagem e despacho) atrás da flag EXPEDICAO_F2_PREVIEW=1 — tela em avaliação, fora do menu de produção enquanto a UI antiga de /app/expedicao segue como porta oficial",
   "/app/radar/categorias":
     "subtela do Radar, alcançada pela navegação da própria seção — o board por categoria (risco, recompra, oportunidade, follow-up, perda, cobrança) com a próxima ação. Tela de trabalho, não destino de menu: a porta é o Radar",
   "/app/radar/oportunidades":

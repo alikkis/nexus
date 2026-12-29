@@ -1394,6 +1394,29 @@
       "semTitulo": 0
     },
     {
+      "rota": "/app/expedicao/preview/montagem",
+      "abas": [
+        {
+          "tipo": "aba-caseira",
+          "rotulo": "(rótulo dinâmico)",
+          "arquivo": "app/app/expedicao/preview/montagem/_montagem.tsx",
+          "linha": 390
+        }
+      ],
+      "modais": [],
+      "gavetas": [],
+      "rotasIrmaes": [],
+      "semTitulo": 0
+    },
+    {
+      "rota": "/app/expedicao/preview/montagem/[id]",
+      "abas": [],
+      "modais": [],
+      "gavetas": [],
+      "rotasIrmaes": [],
+      "semTitulo": 0
+    },
+    {
       "rota": "/app/faturamento",
       "abas": [],
       "modais": [],
