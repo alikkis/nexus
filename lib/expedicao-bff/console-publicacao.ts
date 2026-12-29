@@ -94,7 +94,7 @@ export async function executarPublicacaoConsole(
       actorUserId: sessao.userId,
       organizationId: sessao.organizationId,
       resourceType: "order",
-      resourceId: id,
+      resourceId: null,
       requestId,
       metadata: {
         rota,
