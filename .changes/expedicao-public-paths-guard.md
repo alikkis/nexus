@@ -4,6 +4,4 @@ secao: corrigido
 titulo: Rotas do console e do motorista da Expedição chegam ao próprio guard em vez do 401 do proxy
 ---
 
-As rotas do BFF de console (pedidos, tracker, arquivos, membros, relatórios, exportações, admin e socket) e do P2+ (motorista e notificações) da Expedição passam a atravessar o proxy e chegar ao handler, onde cada uma aplica a própria credencial fail-closed (cookie opaco de console com Origin/CSRF, Bearer de dispositivo `ndm_` ou token Fleetbase do motorista, token admin de console ou sessão `exs_` de platform admin). Antes o proxy respondia `401 Authentication required` antes de a rota existir, porque a allowlist só liberava os webhooks e o namespace `expedicao-bff`.
-
-A liberação é ancorada por namespace, no conjunto exato de segmentos de cada rota e com `$`, sem catch-all em `/api/v1/expedicao/`: sub-path novo, prefixo vizinho ou travessia `/../` não nascem públicos. Cada rota liberada tem guard próprio no handler, coberto por teste unitário.
+As rotas do BFF de console e do P2+ (pedidos, tracker, arquivos, membros, relatórios, exportações, admin, socket, motorista e notificações) atravessam o proxy e chegam ao handler, onde cada uma aplica sua credencial fail-closed (cookie de console com Origin/CSRF, Bearer `ndm_`/Fleetbase, token admin ou sessão `exs_` de platform admin). Antes o proxy respondia 401. A liberação é ancorada por namespace, no conjunto exato de segmentos e com `$`; sub-path novo, prefixo vizinho ou `/../` não ficam públicos. Cada rota tem guard próprio coberto por teste.
