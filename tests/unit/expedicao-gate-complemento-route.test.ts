@@ -5,12 +5,12 @@
  * Cobre: segredo dedicado ausente/curto → 503 fail-closed; header ausente/
  * divergente → 401; corpo inválido/extra/JSON quebrado/content-type errado →
  * 400; organização resolvida em `expedicao_conexoes` pela company_uuid (nunca
- * confia no corpo — conexão ausente/inativa/org divergente → 400, erro de
- * banco → 503); 200 com pendências reais do MESMO avaliador do publish legado
- * (`avaliarGateConsole`), inclusive flags de burla/seleção/separação/conferência,
- * e 200 com lista vazia quando o avaliador legado libera; resposta cabe no
- * parser estrito de `verificarComplementoGateHttp`; nada de segredo/PII em
- * log ou corpo.
+ * confia no corpo); avaliação de corpo pelo MESMO avaliador do publish legado
+ * (`avaliarGateConsole`) e de estado default-deny (correspondência →
+ * shipment_orders → shipments → destinos → Google check): sem prova devolve
+ * `google_check` estruturado e o fluxo BFF vira 422, com Google check
+ * confirmado completo devolve `pendencias: []`, e erro de leitura é
+ * fail-closed (nunca lista vazia). Nada de segredo/PII em log ou corpo.
  */
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,32 +19,132 @@ const ORG_A = "0e0400aa-0000-4000-8000-0000000000a1";
 const ORG_B = "0e0400aa-0000-4000-8000-0000000000b1";
 const COMPANY_A = "0e0400aa-2222-4000-8000-0000000000a1";
 const ORDER_A = "0a000000-0000-4000-8000-0000000000a1";
+const NEXUS_ORDER_A = "0c000000-0000-4000-8000-0000000000a1";
+const SHIPMENT_A = "0f000000-0000-4000-8000-0000000000a1";
+const DESTINO_A = "0d000000-0000-4000-8000-0000000000a1";
 const SEGREDO = "segredo-complemento-gate-publicacao-sintetico-0001-abcdef";
+const MOTIVO_GOOGLE = "Checagem Google obrigatória sem evidência confirmada para o pedido.";
+const RESOLVER_GOOGLE = "Conclua e registre a checagem Google do destino antes de publicar.";
+
+interface RespostaMock {
+  data: unknown;
+  error: { code?: string } | null;
+}
+
+interface ChainState {
+  select?: string;
+  eqs: Array<[string, unknown]>;
+  ins: Array<[string, unknown[]]>;
+  order?: [string, unknown];
+  limite?: number;
+}
 
 const mocks = vi.hoisted(() => ({
   conexao: null as { organization_id: string; company_uuid: string; ativa: boolean } | null,
   conexaoErro: null as { code?: string } | null,
-  filtros: [] as Array<[string, unknown]>,
+  correspondencia: null as { nexus_id: string } | null,
+  correspondenciaErro: null as { code?: string } | null,
+  stopsAtivos: [] as Array<{ shipment_id: string; destination_id?: string }>,
+  stopsErro: null as { code?: string } | null,
+  shipment: null as { id: string } | null,
+  shipmentErro: null as { code?: string } | null,
+  shipmentOrdersCarga: [] as Array<{ id: string; destination_id: string | null }>,
+  shipmentOrdersCargaErro: null as { code?: string } | null,
+  destinos: [] as Array<{ id: string }>,
+  destinosErro: null as { code?: string } | null,
+  googleChecks: [] as Array<Record<string, unknown>>,
+  googleChecksErro: null as { code?: string } | null,
+  filtros: [] as Array<{ tabela: string; coluna: string; valor: unknown }>,
   logs: [] as Array<{ evento: string; meta: unknown }>,
 }));
 
+function filtrarEq(estado: ChainState, coluna: string): unknown[] {
+  return estado.eqs.filter(([c]) => c === coluna).map(([, v]) => v);
+}
+
+function executarMock(tabela: string, estado: ChainState, modo: "single" | "many"): RespostaMock {
+  const lista = (data: unknown[] | null) => (modo === "single" ? (data?.[0] ?? null) : data);
+  if (tabela === "expedicao_conexoes") {
+    if (mocks.conexaoErro) return { data: null, error: mocks.conexaoErro };
+    return { data: modo === "single" ? mocks.conexao : mocks.conexao ? [mocks.conexao] : [], error: null };
+  }
+  if (tabela === "expedicao_correspondencia") {
+    if (mocks.correspondenciaErro) return { data: null, error: mocks.correspondenciaErro };
+    return { data: modo === "single" ? mocks.correspondencia : mocks.correspondencia ? [mocks.correspondencia] : [], error: null };
+  }
+  if (tabela === "shipment_orders") {
+    const porOrderId = filtrarEq(estado, "order_id").length > 0;
+    if (porOrderId) {
+      if (mocks.stopsErro) return { data: null, error: mocks.stopsErro };
+      return { data: modo === "single" ? (mocks.stopsAtivos[0] ?? null) : [...mocks.stopsAtivos], error: null };
+    }
+    if (mocks.shipmentOrdersCargaErro) return { data: null, error: mocks.shipmentOrdersCargaErro };
+    return {
+      data: modo === "single" ? (mocks.shipmentOrdersCarga[0] ?? null) : [...mocks.shipmentOrdersCarga],
+      error: null,
+    };
+  }
+  if (tabela === "shipments") {
+    if (mocks.shipmentErro) return { data: null, error: mocks.shipmentErro };
+    return { data: modo === "single" ? mocks.shipment : mocks.shipment ? [mocks.shipment] : [], error: null };
+  }
+  if (tabela === "shipment_destinations") {
+    if (mocks.destinosErro) return { data: null, error: mocks.destinosErro };
+    return { data: modo === "single" ? (mocks.destinos[0] ?? null) : [...mocks.destinos], error: null };
+  }
+  if (tabela === "shipment_destination_google_checks") {
+    if (mocks.googleChecksErro) return { data: null, error: mocks.googleChecksErro };
+    return { data: lista([...mocks.googleChecks]), error: null };
+  }
+  return { data: lista([]), error: null };
+}
+
+class MockQuery implements PromiseLike<RespostaMock> {
+  private readonly estado: ChainState = { eqs: [], ins: [] };
+
+  constructor(private readonly tabela: string) {}
+
+  select(colunas?: string): this {
+    this.estado.select = colunas;
+    return this;
+  }
+
+  eq(coluna: string, valor: unknown): this {
+    this.estado.eqs.push([coluna, valor]);
+    mocks.filtros.push({ tabela: this.tabela, coluna, valor });
+    return this;
+  }
+
+  in(coluna: string, valores: unknown[]): this {
+    this.estado.ins.push([coluna, valores]);
+    return this;
+  }
+
+  order(coluna: string, opcoes?: unknown): this {
+    this.estado.order = [coluna, opcoes];
+    return this;
+  }
+
+  limit(n: number): this {
+    this.estado.limite = n;
+    return this;
+  }
+
+  maybeSingle(): Promise<RespostaMock> {
+    return Promise.resolve(executarMock(this.tabela, this.estado, "single"));
+  }
+
+  then<TResult1 = RespostaMock, TResult2 = never>(
+    onfulfilled?: ((value: RespostaMock) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+  ): Promise<TResult1 | TResult2> {
+    return Promise.resolve(executarMock(this.tabela, this.estado, "many")).then(onfulfilled, onrejected);
+  }
+}
+
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    from: (table: string) => {
-      const builder = {
-        select: () => builder,
-        eq: (coluna: string, valor: unknown) => {
-          mocks.filtros.push([coluna, valor]);
-          return builder;
-        },
-        maybeSingle: async () => {
-          if (table !== "expedicao_conexoes") return { data: null, error: null };
-          if (mocks.conexaoErro) return { data: null, error: mocks.conexaoErro };
-          return { data: mocks.conexao, error: null };
-        },
-      };
-      return builder;
-    },
+    from: (table: string) => new MockQuery(table),
   }),
 }));
 
@@ -98,12 +198,77 @@ async function chamar(req: NextRequest) {
   return POST(req);
 }
 
+function pendenciaGoogleEsperada() {
+  return {
+    regra: "google_check",
+    recurso: `order:${ORDER_A}`,
+    motivo: MOTIVO_GOOGLE,
+    como_resolver: RESOLVER_GOOGLE,
+  };
+}
+
+function semProvaGoogle() {
+  mocks.correspondencia = null;
+  mocks.correspondenciaErro = null;
+  mocks.stopsAtivos = [];
+  mocks.stopsErro = null;
+  mocks.shipment = null;
+  mocks.shipmentErro = null;
+  mocks.shipmentOrdersCarga = [];
+  mocks.shipmentOrdersCargaErro = null;
+  mocks.destinos = [];
+  mocks.destinosErro = null;
+  mocks.googleChecks = [];
+  mocks.googleChecksErro = null;
+}
+
+function comGoogleConfirmado() {
+  mocks.correspondencia = { nexus_id: NEXUS_ORDER_A };
+  mocks.correspondenciaErro = null;
+  mocks.stopsAtivos = [{ shipment_id: SHIPMENT_A, destination_id: DESTINO_A }];
+  mocks.stopsErro = null;
+  mocks.shipment = { id: SHIPMENT_A };
+  mocks.shipmentErro = null;
+  mocks.shipmentOrdersCarga = [{ id: "so-sintetico-1", destination_id: DESTINO_A }];
+  mocks.shipmentOrdersCargaErro = null;
+  mocks.destinos = [{ id: DESTINO_A }];
+  mocks.destinosErro = null;
+  mocks.googleChecks = [
+    {
+      id: "check-sintetico-1",
+      organization_id: ORG_A,
+      shipment_id: SHIPMENT_A,
+      shipment_order_id: "so-sintetico-1",
+      destination_id: DESTINO_A,
+      status: "confirmado",
+      empresa_consultada: "Empresa Sintética G2",
+      endereco_consultado: "Endereço Sintético G2, 1",
+      consulta: "empresa sintetica g2",
+      resultado_nome: "Empresa Sintética G2",
+      latitude_google: -23.5,
+      longitude_google: -46.6,
+      fonte: "https://maps.google.com/?q=sintetico-g2",
+      url_ref: "https://maps.google.com/?q=sintetico-g2",
+      evidencia_path: "checagem-google/sintetico-g2/check-1.json",
+      evidencia_sha256: "a".repeat(64),
+      checked_at: "2026-12-27T00:00:00Z",
+      checked_by: "qa-sintetico",
+      justificativa_excecao: null,
+      versao: 1,
+      criado_em: "2026-12-27T00:00:00Z",
+      atualizado_em: "2026-12-27T00:00:00Z",
+    },
+  ];
+  mocks.googleChecksErro = null;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.resetModules();
   vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
   mocks.conexao = { organization_id: ORG_A, company_uuid: COMPANY_A, ativa: true };
   mocks.conexaoErro = null;
+  semProvaGoogle();
   mocks.filtros = [];
   mocks.logs = [];
 });
@@ -162,7 +327,7 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
   });
 
   it("organização vem da conexão ativa no banco (nunca do corpo)", async () => {
-    const esperado = [["company_uuid", COMPANY_A]];
+    const esperado = [[{ tabela: "expedicao_conexoes", coluna: "company_uuid", valor: COMPANY_A }]];
     expect(mocks.filtros).toEqual([]);
 
     mocks.conexao = null;
@@ -190,7 +355,198 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     expect(mocks.filtros).toEqual(esperado);
   });
 
-  it("200 com pendências reais do avaliador do console, idênticas ao publish legado", async () => {
+  it("corpo válido {versao:1} sem correspondência/carga/destino/checagem → 200 com pendência google_check", async () => {
+    const res = await chamar(request(corpoBase()));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.json()).toEqual({
+      versao_atual: null,
+      pendencias: [pendenciaGoogleEsperada()],
+    });
+  });
+
+  it("default-deny: qualquer elo ausente ou checagem não confirmada bloqueia com google_check", async () => {
+    const cenarios: Array<[string, () => void]> = [
+      ["sem correspondência", () => undefined],
+      [
+        "correspondência com nexus_id não-UUID",
+        () => {
+          mocks.correspondencia = { nexus_id: "pedido-comercial-1" };
+        },
+      ],
+      [
+        "sem parada ativa na carga",
+        () => {
+          mocks.correspondencia = { nexus_id: NEXUS_ORDER_A };
+        },
+      ],
+      [
+        "parada ativa sem destino",
+        () => {
+          mocks.correspondencia = { nexus_id: NEXUS_ORDER_A };
+          mocks.stopsAtivos = [{ shipment_id: SHIPMENT_A }];
+        },
+      ],
+      [
+        "sem shipment da org",
+        () => {
+          comGoogleConfirmado();
+          mocks.shipment = null;
+        },
+      ],
+      [
+        "carga sem destinos",
+        () => {
+          comGoogleConfirmado();
+          mocks.shipmentOrdersCarga = [];
+        },
+      ],
+      [
+        "destino fora de shipment_destinations",
+        () => {
+          comGoogleConfirmado();
+          mocks.destinos = [];
+        },
+      ],
+      [
+        "sem checagem Google registrada",
+        () => {
+          comGoogleConfirmado();
+          mocks.googleChecks = [];
+        },
+      ],
+      [
+        "checagem pendente",
+        () => {
+          comGoogleConfirmado();
+          const check = mocks.googleChecks[0];
+          if (check) check.status = "pendente";
+        },
+      ],
+      [
+        "checagem confirmada sem evidência completa",
+        () => {
+          comGoogleConfirmado();
+          const check = mocks.googleChecks[0];
+          if (check) check.evidencia_sha256 = null;
+        },
+      ],
+    ];
+    for (const [rotulo, preparar] of cenarios) {
+      semProvaGoogle();
+      preparar();
+      const res = await chamar(request(corpoBase()));
+      expect(res.status, rotulo).toBe(200);
+      expect(await res.json(), rotulo).toEqual({
+        versao_atual: null,
+        pendencias: [pendenciaGoogleEsperada()],
+      });
+    }
+  });
+
+  it("erro de leitura em qualquer etapa do estado → fail-closed (pendência, nunca lista vazia)", async () => {
+    const cenarios: Array<[string, () => void]> = [
+      [
+        "correspondência",
+        () => {
+          mocks.correspondenciaErro = { code: "08006" };
+        },
+      ],
+      [
+        "parada ativa",
+        () => {
+          mocks.correspondencia = { nexus_id: NEXUS_ORDER_A };
+          mocks.stopsErro = { code: "08006" };
+        },
+      ],
+      [
+        "shipment",
+        () => {
+          mocks.correspondencia = { nexus_id: NEXUS_ORDER_A };
+          mocks.stopsAtivos = [{ shipment_id: SHIPMENT_A, destination_id: DESTINO_A }];
+          mocks.shipmentErro = { code: "08006" };
+        },
+      ],
+      [
+        "paradas da carga",
+        () => {
+          comGoogleConfirmado();
+          mocks.shipmentOrdersCargaErro = { code: "08006" };
+        },
+      ],
+      [
+        "destinos",
+        () => {
+          comGoogleConfirmado();
+          mocks.destinosErro = { code: "08006" };
+        },
+      ],
+      [
+        "checagens Google",
+        () => {
+          comGoogleConfirmado();
+          mocks.googleChecksErro = { code: "08006" };
+        },
+      ],
+    ];
+    for (const [rotulo, preparar] of cenarios) {
+      semProvaGoogle();
+      preparar();
+      const res = await chamar(request(corpoBase()));
+      expect(res.status, rotulo).toBe(200);
+      expect(await res.json(), rotulo).toEqual({
+        versao_atual: null,
+        pendencias: [pendenciaGoogleEsperada()],
+      });
+    }
+    expect(mocks.logs.length).toBeGreaterThan(0);
+  });
+
+  it("fluxo BFF: {versao:1} sem evidência Google vira 422 estruturado com details.pendencias", async () => {
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_URL", "https://complemento.example.invalid");
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
+    const fetchRota = vi.fn(
+      async (url: URL | string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+        return chamar(new NextRequest(url, init));
+      },
+    );
+    vi.stubGlobal("fetch", fetchRota);
+    vi.resetModules();
+    const gate = await import("@/lib/expedicao-bff/gate-publicacao");
+    const estado = await gate.verificarComplementoGateHttp({
+      organizationId: ORG_A,
+      companyUuid: COMPANY_A,
+      orderId: ORDER_A,
+      acao: "publicar",
+      versaoInformada: 1,
+    });
+    expect(estado.complementoDisponivel).toBe(true);
+    expect(estado.pendencias).toEqual([pendenciaGoogleEsperada()]);
+    const avaliacao = gate.avaliarGatePublicacao({
+      acao: "publicar",
+      pendencias: estado.pendencias,
+      complementoDisponivel: estado.complementoDisponivel,
+      versaoAtual: estado.versaoAtual,
+      versaoInformada: 1,
+    });
+    expect(avaliacao.ok).toBe(false);
+    if (!avaliacao.ok) {
+      expect(avaliacao.status).toBe(422);
+      expect(avaliacao.codigo).toBe("gate_publicacao");
+      expect(avaliacao.pendencias).toEqual([pendenciaGoogleEsperada()]);
+    }
+  });
+
+  it("com correspondência, carga, destino e Google check confirmado completo → 200 sem pendências", async () => {
+    comGoogleConfirmado();
+    const res = await chamar(request(corpoBase()));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.json()).toEqual({ versao_atual: null, pendencias: [] });
+  });
+
+  it("200 com pendências do avaliador do console, idênticas ao publish legado", async () => {
+    comGoogleConfirmado();
     const { avaliarGateConsole } = await import("@/lib/expedicao-bff/console-zona");
     const entrada = corpoBase({
       versao_informada: 0,
@@ -242,22 +598,17 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     }
   });
 
-  it("200 sem pendências quando o avaliador legado libera (corpo válido {versao:1})", async () => {
-    const { avaliarGateConsole } = await import("@/lib/expedicao-bff/console-zona");
-    const legado = avaliarGateConsole({
-      acao: "publicar",
-      orderId: ORDER_A,
-      corpo: { versao: 1 },
-      origemHeader: null,
-      ifMatch: null,
-    });
-    expect(legado).toBeNull();
-    const res = await chamar(request(corpoBase()));
+  it("pendências de corpo e de estado são somadas (nunca perde regra do console)", async () => {
+    const res = await chamar(request(corpoBase({ force: true })));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ versao_atual: null, pendencias: [] });
+    const body = await res.json();
+    const regras = (body.pendencias as Array<{ regra: string }>).map((p) => p.regra);
+    expect(regras).toEqual(expect.arrayContaining(["forca_desabilitada", "google_check"]));
+    expect(regras).toHaveLength(2);
   });
 
   it("a resposta 200 é aceita pelo parser estrito de verificarComplementoGateHttp", async () => {
+    comGoogleConfirmado();
     vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_URL", "https://complemento.example.invalid");
     vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
     const fetchRota = vi.fn(
@@ -295,7 +646,16 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     mocks.conexaoErro = { code: "08006" };
     const erroBanco = await chamar(request(corpoBase()));
     expect(erroBanco.status).toBe(503);
-    const saida = JSON.stringify({ logs: mocks.logs, respostas: [await semConfig.text(), await erroBanco.text()] });
+    mocks.conexaoErro = null;
+    mocks.correspondenciaErro = { code: "08006" };
+    const erroEstado = await chamar(request(corpoBase()));
+    expect(erroEstado.status).toBe(200);
+    const estadoTexto = await erroEstado.text();
+    expect(JSON.parse(estadoTexto).pendencias).toEqual([pendenciaGoogleEsperada()]);
+    const saida = JSON.stringify({
+      logs: mocks.logs,
+      respostas: [await semConfig.text(), await erroBanco.text(), estadoTexto],
+    });
     expect(saida).not.toContain(SEGREDO);
     expect(saida).not.toContain(ORDER_A);
     expect(saida).not.toContain(COMPANY_A);

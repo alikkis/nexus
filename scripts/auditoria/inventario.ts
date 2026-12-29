@@ -365,7 +365,7 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     prefixo: "app/api/internal/expedicao/gate/publicacao/",
     area: "Expedição — gate de publicação (P1)",
     razao:
-      "Complemento interno do gate de publicação do BFF (C-08/ADV-GATE-04): x-internal-secret em tempo constante, organização resolvida em expedicao_conexoes (nunca do corpo) e retorno { versao_atual, pendencias[] } reutilizando avaliarGateConsole do publish legado; sem duplicar regra nem relaxar.",
+      "Complemento interno do gate de publicação do BFF (C-08/ADV-GATE-04): x-internal-secret em tempo constante, organização resolvida em expedicao_conexoes (nunca do corpo), pendências de corpo (avaliarGateConsole) e de estado Google em default-deny (carregarGateGoogleDaCarga/avaliarGateGoogle), retorno { versao_atual, pendencias[] }; sem duplicar regra nem relaxar.",
   },
   {
     prefixo: "app/api/internal/expedicao/sso/exchange/",
