@@ -613,7 +613,7 @@ export function LiveOpsPreview({
             role="group"
             aria-label="Alternar entre mapa e lista"
             data-f1-alternar-vista
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface p-1 lg:hidden"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface p-1 xl:hidden"
           >
             {(
               [
@@ -663,7 +663,7 @@ export function LiveOpsPreview({
           data-f1-estado="carregando"
           aria-busy="true"
         >
-          <div className="hidden w-[288px] shrink-0 flex-col gap-2 border-r border-border bg-surface p-3 lg:flex">
+          <div className="hidden w-[288px] shrink-0 flex-col gap-2 border-r border-border bg-surface p-3 xl:flex">
             <p className="text-[13px] font-semibold text-text">Carregando as cargas…</p>
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-8 w-2/3" />
@@ -714,14 +714,14 @@ export function LiveOpsPreview({
         </div>
       ) : (
         <>
-          <div className={cn("min-h-0 min-w-0 flex-col lg:flex lg:flex-1 lg:flex-row", detalheAberto ? "hidden" : "flex flex-1")}>
+          <div className={cn("min-h-0 min-w-0 flex-col xl:flex xl:flex-1 xl:flex-row", detalheAberto ? "hidden" : "flex flex-1")}>
             <section
               aria-labelledby="f1-fila-titulo"
               data-f1-fila="true"
               className={cn(
-                "min-h-0 w-full flex-col border-border bg-surface lg:flex lg:w-[288px] lg:flex-none lg:shrink-0 lg:border-r",
-                abaMobile === "lista" ? "flex flex-1" : "hidden lg:flex",
-                detalheAberto && "lg:hidden xl:flex",
+                "min-h-0 w-full flex-col border-border bg-surface xl:flex xl:w-[288px] xl:flex-none xl:shrink-0 xl:border-r",
+                abaMobile === "lista" ? "flex flex-1" : "hidden xl:flex",
+                detalheAberto && "hidden xl:flex",
               )}
             >
               <div className="shrink-0 border-b border-border p-3">
@@ -1284,7 +1284,7 @@ export function LiveOpsPreview({
             <div
               className={cn(
                 "relative min-h-0 min-w-0 flex-1 flex-col",
-                abaMobile === "lista" || detalheAberto ? "hidden lg:flex" : "flex",
+                abaMobile === "lista" || detalheAberto ? "hidden xl:flex" : "flex",
               )}
             >
               <MapaLiveOps
@@ -1316,7 +1316,7 @@ export function LiveOpsPreview({
               <aside
                 aria-label="Detalhes da carga"
                 data-f1-detalhe-desktop="true"
-                className="hidden w-[328px] shrink-0 flex-col border-l border-border bg-surface lg:flex"
+                className="hidden w-[328px] shrink-0 flex-col border-l border-border bg-surface xl:flex"
               >
                 <DetalheCarga
                   carga={cargaSelecionada}
@@ -1337,7 +1337,7 @@ export function LiveOpsPreview({
 
           <div
             className={cn(
-              "lg:hidden",
+              "xl:hidden",
               detalheAberto && cargaSelecionada ? "flex min-h-0 flex-1 flex-col" : "shrink-0",
             )}
           >

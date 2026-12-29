@@ -307,7 +307,7 @@ export function MapaLiveOps({
             onClick={() => setLegendaAberta((v) => !v)}
             className={cn(
               "min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-[13px] font-medium text-text shadow-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-hidden lg:min-h-9",
-              compactoMobile ? "hidden lg:inline-flex" : "inline-flex",
+              compactoMobile ? "hidden xl:inline-flex" : "inline-flex",
             )}
           >
             <Funnel size={16} aria-hidden />
@@ -321,7 +321,7 @@ export function MapaLiveOps({
               onKeyDown={onKeyDownLegenda}
               className={cn(
                 "w-[min(288px,calc(100vw-4.5rem))] rounded-2xl border border-border bg-surface p-3 text-[13px] text-text shadow-lg",
-                compactoMobile && "hidden lg:block",
+                compactoMobile && "hidden xl:block",
               )}
             >
               <div className="flex items-center justify-between gap-2">
@@ -430,7 +430,7 @@ export function MapaLiveOps({
           aria-label="Controles do mapa"
           className={cn(
             "pointer-events-auto absolute top-2 right-2 flex-col gap-1.5",
-            compactoMobile ? "hidden lg:flex" : "flex",
+            compactoMobile ? "hidden xl:flex" : "flex",
           )}
         >
           <Button variant="ghost" size="icon"

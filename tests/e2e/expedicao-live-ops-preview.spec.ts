@@ -653,6 +653,134 @@ test("desktop: 1440/1280, geometria, drawer em coluna, timeline, foco, axe e cap
   writeFileSync(path.join(EVIDENCE, "medicoes-desktop.json"), JSON.stringify(out, null, 2));
 });
 
+test("1100×900: abaixo de 1280 o detalhe vira sheet, fila/mapa visíveis, overflow 0 e axe 0", async ({
+  page,
+  context,
+}) => {
+  const { out, capture, axe } = criarColetor();
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await loginAdmin(page, context);
+  await page.goto(`${PREVIEW}?fonte=fixtures&mapa=osm`);
+  await esperarDados(page);
+  await esperarMapa(page);
+  await setTheme(page, "light");
+  await page.waitForTimeout(200);
+
+  const medir = () =>
+    page.evaluate(() => {
+      const rect = (sel: string) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return null;
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if (s.display === "none" || s.visibility === "hidden" || r.width === 0) return null;
+        return {
+          left: Math.round(r.left),
+          top: Math.round(r.top),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+          right: Math.round(r.right),
+          bottom: Math.round(r.bottom),
+        };
+      };
+      const prev = document.querySelector('[data-f1-preview="true"]');
+      const botoes = [...document.querySelectorAll<HTMLElement>("[data-f1-preview] button")].filter(
+        (el) => {
+          const b = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return b.width > 0 && b.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+        },
+      );
+      return {
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        preview: rect('[data-f1-preview="true"]'),
+        mapa: rect('[data-f1-mapa-area="true"]'),
+        fila: rect('[data-f1-fila="true"]'),
+        sheetRecolhido: rect('[data-f1-sheet="recolhido"]'),
+        detalheDesktop: rect('[data-f1-detalhe-desktop="true"]'),
+        detalheMobile: rect('[data-f1-detalhe-mobile="true"]'),
+        alternarVista: Boolean(document.querySelector("[data-f1-alternar-vista]")),
+        overflowX:
+          document.documentElement.scrollWidth > window.innerWidth + 1 ||
+          document.body.scrollWidth > window.innerWidth + 1 ||
+          (prev ? prev.scrollWidth > prev.clientWidth + 1 : false),
+        minBotaoW: Math.round(Math.min(...botoes.map((b) => b.getBoundingClientRect().width))),
+        minBotaoH: Math.round(Math.min(...botoes.map((b) => b.getBoundingClientRect().height))),
+      };
+    });
+
+  // Abaixo de 1280 o layout é o de sheet: mapa + resumo recolhido; a fila fica na aba Lista.
+  const inicial = await medir();
+  out.estados["1100-claro-mapa"] = inicial;
+  expect(inicial.mapa).not.toBeNull();
+  expect(inicial.sheetRecolhido).not.toBeNull();
+  expect(inicial.fila).toBeNull();
+  expect(inicial.detalheDesktop).toBeNull();
+  expect(inicial.alternarVista).toBe(true);
+  expect(inicial.overflowX).toBe(false);
+  expect(inicial.minBotaoW).toBeGreaterThanOrEqual(24);
+  expect(inicial.minBotaoH).toBeGreaterThanOrEqual(24);
+  await capture(page, "f1-1100-claro-mapa");
+  await axe(page, "1100-claro-mapa");
+
+  // Alternar para Lista mostra a fila e esconde o mapa (não há coluna lateral de 328 px).
+  await page.locator("[data-f1-alternar-vista]").getByRole("button", { name: "Lista" }).click();
+  await expect(fila(page)).toBeVisible();
+  await expect(card(page, 101)).toBeVisible();
+  const lista = await medir();
+  out.estados["1100-claro-lista"] = lista;
+  expect(lista.fila).not.toBeNull();
+  expect(lista.mapa).toBeNull();
+  expect(lista.overflowX).toBe(false);
+  await capture(page, "f1-1100-claro-lista");
+  await axe(page, "1100-claro-lista");
+
+  // Abrir um pedido: detalhe é sheet (bloco inferior), não a coluna desktop.
+  await card(page, 101).click();
+  const detalheMobile = page.locator('[data-f1-detalhe-mobile="true"]');
+  await expect(detalheMobile).toBeVisible();
+  await expect(page.locator('[data-f1-detalhe-desktop="true"]')).toBeHidden();
+  await expect(page.locator("[data-f1-alternar-vista]")).toHaveCount(0);
+  await expect(detalheMobile.getByRole("heading", { name: "Linha do tempo" })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => ({ tag: document.activeElement?.tagName })))
+    .toMatchObject({ tag: "H2" });
+  const detalhe = await medir();
+  out.estados["1100-claro-detalhe"] = detalhe;
+  expect(detalhe.detalheDesktop).toBeNull();
+  expect(detalhe.detalheMobile).not.toBeNull();
+  expect(detalhe.detalheMobile!.width).toBeGreaterThan(600);
+  expect(detalhe.detalheMobile!.width).toBeLessThanOrEqual(detalhe.preview!.width + 1);
+  expect(detalhe.mapa).toBeNull();
+  expect(detalhe.fila).toBeNull();
+  expect(detalhe.overflowX).toBe(false);
+  await capture(page, "f1-1100-claro-detalhe");
+  await axe(page, "1100-claro-detalhe");
+
+  // Esc fecha o sheet e devolve o foco à linha que abriu.
+  await page.keyboard.press("Escape");
+  await expect(detalheMobile).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-f1-carga-numero")))
+    .toBe("101");
+  await expect(fila(page)).toBeVisible();
+  await expect(page.locator("[data-f1-alternar-vista]")).toHaveCount(1);
+
+  // Escuro também sem overflow e com axe 0.
+  await setTheme(page, "dark");
+  await page.locator("[data-f1-alternar-vista]").getByRole("button", { name: "Mapa" }).click();
+  await expect(page.locator('[data-f1-mapa-area="true"]')).toBeVisible();
+  await expect(page.locator('[data-f1-sheet="recolhido"]')).toBeVisible();
+  const escuro = await medir();
+  out.estados["1100-escuro-mapa"] = escuro;
+  expect(escuro.overflowX).toBe(false);
+  await capture(page, "f1-1100-escuro-mapa");
+  await axe(page, "1100-escuro-mapa");
+
+  writeFileSync(path.join(EVIDENCE, "medicoes-1100.json"), JSON.stringify(out, null, 2));
+});
+
 test("mobile: 390×844 e 320×700, mapa/lista, sheet recolhido/expandido, foco, axe e capturas", async ({
   page,
   context,
