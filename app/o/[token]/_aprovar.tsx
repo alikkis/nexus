@@ -72,7 +72,7 @@ export function BotaoAprovar(p: {
       } | null;
 
       if (!resposta.ok) {
-        setErro(corpo?.error?.message ?? "Não foi possível registrar a aprovação.");
+        setErro(t(corpo?.error?.message ?? "Não foi possível registrar a aprovação."));
         setEstado("parado");
         return;
       }
@@ -84,7 +84,7 @@ export function BotaoAprovar(p: {
       setEstado("aprovado");
       router.refresh();
     } catch {
-      setErro("Sem conexão. Tente de novo.");
+      setErro(t("Sem conexão. Tente de novo."));
       setEstado("parado");
     }
   }
@@ -97,7 +97,7 @@ export function BotaoAprovar(p: {
         disabled={!p.podeAprovar || estado === "enviando"}
         onClick={aprovar}
       >
-        {estado === "enviando" ? "Aprovando…" : "Aprovar orçamento"}
+        {estado === "enviando" ? t("Aprovando…") : t("Aprovar orçamento")}
       </Button>
       {erro ? <p className="text-center text-sm text-destructive">{erro}</p> : null}
     </div>

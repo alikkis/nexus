@@ -1,6 +1,5 @@
 import { branding } from "@/lib/branding";
-import { traduzir } from "@/lib/i18n/dicionario";
-import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { tCliente as t } from "@/lib/i18n/idioma-do-cliente";
 
 /**
  * A TELA DO LINK QUE NÃO VALE — agora com status 404 de verdade.
@@ -17,9 +16,6 @@ import { normalizarIdioma } from "@/lib/i18n/idiomas";
  * de not-found, então o robots da página continua valendo aqui.
  */
 export default function OrcamentoNaoEncontrado() {
-  // Sem orçamento não há empresa: vale o idioma da instalação.
-  const idioma = normalizarIdioma(null);
-  const t = (texto: string) => traduzir(texto, idioma);
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-lg flex-col items-center justify-center px-5 py-8">
       <div className="w-full rounded-xl border bg-card p-6 text-center">

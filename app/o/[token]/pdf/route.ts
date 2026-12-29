@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { resolverSegmentoDoOrcamento } from "@/lib/comercial/orcamento-codigo-db";
 import { registrarCodigoInvalido } from "@/lib/comercial/orcamento-limite";
-import { idiomaDoCriadorDoOrcamento } from "@/lib/comercial/idioma-do-orcamento";
 import { gerarOrcamentoPdf } from "@/lib/comercial/orcamento-pdf";
+import { IDIOMA_DO_CLIENTE, tCliente } from "@/lib/i18n/idioma-do-cliente";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -26,14 +26,13 @@ export async function GET(req: NextRequest, { params }: Params): Promise<Respons
   const carga = await resolverSegmentoDoOrcamento(admin, token);
   if (!carga) {
     await registrarCodigoInvalido(req.headers);
-    return new NextResponse("Link inválido ou vencido", { status: 404 });
+    return new NextResponse(tCliente("Link inválido ou vencido"), { status: 404 });
   }
 
-  const idioma = await idiomaDoCriadorDoOrcamento(admin, carga.criadoPor, carga.orgId);
-  const gerado = await gerarOrcamentoPdf(admin, carga.orgId, carga.orderId, idioma);
+  const gerado = await gerarOrcamentoPdf(admin, carga.orgId, carga.orderId, IDIOMA_DO_CLIENTE);
   if (!gerado) {
     await registrarCodigoInvalido(req.headers);
-    return new NextResponse("Link inválido ou vencido", { status: 404 });
+    return new NextResponse(tCliente("Link inválido ou vencido"), { status: 404 });
   }
 
   const baixar = req.nextUrl.searchParams.get("baixar") === "1";

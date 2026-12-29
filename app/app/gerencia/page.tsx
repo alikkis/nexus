@@ -11,7 +11,6 @@
  */
 import { redirect } from "next/navigation";
 
-import { idiomaDaPagina } from "@/lib/i18n/idioma-da-pagina";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { requireOrgOwner } from "@/lib/auth/require-org-owner";
 
@@ -24,7 +23,7 @@ export default async function GerenciaPage() {
     redirect("/app");
   }
 
-  const idioma = await idiomaDaPagina();
+  const { idioma } = authz.user;
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-2xl font-medium">{traduzir("Gerência", idioma)}</h1>

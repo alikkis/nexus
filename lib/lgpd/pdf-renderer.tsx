@@ -1,5 +1,5 @@
 /**
- * LGPD export PDF renderer (PT-BR).
+ * LGPD export PDF renderer (no idioma do cliente: `IDIOMA_DO_CLIENTE`).
  *
  * Template para Art. 18, II — direito de acesso aos dados. Renderizado para
  * Buffer via @react-pdf/renderer e entregue ao titular via Resend.
@@ -35,6 +35,10 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import React from "react";
 
 import { env } from "@/lib/env";
+import { tagDeIdioma } from "@/lib/i18n/datas";
+import { preencher } from "@/lib/i18n/frase";
+import { IDIOMA_DO_CLIENTE, tCliente as t } from "@/lib/i18n/idioma-do-cliente";
+import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
 
 import type { ExportPayload } from "./export-collector";
 
@@ -42,7 +46,7 @@ const styles = StyleSheet.create({
   page: {
     padding: 36,
     fontSize: 10,
-    fontFamily: "Helvetica",
+    fontFamily: familiaDoPdf(IDIOMA_DO_CLIENTE),
     color: "#1f2937",
   },
   header: {
@@ -98,7 +102,7 @@ interface Props {
 function fmtDate(s: string | null | undefined): string {
   if (!s) return "—";
   try {
-    return new Date(s).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    return new Date(s).toLocaleString(tagDeIdioma(IDIOMA_DO_CLIENTE), { timeZone: "America/Sao_Paulo" });
   } catch {
     return s;
   }
@@ -120,7 +124,7 @@ function fmtMoney(cents: number | null | undefined, currency: string | null | un
  * não-resposta num campo cuja função é dizer a quem o titular reclama.
  */
 function encarregado(data: ExportPayload): string {
-  return data.dpo_email || env.LGPD_DPO_EMAIL || "não informado pelo controlador";
+  return data.dpo_email || env.LGPD_DPO_EMAIL || t("não informado pelo controlador");
 }
 
 export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElement {
@@ -131,17 +135,17 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
       <Page size="A4" style={styles.page}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Relatório LGPD — Solicitação de Acesso aos Dados</Text>
+          <Text style={styles.title}>{t("Relatório LGPD — Solicitação de Acesso aos Dados")}</Text>
           <Text style={styles.subtitle}>
-            Base legal: LGPD Art. 18, II (Lei nº 13.709/2018) · Solicitação #{shortId}
+            {preencher(t("Base legal: LGPD Art. 18, II (Lei nº 13.709/2018) · Solicitação #{id}"), { id: shortId })}
           </Text>
         </View>
 
         {/* Metadata */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Metadados da Solicitação</Text>
+          <Text style={styles.sectionTitle}>{t("Metadados da Solicitação")}</Text>
           <View style={styles.row}>
-            <Text style={styles.label}>ID:</Text>
+            <Text style={styles.label}>{t("ID:")}</Text>
             <Text style={styles.value}>{data.request_id}</Text>
           </View>
           {/* A razão social vem primeiro e o uuid vira "ID interno": o campo
@@ -149,22 +153,22 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
               não responde isso a ninguém. O id continua no documento porque é
               o que o suporte pede quando alguém liga citando o relatório. */}
           <View style={styles.row}>
-            <Text style={styles.label}>Organização:</Text>
+            <Text style={styles.label}>{t("Organização:")}</Text>
             <Text style={styles.value}>{data.organization_legal_name || "—"}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>ID interno:</Text>
+            <Text style={styles.label}>{t("ID interno:")}</Text>
             <Text style={styles.value}>{data.organization_id}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>Gerado em:</Text>
+            <Text style={styles.label}>{t("Gerado em:")}</Text>
             <Text style={styles.value}>{fmtDate(data.generated_at)}</Text>
           </View>
           {data.no_local_footprint ? (
             <View style={styles.row}>
-              <Text style={styles.label}>Status:</Text>
+              <Text style={styles.label}>{t("Status:")}</Text>
               <Text style={styles.value}>
-                Nenhum dado pessoal localizado nos sistemas internos.
+                {t("Nenhum dado pessoal localizado nos sistemas internos.")}
               </Text>
             </View>
           ) : null}
@@ -173,52 +177,52 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* Contact */}
         {data.contact ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Dados Pessoais (Contato)</Text>
+            <Text style={styles.sectionTitle}>{t("Dados Pessoais (Contato)")}</Text>
             <View style={styles.row}>
-              <Text style={styles.label}>Nome:</Text>
+              <Text style={styles.label}>{t("Nome:")}</Text>
               <Text style={styles.value}>{data.contact.name ?? "—"}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Email:</Text>
+              <Text style={styles.label}>{t("Email:")}</Text>
               <Text style={styles.value}>{data.contact.email ?? "—"}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Telefone:</Text>
+              <Text style={styles.label}>{t("Telefone:")}</Text>
               <Text style={styles.value}>{data.contact.phone_number ?? "—"}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>CPF:</Text>
+              <Text style={styles.label}>{t("CPF:")}</Text>
               <Text style={styles.value}>
-                {data.contact.cpf_present ? "Armazenado (criptografado)" : "—"}
+                {data.contact.cpf_present ? t("Armazenado (criptografado)") : "—"}
               </Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Origem:</Text>
+              <Text style={styles.label}>{t("Origem:")}</Text>
               <Text style={styles.value}>{data.contact.source ?? "—"}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Criado em:</Text>
+              <Text style={styles.label}>{t("Criado em:")}</Text>
               <Text style={styles.value}>{fmtDate(data.contact.created_at)}</Text>
             </View>
             <View style={styles.row}>
-              <Text style={styles.label}>Anonimizado:</Text>
-              <Text style={styles.value}>{data.contact.is_anonymized ? "Sim" : "Não"}</Text>
+              <Text style={styles.label}>{t("Anonimizado:")}</Text>
+              <Text style={styles.value}>{data.contact.is_anonymized ? t("Sim") : t("Não")}</Text>
             </View>
           </View>
         ) : null}
 
         {/* Consents */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Consentimentos</Text>
+          <Text style={styles.sectionTitle}>{t("Consentimentos")}</Text>
           {data.consents.length === 0 ? (
-            <Text style={styles.small}>Nenhum consentimento registrado.</Text>
+            <Text style={styles.small}>{t("Nenhum consentimento registrado.")}</Text>
           ) : (
             data.consents.map((c, i) => (
               <View key={i} style={styles.row}>
                 <Text style={styles.label}>{c.scope}:</Text>
                 <Text style={styles.value}>
-                  {c.granted ? "concedido" : "negado"}
-                  {c.granted_at ? ` em ${fmtDate(c.granted_at)}` : ""}
+                  {c.granted ? t("concedido") : t("negado")}
+                  {c.granted_at ? ` · ${fmtDate(c.granted_at)}` : ""}
                 </Text>
               </View>
             ))
@@ -227,20 +231,24 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
 
         {/* Conversations */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Histórico de Atendimento</Text>
+          <Text style={styles.sectionTitle}>{t("Histórico de Atendimento")}</Text>
           <Text style={styles.small}>
-            Total de conversas: {data.conversations.length} · Total de mensagens:{" "}
-            {data.messages_count_total} · Amostra incluída neste relatório:{" "}
-            {data.messages_recent.length}
+            {preencher(t("Total de conversas: {conversas} · Total de mensagens: {mensagens} · Amostra incluída neste relatório: {amostra}"), {
+              conversas: data.conversations.length,
+              mensagens: data.messages_count_total,
+              amostra: data.messages_recent.length,
+            })}
           </Text>
           {data.conversations.slice(0, 10).map((c) => (
             <View key={c.id} style={styles.itemBlock}>
               <Text>
-                Conversa #{c.id.slice(0, 8)} · {c.channel} · {c.status}
+                {preencher(t("Conversa #{id}"), { id: c.id.slice(0, 8) })} · {c.channel} · {c.status}
               </Text>
               <Text style={styles.small}>
-                Última mensagem: {fmtDate(c.last_message_at)} · Criada em{" "}
-                {fmtDate(c.created_at)}
+                {preencher(t("Última mensagem: {ultima} · Criada em {criada}"), {
+                  ultima: fmtDate(c.last_message_at),
+                  criada: fmtDate(c.created_at),
+                })}
               </Text>
             </View>
           ))}
@@ -249,13 +257,13 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* Recent messages preview */}
         {data.messages_recent.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Mensagens Recentes (amostra)</Text>
+            <Text style={styles.sectionTitle}>{t("Mensagens Recentes (amostra)")}</Text>
             {data.messages_recent.slice(0, 25).map((m) => (
               <View key={m.id} style={styles.itemBlock}>
                 <Text style={styles.small}>
                   {fmtDate(m.created_at)} · {m.direction} · {m.type} · {m.status}
                 </Text>
-                <Text>{m.body ? m.body.slice(0, 280) : m.has_media ? "[mídia]" : "—"}</Text>
+                <Text>{m.body ? m.body.slice(0, 280) : m.has_media ? t("[mídia]") : "—"}</Text>
               </View>
             ))}
           </View>
@@ -264,14 +272,14 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* Leads */}
         {data.leads.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Atividade Comercial — Leads</Text>
+            <Text style={styles.sectionTitle}>{t("Atividade Comercial — Leads")}</Text>
             {data.leads.map((l) => (
               <View key={l.id} style={styles.itemBlock}>
                 <Text>
-                  {l.title ?? "(sem título)"} · {l.status} ·{" "}
+                  {l.title ?? t("(sem título)")} · {l.status} ·{" "}
                   {fmtMoney(l.value_cents, l.currency)}
                 </Text>
-                <Text style={styles.small}>Criado em {fmtDate(l.created_at)}</Text>
+                <Text style={styles.small}>{preencher(t("Criado em {data}"), { data: fmtDate(l.created_at) })}</Text>
               </View>
             ))}
           </View>
@@ -280,14 +288,14 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* Orders */}
         {data.orders.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Pedidos</Text>
+            <Text style={styles.sectionTitle}>{t("Pedidos")}</Text>
             {data.orders.map((o) => (
               <View key={o.id} style={styles.itemBlock}>
                 <Text>
                   {o.external_provider ?? "—"} #{o.external_id ?? o.id.slice(0, 8)} ·{" "}
                   {o.status} · {fmtMoney(o.total_cents, o.currency)}
                 </Text>
-                <Text style={styles.small}>Pedido em {fmtDate(o.ordered_at)}</Text>
+                <Text style={styles.small}>{preencher(t("Pedido em {data}"), { data: fmtDate(o.ordered_at) })}</Text>
               </View>
             ))}
           </View>
@@ -299,20 +307,24 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
             compromisso, não. */}
         {data.appointments.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Agenda — Compromissos</Text>
+            <Text style={styles.sectionTitle}>{t("Agenda — Compromissos")}</Text>
             {data.appointments.map((c) => (
               <View key={c.id} style={styles.itemBlock}>
                 <Text>
-                  {c.title ?? "(sem título)"} · {c.status}
+                  {c.title ?? t("(sem título)")} · {c.status}
                   {c.location_details ? ` · ${c.location_details}` : ""}
                 </Text>
                 <Text style={styles.small}>
-                  {fmtDate(c.starts_at)} até {fmtDate(c.ends_at)} ({c.time_zone})
+                  {preencher(t("{inicio} até {fim} ({fuso})"), {
+                    inicio: fmtDate(c.starts_at),
+                    fim: fmtDate(c.ends_at),
+                    fuso: c.time_zone,
+                  })}
                 </Text>
                 {c.description ? <Text style={styles.small}>{c.description}</Text> : null}
-                {c.notes ? <Text style={styles.small}>Anotação: {c.notes}</Text> : null}
+                {c.notes ? <Text style={styles.small}>{preencher(t("Anotação: {texto}"), { texto: c.notes })}</Text> : null}
                 {c.cancellation_reason ? (
-                  <Text style={styles.small}>Cancelado: {c.cancellation_reason}</Text>
+                  <Text style={styles.small}>{preencher(t("Cancelado: {texto}"), { texto: c.cancellation_reason })}</Text>
                 ) : null}
               </View>
             ))}
@@ -324,18 +336,18 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
             dela e que ela raramente imagina que existem. */}
         {data.webhook_captures.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Como seus dados chegaram até nós</Text>
+            <Text style={styles.sectionTitle}>{t("Como seus dados chegaram até nós")}</Text>
             {data.webhook_captures.map((c) => (
               <View key={c.id} style={styles.itemBlock}>
                 <Text>
-                  {c.source_name ?? "(origem não identificada)"} · {c.outcome}
+                  {c.source_name ?? t("(origem não identificada)")} · {c.outcome}
                 </Text>
                 <Text style={styles.small}>
-                  Recebido em {fmtDate(c.received_at)}
+                  {preencher(t("Recebido em {data}"), { data: fmtDate(c.received_at) })}
                   {c.remote_ip ? ` · IP ${c.remote_ip}` : ""}
                 </Text>
                 {c.user_agent ? (
-                  <Text style={styles.small}>Navegador: {c.user_agent.slice(0, 160)}</Text>
+                  <Text style={styles.small}>{preencher(t("Navegador: {texto}"), { texto: c.user_agent.slice(0, 160) })}</Text>
                 ) : null}
               </View>
             ))}
@@ -345,7 +357,7 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* Audit */}
         {data.audit_log_extract.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Atividades de Auditoria</Text>
+            <Text style={styles.sectionTitle}>{t("Atividades de Auditoria")}</Text>
             {data.audit_log_extract.slice(0, 50).map((a) => (
               <View key={a.id} style={styles.row}>
                 <Text style={styles.label}>{fmtDate(a.created_at)}</Text>
@@ -362,9 +374,9 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {unsignedWarning ? (
           <View style={styles.warningBanner}>
             <Text>
-              ASSINATURA DIGITAL PAdES PENDENTE — chave LGPD_SIGNING_KEY não
-              configurada. A integridade do documento é garantida por hash SHA-256
-              registrado em log auditável.
+              {t(
+                "ASSINATURA DIGITAL PAdES PENDENTE — chave LGPD_SIGNING_KEY não configurada. A integridade do documento é garantida por hash SHA-256 registrado em log auditável.",
+              )}
             </Text>
           </View>
         ) : null}
@@ -373,9 +385,12 @@ export function LgpdExportPdf({ data, unsignedWarning }: Props): React.ReactElem
         {/* CONTROLADOR, nunca marca — ver o cabeçalho deste arquivo. */}
         <View style={styles.footer} fixed>
           <Text>
-            Controlador: {data.organization_legal_name || "—"} · Relatório LGPD Art. 18 II
-            (Lei nº 13.709/2018) · Encarregado (DPO): {encarregado(data)} · Validade do
-            link de download conforme e-mail recebido
+            {preencher(
+              t(
+                "Controlador: {controlador} · Relatório LGPD Art. 18 II (Lei nº 13.709/2018) · Encarregado (DPO): {encarregado} · Validade do link de download conforme e-mail recebido",
+              ),
+              { controlador: data.organization_legal_name || "—", encarregado: encarregado(data) },
+            )}
           </Text>
         </View>
       </Page>

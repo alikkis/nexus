@@ -13,9 +13,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 vi.mock("@/lib/comercial/orcamento-codigo-db", () => ({ resolverSegmentoDoOrcamento: vi.fn() }));
 vi.mock("@/lib/comercial/orcamento-pdf", () => ({ gerarOrcamentoPdf: vi.fn() }));
-vi.mock("@/lib/comercial/idioma-do-orcamento", () => ({
-  idiomaDoCriadorDoOrcamento: vi.fn().mockResolvedValue("uk"),
-}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 
 const ORG = "22222222-2222-4222-8222-222222222222";

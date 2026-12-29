@@ -11,8 +11,7 @@ import { TRADUCOES_UK } from "@/lib/i18n/traducoes-uk";
  * instalação ficou fora dela — inteiro em português sem nenhum teste vermelho.
  */
 const RAIZES = ["app", "components", "lib", "hooks"];
-/** Textos jurídicos: esperam revisão de advogado. */
-const FORA = ["app/legal", "lib/i18n"];
+const FORA = ["lib/i18n"];
 
 function arquivos(pasta: string): string[] {
   return readdirSync(pasta, { withFileTypes: true }).flatMap((e) => {
@@ -39,7 +38,7 @@ describe("chaves de tradução", () => {
         if (
           ts.isCallExpression(no) &&
           ts.isIdentifier(no.expression) &&
-          ["t", "traduzir", "marcar"].includes(no.expression.text) &&
+          ["t", "tCliente", "frase", "traduzir", "marcar"].includes(no.expression.text) &&
           no.arguments[0]
         ) {
           for (const chave of literais(no.arguments[0])) {

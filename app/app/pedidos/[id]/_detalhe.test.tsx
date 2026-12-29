@@ -530,8 +530,8 @@ describe("ficha do pedido — modal de orçamento com PDF", () => {
     const texto = await abrirModal(usuario);
 
     expect(texto.value).toBe(
-      "Olá! Segue o orçamento nº 19538, em PDF.\n\n" +
-        "Para aprovar online, abra: https://app.test/o/ABCDEFGHJKMN",
+      "Вітаємо! Надсилаємо комерційну пропозицію № 19538 у PDF.\n\n" +
+        "Щоб схвалити онлайн, відкрийте: https://app.test/o/ABCDEFGHJKMN",
     );
     const telefone = screen.getByTestId("orcamento-telefone") as HTMLSelectElement;
     expect(telefone.tagName).toBe("SELECT");
@@ -746,7 +746,7 @@ describe("ficha — envio do PDF no pós-orçamento", () => {
     await usuario.click(screen.getByTestId("enviar-orcamento"));
 
     const texto = (await screen.findByTestId("orcamento-mensagem")) as HTMLTextAreaElement;
-    expect(texto.value).toBe("Olá! Segue o pedido nº 19538, em PDF.");
+    expect(texto.value).toBe("Вітаємо! Надсилаємо замовлення № 19538 у PDF.");
     expect(screen.queryByText(/Aprove por aqui/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Copiar link" })).toBeNull();
     expect(vi.mocked(apiClient.post)).not.toHaveBeenCalled();
@@ -755,7 +755,7 @@ describe("ficha — envio do PDF no pós-orçamento", () => {
     await waitFor(() =>
       expect(vi.mocked(apiClient.post)).toHaveBeenCalledWith(
         `/api/v1/commercial-orders/${PEDIDO_ID}/orcamento`,
-        { enviar: true, mensagem: "Olá! Segue o pedido nº 19538, em PDF." },
+        { enviar: true, mensagem: "Вітаємо! Надсилаємо замовлення № 19538 у PDF." },
       ),
     );
     expect(nexusToast.success).toHaveBeenCalledWith("PDF enviado");
@@ -769,7 +769,7 @@ describe("ficha — envio do PDF no pós-orçamento", () => {
     await usuario.click(screen.getByTestId("enviar-orcamento"));
 
     const texto = (await screen.findByTestId("orcamento-mensagem")) as HTMLTextAreaElement;
-    expect(texto.value).toBe("Olá! Segue o pedido nº 19538, em PDF.");
+    expect(texto.value).toBe("Вітаємо! Надсилаємо замовлення № 19538 у PDF.");
     expect(screen.queryByText(/Aprove por aqui/)).toBeNull();
   });
 
@@ -790,7 +790,7 @@ describe("ficha — envio do PDF no pós-orçamento", () => {
     await usuario.click(await screen.findByRole("menuitem", { name: "Enviar PDF por WhatsApp" }));
 
     const texto = (await screen.findByTestId("orcamento-mensagem")) as HTMLTextAreaElement;
-    expect(texto.value).toBe("Olá! Segue o pedido nº 19538, em PDF.");
+    expect(texto.value).toBe("Вітаємо! Надсилаємо замовлення № 19538 у PDF.");
   });
 });
 

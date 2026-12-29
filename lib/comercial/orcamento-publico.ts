@@ -26,7 +26,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { audit } from "@/lib/audit";
-import { normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
+import { IDIOMA_DO_CLIENTE, tCliente } from "@/lib/i18n/idioma-do-cliente";
+import type { Idioma } from "@/lib/i18n/idiomas";
 import { ROTULO_DO_STATUS, type StatusDoPedido } from "@/lib/schemas/pedidos";
 
 import { resolverSegmentoDoOrcamento } from "./orcamento-codigo-db";
@@ -67,9 +68,8 @@ export interface OrcamentoPublico {
   itens: ItemDoOrcamento[];
   organizacao: string;
   /**
-   * O idioma da ORGANIZAÇÃO, não o de quem abriu: a página pública é lida pelo
-   * cliente, que não tem preferência salva nesta instalação. Vem do banco para
-   * a data não ser formatada com um idioma escrito à mão (`lib/i18n/datas.ts`).
+   * Sempre `IDIOMA_DO_CLIENTE`: a página pública é lida pelo cliente, e não
+   * depende do idioma da organização nem do de quem criou o link.
    */
   idioma: Idioma;
   /**
@@ -170,10 +170,10 @@ export async function carregarOrcamentoPublico(
 
   const { data: org } = await admin
     .from("organizations")
-    .select("display_name, locale")
+    .select("display_name")
     .eq("id", carga.orgId)
     .maybeSingle();
-  const organizacao = org as unknown as { display_name: string; locale: string } | null;
+  const organizacao = org as unknown as { display_name: string } | null;
 
   const esperaGerente =
     !jaAprovado && !cancelado ? await precisaDeGerente(admin, carga.orgId, pedido, itens) : false;
@@ -198,8 +198,8 @@ export async function carregarOrcamentoPublico(
       descontoPct: Number(i.desconto_pct ?? 0),
       subtotalCents: i.subtotal_cents,
     })),
-    organizacao: organizacao?.display_name ?? "Orçamento",
-    idioma: normalizarIdioma(organizacao?.locale),
+    organizacao: organizacao?.display_name ?? tCliente("Orçamento comercial"),
+    idioma: IDIOMA_DO_CLIENTE,
     podeAprovar: !jaAprovado && !cancelado,
     jaAprovado,
     espera: cancelado ? "cancelado" : esperaGerente ? "gerente" : null,

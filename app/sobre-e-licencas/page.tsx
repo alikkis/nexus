@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { SobreLicencas } from "@/components/expedicao/ajuda/sobre-licencas";
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { resolverFontePublica } from "@/lib/expedicao-bff/fonte-publica";
-import { marcar, traduzir } from "@/lib/i18n/dicionario";
+import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaDaPagina } from "@/lib/i18n/idioma-da-pagina";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: marcar("Sobre e licenças") };
+export const metadata: Metadata = { title: traduzir("Sobre e licenças", normalizarIdioma(null)) };
 
 /**
  * Alias público do contrato G2 para "Sobre e licenças" (LIC-01/03/05/P01):

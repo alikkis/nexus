@@ -7,6 +7,8 @@ import { registrarCodigoInvalido } from "@/lib/comercial/orcamento-limite";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { tCliente } from "@/lib/i18n/idioma-do-cliente";
+import { preencher } from "@/lib/i18n/frase";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
 import { formatCentsBRL } from "@/lib/money";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,7 +29,7 @@ import { BotaoAprovar } from "./_aprovar";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Orçamento",
+  title: tCliente("Orçamento comercial"),
   robots: { index: false, follow: false },
 };
 
@@ -97,7 +99,7 @@ export default async function OrcamentoPublicoPage({
                 <p className="truncate text-sm font-medium">{item.nome}</p>
                 <p className="text-xs text-muted-foreground">
                   {item.quantidade} × {formatCentsBRL(item.precoUnitCents)}
-                  {item.descontoPct > 0 ? ` · ${item.descontoPct}% off` : ""}
+                  {item.descontoPct > 0 ? ` · ${preencher(t("{pct}% off"), { pct: item.descontoPct })}` : ""}
                 </p>
               </div>
               <p className="shrink-0 text-sm tabular-nums">{formatCentsBRL(item.subtotalCents)}</p>
