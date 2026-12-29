@@ -1,5 +1,5 @@
 /**
- * POST /api/v1/expedicao-bff/motorista/avisos/ciencia — ciência de aviso do
+ * POST /api/v1/expedicao/motorista-app/avisos/ciencia — ciência de aviso do
  * primeiro login no BFF (D-24/P5, régua de Segurança §2.3).
  *
  * Autentica pelo Bearer `ndm_` (guard único), resolve motorista/org do token

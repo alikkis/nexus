@@ -400,10 +400,10 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
       "Ingress de webhook da zona AGPL (C-05): rota opaca por endpoint/org, HMAC X-Fleetbase-Signature sobre corpo bruto, janela de 300 s, inbox idempotente (org, event_id) e rejeição/auditoria de company_uuid divergente.",
   },
   {
-    prefixo: "app/api/v1/expedicao-bff/motorista/",
+    prefixo: "app/api/v1/expedicao/motorista-app/",
     area: "Expedição — BFF do motorista (D-24/P5)",
     razao:
-      "Fachada fina sob `/api/v1/expedicao-bff/motorista/**` que reexporta o contrato N1 do app motorista (guard `ndm_`, envelope, idempotência e audit) e acrescenta `POST avisos/ciencia` (versão + hash + data/hora auditados); o app refeito fala só o BFF.",
+      "Fachada fina sob `/api/v1/expedicao/motorista-app/**` que reexporta o contrato N1 do app motorista (guard `ndm_`, envelope, idempotência e audit) e acrescenta `POST avisos/ciencia` (versão + hash + data/hora auditados); o app refeito fala só o BFF.",
   },
   {
     prefixo: "app/api/v1/expedicao-bff/",

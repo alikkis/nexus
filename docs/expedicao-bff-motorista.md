@@ -1,14 +1,14 @@
-# BFF do motorista (D-24/P5) — contrato N1 sob `/api/v1/expedicao-bff/motorista/**`
+# BFF do motorista (D-24/P5) — contrato N1 sob `/api/v1/expedicao/motorista-app/**`
 
 **Data:** 27/12/2026 (UTC) · **Status:** contrato executável para o app
-refeito sobre o Navigator (fala só `/api/v1/expedicao-bff/**`, sem token no
-browser). Substitui o prefixo antigo `/api/v1/motorista-app/**` no caminho do
-app; a superfície antiga continua montada para o fork legado.
+refeito sobre o Navigator (fala só `/api/v1/expedicao/motorista-app/**`, sem
+token no browser). Substitui o prefixo antigo `/api/v1/motorista-app/**` no
+caminho do app; a superfície antiga continua montada para o fork legado.
 
 ## Regra de ouro: fachada fina, sem lógica duplicada
 
 Cada rota N1 existente em `/api/v1/motorista-app/<rota>` ganha um espelho em
-`/api/v1/expedicao-bff/motorista/<rota>` que **reexporta o mesmo handler**
+`/api/v1/expedicao/motorista-app/<rota>` que **reexporta o mesmo handler**
 (`export { GET, POST } from ".../motorista-app/..."`). Mesmo guard `ndm_`,
 mesmo envelope `{ data } / { error }`, mesma idempotência (`Idempotency-Key`),
 mesmo audit e mesmos limites por rota. Correção de regra mora no handler
@@ -21,16 +21,16 @@ original, nunca no espelho — teste de identidade de função cobre isso.
   Bearer `ndm_` (`requireMotoristaApp`); `:driverId` divergente, outra org ou
   outro motorista na mesma carga → 404 uniforme. Cookie de console não
   autentica; `ndm_` não autentica rota de console.
-- **Borda:** `/api/v1/expedicao-bff/` já é público no `proxy.ts` (auth mora na
-  rota). O CORS de `MOTORISTA_APP_ORIGIN` vale igualmente para
-  `/api/v1/expedicao-bff/motorista/**` (same-origin `/motorista/` não recebe
-  `Access-Control-Allow-Origin`).
+- **Borda:** `/api/v1/expedicao/motorista-app/` é liberado no `public-paths.ts`
+  e no `proxy.ts` (auth mora na rota). O CORS de `MOTORISTA_APP_ORIGIN` vale
+  igualmente para `/api/v1/expedicao/motorista-app/**` (same-origin
+  `/motorista/` não recebe `Access-Control-Allow-Origin`).
 - **Sem arquivo AGPL no Nexus MIT:** este contrato é só backend MIT; o fork
   `spiesdan/nexus-motorista` é o único dono do app.
 
 ## Mapa N1 — existente × BFF × o que falta
 
-| Jornada N1 | Rota existente (`/api/v1/motorista-app/...`) | Rota BFF (`/api/v1/expedicao-bff/motorista/...`) | Situação |
+| Jornada N1 | Rota existente (`/api/v1/motorista-app/...`) | Rota BFF (`/api/v1/expedicao/motorista-app/...`) | Situação |
 |---|---|---|---|
 | Login `ndm_` | `POST drivers/login` | `POST drivers/login` | **Existe** (TTL 12h, teto 24h, hash SHA-256, sem cookie) |
 | Sessão (me) | `GET drivers/me` | `GET drivers/me` | **Existe** |
@@ -52,7 +52,7 @@ original, nunca no espelho — teste de identidade de função cobre isso.
 | GPS só em rota | `POST drivers/:driverId/track` | idem | **Existe** (só carga `em_rota`, Idempotency-Key) |
 | Fora do N1 | `[...naoHabilitado]` | idem | **Existe** (501 `n2_nao_habilitado` depois do guard) |
 
-### Ciência de aviso (`POST /api/v1/expedicao-bff/motorista/avisos/ciencia`)
+### Ciência de aviso (`POST /api/v1/expedicao/motorista-app/avisos/ciencia`)
 
 - **Corpo estrito:** `{ versao: string(1..80), hash: sha256 hex(64), ocorrido_em?: ISO }`.
 - **`aviso` no config público:** `{ versao: "lgpd-n1-2026-12-26", hash, retencao: { posicao_dias: 90, credencial_dias: 30, ip_dias: 90, idempotencia_dias: 7 } }`.

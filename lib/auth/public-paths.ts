@@ -43,9 +43,6 @@ export const PUBLIC_PATHS: RegExp[] = [
   // `autenticarSessaoBff`; o gate de cobrança também mora ali). Não é cookie
   // de sessão e o token nunca vai ao browser; sem esta linha o `proxy` responde
   // 401 por falta de cookie ANTES de a rota existir — medido no HOLD F-1.
-  // O mesmo namespace abriga a fachada BFF do app motorista (D-24/P5):
-  // `/api/v1/expedicao-bff/motorista/**` com Bearer `ndm_` validado DENTRO de
-  // cada rota (`requireMotoristaApp`), sem cookie de console.
   // Ancorado no namespace (`/expedicao-bff/`): `/expedicao-bff` sem barra ou
   // qualquer prefixo vizinho NÃO entra.
   /^\/api\/v1\/expedicao-bff\//,
@@ -61,6 +58,12 @@ export const PUBLIC_PATHS: RegExp[] = [
   // rota — NADA de catch-all em `/api/v1/expedicao/`: sub-path novo, prefixo
   // vizinho ou `/../` não nascem públicos de carona. Webhooks (acima) e
   // `/api/v1/expedicao-bff/` seguem com as entradas próprias.
+  // BFF DO MOTORISTA (D-24/P5, #1393): fachada fina que reexporta o contrato
+  // N1 de `/api/v1/motorista-app/**`; o guard `requireMotoristaApp` (Bearer
+  // `ndm_`, vínculo, org e cobrança) mora dentro de cada handler original e a
+  // rota `avisos/ciencia` aplica o mesmo guard. Ancorado no namespace inteiro
+  // (`/motorista-app/`), sem pegar prefixo vizinho; o proxy só libera a borda.
+  /^\/api\/v1\/expedicao\/motorista-app\//,
   /^\/api\/v1\/expedicao\/admin\/(audit|impersonate|login)$/,
   /^\/api\/v1\/expedicao\/driver\/(logout|orders|switch-organization)$/,
   /^\/api\/v1\/expedicao\/notifications(\/[^/]+)?$/,

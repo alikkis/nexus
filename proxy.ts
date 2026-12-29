@@ -112,7 +112,7 @@ export async function proxy(request: NextRequest) {
   // cabeçalho CORS.
   if (
     pathname.startsWith("/api/v1/motorista-app/") ||
-    pathname.startsWith("/api/v1/expedicao-bff/motorista/")
+    pathname.startsWith("/api/v1/expedicao/motorista-app/")
   ) {
     const origem = request.headers.get("origin");
     const permitida = env.MOTORISTA_APP_ORIGIN.trim();

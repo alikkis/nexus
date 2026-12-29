@@ -1,5 +1,5 @@
 /**
- * BFF do motorista (D-24/P5): `/api/v1/expedicao-bff/motorista/**`.
+ * BFF do motorista (D-24/P5): `/api/v1/expedicao/motorista-app/**`.
  *
  * Prova que a fachada é fina (mesmas funções do contrato N1 em
  * `/api/v1/motorista-app/**`, sem lógica duplicada) e que a ciência de aviso
@@ -55,7 +55,7 @@ const CTX = {
 };
 
 const RAIZ = path.resolve(__dirname, "../..");
-const DIR_BFF = path.join(RAIZ, "app/api/v1/expedicao-bff/motorista");
+const DIR_BFF = path.join(RAIZ, "app/api/v1/expedicao/motorista-app");
 
 function arquivosDeRota(dir: string): string[] {
   const saida: string[] = [];
@@ -99,7 +99,7 @@ describe("fachada BFF do motorista — reexporta o handler N1 existente", () => 
   it("todo espelho reexporta a função do handler original (identidade de referência)", async () => {
     for (const [bff, original] of ESPELHOS) {
       const modBff = await import(
-        `@/app/api/v1/expedicao-bff/motorista/${bff}/route`
+        `@/app/api/v1/expedicao/motorista-app/${bff}/route`
       );
       const modOrig = await import(
         `@/app/api/v1/motorista-app/${original}/route`
@@ -129,15 +129,16 @@ describe("fachada BFF do motorista — reexporta o handler N1 existente", () => 
 
   it("CORS e path público: MOTORISTA_APP_ORIGIN vale para o prefixo BFF do motorista", async () => {
     const { isPublicPath } = await import("@/lib/auth/public-paths");
-    expect(isPublicPath("/api/v1/expedicao-bff/motorista/drivers/login")).toBe(true);
-    expect(isPublicPath("/api/v1/expedicao-bff/motorista/avisos/ciencia")).toBe(true);
-    expect(isPublicPath("/api/v1/expedicao-bffx/motorista")).toBe(false);
+    expect(isPublicPath("/api/v1/expedicao/motorista-app/drivers/login")).toBe(true);
+    expect(isPublicPath("/api/v1/expedicao/motorista-app/avisos/ciencia")).toBe(true);
+    expect(isPublicPath("/api/v1/expedicao/motorista-appx/drivers/login")).toBe(false);
+    expect(isPublicPath("/api/v1/expedicao/motorista-app")).toBe(false);
   });
 });
 
-describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
+describe("POST /api/v1/expedicao/motorista-app/avisos/ciencia", () => {
   function req(body: unknown, headers: Record<string, string> = {}) {
-    return new NextRequest("http://localhost/api/v1/expedicao-bff/motorista/avisos/ciencia", {
+    return new NextRequest("http://localhost/api/v1/expedicao/motorista-app/avisos/ciencia", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -155,7 +156,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
   };
 
   it("registra versão + hash + data/hora com audit e devolve 201", async () => {
-    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    const { POST } = await import("@/app/api/v1/expedicao/motorista-app/avisos/ciencia/route");
     const res = await POST(req(AVISO));
     expect(res.status).toBe(201);
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -205,7 +206,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
   });
 
   it("rejeita hash inválido, versão vazia e ocorrido_em fora da faixa sem auditar", async () => {
-    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    const { POST } = await import("@/app/api/v1/expedicao/motorista-app/avisos/ciencia/route");
     for (const corpo of [
       { ...AVISO, hash: "curto" },
       { ...AVISO, versao: "" },
@@ -220,7 +221,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
   });
 
   it("sem token (guard 401) e rate limit da rota: nega sem auditar, sem gravar e sem ecoar credencial/PII", async () => {
-    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    const { POST } = await import("@/app/api/v1/expedicao/motorista-app/avisos/ciencia/route");
     mocks.requireMotoristaApp.mockResolvedValueOnce({
       ok: false,
       response: new Response(JSON.stringify({ error: { code: "unauthenticated" } }), {
@@ -245,7 +246,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
   });
 
   it("token de outro motorista/tenant (papel, vínculo ou org negados) responde 403 sem auditar nem gravar", async () => {
-    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    const { POST } = await import("@/app/api/v1/expedicao/motorista-app/avisos/ciencia/route");
     for (const code of ["forbidden_role", "driver_not_linked", "tenant_suspended"]) {
       mocks.requireMotoristaApp.mockResolvedValueOnce({
         ok: false,
@@ -265,7 +266,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
   });
 
   it("Idempotency-Key é obrigatória: sem header a rota devolve 422 sem auditar e o helper real recusa", async () => {
-    const { POST } = await import("@/app/api/v1/expedicao-bff/motorista/avisos/ciencia/route");
+    const { POST } = await import("@/app/api/v1/expedicao/motorista-app/avisos/ciencia/route");
     mocks.iniciarIdempotenciaMotorista.mockResolvedValueOnce({
       ok: false,
       response: new Response(JSON.stringify({ error: { code: "validation_failed" } }), {
@@ -286,7 +287,7 @@ describe("POST /api/v1/expedicao-bff/motorista/avisos/ciencia", () => {
       ) => Promise<{ ok: true } | { ok: false; response: Response }>;
     };
     const reqSemChave = new NextRequest(
-      "http://localhost/api/v1/expedicao-bff/motorista/avisos/ciencia",
+      "http://localhost/api/v1/expedicao/motorista-app/avisos/ciencia",
       {
         method: "POST",
         headers: { "content-type": "application/json" },

@@ -90,7 +90,7 @@ export function metodosDoArquivo(src) {
 // tests/unit/expedicao-bff-motorista-rotas.test.ts (P5/G6). A isenção é
 // ESTREITA: só este prefixo; qualquer outra rota nova sob expedicao/expedicao-bff
 // continua exigindo caso adversarial no catálogo.
-export const FORA_DO_GATE_G2_PREFIXOS = ['/api/v1/expedicao-bff/motorista/'];
+export const FORA_DO_GATE_G2_PREFIXOS = ['/api/v1/expedicao/motorista-app/'];
 
 export function descobrirRotasBff(root) {
   const achadas = [];
@@ -287,21 +287,21 @@ async function selfTest(root) {
     const dir = join(tmp, 'app/api/v1/expedicao-bff/nova-rota');
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'route.ts'), 'export async function GET() { return new Response("ok"); }\n');
-    const dirMotorista = join(tmp, 'app/api/v1/expedicao-bff/motorista/avisos/ciencia');
+    const dirMotorista = join(tmp, 'app/api/v1/expedicao/motorista-app/avisos/ciencia');
     mkdirSync(dirMotorista, { recursive: true });
     writeFileSync(join(dirMotorista, 'route.ts'), 'export async function POST() { return new Response("ok"); }\n');
-    const dirVizinho = join(tmp, 'app/api/v1/expedicao-bff/motorista-extra/rota-sem-caso');
+    const dirVizinho = join(tmp, 'app/api/v1/expedicao/motorista-app-extra/rota-sem-caso');
     mkdirSync(dirVizinho, { recursive: true });
     writeFileSync(join(dirVizinho, 'route.ts'), 'export async function GET() { return new Response("ok"); }\n');
     const desc = descobrirRotasBff(tmp);
     if (!desc.some((r) => chave(r) === 'GET /api/v1/expedicao-bff/nova-rota')) {
       falhas.push('scanner não descobriu route.ts novo em app/api/v1/expedicao-bff/nova-rota');
     }
-    if (desc.some((r) => r.padrao.startsWith('/api/v1/expedicao-bff/motorista/'))) {
-      falhas.push('prefixo isento /api/v1/expedicao-bff/motorista/ apareceu no manifesto');
+    if (desc.some((r) => r.padrao.startsWith('/api/v1/expedicao/motorista-app/'))) {
+      falhas.push('prefixo isento /api/v1/expedicao/motorista-app/ apareceu no manifesto');
     }
-    if (!desc.some((r) => chave(r) === 'GET /api/v1/expedicao-bff/motorista-extra/rota-sem-caso')) {
-      falhas.push('isenção do motorista vazou para vizinho /api/v1/expedicao-bff/motorista-extra/');
+    if (!desc.some((r) => chave(r) === 'GET /api/v1/expedicao/motorista-app-extra/rota-sem-caso')) {
+      falhas.push('isenção do motorista vazou para vizinho /api/v1/expedicao/motorista-app-extra/');
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -318,7 +318,7 @@ async function selfTest(root) {
     console.error('SELF-TEST g2-rota-caso (BFF) FALHOU:\n - ' + falhas.join('\n - '));
     return 1;
   }
-  console.log('SELF-TEST g2-rota-caso (BFF) OK: rota nova sem caso reprova no validador; prefixo isento /api/v1/expedicao-bff/motorista/ não entra e vizinho continua entrando; scanner descobre route.ts novo; [id]->:id e métodos conferem.');
+  console.log('SELF-TEST g2-rota-caso (BFF) OK: rota nova sem caso reprova no validador; prefixo isento /api/v1/expedicao/motorista-app/ não entra e vizinho continua entrando; scanner descobre route.ts novo; [id]->:id e métodos conferem.');
   return 0;
 }
 
