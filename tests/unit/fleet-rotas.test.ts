@@ -289,3 +289,132 @@ describe("POST /api/v1/fleet/drivers", () => {
     expect(insert?.payload).toMatchObject({ nome: "João", capacidade_jornada_min: 480 });
   });
 });
+
+describe("POST /api/v1/fleet/drivers — CNH da ficha (B0)", () => {
+  it("normaliza a CNH antes de gravar: número só dígitos, categoria maiúscula, validade ISO", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1", nome: "João" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(
+      req("POST", {
+        nome: "João",
+        cnh_numero: "123.456.789-01",
+        cnh_categoria: " ab ",
+        cnh_validade: "2028-05-31",
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const insert = fake.chamadas.find((c) => c.op === "insert");
+    expect(insert?.payload).toMatchObject({
+      cnh_numero: "12345678901",
+      cnh_categoria: "AB",
+      cnh_validade: "2028-05-31",
+    });
+  });
+
+  it("cadastro sem CNH continua válido (campo anulável)", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1", nome: "João" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(req("POST", { nome: "João" }));
+
+    expect(res.status).toBe(200);
+    const insert = fake.chamadas.find((c) => c.op === "insert");
+    expect(insert?.payload).toMatchObject({ nome: "João" });
+    expect((insert?.payload as Record<string, unknown>).cnh_numero).toBeUndefined();
+  });
+
+  it("texto vazio limpa o campo (null) em vez de virar 422", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1", nome: "João" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(
+      req("POST", { nome: "João", cnh_numero: "", cnh_categoria: " ", cnh_validade: "" }),
+    );
+
+    expect(res.status).toBe(200);
+    const insert = fake.chamadas.find((c) => c.op === "insert");
+    expect(insert?.payload).toMatchObject({
+      cnh_numero: null,
+      cnh_categoria: null,
+      cnh_validade: null,
+    });
+  });
+
+  it("recusa número de CNH que não tem 11 dígitos sem tocar no banco", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(req("POST", { nome: "João", cnh_numero: "123" }));
+
+    expect(res.status).toBe(422);
+    expect(fake.chamadas).toHaveLength(0);
+  });
+
+  it("recusa categoria de CNH fora de A–E sem tocar no banco", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(req("POST", { nome: "João", cnh_categoria: "F" }));
+
+    expect(res.status).toBe(422);
+    expect(fake.chamadas).toHaveLength(0);
+  });
+
+  it("recusa validade de CNH que não existe no calendário", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { POST } = await import("@/app/api/v1/fleet/drivers/route");
+    const res = await POST(req("POST", { nome: "João", cnh_validade: "2026-02-31" }));
+
+    expect(res.status).toBe(422);
+    expect(fake.chamadas).toHaveLength(0);
+  });
+});
+
+describe("PATCH /api/v1/fleet/drivers/[id] — CNH da ficha (B0)", () => {
+  it("permite limpar a CNH com null e mantém o restante da ficha", async () => {
+    const fake = banco({
+      fleet_drivers: {
+        data: { id: "m1", nome: "João", cnh_numero: null, cnh_categoria: null, cnh_validade: null },
+        error: null,
+      },
+    });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { PATCH } = await import("@/app/api/v1/fleet/drivers/[id]/route");
+    const res = await PATCH(
+      req("PATCH", { cnh_numero: null, cnh_categoria: null, cnh_validade: null }),
+      { params: Promise.resolve({ id: "m1" }) },
+    );
+
+    expect(res.status).toBe(200);
+    const update = fake.chamadas.find((c) => c.op === "update");
+    expect(update?.payload).toMatchObject({
+      cnh_numero: null,
+      cnh_categoria: null,
+      cnh_validade: null,
+    });
+  });
+
+  it("recusa CNH inválida no PATCH sem tocar no banco", async () => {
+    const fake = banco({ fleet_drivers: { data: { id: "m1" }, error: null } });
+    vi.mocked(createClient).mockReturnValue(fake.client as never);
+
+    const { PATCH } = await import("@/app/api/v1/fleet/drivers/[id]/route");
+    const res = await PATCH(
+      req("PATCH", { cnh_validade: "31/05/2028" }),
+      { params: Promise.resolve({ id: "m1" }) },
+    );
+
+    expect(res.status).toBe(422);
+    expect(fake.chamadas).toHaveLength(0);
+  });
+});
