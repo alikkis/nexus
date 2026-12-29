@@ -331,7 +331,7 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
   });
 
   it("organização vem da conexão ativa no banco (nunca do corpo)", async () => {
-    const esperado = [[{ tabela: "expedicao_conexoes", coluna: "company_uuid", valor: COMPANY_A }]];
+    const esperado = [{ tabela: "expedicao_conexoes", coluna: "company_uuid", valor: COMPANY_A }];
     expect(mocks.filtros).toEqual([]);
 
     mocks.conexao = null;
