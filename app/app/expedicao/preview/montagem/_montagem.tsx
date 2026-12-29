@@ -441,9 +441,11 @@ export function MontagemF2Client({
         title={titulo}
         subtitle={subtitulo}
         actions={
-          <Badge variant={totalNaFila > 0 ? "default" : "neutral"} data-testid="f2-total-fila">
-            {totalNaFila} {totalNaFila === 1 ? "pedido na fila" : "pedidos na fila"}
-          </Badge>
+          erroInicial ? undefined : (
+            <Badge variant={totalNaFila > 0 ? "default" : "neutral"} data-testid="f2-total-fila">
+              {totalNaFila} {totalNaFila === 1 ? "pedido na fila" : "pedidos na fila"}
+            </Badge>
+          )
         }
       />
       <BannerPreviaF2 />
@@ -476,7 +478,7 @@ export function MontagemF2Client({
         />
       ) : null}
 
-      {passo === 1 ? (
+      {passo === 1 && !erroInicial ? (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <Card className="min-w-0 overflow-hidden p-0">
             <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-stage-2/60 px-4 py-3">
@@ -656,15 +658,42 @@ export function MontagemF2Client({
               <ErroInline mensagem={erroSelecao} />
 
               {embarcaveis.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-4 py-10 text-center">
-                  <Package className="h-6 w-6 text-text-subtle" aria-hidden />
-                  <p className="text-sm text-muted-foreground">
-                    Nenhum pedido aprovado, concluído ou faturado aguardando embarque.
-                  </p>
-                  <p className="max-w-sm text-xs text-text-subtle">
-                    Um pedido entra na fila quando é aprovado, está em aberto ou é faturado.
-                  </p>
-                </div>
+                q !== "" ? (
+                  <div
+                    className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-4 py-10 text-center"
+                    data-testid="f2-busca-vazia"
+                  >
+                    <Package className="h-6 w-6 text-text-subtle" aria-hidden />
+                    <p className="text-sm text-muted-foreground">
+                      Nenhum resultado para a busca «{q}».
+                    </p>
+                    <p className="max-w-sm text-xs text-text-subtle">
+                      Confira o número, cliente ou CNPJ ou limpe a busca para ver a fila inteira.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="mt-1 min-h-11"
+                      onClick={() => {
+                        setBusca("");
+                        buscarNoServidor("");
+                      }}
+                    >
+                      Limpar busca
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-4 py-10 text-center">
+                    <Package className="h-6 w-6 text-text-subtle" aria-hidden />
+                    <p className="text-sm text-muted-foreground">
+                      Nenhum pedido aprovado, concluído ou faturado aguardando embarque.
+                    </p>
+                    <p className="max-w-sm text-xs text-text-subtle">
+                      Um pedido entra na fila quando é aprovado, está em aberto ou é faturado.
+                    </p>
+                  </div>
+                )
               ) : filtrados.length === 0 ? (
                 <div
                   className="rounded-xl border border-dashed border-border px-4 py-8 text-center"
