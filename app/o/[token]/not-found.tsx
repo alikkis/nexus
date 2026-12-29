@@ -1,4 +1,6 @@
 import { branding } from "@/lib/branding";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 /**
  * A TELA DO LINK QUE NÃO VALE — agora com status 404 de verdade.
@@ -15,16 +17,18 @@ import { branding } from "@/lib/branding";
  * de not-found, então o robots da página continua valendo aqui.
  */
 export default function OrcamentoNaoEncontrado() {
+  // Sem orçamento não há empresa: vale o idioma da instalação.
+  const idioma = normalizarIdioma(null);
+  const t = (texto: string) => traduzir(texto, idioma);
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-lg flex-col items-center justify-center px-5 py-8">
       <div className="w-full rounded-xl border bg-card p-6 text-center">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {branding().name}
         </p>
-        <h1 className="mt-2 text-xl font-semibold">Link inválido ou vencido</h1>
+        <h1 className="mt-2 text-xl font-semibold">{t("Link inválido ou vencido")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Peça um novo link para quem enviou o orçamento. Links antigos param de funcionar por
-          segurança.
+          {t("Peça um novo link para quem enviou o orçamento. Links antigos param de funcionar por segurança.")}
         </p>
       </div>
     </main>

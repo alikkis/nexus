@@ -553,7 +553,7 @@ export function SentinelClient({
                           onClick={() => void abrirDetalhe(o)}
                         >
                           <span className="block font-medium text-text hover:underline">
-                            {o.titulo}
+                            {t(o.titulo)}
                           </span>
                           <span className="block text-xs text-text-muted">
                             {o.regra}
@@ -608,7 +608,7 @@ export function SentinelClient({
                   </Badge>
                   <span className="text-xs text-text-muted">{detalhe.ocorrencia.regra}</span>
                 </div>
-                <DialogTitle className="text-pretty">{detalhe.ocorrencia.titulo}</DialogTitle>
+                <DialogTitle className="text-pretty">{t(detalhe.ocorrencia.titulo)}</DialogTitle>
                 <DialogDescription className="text-pretty">
                   {detalhe.regra_descricao ?? detalhe.ocorrencia.resumo}
                 </DialogDescription>

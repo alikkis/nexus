@@ -247,7 +247,7 @@ export function ConfigTab({
               )}
               {opcoesDeProvider.map((p) => (
                 <option key={p.nome} value={p.nome}>
-                  {p.rotulo}
+                  {t(p.rotulo)}
                 </option>
               ))}
             </select>

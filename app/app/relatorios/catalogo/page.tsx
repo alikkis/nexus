@@ -85,8 +85,8 @@ export default async function CatalogoDeRelatoriosPage() {
       </header>
 
       <div className="flex flex-wrap gap-2 text-sm">
-        <Badge variant="success">{cobertos} cobertos</Badge>
-        <Badge variant="warning">{parciais} parciais</Badge>
+        <Badge variant="success">{cobertos} {traduzir("cobertos", idioma)}</Badge>
+        <Badge variant="warning">{parciais} {traduzir("parciais", idioma)}</Badge>
         <Badge variant="destructive">{faltam} {traduzir("sem equivalente", idioma)}</Badge>
       </div>
 
@@ -95,8 +95,8 @@ export default async function CatalogoDeRelatoriosPage() {
           <TableHeader>
             <TableRow>
               <TableHead>{traduzir("Relatório do Mercos", idioma)}</TableHead>
-              <TableHead>Grupo</TableHead>
-              <TableHead>No Nexus</TableHead>
+              <TableHead>{traduzir("Grupo", idioma)}</TableHead>
+              <TableHead>{traduzir("No Nexus", idioma)}</TableHead>
               <TableHead>Estado</TableHead>
             </TableRow>
           </TableHeader>

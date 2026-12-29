@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/IdiomaProvider";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -25,6 +26,7 @@ export function BotaoAprovar(p: {
   jaAprovado: boolean;
   espera: "gerente" | "cancelado" | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>("parado");
   const [erro, setErro] = useState<string | null>(null);
@@ -32,8 +34,7 @@ export function BotaoAprovar(p: {
   if (p.espera === "cancelado") {
     return (
       <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
-        Este orçamento foi cancelado. Fale com quem enviou o link se precisar de uma nova
-        proposta.
+        {t("Este orçamento foi cancelado. Fale com quem enviou o link se precisar de uma nova proposta.")}
       </p>
     );
   }
@@ -41,8 +42,8 @@ export function BotaoAprovar(p: {
   if (p.jaAprovado || estado === "aprovado") {
     return (
       <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
-        <strong className="block">Orçamento aprovado.</strong>
-        Obrigado! O pedido já está na fila da nossa equipe.
+        <strong className="block">{t("Orçamento aprovado.")}</strong>
+        {t("Obrigado! O pedido já está na fila da nossa equipe.")}
       </p>
     );
   }
@@ -50,8 +51,8 @@ export function BotaoAprovar(p: {
   if (estado === "aguardando") {
     return (
       <p className="rounded-xl border p-4 text-sm">
-        <strong className="block">Aprovação registrada.</strong>
-        Recebemos sua aprovação. Nosso time confirma os detalhes e segue com o pedido.
+        <strong className="block">{t("Aprovação registrada.")}</strong>
+        {t("Recebemos sua aprovação. Nosso time confirma os detalhes e segue com o pedido.")}
       </p>
     );
   }

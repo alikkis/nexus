@@ -370,7 +370,7 @@ export function AssistenteChat({
                       key={p.id}
                       className="mt-2 rounded-xl border border-accent/40 bg-accent/5 p-2.5"
                     >
-                      <p className="text-xs font-semibold">{p.titulo}</p>
+                      <p className="text-xs font-semibold">{t(p.titulo)}</p>
                       <p className="mt-1 text-xs whitespace-pre-line text-text-muted">{p.resumo}</p>
                       {p.estado === "pendente" && (
                         <div className="mt-2 flex gap-1.5">
@@ -416,7 +416,7 @@ export function AssistenteChat({
                       href={l.href}
                       className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-foreground transition hover:bg-accent/20"
                     >
-                      {l.rotulo} →
+                      {t(l.rotulo)} →
                     </Link>
                   ))}
                 </div>

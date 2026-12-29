@@ -122,7 +122,7 @@ export function InteligenciaDele({ inicial }: { inicial: EstadoDaChave }) {
             >
               {PROVEDORES.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.rotulo}
+                  {t(p.rotulo)}
                 </option>
               ))}
             </select>

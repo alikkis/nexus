@@ -73,7 +73,7 @@ export function EdgeConfigPanel({ sourceNode, targetNode, condition, onChange }:
           <SelectContent>
             {options.map((o) => (
               <SelectItem key={o.key} value={o.key}>
-                {o.label}
+                {t(o.label)}
               </SelectItem>
             ))}
           </SelectContent>

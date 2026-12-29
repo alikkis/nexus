@@ -156,7 +156,7 @@ export function AddCredentialDialog({ open, onOpenChange }: Props) {
               <SelectContent>
                 {PROVEDORES.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    {p.rotulo}
+                    {t(p.rotulo)}
                   </SelectItem>
                 ))}
               </SelectContent>

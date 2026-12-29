@@ -33,7 +33,7 @@ export function AdminSidePanel({ data }: Props) {
           <div className="flex flex-col gap-1.5 text-sm">
             <div className="font-medium">
               {contact.is_anonymized ? (
-                <span className="italic text-muted-foreground">Contato anonimizado</span>
+                <span className="italic text-muted-foreground">{t("Contato anonimizado")}</span>
               ) : (
                 contact.name ?? t("Sem nome")
               )}
@@ -73,13 +73,13 @@ export function AdminSidePanel({ data }: Props) {
               Slug: <span className="font-mono">{organization.slug}</span>
             </div>
             <div className="text-xs capitalize text-muted-foreground">
-              Status: {organization.status}
+              {t("Status:")}{" "}{organization.status}
             </div>
             <Link
               href={`/admin/tenants/${organization.id}`}
               className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-accent-ink underline-offset-2 hover:underline"
             >
-              Abrir tenant <ArrowRight size={12} aria-hidden />
+              {t("Abrir tenant")}{" "}<ArrowRight size={12} aria-hidden />
             </Link>
           </div>
         ) : (
