@@ -34410,6 +34410,9 @@ create table if not exists public.fleet_drivers (
   capacidade_jornada_min int not null default 480,
   disponibilidade jsonb not null default '{}'::jsonb,
   restricoes jsonb not null default '{}'::jsonb,
+  cnh_numero text,
+  cnh_categoria text,
+  cnh_validade date,
   criados_em timestamptz not null default now(),
   atualizados_em timestamptz not null default now()
 );
@@ -39823,6 +39826,25 @@ grant execute on function public.fn_is_org_owner(uuid) to service_role;
 
 revoke all on function public.fn_guard_org_owner_membership() from public, anon, authenticated;
 revoke all on function public.fn_guard_org_owner_change() from public, anon, authenticated;
+
+
+-- ─── 0404 — CNH na ficha do motorista da Frota (B0) ───
+-- Apêndice idempotente da migration 20261229140000_0404_frota_cnh_motorista:
+-- fleet_drivers ganha cnh_numero (text), cnh_categoria (text) e cnh_validade
+-- (date), todas anuláveis. Quem instala fresco já nasce com elas no create
+-- table acima; quem atualiza recebe por estes alter idempotentes. Sem função
+-- nova e sem policy nova (a RLS por organization_id de 0306/0364 já cobre).
+alter table public.fleet_drivers
+  add column if not exists cnh_numero text,
+  add column if not exists cnh_categoria text,
+  add column if not exists cnh_validade date;
+
+comment on column public.fleet_drivers.cnh_numero is
+  'Número da CNH (11 dígitos, sem separadores) — B0 ficha do motorista; NULL = não informado.';
+comment on column public.fleet_drivers.cnh_categoria is
+  'Categoria da CNH (A–E ou combinação, ex.: AB) — B0 ficha do motorista; NULL = não informada.';
+comment on column public.fleet_drivers.cnh_validade is
+  'Validade da CNH — B0 ficha do motorista; NULL = não informada.';
 
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
