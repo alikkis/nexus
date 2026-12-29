@@ -343,8 +343,9 @@ describe("varredura de resourceId nos audit() da Expedição", () => {
       const conteudo = readFileSync(path.join(process.cwd(), rel), "utf8");
       for (const { linha, bloco } of blocosAudit(conteudo)) {
         const m = bloco.match(/resourceId:\s*([^,\n]+)/);
-        if (!m) continue;
-        const valor = m[1].trim();
+        const bruto = m?.[1];
+        if (!bruto) continue;
+        const valor = bruto.trim();
         if (valor === "null") continue;
         if (!fontesUuidPermitidas.has(valor) || !permitidosNoArquivo[rel]?.has(valor)) {
           problemas.push(`${rel}:${linha} resourceId=${valor}`);
