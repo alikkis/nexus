@@ -163,6 +163,7 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
     tag: document.activeElement?.tagName ?? null,
     id: (document.activeElement as HTMLElement | null)?.id ?? null,
   }));
+  await capturar(page, "f2-1440-claro-placa-invalida");
 
   await page.locator("#placa").fill("ABC1D23");
   await page.locator("#motorista").fill("Motorista F2");
@@ -206,6 +207,9 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
   await expect(page.getByTestId("f2-conferidos")).toHaveText("2/2");
   await expect(page.getByTestId("f2-pendentes")).toHaveText("0");
   await capturar(page, "f2-1440-claro-carga-conferida");
+  await medirAxe(page, "1440-claro-carga-conferida", out);
+  const mConferida = await medirTela(page, "1440-claro-carga-conferida", out);
+  expect(mConferida.overflowX).toBe(false);
 
   writeFileSync(path.join(EVIDENCE, "medicoes-desktop.json"), JSON.stringify(out, null, 2));
 });
