@@ -122,6 +122,13 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
   expect(m1440.minAlvoLargura).toBeGreaterThanOrEqual(24);
   expect(m1440.minAlvoAltura).toBeGreaterThanOrEqual(24);
 
+  await setTheme(page, "dark");
+  await capturar(page, "f2-1440-escuro-montagem");
+  await medirAxe(page, "1440-escuro-montagem", out);
+  const m1440Escuro = await medirTela(page, "1440-escuro-montagem", out);
+  expect(m1440Escuro.overflowX).toBe(false);
+  await setTheme(page, "light");
+
   await page.getByRole("checkbox", { name: `Selecionar ${numero1}` }).click();
   await expect(page.getByRole("heading", { name: "Na carga (1)" })).toBeVisible();
   await page.getByRole("checkbox", { name: `Selecionar ${numero2}` }).click();
@@ -209,17 +216,23 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   const out: Record<string, unknown> = {};
   await page.setViewportSize({ width: 390, height: 844 });
   await loginComoAdmin(page, lerCreds());
-  const termo = `SemResultado F2 ${Date.now().toString(36)}`;
+  const carimbo = Date.now().toString(36).slice(-6);
+  const cliente = `Cliente F2 mobile ${carimbo}`;
+  const produtoId = await semearProduto(page, `Produto F2 mobile ${carimbo}`);
+  const contatoId = await semearContatoComEndereco(page, cliente);
+  const p1 = await semearPedido(page, cliente, { produtoId, contactId: contatoId });
+  const numero1 = rotuloDoPedido(p1.numero);
+  const termo = `SemResultado F2 ${carimbo}`;
   await page.goto(`/app/expedicao/preview/montagem?q=${encodeURIComponent(termo)}`);
   await expect(page.getByRole("heading", { name: "Montagem de carga" })).toBeVisible({
     timeout: 30_000,
   });
 
   // B3: busca sem resultado é distinta de fila vazia e oferece limpar.
-  await expect(page.getByTestId("f2-busca-vazia")).toContainText(
-    `Nenhum resultado para a busca «${termo}».`,
-  );
-  await expect(page.getByRole("button", { name: "Limpar busca" })).toBeVisible();
+  const vazio = page.getByTestId("f2-busca-vazia");
+  await expect(vazio).toContainText(`Nenhum resultado para a busca «${termo}».`);
+  const limparBusca = vazio.getByRole("button", { name: "Limpar busca" });
+  await expect(limparBusca).toBeVisible();
   await expect(page.getByText(/Nenhum pedido aprovado/)).toHaveCount(0);
 
   await setTheme(page, "light");
@@ -265,6 +278,27 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   expect(m320.overflowX).toBe(false);
   await capturar(page, "f2-320-claro-busca-vazia");
   await medirAxe(page, "320-claro-busca-vazia", out);
+
+  // De volta a 390×844, limpar a busca mostra a fila real e o pedido fictício.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  await limparBusca.click();
+  await expect(page.getByTestId("f2-busca-vazia")).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: `Selecionar ${numero1}` })).toBeVisible({
+    timeout: 30_000,
+  });
+
+  await setTheme(page, "light");
+  await capturar(page, "f2-390-claro-montagem");
+  await medirAxe(page, "390-claro-montagem", out);
+  const mMontagemClaro = await medirTela(page, "390-claro-montagem", out);
+  expect(mMontagemClaro.overflowX).toBe(false);
+
+  await setTheme(page, "dark");
+  await capturar(page, "f2-390-escuro-montagem");
+  await medirAxe(page, "390-escuro-montagem", out);
+  const mMontagemEscuro = await medirTela(page, "390-escuro-montagem", out);
+  expect(mMontagemEscuro.overflowX).toBe(false);
 
   writeFileSync(path.join(EVIDENCE, "medicoes-mobile.json"), JSON.stringify(out, null, 2));
 });
