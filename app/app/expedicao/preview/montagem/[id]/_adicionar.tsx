@@ -218,7 +218,7 @@ export function AdicionarPedidosF2({
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           className="min-h-11"
           onClick={() => void carregar()}
           disabled={salvando || carregando}
@@ -239,7 +239,7 @@ export function AdicionarPedidosF2({
                 setPagina(1);
               }
             }}
-            placeholder="Pedido, número do Mercos, cliente ou endereço"
+            placeholder="Pedido ou nº Mercos"
             aria-label="Buscar pedido disponível"
           />
           <Button
