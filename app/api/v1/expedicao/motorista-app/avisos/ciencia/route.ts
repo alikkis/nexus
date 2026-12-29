@@ -70,7 +70,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       actorUserId: auth.ctx.userId,
       organizationId: organization_id,
       resourceType: "motorista_app_aviso",
-      resourceId: auth.ctx.driverId,
+      resourceId: null,
       requestId,
       metadata: {
         driver_id: auth.ctx.driverId,

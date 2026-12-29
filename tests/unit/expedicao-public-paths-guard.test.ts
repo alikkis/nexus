@@ -47,6 +47,7 @@ const GUARDA = {
   ] as Guarda,
   sessao0401: ["sessão de console 0401 (requireConsoleSession)", /requireConsoleSession\s*\(/] as Guarda,
   motorista: ["Bearer do motorista (autenticarMotoristaBff)", /autenticarMotoristaBff\s*\(/] as Guarda,
+  motoristaApp: ["Bearer do motorista N1 (requireMotoristaApp)", /requireMotoristaApp\s*\(/] as Guarda,
   fachadaMotorista: [
     "fachada fina do BFF do motorista (reexporta handler N1 com guard ndm_/requireMotoristaApp)",
     /from\s+["'][^"']*\/motorista-app\/[^"']*\/route["']/,
@@ -89,7 +90,7 @@ const ROTAS: readonly RotaLiberada[] = [
   {
     arquivo: "app/api/v1/expedicao/motorista-app/avisos/ciencia/route.ts",
     url: "/api/v1/expedicao/motorista-app/avisos/ciencia",
-    guarda: GUARDA.motorista,
+    guarda: GUARDA.motoristaApp,
   },
   {
     arquivo: "app/api/v1/expedicao/motorista-app/config/route.ts",
