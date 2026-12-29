@@ -62,10 +62,17 @@ export const IDIOMA_PADRAO: Idioma = "pt-BR";
 /**
  * O que veio do perfil é um idioma que sabemos servir?
  *
+ * Sem preferência, vale o idioma da instalação (`NEXT_PUBLIC_APP_LOCALE`), lido
+ * por inteiro para o Next embutir o mesmo valor no servidor e no navegador.
+ *
  * Fecha para o padrão em vez de confiar: o campo aceita qualquer string desde
  * antes desta feature (o seletor já ofereceu `en-US`, que nunca teve tradução),
  * e um valor desconhecido chegando ao dicionário devolveria a CHAVE na tela.
  */
 export function normalizarIdioma(bruto: string | null | undefined): Idioma {
-  return (IDIOMAS as readonly string[]).includes(bruto ?? "") ? (bruto as Idioma) : IDIOMA_PADRAO;
+  return servido(bruto) ?? servido(process.env.NEXT_PUBLIC_APP_LOCALE) ?? IDIOMA_PADRAO;
+}
+
+function servido(valor: string | null | undefined): Idioma | null {
+  return (IDIOMAS as readonly string[]).includes(valor ?? "") ? (valor as Idioma) : null;
 }
