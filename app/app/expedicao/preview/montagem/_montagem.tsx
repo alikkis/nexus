@@ -20,6 +20,11 @@ import { apiClient } from "@/lib/api/client";
 import { diaDeReferencia, filtrarEmbarcaveisPor, temCidade } from "@/lib/expedicao/buscar-embarcavel";
 import { alcanceDaSelecao, alternarNaSelecao, resumoDaPagina } from "@/lib/expedicao/fila-da-expedicao";
 import { LIMITE_DE_PEDIDOS_POR_CARGA, codigoVisivelDoPedido } from "@/lib/expedicao/montagem-f2/leitura";
+import {
+  CHAVE_SELECAO_F2,
+  lerIdsDaSelecao,
+  serializarIdsDaSelecao,
+} from "@/lib/expedicao/montagem-f2/selecao";
 import { placaEhValida } from "@/lib/expedicao/placa";
 import { prontidaoDaCarga } from "@/lib/expedicao/prontidao";
 import { EquipeDaCarga } from "@/app/app/expedicao/nova/_equipe";
@@ -33,8 +38,6 @@ type MudancaCarregada = {
   numero: number;
   mercos_ultima_mudanca: MudancaDoMercos | null;
 };
-
-const CHAVE_SELECAO = "expedicao-f2-selecao-v1";
 
 function mensagemDoErro(e: unknown, fallback: string): string {
   if (e instanceof ApiError && e.message) return e.message;
@@ -97,6 +100,7 @@ export function MontagemF2Client({
   const [selecionados, setSelecionados] = React.useState<string[]>([]);
   const [detalhePorId, setDetalhePorId] = React.useState<Record<string, PedidoComercial>>({});
   const [hidratado, setHidratado] = React.useState(false);
+  const [idsComFalha, setIdsComFalha] = React.useState<string[]>([]);
 
   const [placa, setPlaca] = React.useState("");
   const [veiculoTipo, setVeiculoTipo] = React.useState("");
@@ -107,25 +111,15 @@ export function MontagemF2Client({
   const [erroSelecao, setErroSelecao] = React.useState<string | null>(null);
   const [tecladoPx, setTecladoPx] = React.useState(0);
 
-  // A seleção sobrevive a paginar/filtrar e até a um remount da rota.
+  // A seleção sobrevive a paginar/filtrar e até a um remount da rota — só os
+  // IDs ficam no sessionStorage (minimização LGPD); os detalhes são
+  // re-hidratados da página atual e de GET /api/v1/commercial-orders/[id].
   React.useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- restaura a seleção uma vez, depois da hidratação */
     try {
-      const bruto = window.sessionStorage.getItem(CHAVE_SELECAO);
+      const bruto = window.sessionStorage.getItem(CHAVE_SELECAO_F2);
       if (bruto) {
-        const salvo = JSON.parse(bruto) as {
-          ids?: unknown;
-          detalhes?: unknown;
-        };
-        const ids = Array.isArray(salvo.ids)
-          ? salvo.ids.filter((x): x is string => typeof x === "string").slice(0, LIMITE_DE_PEDIDOS_POR_CARGA)
-          : [];
-        const detalhes =
-          salvo.detalhes && typeof salvo.detalhes === "object"
-            ? (salvo.detalhes as Record<string, PedidoComercial>)
-            : {};
-        setSelecionados(ids);
-        setDetalhePorId(detalhes);
+        setSelecionados(lerIdsDaSelecao(bruto));
       }
     } catch {
       // sessionStorage indisponível: a seleção continua em memória.
@@ -138,14 +132,15 @@ export function MontagemF2Client({
   React.useEffect(() => {
     if (!hidratado) return;
     try {
-      window.sessionStorage.setItem(
-        CHAVE_SELECAO,
-        JSON.stringify({ ids: selecionados, detalhes: detalhePorId }),
-      );
+      if (selecionados.length === 0) {
+        window.sessionStorage.removeItem(CHAVE_SELECAO_F2);
+      } else {
+        window.sessionStorage.setItem(CHAVE_SELECAO_F2, serializarIdsDaSelecao(selecionados));
+      }
     } catch {
       // Sem storage, o estado em memória segue valendo.
     }
-  }, [hidratado, selecionados, detalhePorId]);
+  }, [hidratado, selecionados]);
 
   React.useEffect(() => {
     const vv = window.visualViewport;
@@ -171,13 +166,80 @@ export function MontagemF2Client({
   const filtrando = busca.trim() !== "" || cidade.trim() !== "" || de !== "" || ate !== "";
   const filtroDePedidoAtivo = cidade.trim() !== "" || de !== "" || ate !== "";
 
+  const porIdNaPagina = React.useMemo(
+    () => new Map(embarcaveis.map((p) => [p.id, p] as const)),
+    [embarcaveis],
+  );
   const jaSelecionados = React.useMemo(
     () =>
       selecionados
-        .map((id) => detalhePorId[id])
+        .map((id) => detalhePorId[id] ?? porIdNaPagina.get(id))
         .filter((p): p is PedidoComercial => Boolean(p)),
-    [selecionados, detalhePorId],
+    [selecionados, detalhePorId, porIdNaPagina],
   );
+
+  // IDs restaurados do sessionStorage que não estão na página atual precisam
+  // do detalhe do servidor (rota GET já existente). Falha fica registrada e
+  // só sai no "Tentar novamente" ou ao limpar a seleção.
+  const idsParaRestaurar = React.useMemo(
+    () =>
+      selecionados.filter(
+        (id) => !detalhePorId[id] && !porIdNaPagina.has(id) && !idsComFalha.includes(id),
+      ),
+    [selecionados, detalhePorId, porIdNaPagina, idsComFalha],
+  );
+  const chaveParaRestaurar = idsParaRestaurar.join(",");
+  const restaurando = hidratado && idsParaRestaurar.length > 0;
+  const idsComFalhaSelecionados = React.useMemo(
+    () =>
+      idsComFalha.filter(
+        (id) => selecionados.includes(id) && !detalhePorId[id] && !porIdNaPagina.has(id),
+      ),
+    [idsComFalha, selecionados, detalhePorId, porIdNaPagina],
+  );
+
+  React.useEffect(() => {
+    if (chaveParaRestaurar === "") return;
+    const ids = chaveParaRestaurar.split(",");
+    let cancelado = false;
+    void (async () => {
+      const resultados = await Promise.allSettled(
+        ids.map(async (id) => {
+          const corpo = await apiClient.get<{ data: PedidoComercial | null }>(
+            `/api/v1/commercial-orders/${encodeURIComponent(id)}`,
+          );
+          if (!corpo?.data?.id) {
+            throw new Error("Pedido não encontrado na resposta do servidor.");
+          }
+          return corpo.data;
+        }),
+      );
+      if (cancelado) return;
+      const carregados: Record<string, PedidoComercial> = {};
+      const falhas: string[] = [];
+      resultados.forEach((resultado, indice) => {
+        if (resultado.status === "fulfilled") {
+          carregados[resultado.value.id] = resultado.value;
+        } else {
+          falhas.push(ids[indice]!);
+        }
+      });
+      if (Object.keys(carregados).length > 0) {
+        setDetalhePorId((atual) => ({ ...atual, ...carregados }));
+      }
+      if (falhas.length > 0) {
+        setIdsComFalha((atual) => [...new Set([...atual, ...falhas])]);
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, [chaveParaRestaurar]);
+
+  function tentarRestaurarNovamente() {
+    setIdsComFalha([]);
+  }
+
   const resultadosDoFiltro = React.useMemo(
     () => filtrarEmbarcaveisPor(embarcaveis, { busca, cidade, de, ate }, cidadeDoContato),
     [embarcaveis, busca, cidade, de, ate, cidadeDoContato],
@@ -269,6 +331,8 @@ export function MontagemF2Client({
 
   function limparSelecao() {
     setSelecionados([]);
+    setDetalhePorId({});
+    setIdsComFalha([]);
     setErroSelecao(null);
   }
 
@@ -280,6 +344,10 @@ export function MontagemF2Client({
     }
     if (selecionados.length > LIMITE_DE_PEDIDOS_POR_CARGA) {
       setErroCriacao(`Uma carga aceita no máximo ${LIMITE_DE_PEDIDOS_POR_CARGA} pedidos.`);
+      return;
+    }
+    if (restaurando || idsComFalhaSelecionados.length > 0) {
+      setErroCriacao("Aguarde a restauração dos pedidos selecionados antes de criar a carga.");
       return;
     }
     if (!prontidao.podeCriar) {
@@ -321,7 +389,7 @@ export function MontagemF2Client({
       );
 
       try {
-        window.sessionStorage.removeItem(CHAVE_SELECAO);
+        window.sessionStorage.removeItem(CHAVE_SELECAO_F2);
       } catch {
         // sem storage, nada a limpar
       }
@@ -716,10 +784,10 @@ export function MontagemF2Client({
                     Resumo da carga
                   </p>
                   <h2 className="text-sm font-medium text-accent-ink">
-                    Na carga ({jaSelecionados.length})
+                    Na carga ({selecionados.length})
                   </h2>
                 </div>
-                {jaSelecionados.length > 0 ? (
+                {selecionados.length > 0 ? (
                   <Button
                     type="button"
                     size="sm"
@@ -732,6 +800,22 @@ export function MontagemF2Client({
                 ) : null}
               </header>
               <div className="space-y-3 p-3.5" data-testid="f2-selecionados">
+                {restaurando ? (
+                  <p
+                    role="status"
+                    className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground"
+                  >
+                    Restaurando os pedidos selecionados…
+                  </p>
+                ) : null}
+                <ErroInline
+                  mensagem={
+                    idsComFalhaSelecionados.length > 0
+                      ? `Não foi possível restaurar ${idsComFalhaSelecionados.length} pedido(s) selecionado(s).`
+                      : null
+                  }
+                  aoTentarNovamente={tentarRestaurarNovamente}
+                />
                 {jaSelecionados.length === 0 ? (
                   <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-xs text-muted-foreground">
                     Nenhum pedido marcado ainda. Marque na lista ao lado.
@@ -769,7 +853,7 @@ export function MontagemF2Client({
                   </dd>
                 </dl>
                 <p className="text-xs text-muted-foreground">
-                  {jaSelecionados.length} de {LIMITE_DE_PEDIDOS_POR_CARGA} pedidos no limite da carga.
+                  {selecionados.length} de {LIMITE_DE_PEDIDOS_POR_CARGA} pedidos no limite da carga.
                 </p>
               </div>
             </Card>
@@ -812,7 +896,7 @@ export function MontagemF2Client({
               <p className="text-xs text-success-fg">Equipe com motorista informado.</p>
             )}
             <p className="text-xs text-muted-foreground">
-              Pedidos selecionados: {jaSelecionados.length}. O cadastro inline de veículo/motorista usa a Frota.
+              Pedidos selecionados: {selecionados.length}. O cadastro inline de veículo/motorista usa a Frota.
             </p>
           </div>
         </Card>
@@ -827,7 +911,7 @@ export function MontagemF2Client({
             <h2 className="text-base font-semibold text-text">Revisão da carga</h2>
           </div>
           <ul className="grid gap-2 text-sm text-text sm:grid-cols-2">
-            <li>Pedidos selecionados: {jaSelecionados.length} de {LIMITE_DE_PEDIDOS_POR_CARGA}</li>
+            <li>Pedidos selecionados: {selecionados.length} de {LIMITE_DE_PEDIDOS_POR_CARGA}</li>
             <li>Motorista: {motorista.trim() || "não informado"}</li>
             <li>Placa: {placa.trim() || "não informada"}</li>
             <li>
@@ -868,6 +952,14 @@ export function MontagemF2Client({
             </ul>
           ) : null}
           <ErroInline
+            mensagem={
+              idsComFalhaSelecionados.length > 0
+                ? `Não foi possível restaurar ${idsComFalhaSelecionados.length} pedido(s) selecionado(s).`
+                : null
+            }
+            aoTentarNovamente={tentarRestaurarNovamente}
+          />
+          <ErroInline
             mensagem={erroCriacao}
             aoTentarNovamente={() => void criar()}
             tentando={enviando}
@@ -895,7 +987,13 @@ export function MontagemF2Client({
               type="button"
               className="min-h-11"
               onClick={() => void criar()}
-              disabled={enviando || selecionados.length === 0 || !prontidao.podeCriar}
+              disabled={
+                enviando ||
+                selecionados.length === 0 ||
+                !prontidao.podeCriar ||
+                restaurando ||
+                idsComFalhaSelecionados.length > 0
+              }
               data-testid="f2-criar-carga"
             >
               {enviando ? "Criando…" : `Confirmar carga (${selecionados.length})`}
@@ -923,7 +1021,12 @@ export function MontagemF2Client({
                 type="button"
                 className="min-h-11 w-full md:w-auto"
                 onClick={() => setPasso((p) => (p === 1 ? 2 : 3) as 2 | 3)}
-                disabled={passo === 1 && selecionados.length === 0}
+                disabled={
+                  passo === 1 &&
+                  (selecionados.length === 0 ||
+                    restaurando ||
+                    idsComFalhaSelecionados.length > 0)
+                }
               >
                 {passo === 1
                   ? selecionados.length === 0
