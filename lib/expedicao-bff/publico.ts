@@ -201,27 +201,26 @@ export async function consultarInspecaoPublica(input: {
   const token = typeof input.token === "string" ? input.token.trim() : "";
   if (!TOKEN_FORTE_RE.test(token)) return null;
 
+  // ADV-PUB-03: o `?org=` vai na MESMA consulta via embed do FK
+  // `expedicao_inspecoes_publicas.organization_id -> organizations(id)`.
+  // Antes, token existente + org divergente fazia uma 2ª query em
+  // `organizations` só para comparar o slug, enquanto token inexistente
+  // parava na 1ª — diferença de um round trip que virava oráculo de tempo.
+  // Com `!inner`, os dois 404 (e o 200 com org certa) fazem 1 consulta só.
+  const org = typeof input.org === "string" ? input.org.trim() : "";
   const admin = createAdminClient();
-  const { data, error } = await admin
+  let consulta = admin
     .from("expedicao_inspecoes_publicas")
-    .select("id, organization_id, token_hash, titulo, descricao, status, expira_em")
-    .eq("token_hash", hashTokenPublico(token))
-    .maybeSingle();
+    .select(
+      "id, organization_id, token_hash, titulo, descricao, status, expira_em, organizations!inner(slug)",
+    )
+    .eq("token_hash", hashTokenPublico(token));
+  if (org.length > 0) consulta = consulta.eq("organizations.slug", org);
+  const { data, error } = await consulta.maybeSingle();
   if (error || !data) return null;
   const row = data as InspecaoRow;
   if (row.status !== "ativa") return null;
   if (row.expira_em && new Date(row.expira_em).getTime() <= Date.now()) return null;
-
-  const org = typeof input.org === "string" ? input.org.trim() : "";
-  if (org.length > 0) {
-    const { data: orgData, error: erroOrg } = await admin
-      .from("organizations")
-      .select("slug")
-      .eq("id", row.organization_id)
-      .maybeSingle();
-    const slug = (orgData as { slug?: string } | null)?.slug ?? "";
-    if (erroOrg || slug !== org) return null;
-  }
   return {
     formulario: {
       titulo: (row.titulo ?? "").slice(0, 120) || "Inspeção",

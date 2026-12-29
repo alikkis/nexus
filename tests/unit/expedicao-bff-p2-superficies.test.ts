@@ -46,6 +46,7 @@ function sha(v: string): string {
 const estado = vi.hoisted(() => ({
   tables: {} as Record<string, Array<Record<string, unknown>>>,
   erros: {} as Record<string, { message: string } | undefined>,
+  consultas: [] as Array<{ tabela: string; select: string | null; filtros: Array<{ tipo: string; col: string; val: unknown }> }>,
   zona: {
     resposta: { status: 200, json: { data: [] } } as { status: number; json: unknown },
     erro: null as Error | null,
@@ -93,15 +94,29 @@ vi.mock("@/lib/supabase/admin", () => ({
       return estado.tables[t]!;
     };
     const passa = (row: any, filtros: any[]): boolean =>
-      filtros.every((f) =>
-        f.tipo === "is" && f.val === null ? row[f.col] === null : row[f.col] === f.val,
-      );
+      filtros.every((f) => {
+        const valor = f.col.includes(".")
+          ? f.col.split(".").reduce((acc: any, k: string) => (acc == null ? acc : acc[k]), row)
+          : row[f.col];
+        return f.tipo === "is" && f.val === null ? valor === null : valor === f.val;
+      });
     const executar = (q: any, single: boolean): any => {
       const erroInjetado = estado.erros[q.table];
       if (erroInjetado) return { data: null, error: erroInjetado };
       const rows = linhas(q.table);
       if (q.op === "select") {
-        let out = rows.filter((r) => passa(r, q.filtros));
+        estado.consultas.push({ tabela: q.table, select: q.select, filtros: q.filtros });
+        let out = rows;
+        if (q.embedOrganizations) {
+          // Simula o embed `organizations!inner(slug)` pelo FK organization_id.
+          out = rows
+            .map((r) => {
+              const org = linhas("organizations").find((o) => o.id === r.organization_id);
+              return org ? { ...r, organizations: { slug: org.slug } } : null;
+            })
+            .filter((r): r is Record<string, unknown> => r !== null);
+        }
+        out = out.filter((r) => passa(r, q.filtros));
         if (q.limite !== null) out = out.slice(0, q.limite);
         return { data: single ? (out[0] ?? null) : out, error: null };
       }
@@ -120,9 +135,21 @@ vi.mock("@/lib/supabase/admin", () => ({
       return { data: single ? (out[0] ?? null) : out, error: null };
     };
     const from = (table: string): any => {
-      const q: any = { table, op: "select", payload: null, filtros: [], limite: null };
+      const q: any = {
+        table,
+        op: "select",
+        payload: null,
+        filtros: [],
+        limite: null,
+        select: null,
+        embedOrganizations: false,
+      };
       const builder: any = {
-        select: (): any => builder,
+        select: (cols?: string): any => {
+          q.select = typeof cols === "string" ? cols : null;
+          q.embedOrganizations = typeof cols === "string" && cols.includes("organizations!inner");
+          return builder;
+        },
         insert: (row: any): any => {
           q.op = "insert";
           q.payload = row;
@@ -196,6 +223,7 @@ function consoleHeaders(extra: Record<string, string> = {}): Record<string, stri
 function limpar() {
   estado.tables = {};
   estado.erros = {};
+  estado.consultas = [];
   estado.zona.resposta = { status: 200, json: { data: [] } };
   estado.zona.erro = null;
   estado.zona.ultima = null;
@@ -575,6 +603,48 @@ describe("público (tracking verify e inspeção resposta + helpers das páginas
     expect(await consultarInspecaoPublica({ token: INSPECTION_WEAK })).toBeNull();
     expect(await consultarInspecaoPublica({ token: "1" })).toBeNull();
     expect(await consultarInspecaoPublica({ token: "inspection-inexistente-g2-".padEnd(40, "x") })).toBeNull();
+  });
+
+  it("ADV-PUB-03: 404 com token existente/?org divergente e token inexistente fazem 1 consulta cada, sem round-trip extra em organizations", async () => {
+    semearPublico();
+    const consultasDe = (tabela: string) => estado.consultas.filter((c) => c.tabela === tabela);
+
+    // Token existente de B em contexto org=A (404): 1 query, embed + filtro do slug.
+    estado.consultas = [];
+    expect(await consultarInspecaoPublica({ token: INSPECTION_TOKEN_B, org: "org-sintetica-a" })).toBeNull();
+    expect(consultasDe("expedicao_inspecoes_publicas")).toHaveLength(1);
+    expect(consultasDe("organizations")).toHaveLength(0);
+    expect(consultasDe("expedicao_inspecoes_publicas")[0]?.select).toContain("organizations!inner(slug)");
+    expect(consultasDe("expedicao_inspecoes_publicas")[0]?.filtros).toContainEqual({
+      tipo: "eq",
+      col: "organizations.slug",
+      val: "org-sintetica-a",
+    });
+
+    // Token inexistente forte no mesmo contexto (404): mesma forma de consulta.
+    estado.consultas = [];
+    expect(
+      await consultarInspecaoPublica({
+        token: `inspection-${"0".repeat(40)}`,
+        org: "org-sintetica-a",
+      }),
+    ).toBeNull();
+    expect(consultasDe("expedicao_inspecoes_publicas")).toHaveLength(1);
+    expect(consultasDe("organizations")).toHaveLength(0);
+    expect(consultasDe("expedicao_inspecoes_publicas")[0]?.select).toContain("organizations!inner(slug)");
+    expect(consultasDe("expedicao_inspecoes_publicas")[0]?.filtros).toContainEqual({
+      tipo: "eq",
+      col: "organizations.slug",
+      val: "org-sintetica-a",
+    });
+
+    // 200 com org correta segue em 1 consulta e com o mesmo formulário.
+    estado.consultas = [];
+    const ok = await consultarInspecaoPublica({ token: INSPECTION_TOKEN_A, org: "org-sintetica-a" });
+    expect(ok?.formulario.titulo).toBe("Inspeção sintética A");
+    expect(ok?.pode_responder).toBe(true);
+    expect(consultasDe("expedicao_inspecoes_publicas")).toHaveLength(1);
+    expect(consultasDe("organizations")).toHaveLength(0);
   });
 
   it("verify: PIN errado e número inexistente têm 404 uniforme (headers no-store/Referrer-Policy)", async () => {
