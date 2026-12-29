@@ -47,7 +47,12 @@ function rotaDoDiretorio(dir: string): string {
   const partes = relative(join(RAIZ, "app"), dir)
     .split(sep)
     .filter((p) => p && !p.startsWith("(") && !p.startsWith("@"));
-  const segmentos = partes.map((p) => p.replace(/^\[\.\.\.(.+)\]$/, ":$1*").replace(/^\[(.+)\]$/, ":$1"));
+  const segmentos = partes.map((p) =>
+    p
+      .replace(/^\[\[\.\.\.(.+)\]\]$/, ":$1*")
+      .replace(/^\[\.\.\.(.+)\]$/, ":$1*")
+      .replace(/^\[(.+)\]$/, ":$1"),
+  );
   return "/" + segmentos.join("/");
 }
 
@@ -357,6 +362,18 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     razao: "Gatilho agendado da rodada; organização suspensa é ignorada na origem (0329).",
   },
   {
+    prefixo: "app/api/internal/expedicao/gate/publicacao/",
+    area: "Expedição — gate de publicação (P1)",
+    razao:
+      "Complemento interno do gate de publicação do BFF (C-08/ADV-GATE-04): x-internal-secret em tempo constante, organização resolvida em expedicao_conexoes (nunca do corpo), pendências de corpo (avaliarGateConsole) e de estado Google em default-deny (carregarGateGoogleDaCarga/avaliarGateGoogle; erro de leitura -> 503), retorno { versao_atual, pendencias[] }; sem duplicar regra nem relaxar.",
+  },
+  {
+    prefixo: "app/api/internal/expedicao/sso/exchange/",
+    area: "Expedição — ponte MIT (P1)",
+    razao:
+      "Troca interna da asserção SSO curta Nexus→Expedição por sessão curta do BFF (A-03/C-01/C-03): segredo de serviço, JWT assimétrico EdDSA/ES256 com exp ≤60 s, anti-replay one-time do jti e claims conferidos contra o banco; serviço-a-serviço, sem cookie.",
+  },
+  {
     prefixo: "app/api/internal/observabilidade/",
     area: "Observabilidade",
     razao: "Sonda sem cookie para o instrumento de métricas.",
@@ -375,6 +392,42 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     prefixo: "app/api/v1/device/",
     area: "Offline — shell",
     razao: "Catálogo, identidade e pedidos do APK sem cookie de sessão.",
+  },
+  {
+    prefixo: "app/api/v1/expedicao/webhooks/fleetbase/",
+    area: "Expedição — ponte MIT (P1)",
+    razao:
+      "Ingress de webhook da zona AGPL (C-05): rota opaca por endpoint/org, HMAC X-Fleetbase-Signature sobre corpo bruto, janela de 300 s, inbox idempotente (org, event_id) e rejeição/auditoria de company_uuid divergente.",
+  },
+  {
+    prefixo: "app/api/v1/expedicao/motorista-app/",
+    area: "Expedição — BFF do motorista (D-24/P5)",
+    razao:
+      "Fachada fina sob `/api/v1/expedicao/motorista-app/**` que reexporta o contrato N1 do app motorista (guard `ndm_`, envelope, idempotência e audit) e acrescenta `POST avisos/ciencia` (versão + hash + data/hora auditados); o app refeito fala só o BFF.",
+  },
+  {
+    prefixo: "app/api/v1/expedicao-bff/",
+    area: "Expedição — BFF de domínio (P1)",
+    razao:
+      "BFF `/api/v1/expedicao-bff/**` (A-03a/A-03b/C-04/C-08): sessão `exs_` revalidada e logout/revogação, PATCH de membro por manager, leitura de pedido e publicação com gate fail-closed/idempotência usando token curto Fleetbase só no servidor, upload/download de provas em bucket privado com MIME/magic/EXIF e 404 uniforme cross-org.",
+  },
+  {
+    prefixo: "app/api/v1/motorista-app/",
+    area: "App motorista — N1 (0397)",
+    razao:
+      "Superfície bearer do app motorista: login/logout/me, config público com controlador, manifests derivados das cargas atribuídas, rota/confirmar CAS, chegada/entrega/devolução, foto opcional e posição; demais rotas respondem 501 nomeado.",
+  },
+  {
+    prefixo: "app/api/v1/cron/motorista-app-retencao",
+    area: "App motorista — retenção LGPD",
+    razao:
+      "Cron diário do expurgo técnico: idempotência 7 dias, credencial expirada/revogada 30 dias, posição 90 dias após a conclusão da carga e IP 90 dias.",
+  },
+  {
+    prefixo: "app/api/v1/fleet/drivers/[id]/credentials",
+    area: "App motorista — aparelhos",
+    razao:
+      "Gestão manager+ dos aparelhos ndm_ do motorista: lista com projeção segura (sem hash) e revogação administrativa auditada.",
   },
   {
     prefixo: "app/api/v1/laya/",

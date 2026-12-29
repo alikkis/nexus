@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
 import { env } from "@/lib/env";
+import { deveInjetarEnvPublico } from "@/lib/branding/env-publico-rotas";
+import { resolverFontePublica } from "@/lib/expedicao-bff/fonte-publica";
 
 /**
  * Injeta a config pública do Supabase em runtime, antes do JS da app rodar.
@@ -54,7 +56,11 @@ export async function PublicEnvScript({
    */
   readonly marca: { readonly name: string; readonly logoUrl: string | null };
 }) {
-  await headers();
+  const cabecalhos = await headers();
+  // Telas públicas de conteúdo (ex.: /sobre-e-licencas) não usam o cliente
+  // Supabase no browser; não inlinar a anon key pública no HTML delas
+  // (ADV-LIC-01/03/05/P01, higiene B6). Demais rotas seguem iguais.
+  if (!deveInjetarEnvPublico(cabecalhos.get("x-pathname"))) return null;
 
   const payload = JSON.stringify({
     NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL,
@@ -71,6 +77,9 @@ export async function PublicEnvScript({
     // `""`), então o navegador não precisa aprender um segundo jeito de dizer
     // "não tem logo".
     APP_LOGO_URL: marca.logoUrl ?? "",
+    // C-06/Z3: fonte pública resolvida no servidor para o rodapé do menu
+    // (desktop/gaveta/rail). `null` mantém o estado honesto "Não configurado".
+    FONTE_PUBLICA: resolverFontePublica(process.env),
   })
     // Evita quebrar o </script> se algum valor contiver a sequência.
     .replace(/</g, "\\u003c");

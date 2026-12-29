@@ -1756,6 +1756,7 @@ CREATE TABLE IF NOT EXISTS "public"."organizations" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "created_by" "uuid",
+    "owner_user_id" "uuid",
     "onboarding_state" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
     "suspended_reason" "text",
     "suspended_by" "uuid",
@@ -1854,7 +1855,7 @@ CREATE TABLE IF NOT EXISTS "public"."user_organizations" (
     "revoked_at" timestamp with time zone,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "user_organizations_role_check" CHECK (("role" = ANY (ARRAY['viewer'::"text", 'agent'::"text", 'vendedor'::"text", 'manager'::"text", 'admin'::"text"])))
+    CONSTRAINT "user_organizations_role_check" CHECK (("role" = ANY (ARRAY['motorista'::"text", 'viewer'::"text", 'agent'::"text", 'vendedor'::"text", 'manager'::"text", 'admin'::"text"])))
 );
 
 
@@ -20023,7 +20024,7 @@ alter table public.user_organizations
 
 alter table public.user_organizations
   add constraint user_organizations_role_check
-  check (role = any (array['viewer'::text, 'agent'::text, 'vendedor'::text,
+  check (role = any (array['motorista'::text, 'viewer'::text, 'agent'::text, 'vendedor'::text,
                        'manager'::text, 'admin'::text]));
 
 -- O comentário vai AQUI, fora do corpo, de propósito: um `--` dentro do
@@ -34409,6 +34410,9 @@ create table if not exists public.fleet_drivers (
   capacidade_jornada_min int not null default 480,
   disponibilidade jsonb not null default '{}'::jsonb,
   restricoes jsonb not null default '{}'::jsonb,
+  cnh_numero text,
+  cnh_categoria text,
+  cnh_validade date,
   criados_em timestamptz not null default now(),
   atualizados_em timestamptz not null default now()
 );
@@ -38110,7 +38114,2902 @@ comment on column public.catalog_products.ean is
 comment on function public.fn_proximo_codigo_produto(uuid) is
   'Avança atomicamente o contador de códigos de produto da org e devolve P-000001...; confere membership/plataforma/service_role e pula código já existente no catálogo.';
 
+
+-- ---- APÊNDICE 0397 — App motorista N1 (papel motorista, credencial ndm_, idempotência por driver, chegada e índices) ----
+-- O CHECK de user_organizations_role_check já é o bloco único com `motorista`
+-- no apêndice anterior; este apêndice não reconstrói a constraint.
+
+create or replace function public.fn_role_at_least(p_org uuid, p_min text)
+returns boolean
+  language sql stable security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  with levels(role, lvl) as (
+    values
+      ('motorista', 0),
+      ('viewer', 1),
+      ('agent', 2),
+      ('vendedor', 2),
+      ('manager', 3),
+      ('admin', 4)
+  )
+  select coalesce(
+    (select user_lvl.lvl >= min_lvl.lvl
+     from levels user_lvl
+     join levels min_lvl on min_lvl.role = p_min
+     where user_lvl.role = public.fn_user_role_in_org(p_org)),
+    false
+  );
+$$;
+
+revoke execute on function public.fn_role_at_least(uuid, text) from public, anon;
+grant execute on function public.fn_role_at_least(uuid, text) to authenticated, service_role;
+
+-- Motorista não é membro do console: fica fora do escopo org-flat das policies.
+create or replace function public.fn_user_org_ids()
+returns setof uuid
+  language sql stable security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  select organization_id
+    from public.user_organizations
+   where user_id = auth.uid()
+     and revoked_at is null
+     and role <> 'motorista';
+$$;
+
+revoke execute on function public.fn_user_org_ids() from public, anon;
+grant execute on function public.fn_user_org_ids() to authenticated, service_role;
+
+-- ─── 2. Credencial do app motorista (`ndm_`) ───────────────────────────────
+create table if not exists public.motorista_app_credentials (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  driver_id uuid not null,
+  token_hash text not null,
+  token_prefix text not null,
+  scope text not null default 'motorista:app',
+  nome_aparelho text,
+  expires_at timestamptz not null,
+  last_seen_at timestamptz,
+  last_seen_ip inet,
+  revoked_at timestamptz,
+  revoked_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint motorista_app_credentials_token_hash_key unique (token_hash),
+  constraint motorista_app_credentials_token_hash_formato check (token_hash ~ '^[0-9a-f]{64}$'),
+  constraint motorista_app_credentials_token_prefix_formato check (token_prefix ~ '^ndm_[0-9a-f]{8}$'),
+  constraint motorista_app_credentials_scope_check check (scope = 'motorista:app'),
+  constraint motorista_app_credentials_nome_aparelho_check check (
+    nome_aparelho is null or char_length(btrim(nome_aparelho)) between 1 and 100
+  ),
+  constraint motorista_app_credentials_ttl_check check (
+    expires_at > created_at and expires_at <= created_at + interval '24 hours'
+  ),
+  constraint motorista_app_credentials_driver_fkey
+    foreign key (organization_id, driver_id)
+    references public.fleet_drivers (organization_id, id)
+    on delete cascade
+);
+
+comment on table public.motorista_app_credentials is
+  'Credencial Bearer do app motorista (0397). Só SHA-256 do token ndm_; escopo fechado motorista:app; TTL web 12h (teto 24h); RLS sem grants para anon/authenticated.';
+comment on column public.motorista_app_credentials.token_hash is
+  'SHA-256 hex do token ndm_. Plaintext nunca é gravado nem recuperável.';
+comment on column public.motorista_app_credentials.last_seen_ip is
+  'IP do último uso aceito (observabilidade/segurança). Expurgado após 90 dias por fn_motorista_app_expurgar().';
+
+create index if not exists motorista_app_credentials_org_driver_idx
+  on public.motorista_app_credentials (organization_id, driver_id, revoked_at);
+
+create index if not exists motorista_app_credentials_expira_idx
+  on public.motorista_app_credentials (expires_at)
+  where revoked_at is null;
+
+create index if not exists motorista_app_credentials_org_user_idx
+  on public.motorista_app_credentials (organization_id, user_id);
+
+alter table public.motorista_app_credentials enable row level security;
+
+revoke all on table public.motorista_app_credentials from public, anon, authenticated;
+grant select, insert, update, delete on table public.motorista_app_credentials to service_role;
+
+drop trigger if exists trg_motorista_app_credentials_updated_at on public.motorista_app_credentials;
+create trigger trg_motorista_app_credentials_updated_at
+  before update on public.motorista_app_credentials
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 3. Idempotência escopada por motorista ────────────────────────────────
+create table if not exists public.motorista_app_idempotency (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  driver_id uuid not null,
+  endpoint text not null,
+  key text not null,
+  request_hash text not null,
+  status_code integer not null default 0,
+  response_body jsonb,
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint motorista_app_idempotency_escopo_key
+    unique (organization_id, driver_id, endpoint, key),
+  constraint motorista_app_idempotency_driver_fkey
+    foreign key (organization_id, driver_id)
+    references public.fleet_drivers (organization_id, id)
+    on delete cascade,
+  constraint motorista_app_idempotency_hash_formato check (request_hash ~ '^[0-9a-f]{64}$'),
+  constraint motorista_app_idempotency_status_faixa check (status_code between 0 and 599),
+  constraint motorista_app_idempotency_endpoint_formato check (char_length(btrim(endpoint)) between 1 and 200),
+  constraint motorista_app_idempotency_key_formato check (char_length(btrim(key)) between 1 and 200),
+  constraint motorista_app_idempotency_ttl_minimo check (expires_at >= created_at + interval '7 days')
+);
+
+comment on table public.motorista_app_idempotency is
+  'Idempotência da superfície /api/v1/motorista-app/* (0397): unique por org+driver+endpoint+key, TTL mínimo de 7 dias, claim atômico status_code=0; service role apenas.';
+
+create index if not exists motorista_app_idempotency_expira_idx
+  on public.motorista_app_idempotency (expires_at);
+
+create index if not exists motorista_app_idempotency_org_driver_idx
+  on public.motorista_app_idempotency (organization_id, driver_id, expires_at);
+
+alter table public.motorista_app_idempotency enable row level security;
+
+revoke all on table public.motorista_app_idempotency from public, anon, authenticated;
+grant select, insert, update, delete on table public.motorista_app_idempotency to service_role;
+
+drop trigger if exists trg_motorista_app_idempotency_updated_at on public.motorista_app_idempotency;
+create trigger trg_motorista_app_idempotency_updated_at
+  before update on public.motorista_app_idempotency
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 4. Chegada real + índices de consulta ─────────────────────────────────
+alter table public.shipment_orders
+  add column if not exists em_atendimento_em timestamptz,
+  add column if not exists em_atendimento_por uuid references auth.users (id) on delete set null;
+
+comment on column public.shipment_orders.em_atendimento_em is
+  'Instante real em que o motorista chegou no destino (ocorrido_em do app ou PATCH). Nulo em cargas legadas, sem backfill.';
+comment on column public.shipment_orders.em_atendimento_por is
+  'Usuário que registrou a chegada (chegar). Nulo em cargas legadas.';
+
+create index if not exists shipment_orders_org_motorista_idx
+  on public.shipment_orders (organization_id, motorista_id, shipment_id)
+  where motorista_id is not null;
+
+create index if not exists shipment_route_versions_org_ativa_idx
+  on public.shipment_route_versions (organization_id, shipment_id)
+  where ativa;
+
+create index if not exists shipment_positions_org_shipment_em_idx
+  on public.shipment_positions (organization_id, shipment_id, em desc);
+
+-- ─── 5. Revogação automática de credenciais ────────────────────────────────
+create or replace function public.fn_motorista_app_revogar_por_auth_user()
+returns trigger
+  language plpgsql security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_old jsonb := to_jsonb(old);
+  v_new jsonb := to_jsonb(new);
+begin
+  -- Compara via jsonb para funcionar também em stubs de banco sem a coluna
+  -- encrypted_password; em Supabase real ela existe e a troca/reset revoga.
+  if (v_old ->> 'encrypted_password') is distinct from (v_new ->> 'encrypted_password')
+     or (v_old ->> 'email') is distinct from (v_new ->> 'email')
+     or (v_old ->> 'deleted_at') is distinct from (v_new ->> 'deleted_at') then
+    update public.motorista_app_credentials
+       set revoked_at = coalesce(revoked_at, now()),
+           updated_at = now()
+     where user_id = new.id
+       and revoked_at is null;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.fn_motorista_app_revogar_por_membership()
+returns trigger
+  language plpgsql security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_org uuid;
+  v_user uuid;
+begin
+  if tg_op = 'DELETE' then
+    v_org := old.organization_id;
+    v_user := old.user_id;
+  else
+    -- Só revoga quando o vínculo deixa de ser motorista ativo.
+    if new.role = 'motorista' and new.revoked_at is null then
+      return new;
+    end if;
+    v_org := new.organization_id;
+    v_user := new.user_id;
+  end if;
+
+  update public.motorista_app_credentials
+     set revoked_at = coalesce(revoked_at, now()),
+         updated_at = now()
+   where organization_id = v_org
+     and user_id = v_user
+     and revoked_at is null;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.fn_motorista_app_revogar_por_driver()
+returns trigger
+  language plpgsql security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if new.user_id is distinct from old.user_id
+     or (old.ativo is true and new.ativo is false) then
+    update public.motorista_app_credentials
+       set revoked_at = coalesce(revoked_at, now()),
+           updated_at = now()
+     where organization_id = new.organization_id
+       and driver_id = new.id
+       and revoked_at is null;
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.fn_motorista_app_revogar_por_auth_user() from public, anon, authenticated;
+revoke execute on function public.fn_motorista_app_revogar_por_membership() from public, anon, authenticated;
+revoke execute on function public.fn_motorista_app_revogar_por_driver() from public, anon, authenticated;
+
+drop trigger if exists trg_motorista_app_revogar_por_auth_user on auth.users;
+create trigger trg_motorista_app_revogar_por_auth_user
+  after update on auth.users
+  for each row execute function public.fn_motorista_app_revogar_por_auth_user();
+
+drop trigger if exists trg_motorista_app_revogar_por_membership on public.user_organizations;
+create trigger trg_motorista_app_revogar_por_membership
+  after update or delete on public.user_organizations
+  for each row execute function public.fn_motorista_app_revogar_por_membership();
+
+drop trigger if exists trg_motorista_app_revogar_por_driver on public.fleet_drivers;
+create trigger trg_motorista_app_revogar_por_driver
+  after update of user_id, ativo on public.fleet_drivers
+  for each row execute function public.fn_motorista_app_revogar_por_driver();
+
+-- ─── 6. Expurgo técnico (LGPD) ─────────────────────────────────────────────
+create or replace function public.fn_motorista_app_expurgar()
+returns jsonb
+  language plpgsql security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_idem integer := 0;
+  v_cred integer := 0;
+  v_ip integer := 0;
+  v_pos integer := 0;
+begin
+  delete from public.motorista_app_idempotency
+   where expires_at < now();
+  get diagnostics v_idem = row_count;
+
+  delete from public.motorista_app_credentials
+   where (revoked_at is not null and revoked_at < now() - interval '30 days')
+      or (expires_at < now() - interval '30 days');
+  get diagnostics v_cred = row_count;
+
+  update public.motorista_app_credentials
+     set last_seen_ip = null,
+         updated_at = now()
+   where last_seen_ip is not null
+     and last_seen_at is not null
+     and last_seen_at < now() - interval '90 days';
+  get diagnostics v_ip = row_count;
+
+  -- LGPD (validação jurídica N1): posição é apagada 90 dias após a conclusão
+  -- da carga (finished_at), independentemente do teto de 500 pontos/carga.
+  delete from public.shipment_positions p
+   using public.shipments s
+   where p.shipment_id = s.id
+     and p.organization_id = s.organization_id
+     and s.status = 'concluida'
+     and s.finished_at is not null
+     and s.finished_at < now() - interval '90 days';
+  get diagnostics v_pos = row_count;
+
+  return jsonb_build_object(
+    'idempotencia_apagadas', v_idem,
+    'credenciais_apagadas', v_cred,
+    'ips_limpos', v_ip,
+    'posicoes_apagadas', v_pos
+  );
+end;
+$$;
+
+revoke execute on function public.fn_motorista_app_expurgar() from public, anon, authenticated;
+grant execute on function public.fn_motorista_app_expurgar() to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 0396 — Timeline da carga (B1-2/F1): função read-only da auditoria.
+--
+-- Mesmo bloco da migration 20261226130000_0396_expedicao_carga_timeline.sql.
+-- RLS do api_audit_log continua admin-only; a definer estreita filtra a
+-- organização do chamador, projeta whitelist sem PII e clampa p_limite 1..200.
+-- ─────────────────────────────────────────────────────────────────────────────
+create or replace function public.fn_expedicao_carga_timeline(
+  p_shipment uuid,
+  p_limite integer default 100
+)
+returns jsonb
+  language sql
+  stable
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+  with limite as (
+    select least(greatest(coalesce(p_limite, 100), 1), 200) as n
+  ),
+  contexto as (
+    select s.id, s.organization_id
+      from public.shipments s
+     where s.id = p_shipment
+       and (
+         public.fn_is_platform_admin()
+         or s.organization_id in (select public.fn_user_org_ids())
+       )
+     limit 1
+  ),
+  itens as (
+    select so.id
+      from public.shipment_orders so
+      join contexto c
+        on c.id = so.shipment_id
+       and c.organization_id = so.organization_id
+  ),
+  provas as (
+    select sp.id
+      from public.shipment_proofs sp
+      join contexto c
+        on c.id = sp.shipment_id
+       and c.organization_id = sp.organization_id
+  ),
+  eventos as (
+    select a.id,
+           a.created_at,
+           a.action,
+           a.resource_type,
+           a.resource_id,
+           a.actor_user_id,
+           a.metadata
+      from public.api_audit_log a
+      join contexto c on c.organization_id = a.organization_id
+     where a.organization_id = c.organization_id
+       and (
+         (a.resource_type = 'shipments' and a.resource_id = c.id)
+         or (a.metadata ->> 'shipment_id' = c.id::text)
+         or (a.resource_type = 'shipment_orders' and a.resource_id in (select id from itens))
+         or (a.resource_type = 'shipment_proofs' and a.resource_id in (select id from provas))
+       )
+  ),
+  total as (
+    select count(*)::integer as n,
+           min(created_at) as primeiro_em
+      from eventos
+  ),
+  inicio as (
+    select e.*
+      from eventos e
+     order by e.created_at asc, e.id asc
+     limit (select n from limite)
+  ),
+  fim as (
+    select e.*
+      from eventos e
+     order by e.created_at desc, e.id desc
+     limit (select n from limite)
+  ),
+  selecionados as (
+    select 'inicio'::text as conjunto, i.*
+      from inicio i
+    union all
+    select 'fim'::text as conjunto, f.*
+      from fim f
+  ),
+  projetados as (
+    select
+      l.conjunto,
+      l.id as audit_id,
+      l.created_at as em,
+      jsonb_build_object(
+        'id', 'audit:' || l.id::text,
+        'em', l.created_at,
+        'tipo', l.action,
+        'fonte', 'auditoria',
+        'ator', jsonb_build_object(
+          'user_id', l.actor_user_id,
+          'nome', case
+            when membro.user_id is not null then
+              nullif(
+                btrim(
+                  coalesce(
+                    u.raw_user_meta_data ->> 'full_name',
+                    u.raw_user_meta_data ->> 'name'
+                  )
+                ),
+                ''
+              )
+            else null
+          end
+        ),
+        'resource', jsonb_build_object('tipo', l.resource_type, 'id', l.resource_id),
+        'local', null,
+        'evidencia', null,
+        'detalhes', jsonb_strip_nulls(jsonb_build_object(
+          'status_antes', case when jsonb_typeof(l.metadata -> 'status_antes') in ('string', 'number', 'boolean')
+                                then l.metadata -> 'status_antes' end,
+          'status_depois', case when jsonb_typeof(l.metadata -> 'status_depois') in ('string', 'number', 'boolean')
+                                 then l.metadata -> 'status_depois' end,
+          'status', case when jsonb_typeof(l.metadata -> 'status') in ('string', 'number', 'boolean')
+                         then l.metadata -> 'status' end,
+          'numero', case when jsonb_typeof(l.metadata -> 'numero') in ('string', 'number', 'boolean')
+                         then l.metadata -> 'numero' end,
+          'destino', case when jsonb_typeof(l.metadata -> 'destino') in ('string', 'number', 'boolean')
+                          then l.metadata -> 'destino' end,
+          'motivo', case when jsonb_typeof(l.metadata -> 'motivo') in ('string', 'number', 'boolean')
+                         then l.metadata -> 'motivo' end,
+          'versao', case when jsonb_typeof(l.metadata -> 'versao') in ('string', 'number', 'boolean')
+                         then l.metadata -> 'versao' end,
+          'versao_publicada', case when jsonb_typeof(l.metadata -> 'versao_publicada') in ('string', 'number', 'boolean')
+                                   then l.metadata -> 'versao_publicada' end,
+          'versao_anterior_publicada', case when jsonb_typeof(l.metadata -> 'versao_anterior_publicada') in ('string', 'number', 'boolean')
+                                            then l.metadata -> 'versao_anterior_publicada' end,
+          'order_id', case when jsonb_typeof(l.metadata -> 'order_id') in ('string', 'number', 'boolean')
+                           then l.metadata -> 'order_id' end,
+          'destination_id', case when jsonb_typeof(l.metadata -> 'destination_id') in ('string', 'number', 'boolean')
+                                 then l.metadata -> 'destination_id' end,
+          'shipment_id', case when jsonb_typeof(l.metadata -> 'shipment_id') in ('string', 'number', 'boolean')
+                              then l.metadata -> 'shipment_id' end,
+          'quantidade', case when jsonb_typeof(l.metadata -> 'quantidade') in ('string', 'number', 'boolean')
+                             then l.metadata -> 'quantidade' end,
+          'marcados', case when jsonb_typeof(l.metadata -> 'marcados') in ('string', 'number', 'boolean')
+                           then l.metadata -> 'marcados' end,
+          'total', case when jsonb_typeof(l.metadata -> 'total') in ('string', 'number', 'boolean')
+                        then l.metadata -> 'total' end,
+          'ja_separados', case when jsonb_typeof(l.metadata -> 'ja_separados') in ('string', 'number', 'boolean')
+                               then l.metadata -> 'ja_separados' end,
+          'entrada_id', case when jsonb_typeof(l.metadata -> 'entrada_id') in ('string', 'number', 'boolean')
+                             then l.metadata -> 'entrada_id' end,
+          'entrada_nova', case when jsonb_typeof(l.metadata -> 'entrada_nova') in ('string', 'number', 'boolean')
+                               then l.metadata -> 'entrada_nova' end,
+          'campos', case when jsonb_typeof(l.metadata -> 'campos') = 'array'
+                          and not exists (
+                            select 1
+                              from jsonb_array_elements(l.metadata -> 'campos') el
+                             where jsonb_typeof(el) <> 'string'
+                          )
+                         then l.metadata -> 'campos' end
+        ))
+      ) as evento
+    from selecionados l
+    left join auth.users u on u.id = l.actor_user_id
+    left join lateral (
+      select uo.user_id
+        from public.user_organizations uo
+       where uo.organization_id = (select organization_id from contexto)
+         and uo.user_id = l.actor_user_id
+       limit 1
+    ) membro on true
+  ),
+  acoes_carga as (
+    select coalesce(jsonb_agg(distinct e.action), '[]'::jsonb) as valor
+      from eventos e
+     where (e.resource_type = 'shipments'
+            and e.resource_id in (select id from contexto))
+        or (e.metadata ->> 'shipment_id') in (select id::text from contexto)
+  ),
+  itens_separados as (
+    select coalesce(jsonb_agg(distinct e.resource_id::text), '[]'::jsonb) as valor
+      from eventos e
+     where e.action = 'shipment_order.separado'
+       and e.resource_type = 'shipment_orders'
+       and e.resource_id is not null
+  ),
+  itens_status as (
+    select coalesce(jsonb_agg(distinct e.resource_id::text), '[]'::jsonb) as valor
+      from eventos e
+     where e.action = 'shipment_order.status'
+       and e.resource_type = 'shipment_orders'
+       and e.resource_id is not null
+  ),
+  provas_auditadas as (
+    select coalesce(jsonb_agg(distinct e.resource_id::text), '[]'::jsonb) as valor
+      from eventos e
+     where e.action = 'shipment.proof_uploaded'
+       and e.resource_type = 'shipment_proofs'
+       and e.resource_id is not null
+  ),
+  entradas_auditadas as (
+    select coalesce(
+             jsonb_agg(distinct (e.metadata ->> 'destination_id'))
+               filter (where (e.metadata ->> 'destination_id') is not null),
+             '[]'::jsonb
+           ) as destinos,
+           coalesce(bool_or((e.metadata ->> 'destination_id') is null), false) as sem_destino
+      from eventos e
+     where e.action = 'shipment.rota.entrada_confirmada'
+  )
+  select case
+    when not exists (select 1 from contexto) then null::jsonb
+    else jsonb_build_object(
+      'eventos', coalesce((
+        select jsonb_agg(p.evento order by p.em asc, p.audit_id asc)
+          from projetados p
+         where p.conjunto = 'inicio'
+      ), '[]'::jsonb),
+      'eventos_fim', coalesce((
+        select jsonb_agg(p.evento order by p.em desc, p.audit_id desc)
+          from projetados p
+         where p.conjunto = 'fim'
+      ), '[]'::jsonb),
+      'total', (select n from total),
+      'primeiro_em', (select primeiro_em from total),
+      'presencas', jsonb_build_object(
+        'acoes_carga', (select valor from acoes_carga),
+        'itens_separados', (select valor from itens_separados),
+        'itens_status', (select valor from itens_status),
+        'provas', (select valor from provas_auditadas),
+        'destinos_entrada', (select destinos from entradas_auditadas),
+        'entrada_sem_destino', (select sem_destino from entradas_auditadas)
+      )
+    )
+  end;
+$$;
+
+comment on function public.fn_expedicao_carga_timeline(uuid, integer) is
+  'Timeline da carga (0396/F1): le api_audit_log da MESMA organização do chamador com projeção whitelist sem PII; STABLE, security definer, search_path fixo com pg_temp, p_limite clampado 1..200; devolve janelas inicio/fim + presencas de todo o conjunto; NULL se a carga estiver fora da org do chamador.';
+
+revoke all on function public.fn_expedicao_carga_timeline(uuid, integer)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_expedicao_carga_timeline(uuid, integer) to authenticated;
+
 notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ─────────────────────────────────────────────────────────────────────────────
+-- APÊNDICE 0398 — Ponte MIT da Expedição (P1): conexão por org, correspondência,
+-- webhook endpoints, inbox idempotente e outbox.
+--
+-- Fonte: supabase/migrations/20261226140000_0398_expedicao_ponte_base.sql
+-- Entra ANTES do bloco da VARREDURA anon (o último do arquivo, de propósito).
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 0398 — Ponte MIT da Expedição (P1): conexão por org, correspondência de IDs,
+--        endpoints de webhook, inbox idempotente e outbox.
+--
+-- ─── POR QUE ESTA MIGRATION EXISTE ─────────────────────────────────────────
+--
+-- A nova aba Expedição usa a zona AGPL (Fleetbase/Fleet-Ops) como domínio e o
+-- Nexus MIT como BFF/ponte, única porta para a UI. O P1 precisa do estado
+-- mínimo no Postgres do Nexus para operar essa fronteira com tenancy T1+T3:
+--
+--   1. `expedicao_conexoes`: uma company Fleetbase por organização Nexus
+--      (unique nos dois lados), origem HTTP opcional por org (gatilho T2 sem
+--      reescrever contrato) e credencial por org CIFRADA no app (AES-256-GCM
+--      com AAD = organization_id), nunca em texto claro. A chave fica fora do
+--      banco (env do servidor).
+--   2. `expedicao_correspondencia`: mapa `nexus_id <-> fleetbase_id` por
+--      entidade (A-04), único nos dois sentidos dentro da org. Leitura pelo
+--      membro da org via RLS; escrita só service role (BFF).
+--   3. `expedicao_webhook_endpoints`: endpoint de ingress dedicado por org+modo
+--      (C-05). Guarda só o SHA-256 do token opaco da rota e o segredo HMAC
+--      cifrado no app (mesma cifra/AAD da org). Gestão só BFF/service role.
+--   4. `expedicao_webhook_inbox`: idempotência `(organization_id, event_id)`
+--      com hash do payload para detectar o mesmo evento com corpo diferente;
+--      estado para retry/dead-letter. Sem PII: só id/tipo/hash/status.
+--   5. `expedicao_outbox`: envio idempotente BFF→base por
+--      `(organization_id, idempotency_key)` com retry/dead-letter.
+--
+-- ─── RLS E GRANTS ──────────────────────────────────────────────────────────
+--
+-- Todas as tabelas nascem com RLS ligada. Só `expedicao_correspondencia` tem
+-- leitura para `authenticated` (policy por `fn_user_org_ids()` — motorista
+-- fica fora); as demais não têm grant nem policy para anon/authenticated:
+-- conexão/segredo/inbox/outbox são exclusivos do BFF via service role, com
+-- filtro explícito de `organization_id`. Nenhuma função nova é criada, então
+-- não há EXECUTE novo para revogar. Idempotente: roda em install e update.
+-- ============================================================================
+
+-- ─── 1. Conexão por organização ────────────────────────────────────────────
+create table if not exists public.expedicao_conexoes (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  company_uuid uuid not null,
+  origem_url text,
+  ativa boolean not null default false,
+  credencial_cifrada bytea,
+  credencial_iv bytea,
+  credencial_tag bytea,
+  credencial_kid text,
+  credencial_ultimos4 text,
+  credencial_rotacionada_em timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_conexoes_organization_id_key unique (organization_id),
+  constraint expedicao_conexoes_company_uuid_key unique (company_uuid),
+  constraint expedicao_conexoes_origem_url_check check (
+    origem_url is null
+    or (
+      char_length(origem_url) between 8 and 500
+      and origem_url ~ '^https://[^[:space:]@]+$'
+    )
+  ),
+  constraint expedicao_conexoes_credencial_completa check (
+    (credencial_cifrada is null
+      and credencial_iv is null
+      and credencial_tag is null
+      and credencial_kid is null
+      and credencial_ultimos4 is null)
+    or (credencial_cifrada is not null
+      and octet_length(credencial_cifrada) between 8 and 8192
+      and octet_length(credencial_iv) = 12
+      and octet_length(credencial_tag) = 16
+      and credencial_kid is not null
+      and char_length(btrim(credencial_kid)) between 1 and 64
+      and credencial_ultimos4 is not null
+      and char_length(credencial_ultimos4) between 1 and 4)
+  )
+);
+
+comment on table public.expedicao_conexoes is
+  'Conexão BFF Nexus (MIT) x company Fleetbase da organização (0398/P1). Uma company por org; credencial por org cifrada no app (AES-256-GCM, AAD=organization_id, chave fora do banco); service role apenas.';
+comment on column public.expedicao_conexoes.origem_url is
+  'Origem HTTPS da zona para esta org (opcional). Exige https:// sem userinfo; ao usar no BFF, validar host/DNS e bloquear loopback/link-local/RFC1918/metadata (lib/expedicao-bff/origem.ts). Nulo = origem padrão do servidor; permite T2 por org sem mudar contrato.';
+comment on column public.expedicao_conexoes.credencial_ultimos4 is
+  'Últimos 4 caracteres da credencial, só para identificação na UI do BFF. Nunca o plaintext.';
+
+create index if not exists expedicao_conexoes_ativa_idx
+  on public.expedicao_conexoes (organization_id)
+  where ativa;
+
+alter table public.expedicao_conexoes enable row level security;
+
+revoke all on table public.expedicao_conexoes from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_conexoes to service_role;
+
+drop trigger if exists trg_expedicao_conexoes_updated_at on public.expedicao_conexoes;
+create trigger trg_expedicao_conexoes_updated_at
+  before update on public.expedicao_conexoes
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 2. Correspondência Nexus <-> Fleetbase ────────────────────────────────
+create table if not exists public.expedicao_correspondencia (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  entidade text not null,
+  nexus_id text not null,
+  fleetbase_id text not null,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  constraint expedicao_correspondencia_entidade_check check (
+    entidade = any (array[
+      'organizacao', 'usuario', 'papel', 'pedido_comercial', 'carga',
+      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista'
+    ]::text[])
+  ),
+  constraint expedicao_correspondencia_nexus_id_formato check (
+    char_length(btrim(nexus_id)) between 1 and 200
+  ),
+  constraint expedicao_correspondencia_fleetbase_id_formato check (
+    char_length(btrim(fleetbase_id)) between 1 and 200
+  ),
+  constraint expedicao_correspondencia_metadata_objeto check (
+    jsonb_typeof(metadata) = 'object' and octet_length(metadata::text) <= 4096
+  ),
+  constraint expedicao_correspondencia_nexus_key
+    unique (organization_id, entidade, nexus_id),
+  constraint expedicao_correspondencia_fleetbase_key
+    unique (organization_id, entidade, fleetbase_id)
+);
+
+comment on table public.expedicao_correspondencia is
+  'Mapa nexus_id <-> fleetbase_id por organização e entidade (0398/P1, A-04). IDs textuais aceitam uuid, papéis e deep links; metadata guarda rótulo/número visível sem PII. Leitura pelo membro da org via RLS; escrita apenas service_role (BFF).';
+comment on column public.expedicao_correspondencia.metadata is
+  'Metadados mínimos da correspondência (ex.: número visível da carga/rota, rótulo). Objeto JSON <= 4 KiB; sem PII/segredo.';
+
+create index if not exists expedicao_correspondencia_org_idx
+  on public.expedicao_correspondencia (organization_id, entidade);
+
+alter table public.expedicao_correspondencia enable row level security;
+
+revoke all on table public.expedicao_correspondencia from public, anon, authenticated;
+grant select on table public.expedicao_correspondencia to authenticated;
+grant select, insert, update, delete on table public.expedicao_correspondencia to service_role;
+
+drop policy if exists expedicao_correspondencia_select_org on public.expedicao_correspondencia;
+create policy expedicao_correspondencia_select_org
+  on public.expedicao_correspondencia
+  for select
+  using (organization_id in (select public.fn_user_org_ids()));
+
+-- ─── 3. Endpoints de webhook (ingress dedicado por org+modo) ───────────────
+create table if not exists public.expedicao_webhook_endpoints (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  modo text not null default 'teste',
+  rota_token_hash text not null,
+  ativo boolean not null default true,
+  segredo_cifrado bytea not null,
+  segredo_iv bytea not null,
+  segredo_tag bytea not null,
+  segredo_kid text not null,
+  created_at timestamptz not null default now(),
+  rotated_at timestamptz,
+  updated_at timestamptz not null default now(),
+  constraint expedicao_webhook_endpoints_modo_check check (modo = any (array['teste', 'live']::text[])),
+  constraint expedicao_webhook_endpoints_org_modo_key unique (organization_id, modo),
+  constraint expedicao_webhook_endpoints_rota_token_hash_key unique (rota_token_hash),
+  constraint expedicao_webhook_endpoints_rota_hash_formato check (rota_token_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_webhook_endpoints_segredo_formato check (
+    octet_length(segredo_cifrado) between 8 and 8192
+    and octet_length(segredo_iv) = 12
+    and octet_length(segredo_tag) = 16
+    and char_length(btrim(segredo_kid)) between 1 and 64
+  ),
+  constraint expedicao_webhook_endpoints_org_id_key unique (organization_id, id)
+);
+
+comment on table public.expedicao_webhook_endpoints is
+  'Endpoint de webhook ingress por organização e modo (0398/P1, C-05). Só SHA-256 do token opaco da rota; segredo HMAC cifrado no app (AAD=organization_id). Gestão apenas service_role (BFF); nunca exposto ao cliente.';
+
+create index if not exists expedicao_webhook_endpoints_org_ativo_idx
+  on public.expedicao_webhook_endpoints (organization_id)
+  where ativo;
+
+alter table public.expedicao_webhook_endpoints enable row level security;
+
+revoke all on table public.expedicao_webhook_endpoints from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_webhook_endpoints to service_role;
+
+drop trigger if exists trg_expedicao_webhook_endpoints_updated_at on public.expedicao_webhook_endpoints;
+create trigger trg_expedicao_webhook_endpoints_updated_at
+  before update on public.expedicao_webhook_endpoints
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 4. Inbox idempotente de webhooks ──────────────────────────────────────
+create table if not exists public.expedicao_webhook_inbox (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  endpoint_id uuid not null,
+  event_id text not null,
+  event_type text not null default '',
+  payload_hash text not null,
+  status text not null default 'recebido',
+  tentativas integer not null default 1,
+  ultimo_erro text,
+  recebido_em timestamptz not null default now(),
+  processado_em timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_webhook_inbox_org_event_key unique (organization_id, event_id),
+  constraint expedicao_webhook_inbox_endpoint_fkey
+    foreign key (organization_id, endpoint_id)
+    references public.expedicao_webhook_endpoints (organization_id, id)
+    on delete cascade,
+  constraint expedicao_webhook_inbox_event_id_formato check (
+    char_length(event_id) between 1 and 200 and event_id !~ '[[:space:]]'
+  ),
+  constraint expedicao_webhook_inbox_event_type_formato check (char_length(event_type) <= 200),
+  constraint expedicao_webhook_inbox_payload_hash_formato check (payload_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_webhook_inbox_status_check check (
+    status = any (array['recebido', 'processado', 'falha', 'dead_letter', 'conflito']::text[])
+  ),
+  constraint expedicao_webhook_inbox_tentativas_check check (tentativas >= 1),
+  constraint expedicao_webhook_inbox_erro_formato check (ultimo_erro is null or char_length(ultimo_erro) <= 500)
+);
+
+comment on table public.expedicao_webhook_inbox is
+  'Inbox idempotente de webhooks base->BFF (0398/P1, C-05): unique (organization_id, event_id), hash do corpo para detectar conflito de payload, estado para retry/dead-letter. Sem PII; service role apenas.';
+
+create index if not exists expedicao_webhook_inbox_org_status_idx
+  on public.expedicao_webhook_inbox (organization_id, status, recebido_em);
+
+alter table public.expedicao_webhook_inbox enable row level security;
+
+revoke all on table public.expedicao_webhook_inbox from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_webhook_inbox to service_role;
+
+drop trigger if exists trg_expedicao_webhook_inbox_updated_at on public.expedicao_webhook_inbox;
+create trigger trg_expedicao_webhook_inbox_updated_at
+  before update on public.expedicao_webhook_inbox
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 5. Outbox idempotente BFF -> base ─────────────────────────────────────
+create table if not exists public.expedicao_outbox (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  idempotency_key text not null,
+  operacao text not null,
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'pendente',
+  tentativas integer not null default 0,
+  proxima_tentativa_em timestamptz,
+  ultimo_erro text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_outbox_org_idem_key unique (organization_id, idempotency_key),
+  constraint expedicao_outbox_idempotency_formato check (char_length(btrim(idempotency_key)) between 1 and 200),
+  constraint expedicao_outbox_operacao_formato check (char_length(btrim(operacao)) between 1 and 120),
+  constraint expedicao_outbox_payload_objeto check (jsonb_typeof(payload) = 'object'),
+  constraint expedicao_outbox_payload_tamanho check (octet_length(payload::text) <= 65536),
+  constraint expedicao_outbox_status_check check (
+    status = any (array['pendente', 'enviado', 'falha', 'dead_letter']::text[])
+  ),
+  constraint expedicao_outbox_tentativas_check check (tentativas between 0 and 50),
+  constraint expedicao_outbox_erro_formato check (ultimo_erro is null or char_length(ultimo_erro) <= 500)
+);
+
+comment on table public.expedicao_outbox is
+  'Outbox idempotente BFF->base (0398/P1): unique (organization_id, idempotency_key), payload mínimo (ids/estado, sem PII), retry/dead-letter; service role apenas.';
+
+create index if not exists expedicao_outbox_pendentes_idx
+  on public.expedicao_outbox (status, proxima_tentativa_em)
+  where status in ('pendente', 'falha');
+
+alter table public.expedicao_outbox enable row level security;
+
+revoke all on table public.expedicao_outbox from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_outbox to service_role;
+
+drop trigger if exists trg_expedicao_outbox_updated_at on public.expedicao_outbox;
+create trigger trg_expedicao_outbox_updated_at
+  before update on public.expedicao_outbox
+  for each row execute function public.fn_set_updated_at();
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ─────────────────────────────────────────────────────────────────────────────
+-- APÊNDICE 0399 — SSO da Expedição (P1): anti-replay de jti e sessões curtas do BFF.
+--
+-- Fonte: supabase/migrations/20261226150000_0399_expedicao_sso_jwt.sql
+-- Entra ANTES do bloco da VARREDURA anon (o último do arquivo, de propósito).
+-- ─────────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 0399 — SSO da Expedição (P1): anti-replay de jti e sessões curtas do BFF.
+--
+-- ─── POR QUE ESTA MIGRATION EXISTE ─────────────────────────────────────────
+--
+-- O Nexus é o IdP da Expedição (A-03; parecer Segurança §2.2): emite uma
+-- asserção JWT assimétrica curta (exp <= 60 s) para a zona AGPL e o BFF troca
+-- essa asserção por um token curto de sessão guardado SÓ no servidor. Esta
+-- migration guarda o estado mínimo no Postgres do Nexus para essa troca:
+--
+--   1. `expedicao_sso_replay`: anti-replay do `jti`. A chave primária lógica
+--      é o `jti` único (o mesmo jti em qualquer org é replay); o insert atômico
+--      é a própria barreira contra concorrência — segundo uso = 401, sem
+--      efeito. Guarda só ids/claims não sensíveis (org, jti, kid, subject,
+--      expira_em, consumido_em). TTL de retenção >= exp da asserção; a limpeza
+--      dos vencidos fica para o job de retenção (L5), que apaga por
+--      `expira_em` sem afetar sessões (as duas tabelas não têm FK entre si).
+--   2. `expedicao_sso_sessoes`: token opaco curto (20 min, teto 30 min) preso
+--      a organization_id + user_id + papel + company_uuid + scope fechado,
+--      com `token_hash` SHA-256 (nunca o token em claro), `jti` da asserção que
+--      o emitiu e campos de revogação para logout/rebaixamento (próxima PR do
+--      BFF). Allowlist de papel/scope e teto de TTL são CHECK no banco.
+--
+-- ─── RLS E GRANTS ──────────────────────────────────────────────────────────
+--
+-- As duas tabelas nascem com RLS ligada e SEM policy: anon e authenticated não
+-- têm grant algum (permission denied), só `service_role` (BFF/rota interna)
+-- lê/escreve com filtro explícito de `organization_id`. Nenhuma função nova é
+-- criada, então não há EXECUTE novo para revogar. Aditiva e idempotente: roda
+-- em install e update; o apêndice no baseline entra antes da varredura anon.
+-- ============================================================================
+
+-- ─── 1. Anti-replay one-time do jti ────────────────────────────────────────
+create table if not exists public.expedicao_sso_replay (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  jti text not null,
+  kid text not null,
+  subject text not null,
+  expira_em timestamptz not null,
+  consumido_em timestamptz not null default now(),
+  constraint expedicao_sso_replay_jti_key unique (jti),
+  constraint expedicao_sso_replay_jti_formato check (
+    jti ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  ),
+  constraint expedicao_sso_replay_kid_formato check (
+    char_length(btrim(kid)) between 1 and 64
+  ),
+  constraint expedicao_sso_replay_subject_formato check (
+    char_length(btrim(subject)) between 1 and 200
+  )
+);
+
+comment on table public.expedicao_sso_replay is
+  'Anti-replay one-time do jti das asserções SSO Nexus→Expedição (0399/P1, A-03). jti único global; insert atômico no exchange: segundo uso = 401 sem efeito. Só ids/claims não sensíveis; service role apenas (RLS sem policy).';
+comment on column public.expedicao_sso_replay.expira_em is
+  'exp da asserção (epoch convertido para timestamptz). Retenção >= exp; limpeza dos vencidos pelo job de retenção (L5).';
+
+create index if not exists expedicao_sso_replay_org_idx
+  on public.expedicao_sso_replay (organization_id);
+create index if not exists expedicao_sso_replay_expira_idx
+  on public.expedicao_sso_replay (expira_em);
+
+alter table public.expedicao_sso_replay enable row level security;
+
+revoke all on table public.expedicao_sso_replay from public, anon, authenticated;
+grant select, insert, delete on table public.expedicao_sso_replay to service_role;
+
+-- ─── 2. Sessões curtas do BFF (token opaco só como hash) ───────────────────
+create table if not exists public.expedicao_sso_sessoes (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  token_hash text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  papel text not null,
+  company_uuid uuid not null,
+  scope text[] not null,
+  kid text not null,
+  jti text not null,
+  expira_em timestamptz not null,
+  revogado_em timestamptz,
+  revogado_motivo text,
+  created_at timestamptz not null default now(),
+  constraint expedicao_sso_sessoes_token_hash_key unique (token_hash),
+  constraint expedicao_sso_sessoes_jti_key unique (jti),
+  constraint expedicao_sso_sessoes_token_hash_formato check (
+    token_hash ~ '^[0-9a-f]{64}$'
+  ),
+  constraint expedicao_sso_sessoes_papel_check check (
+    papel = any (array['viewer', 'agent', 'manager']::text[])
+  ),
+  constraint expedicao_sso_sessoes_scope_check check (
+    cardinality(scope) between 1 and 4
+    and scope <@ array[
+      'expedicao:read', 'expedicao:write', 'expedicao:dispatch', 'expedicao:manage'
+    ]::text[]
+  ),
+  constraint expedicao_sso_sessoes_kid_formato check (
+    char_length(btrim(kid)) between 1 and 64
+  ),
+  constraint expedicao_sso_sessoes_jti_formato check (
+    jti ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  ),
+  constraint expedicao_sso_sessoes_expira_check check (
+    expira_em > created_at
+    and expira_em <= created_at + interval '30 minutes'
+  ),
+  constraint expedicao_sso_sessoes_revogado_check check (
+    (revogado_em is null and revogado_motivo is null)
+    or (
+      revogado_em is not null
+      and revogado_motivo is not null
+      and char_length(btrim(revogado_motivo)) between 1 and 200
+    )
+  )
+);
+
+comment on table public.expedicao_sso_sessoes is
+  'Sessões curtas emitidas pelo exchange SSO interno da Expedição (0399/P1, A-03/A-06). Token opaco só como SHA-256; preso a org+usuário+papel+company+scope fechado; TTL de 15–30 min com revogação para logout/rebaixamento. Service role apenas (RLS sem policy).';
+comment on column public.expedicao_sso_sessoes.scope is
+  'Allowlist fechada de escopos: expedicao:read/write/dispatch/manage. Sem escopo livre vindo do cliente.';
+
+create index if not exists expedicao_sso_sessoes_org_idx
+  on public.expedicao_sso_sessoes (organization_id);
+create index if not exists expedicao_sso_sessoes_user_idx
+  on public.expedicao_sso_sessoes (user_id, organization_id);
+create index if not exists expedicao_sso_sessoes_expira_idx
+  on public.expedicao_sso_sessoes (expira_em);
+
+alter table public.expedicao_sso_sessoes enable row level security;
+
+revoke all on table public.expedicao_sso_sessoes from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_sso_sessoes to service_role;
+
+
+-- ─── 3. Expurgo L5 (retenção) das duas tabelas em lotes ────────────────────
+-- Apaga só linhas com expira_em < now() - p_retencao_dias, preservando as
+-- válidas (inclusive dentro do TTL) e as de qualquer org; p_retencao_dias ou
+-- p_limite nulo/<=0 levanta exceção (fail-closed). Guarda de service_role.
+create or replace function public.fn_expedicao_sso_expurgar(
+  p_retencao_dias integer,
+  p_limite integer
+)
+returns integer
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_corte timestamptz;
+  v_apagadas integer := 0;
+  v_n integer := 0;
+begin
+  if p_retencao_dias is null or p_retencao_dias <= 0 or p_limite is null or p_limite <= 0 then
+    raise exception 'expedicao_sso_expurgar: prazo/limite invalido (fail-closed)';
+  end if;
+  v_corte := now() - make_interval(days => p_retencao_dias);
+
+  delete from public.expedicao_sso_replay
+   where id in (
+     select id
+       from public.expedicao_sso_replay
+      where expira_em < v_corte
+      order by expira_em
+      limit p_limite
+   );
+  get diagnostics v_n = row_count;
+  v_apagadas := v_apagadas + v_n;
+
+  delete from public.expedicao_sso_sessoes
+   where id in (
+     select id
+       from public.expedicao_sso_sessoes
+      where expira_em < v_corte
+      order by expira_em
+      limit p_limite
+   );
+  get diagnostics v_n = row_count;
+  v_apagadas := v_apagadas + v_n;
+
+  return v_apagadas;
+end;
+$$;
+
+comment on function public.fn_expedicao_sso_expurgar(integer, integer) is
+  'Expurgo L5 de expedicao_sso_replay/expedicao_sso_sessoes por expira_em < now()-p_retencao_dias, em lotes de p_limite; fail-closed para prazo/limite nulo/<=0; service_role apenas.';
+
+revoke all on function public.fn_expedicao_sso_expurgar(integer, integer) from public, anon, authenticated;
+grant execute on function public.fn_expedicao_sso_expurgar(integer, integer) to service_role;
+
+
+-- ============================================================================
+-- 0400 — Estado do BFF de domínio da Expedição (P1): token curto Fleetbase só
+--        no servidor do BFF (A-03b), metadados de arquivos/provas privados
+--        (C-04), bucket privado `expedicao-provas` e expurgo L5 dos tokens.
+--
+-- ─── POR QUE ESTA MIGRATION EXISTE ─────────────────────────────────────────
+--
+-- A próxima fatia do BFF `/api/v1/expedicao-bff/**` precisa de estado mínimo
+-- no Postgres do Nexus:
+--
+--   1. `expedicao_bff_tokens_fleetbase`: guarda CIFRADO o token curto de
+--      usuário Fleetbase (TTL 15–30 min), um por sessão `exs_`, com AAD
+--      composto `organization_id:session_id` (o ciphertext de uma org/sessão
+--      não decifra em outra). Nunca em texto claro, nunca em log, nunca
+--      devolvido ao browser; logout/revogação grava `revogado_em`. O CHECK de
+--      expiração cobre a renovação dentro da sessão de 20 min (50 min desde a
+--      criação da linha + 1 min de folga = 51 min), não só a primeira emissão.
+--   2. `expedicao_bff_arquivos`: metadados dos arquivos/provas enviados pelo
+--      BFF para o bucket PRIVADO `expedicao-provas` (MIME allowlist, tamanho,
+--      sha256, nome sanitizado, posse por organização, `expira_em` obrigatório
+--      para retenção L5). Download só por proxy BFF autorizado, sem URL pública.
+--   3. Bucket `expedicao-provas`: provisionado de forma idempotente e privado
+--      (`public=false`, 8 MiB, allowlist JPEG/PNG/WebP/PDF), sem policy de
+--      `storage.objects` para anon/authenticated (só service role).
+--   4. `fn_expedicao_bff_tokens_expurgar`: expurgo L5 em lotes dos tokens
+--      expirados/revogados além do prazo (fail-closed para prazo/limite nulo ou
+--      <=0), chamado pelo cron `data-retention` junto do expurgo dos arquivos.
+--
+-- ─── RLS E GRANTS ──────────────────────────────────────────────────────────
+--
+-- As duas tabelas nascem com RLS ligada e SEM policy: anon e authenticated não
+-- recebem grant algum; somente `service_role` (BFF) lê/escreve com filtro
+-- explícito de `organization_id`. A função nova tem EXECUTE revogado de
+-- public/anon/authenticated e concedido só a service_role. Aditiva e
+-- idempotente: roda em install e update; o apêndice no baseline entra antes
+-- da varredura anon.
+-- ============================================================================
+
+-- ─── 1. Token curto Fleetbase por sessão do BFF (A-03b) ────────────────────
+create table if not exists public.expedicao_bff_tokens_fleetbase (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  session_id uuid not null references public.expedicao_sso_sessoes (id) on delete cascade,
+  token_cifrado bytea not null,
+  token_iv bytea not null,
+  token_tag bytea not null,
+  token_kid text not null,
+  expira_em timestamptz not null,
+  revogado_em timestamptz,
+  revogado_motivo text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_bff_tokens_fleetbase_session_key unique (session_id),
+  constraint expedicao_bff_tokens_fleetbase_org_id_key unique (organization_id, id),
+  constraint expedicao_bff_tokens_fleetbase_cifra_formato check (
+    octet_length(token_cifrado) between 8 and 8192
+    and octet_length(token_iv) = 12
+    and octet_length(token_tag) = 16
+    and char_length(btrim(token_kid)) between 1 and 64
+  ),
+  constraint expedicao_bff_tokens_fleetbase_expira_check check (
+    expira_em > created_at
+    and expira_em <= created_at + interval '51 minutes'
+  ),
+  constraint expedicao_bff_tokens_fleetbase_revogado_check check (
+    (revogado_em is null and revogado_motivo is null)
+    or (
+      revogado_em is not null
+      and revogado_motivo is not null
+      and char_length(btrim(revogado_motivo)) between 1 and 200
+    )
+  )
+);
+
+comment on table public.expedicao_bff_tokens_fleetbase is
+  'Token curto de usuário Fleetbase (TTL 15–30 min, A-03b) guardado CIFRADO por sessão exs_ do BFF (0400/P1). AES-256-GCM com AAD organization_id:session_id; nunca em texto claro/log/browser; revogado em logout/revogação. Service role apenas (RLS sem policy).';
+comment on column public.expedicao_bff_tokens_fleetbase.expira_em is
+  'Expiração do token curto Fleetbase (teto de 30 min por emissão; até 50 min desde created_at porque a renovação acontece dentro da sessão de 20 min; CHECK com 1 min de folga = 51 min; a aplicação valida 900..1800 s).';
+
+create index if not exists expedicao_bff_tokens_fleetbase_org_idx
+  on public.expedicao_bff_tokens_fleetbase (organization_id);
+create index if not exists expedicao_bff_tokens_fleetbase_expira_idx
+  on public.expedicao_bff_tokens_fleetbase (expira_em);
+
+alter table public.expedicao_bff_tokens_fleetbase enable row level security;
+
+revoke all on table public.expedicao_bff_tokens_fleetbase from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_bff_tokens_fleetbase to service_role;
+
+drop trigger if exists trg_expedicao_bff_tokens_fleetbase_updated_at on public.expedicao_bff_tokens_fleetbase;
+create trigger trg_expedicao_bff_tokens_fleetbase_updated_at
+  before update on public.expedicao_bff_tokens_fleetbase
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 2. Arquivos/provas privados do BFF (C-04) ─────────────────────────────
+create table if not exists public.expedicao_bff_arquivos (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  session_id uuid references public.expedicao_sso_sessoes (id) on delete set null,
+  enviado_por uuid references auth.users (id) on delete set null,
+  bucket text not null default 'expedicao-provas',
+  storage_path text not null,
+  nome_sanitizado text not null,
+  mime text not null,
+  tamanho_bytes bigint not null,
+  sha256 text not null,
+  status text not null default 'ativo',
+  expira_em timestamptz not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_bff_arquivos_bucket_check check (bucket = 'expedicao-provas'),
+  constraint expedicao_bff_arquivos_storage_path_key unique (bucket, storage_path),
+  constraint expedicao_bff_arquivos_org_id_key unique (organization_id, id),
+  constraint expedicao_bff_arquivos_mime_check check (
+    mime = any (array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']::text[])
+  ),
+  constraint expedicao_bff_arquivos_tamanho_check check (
+    tamanho_bytes between 1 and 8388608
+  ),
+  constraint expedicao_bff_arquivos_sha256_formato check (sha256 ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_bff_arquivos_nome_formato check (
+    char_length(btrim(nome_sanitizado)) between 1 and 180
+    and nome_sanitizado !~ '[/\\]'
+    and nome_sanitizado !~ '[[:cntrl:]]'
+  ),
+  constraint expedicao_bff_arquivos_status_check check (
+    status = any (array['ativo', 'quarentena', 'removido']::text[])
+  ),
+  constraint expedicao_bff_arquivos_expira_check check (expira_em > created_at)
+);
+
+comment on table public.expedicao_bff_arquivos is
+  'Metadados de arquivos/provas da Expedição enviados pelo BFF ao bucket privado expedicao-provas (0400/P1, C-04). MIME allowlist, limite 8 MiB, sha256, nome sanitizado, posse por organização, expira_em obrigatório (retenção L5); download só por proxy BFF autorizado. Service role apenas (RLS sem policy).';
+
+create index if not exists expedicao_bff_arquivos_org_idx
+  on public.expedicao_bff_arquivos (organization_id, created_at desc);
+create index if not exists expedicao_bff_arquivos_expira_idx
+  on public.expedicao_bff_arquivos (expira_em)
+  where status = 'ativo';
+
+alter table public.expedicao_bff_arquivos enable row level security;
+
+revoke all on table public.expedicao_bff_arquivos from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_bff_arquivos to service_role;
+
+drop trigger if exists trg_expedicao_bff_arquivos_updated_at on public.expedicao_bff_arquivos;
+create trigger trg_expedicao_bff_arquivos_updated_at
+  before update on public.expedicao_bff_arquivos
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 3. Bucket privado expedicao-provas (C-04) ─────────────────────────────
+-- Idempotente e só service_role: sem policy em storage.objects para anon ou
+-- authenticated (o download é sempre o proxy BFF da organização).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'expedicao-provas',
+  'expedicao-provas',
+  false,
+  8388608,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do update
+  set public = false,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- ─── 4. Expurgo L5 dos tokens curtos Fleetbase em lotes ────────────────────
+-- Apaga só tokens com expira_em (ou revogado_em) mais antigos que
+-- now() - p_retencao_dias, preservando válidos e recentes; p_retencao_dias ou
+-- p_limite nulo/<=0 levanta exceção (fail-closed). Guarda de service_role.
+create or replace function public.fn_expedicao_bff_tokens_expurgar(
+  p_retencao_dias integer,
+  p_limite integer
+)
+returns integer
+  language plpgsql
+  security definer
+  set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_corte timestamptz;
+  v_apagadas integer := 0;
+begin
+  if p_retencao_dias is null or p_retencao_dias <= 0 or p_limite is null or p_limite <= 0 then
+    raise exception 'expedicao_bff_tokens_expurgar: prazo/limite invalido (fail-closed)';
+  end if;
+  v_corte := now() - make_interval(days => p_retencao_dias);
+
+  delete from public.expedicao_bff_tokens_fleetbase
+   where id in (
+     select id
+       from public.expedicao_bff_tokens_fleetbase
+      where expira_em < v_corte
+         or (revogado_em is not null and revogado_em < v_corte)
+      order by expira_em
+      limit p_limite
+   );
+  get diagnostics v_apagadas = row_count;
+  return v_apagadas;
+end;
+$$;
+
+comment on function public.fn_expedicao_bff_tokens_expurgar(integer, integer) is
+  'Expurgo L5 de expedicao_bff_tokens_fleetbase (tokens expirados ou revogados há mais de p_retencao_dias), em lotes de p_limite; fail-closed para prazo/limite nulo/<=0; service_role apenas.';
+
+revoke all on function public.fn_expedicao_bff_tokens_expurgar(integer, integer) from public, anon, authenticated;
+grant execute on function public.fn_expedicao_bff_tokens_expurgar(integer, integer) to service_role;
+
+-- ─── 0401 — Superfícies BFF P2+ da Expedição (driver/notificações/público) ───
+-- Apêndice idempotente da migration 20261227120000_0401_expedicao_bff_p2_superficies:
+-- sessões de console (nexus_session, só SHA-256), dispositivos ndm_, notificações
+-- com dedupe por evento/contatos de referência, tracking público e inspeção
+-- pública (tokens/PIN só em SHA-256). RLS ligada sem policy; só service_role.
+-- ─── 1. Sessão de console (cookie nexus_session; só SHA-256) ───────────────
+create table if not exists public.expedicao_console_sessoes (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  token_hash text not null,
+  expira_em timestamptz not null,
+  revogado_em timestamptz,
+  revogado_motivo text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_console_sessoes_token_hash_key unique (token_hash),
+  constraint expedicao_console_sessoes_token_hash_formato check (token_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_console_sessoes_expira_check check (expira_em > created_at),
+  constraint expedicao_console_sessoes_revogado_check check (
+    (revogado_em is null and revogado_motivo is null)
+    or (
+      revogado_em is not null
+      and revogado_motivo is not null
+      and char_length(btrim(revogado_motivo)) between 1 and 200
+    )
+  )
+);
+
+comment on table public.expedicao_console_sessoes is
+  'Sessão de console da Expedição (cookie nexus_session, 0401/P2+). Só SHA-256 do token; presa a org+usuário; expiração e revogação; papel relido ao vivo em user_organizations. Service role apenas (RLS sem policy).';
+
+create index if not exists expedicao_console_sessoes_org_idx
+  on public.expedicao_console_sessoes (organization_id, user_id);
+
+alter table public.expedicao_console_sessoes enable row level security;
+
+revoke all on table public.expedicao_console_sessoes from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_console_sessoes to service_role;
+
+drop trigger if exists trg_expedicao_console_sessoes_updated_at on public.expedicao_console_sessoes;
+create trigger trg_expedicao_console_sessoes_updated_at
+  before update on public.expedicao_console_sessoes
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 2. Dispositivo do motorista (ndm_) para /api/v1/expedicao/driver/* ────
+create table if not exists public.expedicao_driver_dispositivos (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  driver_id text not null,
+  token_hash text not null,
+  expira_em timestamptz not null,
+  revogado_em timestamptz,
+  revogado_motivo text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_driver_dispositivos_token_hash_key unique (token_hash),
+  constraint expedicao_driver_dispositivos_token_hash_formato check (token_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_driver_dispositivos_driver_check check (
+    char_length(btrim(driver_id)) between 1 and 120
+  ),
+  constraint expedicao_driver_dispositivos_expira_check check (expira_em > created_at),
+  constraint expedicao_driver_dispositivos_revogado_check check (
+    (revogado_em is null and revogado_motivo is null)
+    or (
+      revogado_em is not null
+      and revogado_motivo is not null
+      and char_length(btrim(revogado_motivo)) between 1 and 200
+    )
+  )
+);
+
+comment on table public.expedicao_driver_dispositivos is
+  'Sessão de dispositivo ndm_ do motorista no BFF P2+ da Expedição (0401). Só SHA-256 do token; escopo org+driver; expiração/revogação (logout revoga e reuso é negado). Service role apenas (RLS sem policy).';
+
+create index if not exists expedicao_driver_dispositivos_org_idx
+  on public.expedicao_driver_dispositivos (organization_id, driver_id);
+
+alter table public.expedicao_driver_dispositivos enable row level security;
+
+revoke all on table public.expedicao_driver_dispositivos from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_driver_dispositivos to service_role;
+
+drop trigger if exists trg_expedicao_driver_dispositivos_updated_at on public.expedicao_driver_dispositivos;
+create trigger trg_expedicao_driver_dispositivos_updated_at
+  before update on public.expedicao_driver_dispositivos
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 3. Notificações (dedupe por evento) e contatos de referência ──────────
+create table if not exists public.expedicao_notificacoes_contatos (
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  contato_id text not null,
+  nome text,
+  email text,
+  opt_out boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (organization_id, contato_id),
+  constraint expedicao_notificacoes_contatos_id_check check (
+    char_length(btrim(contato_id)) between 1 and 120
+  )
+);
+
+comment on table public.expedicao_notificacoes_contatos is
+  'Contatos de referência para validação cross-tenant/opt-out de notificações da Expedição (0401/P2+). Escopo estrito por organization_id; service role apenas (RLS sem policy).';
+
+alter table public.expedicao_notificacoes_contatos enable row level security;
+
+revoke all on table public.expedicao_notificacoes_contatos from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_notificacoes_contatos to service_role;
+
+drop trigger if exists trg_expedicao_notificacoes_contatos_updated_at on public.expedicao_notificacoes_contatos;
+create trigger trg_expedicao_notificacoes_contatos_updated_at
+  before update on public.expedicao_notificacoes_contatos
+  for each row execute function public.fn_set_updated_at();
+
+create table if not exists public.expedicao_notificacoes (
+  id text primary key,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  event_id text not null,
+  order_id text,
+  contato_id text,
+  template text,
+  opt_out boolean not null default false,
+  status text not null default 'enfileirada',
+  enviado boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_notificacoes_evento_key unique (organization_id, event_id),
+  constraint expedicao_notificacoes_event_id_check check (
+    char_length(btrim(event_id)) between 1 and 200
+  ),
+  constraint expedicao_notificacoes_status_check check (
+    status = any (array['enfileirada', 'opt_out']::text[])
+  ),
+  constraint expedicao_notificacoes_envio_optout_check check (
+    not (opt_out and enviado)
+  )
+);
+
+comment on table public.expedicao_notificacoes is
+  'Eventos de notificação da Expedição (0401/P2+): dedupe por (organization_id, event_id), opt-out respeitado sem envio e nenhum destinatário de outra org. Service role apenas (RLS sem policy).';
+
+create index if not exists expedicao_notificacoes_org_idx
+  on public.expedicao_notificacoes (organization_id, created_at desc);
+
+alter table public.expedicao_notificacoes enable row level security;
+
+revoke all on table public.expedicao_notificacoes from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_notificacoes to service_role;
+
+drop trigger if exists trg_expedicao_notificacoes_updated_at on public.expedicao_notificacoes;
+create trigger trg_expedicao_notificacoes_updated_at
+  before update on public.expedicao_notificacoes
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 4. Tracking público (token/OTP e PIN só como SHA-256) ─────────────────
+create table if not exists public.expedicao_tracking_publico (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  numero text not null,
+  token_hash text not null,
+  pin_hash text,
+  status text not null default 'em_rota',
+  atualizado_em timestamptz not null default now(),
+  eventos jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_tracking_publico_numero_key unique (numero),
+  constraint expedicao_tracking_publico_numero_check check (
+    numero ~ '^[A-Za-z0-9._-]{4,80}$'
+  ),
+  constraint expedicao_tracking_publico_token_hash_formato check (token_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_tracking_publico_pin_hash_formato check (
+    pin_hash is null or pin_hash ~ '^[0-9a-f]{64}$'
+  ),
+  constraint expedicao_tracking_publico_status_check check (
+    status = any (array['preparando', 'em_rota', 'entregue', 'cancelado']::text[])
+  ),
+  constraint expedicao_tracking_publico_eventos_check check (jsonb_typeof(eventos) = 'array')
+);
+
+comment on table public.expedicao_tracking_publico is
+  'Tracking público da Expedição (0401/P2+): número público com token/OTP e PIN só em SHA-256, status agregado e eventos sem PII/GPS/coordenadas; GET usa helper e POST verify devolve 404 uniforme/429. Service role apenas (RLS sem policy).';
+
+alter table public.expedicao_tracking_publico enable row level security;
+
+revoke all on table public.expedicao_tracking_publico from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_tracking_publico to service_role;
+
+drop trigger if exists trg_expedicao_tracking_publico_updated_at on public.expedicao_tracking_publico;
+create trigger trg_expedicao_tracking_publico_updated_at
+  before update on public.expedicao_tracking_publico
+  for each row execute function public.fn_set_updated_at();
+
+-- ─── 5. Inspeção pública (token forte só como SHA-256) ─────────────────────
+create table if not exists public.expedicao_inspecoes_publicas (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  token_hash text not null,
+  form_id text,
+  titulo text not null default 'Inspeção',
+  descricao text not null default '',
+  status text not null default 'ativa',
+  expira_em timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint expedicao_inspecoes_publicas_token_hash_key unique (token_hash),
+  constraint expedicao_inspecoes_publicas_token_hash_formato check (token_hash ~ '^[0-9a-f]{64}$'),
+  constraint expedicao_inspecoes_publicas_status_check check (
+    status = any (array['ativa', 'encerrada']::text[])
+  ),
+  constraint expedicao_inspecoes_publicas_titulo_check check (
+    char_length(btrim(titulo)) between 1 and 120
+  ),
+  constraint expedicao_inspecoes_publicas_descricao_check check (
+    char_length(descricao) <= 2000
+  )
+);
+
+comment on table public.expedicao_inspecoes_publicas is
+  'Inspeção pública da Expedição (0401/P2+): token forte só em SHA-256, formulário sem URL de storage privado; token fraco/ausente/expirado não abre o formulário. Service role apenas (RLS sem policy).';
+
+alter table public.expedicao_inspecoes_publicas enable row level security;
+
+revoke all on table public.expedicao_inspecoes_publicas from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_inspecoes_publicas to service_role;
+
+drop trigger if exists trg_expedicao_inspecoes_publicas_updated_at on public.expedicao_inspecoes_publicas;
+create trigger trg_expedicao_inspecoes_publicas_updated_at
+  before update on public.expedicao_inspecoes_publicas
+  for each row execute function public.fn_set_updated_at();
+
+create table if not exists public.expedicao_inspecao_respostas (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  inspecao_id uuid not null references public.expedicao_inspecoes_publicas (id) on delete cascade,
+  resposta text not null,
+  texto text,
+  created_at timestamptz not null default now(),
+  constraint expedicao_inspecao_respostas_resposta_check check (
+    char_length(btrim(resposta)) between 1 and 2000
+  ),
+  constraint expedicao_inspecao_respostas_texto_check check (
+    texto is null or char_length(texto) <= 4000
+  )
+);
+
+comment on table public.expedicao_inspecao_respostas is
+  'Respostas do formulário de inspeção pública da Expedição (0401/P2+); escopo por organization_id e inspeção ativa. Service role apenas (RLS sem policy).';
+
+create index if not exists expedicao_inspecao_respostas_org_idx
+  on public.expedicao_inspecao_respostas (organization_id, created_at desc);
+
+alter table public.expedicao_inspecao_respostas enable row level security;
+
+revoke all on table public.expedicao_inspecao_respostas from public, anon, authenticated;
+grant select, insert, update, delete on table public.expedicao_inspecao_respostas to service_role;
+
+
+notify pgrst, 'reload schema';
+
+notify pgrst, 'reload schema';
+
+-- ─── 0402 — Dono da organização (Gerência · Fase 1) ───
+-- Apêndice idempotente da migration 20261228120000_0402_owner_da_organizacao:
+-- organizations.owner_user_id (FK auth.users on delete set null), backfill
+-- idempotente (created_by admin ativo não-platform, senão admin mais antigo,
+-- senão NULL), fn_is_org_owner (stable definer, search_path fixo, EXECUTE só
+-- authenticated/service_role) e trigger que protege a membership do dono.
+-- Entra ANTES da varredura anon porque cria funções.
+
+alter table public.organizations
+  add column if not exists owner_user_id uuid null;
+
+-- FK sem SET NULL: apagar o usuário dono em auth.users NÃO pode zerar o dono
+-- em silêncio; RESTRICT obriga a transferir o dono antes (caminho controlado).
+alter table public.organizations
+  drop constraint if exists organizations_owner_user_id_fkey;
+alter table public.organizations
+  add constraint organizations_owner_user_id_fkey
+  foreign key (owner_user_id) references auth.users (id) on delete restrict;
+
+comment on column public.organizations.owner_user_id is
+  'Dono do CNPJ (Gerência Fase 1): auth.users.id do responsável; backfill idempotente, nunca platform_admin; NULL = sem dono (fail-closed); FK on delete restrict e trigger fn_guard_org_owner_change.';
+
+-- Backfill idempotente (só onde owner_user_id é NULL):
+--   1) organizations.created_by se for admin ativo da própria org e não platform_admin;
+--   2) senão o admin ativo não-platform mais antigo (created_at, desempate id);
+--   3) sem admin ativo elegível → continua NULL.
+with ativos as (
+  select uo.organization_id, uo.user_id, uo.created_at, uo.id
+  from public.user_organizations uo
+  where uo.role = 'admin'
+    and uo.revoked_at is null
+    and not exists (
+      select 1 from public.platform_admins pa
+      where pa.user_id = uo.user_id and pa.revoked_at is null
+    )
+),
+escolhido as (
+  select distinct on (o.id)
+    o.id as organization_id,
+    coalesce(
+      (select a.user_id from ativos a
+        where a.organization_id = o.id and a.user_id = o.created_by
+        limit 1),
+      (select a.user_id from ativos a
+        where a.organization_id = o.id
+        order by a.created_at asc, a.user_id asc
+        limit 1)
+    ) as user_id
+  from public.organizations o
+  where o.owner_user_id is null
+)
+update public.organizations o
+set owner_user_id = e.user_id
+from escolhido e
+where e.organization_id = o.id
+  and e.user_id is not null;
+
+create or replace function public.fn_is_org_owner(p_org uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+    from public.organizations o
+    where o.id = p_org
+      and o.owner_user_id is not null
+      and o.owner_user_id = auth.uid()
+  );
+$$;
+
+comment on function public.fn_is_org_owner(uuid) is
+  'Dono do CNPJ (Gerência Fase 1): true somente quando auth.uid() = organizations.owner_user_id da org; platform_admin/service_role (auth.uid() null) → false; fail-closed.';
+
+create or replace function public.fn_guard_org_owner_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_old_owner uuid;
+  v_new_owner uuid;
+begin
+  if tg_op = 'DELETE' then
+    select o.owner_user_id into v_old_owner
+    from public.organizations o
+    where o.id = old.organization_id;
+
+    if v_old_owner is not null and old.user_id = v_old_owner then
+      raise exception 'owner_membership_protected: o responsável da organização não pode ser removido.'
+        using errcode = '23514';
+    end if;
+    return old;
+  end if;
+
+  -- SEG-1409-01: olha o dono da organização de ORIGEM e da de DESTINO. Mover
+  -- a membership do dono para outra org (mesmo sendo admin de ambas, ou via
+  -- service_role) fica bloqueado; o dono da origem continua protegido contra
+  -- rebaixamento/revogação mesmo que o UPDATE troque organization_id/user_id.
+  select o.owner_user_id into v_old_owner
+  from public.organizations o
+  where o.id = old.organization_id;
+
+  select o.owner_user_id into v_new_owner
+  from public.organizations o
+  where o.id = new.organization_id;
+
+  if (v_old_owner is not null and (old.user_id = v_old_owner or new.user_id = v_old_owner))
+     or (v_new_owner is not null and (old.user_id = v_new_owner or new.user_id = v_new_owner)) then
+    if new.organization_id <> old.organization_id or new.user_id <> old.user_id then
+      raise exception 'owner_membership_protected: o vínculo do responsável da organização não pode ser movido.'
+        using errcode = '23514';
+    end if;
+    if new.role <> 'admin' then
+      raise exception 'owner_membership_protected: o responsável da organização não pode ser rebaixado.'
+        using errcode = '23514';
+    end if;
+    if new.revoked_at is not null and new.revoked_at is distinct from old.revoked_at then
+      raise exception 'owner_membership_protected: o responsável da organização não pode ser revogado.'
+        using errcode = '23514';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+comment on function public.fn_guard_org_owner_membership() is
+  'Backstop da Gerência Fase 1: bloqueia rebaixar (role<>admin), revogar (revoked_at) ou apagar a membership do dono de organizations.owner_user_id, inclusive service_role.';
+
+drop trigger if exists trg_guard_org_owner_membership on public.user_organizations;
+create trigger trg_guard_org_owner_membership
+  before update or delete on public.user_organizations
+  for each row execute function public.fn_guard_org_owner_membership();
+
+create or replace function public.fn_guard_org_owner_change()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+  -- INSERT: não nasce org já com dono fora do papel postgres (platform_admin
+  -- via PostgREST/authenticated e service_role não podem criar org como dona).
+  if tg_op = 'INSERT' then
+    if new.owner_user_id is not null and current_user <> 'postgres' then
+      raise exception 'owner_user_change_protected: organizations.owner_user_id só é gravado pelo caminho controlado da Gerência.'
+        using errcode = '23514';
+    end if;
+    return new;
+  end if;
+
+  if new.owner_user_id is distinct from old.owner_user_id then
+    -- Só o papel postgres (migration/backfill e futura RPC SECURITY DEFINER da
+    -- transferência 1b) muda o dono. platform_admin (authenticated) e
+    -- service_role são bloqueados: não existe troca direta via PostgREST/RLS.
+    if current_user <> 'postgres' then
+      raise exception 'owner_user_change_protected: organizations.owner_user_id só muda pelo caminho controlado da Gerência.'
+        using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+comment on function public.fn_guard_org_owner_change() is
+  'Guarda do dono (Gerência Fase 1): bloqueia INSERT com owner_user_id não nulo e UPDATE de organizations.owner_user_id fora do papel postgres (migration/backfill ou futura RPC SECURITY DEFINER da transferência 1b), inclusive platform_admin via RLS e service_role.';
+
+drop trigger if exists trg_guard_org_owner_change on public.organizations;
+create trigger trg_guard_org_owner_change
+  before insert or update on public.organizations
+  for each row execute function public.fn_guard_org_owner_change();
+
+revoke all on function public.fn_is_org_owner(uuid) from public, anon;
+grant execute on function public.fn_is_org_owner(uuid) to authenticated;
+grant execute on function public.fn_is_org_owner(uuid) to service_role;
+
+revoke all on function public.fn_guard_org_owner_membership() from public, anon, authenticated;
+revoke all on function public.fn_guard_org_owner_change() from public, anon, authenticated;
+
+
+-- ─── 0403 — Gerência Fase 2: histórico de carteira, índices e RPCs owner-only ───
+-- Apêndice idempotente da migration 20261229120000_0403_gerencia_fase2:
+-- conteúdo abaixo igual à migration (tabela contact_carteira_status_events +
+-- trigger, índices parciais, helper interno e RPCs owner-only com EXECUTE só
+-- para authenticated). Entra ANTES da varredura anon porque cria funções.
+-- ============================================================================
+-- 0403 — Gerência · Fase 2: histórico de carteira, índices e RPCs owner-only
+--
+-- Base: plano aprovado da Fase 2 (CTO, 28/12/2026), seções 2, 3 e 4/7.
+-- Aditiva e idempotente; roda em install (baseline) e update (migration).
+--
+-- O QUE ESTA MIGRATION ENTREGA
+--   1. `contact_carteira_status_events`: trilha mínima de mudança de
+--      `contacts.carteira_status` (sem backfill retroativo, limitação
+--      declarada). Trigger AFTER UPDATE OF carteira_status grava só quando o
+--      valor muda (`is distinct from`); escrita só pelo trigger (security
+--      definer); RLS de SELECT somente para o DONO via `fn_is_org_owner`.
+--   2. Índices parciais/compostos das consultas da Fase 2 (sem duplicar
+--      `idx_audit_org_time`, que já existe em api_audit_log).
+--   3. RPCs owner-only (`security definer`, `search_path = public, pg_temp`,
+--      `revoke all` de public/anon/authenticated/service_role, `grant execute`
+--      SÓ para authenticated) que conferem `auth.uid()` + `fn_is_org_owner(p_org)`
+--      antes de qualquer leitura. `p_org` vem da org ativa, nunca do body.
+--      `platform_admin`, admin não-dono, outra org e sessão sem auth.uid()
+--      recebem erro `gerencia_owner_required` (42501) — fail-closed.
+--
+-- MAPA INDICADOR -> FONTE (fechado no PR B, validado pela QA; sem suposição
+-- fora do plano):
+--   vendas        = commercial_orders.status em aprovado/faturado/expedido/entregue
+--   orcamentos    = commercial_orders.status em rascunho/em_analise (qualquer origem)
+--   notas         = invoices (created_at no período)
+--   contatos      = contacts (created_at no período)
+--   follow_ups    = commercial_activities (ocorrida_em no período)
+--   pendencias    = commercial_tasks.status='pendente' (created_at no período)
+--   excecoes      = commercial_tasks.status='cancelada' (created_at no período)
+--   descontos     = soma de commercial_orders.desconto_cents das vendas válidas
+--   cancelamentos = commercial_orders.status='cancelado' (created_at no período)
+--   conversao     = coorte criada no período no fuso da org; numerador = hoje
+--                   em status válido; denominador = todos os criados no período;
+--                   `taxa` é fração 0..1 (null quando denominador 0); a falta
+--                   de histórico de status é devolvida em `nota_limitacao`.
+--   inadimplencia = financial_receivables.status em aberto/parcial,
+--                   vencimento < hoje (fuso da org) e saldo > 0; saldo =
+--                   valor_original_cents - soma de financial_payments.
+--   credito       = contacts.limite_credito_cents + commercial_orders em
+--                   STATUS_EM_ABERTO (em_analise/aprovado/concluido/faturado/expedido).
+--   estoque       = catalog_products ativo, controla_estoque, estoque_minimo > 0
+--                   e quantidade <= estoque_minimo.
+--   atendimento   = activity registrada, task concluída ou mudança de
+--                   carteira_status com instante ESTRITAMENTE posterior à
+--                   última compra válida.
+--   auditoria     = api_audit_log com lista explícita de 13 ações (sem LIKE,
+--                   sem curinga; `onboarding.team_invited` fora para não contar
+--                   convite em dobro). Retorno só com action, quantidade e id.
+--
+-- Sem SQL dinâmico. Sem alteração de RLS de dado de negócio existente.
+-- ============================================================================
+
+-- ─── 1. Histórico de carteira_status ────────────────────────────────────────
+
+create table if not exists public.contact_carteira_status_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  contact_id uuid not null references public.contacts (id) on delete cascade,
+  de text not null,
+  para text not null,
+  changed_at timestamptz not null default now(),
+  changed_by uuid references auth.users (id) on delete set null
+);
+
+comment on table public.contact_carteira_status_events is
+  'Gerência Fase 2: histórico mínimo de transições de contacts.carteira_status. Escrita só pelo trigger trg_contact_carteira_status_evento; sem backfill retroativo (mudanças antes da 0403 não contam para atendido).';
+
+create index if not exists contact_carteira_status_events_org_contact_idx
+  on public.contact_carteira_status_events (organization_id, contact_id, changed_at desc);
+
+create or replace function public.fn_contact_carteira_status_evento()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if old.carteira_status is distinct from new.carteira_status then
+    insert into public.contact_carteira_status_events
+      (organization_id, contact_id, de, para, changed_at, changed_by)
+    values
+      (new.organization_id, new.id, old.carteira_status, new.carteira_status, now(), auth.uid());
+  end if;
+  return new;
+end;
+$$;
+
+comment on function public.fn_contact_carteira_status_evento() is
+  'Trigger da Gerência Fase 2: registra transição de contacts.carteira_status somente quando old is distinct from new; security definer para escrever na tabela sem grant de escrita para authenticated.';
+
+drop trigger if exists trg_contact_carteira_status_evento on public.contacts;
+create trigger trg_contact_carteira_status_evento
+  after update of carteira_status on public.contacts
+  for each row execute function public.fn_contact_carteira_status_evento();
+
+alter table public.contact_carteira_status_events enable row level security;
+
+drop policy if exists contact_carteira_status_events_select_owner on public.contact_carteira_status_events;
+create policy contact_carteira_status_events_select_owner
+  on public.contact_carteira_status_events
+  for select to authenticated
+  using (public.fn_is_org_owner(organization_id));
+
+revoke all on table public.contact_carteira_status_events from public, anon, authenticated, service_role;
+grant select on table public.contact_carteira_status_events to authenticated;
+
+revoke all on function public.fn_contact_carteira_status_evento() from public, anon, authenticated, service_role;
+
+-- ─── 2. Índices das consultas da Fase 2 ─────────────────────────────────────
+-- (idx_audit_org_time em api_audit_log já existe e não é duplicado.)
+
+create index if not exists commercial_orders_org_contact_valid_idx
+  on public.commercial_orders (organization_id, contact_id, created_at desc)
+  where status in ('aprovado', 'faturado', 'expedido', 'entregue');
+
+create index if not exists commercial_activities_org_contact_ocorrida_idx
+  on public.commercial_activities (organization_id, contact_id, ocorrida_em desc);
+
+create index if not exists commercial_tasks_org_contact_concluida_idx
+  on public.commercial_tasks (organization_id, contact_id, concluida_em desc)
+  where status = 'concluida';
+
+create index if not exists financial_receivables_org_vencimento_aberto_idx
+  on public.financial_receivables (organization_id, vencimento)
+  where status in ('aberto', 'parcial');
+
+create index if not exists catalog_products_org_quantidade_critico_idx
+  on public.catalog_products (organization_id, quantidade)
+  where ativo and controla_estoque and estoque_minimo > 0;
+
+-- ─── 3. Helper interno: linhas do período para resumo e login/dia ───────────
+-- Não é RPC: EXECUTE revogado de todos os papéis; só as funções definer
+-- (dono postgres) abaixo o chamam. O dia é sempre no fuso da organização.
+
+create or replace function public.fn_gerencia_linhas_periodo(
+  p_org uuid,
+  p_inicio date,
+  p_fim date
+)
+returns table (dia date, login text, tipo text, valor_cents bigint)
+language sql
+stable
+set search_path = public, pg_temp
+as $$
+  with org as (
+    select coalesce(nullif(btrim(o.timezone), ''), 'America/Sao_Paulo') as tz
+      from public.organizations o
+     where o.id = p_org
+  ),
+  janela as (
+    select (p_inicio::timestamp at time zone org.tz) as ini,
+           ((p_fim + 1)::timestamp at time zone org.tz) as fim,
+           org.tz
+      from org
+  )
+  select (o.created_at at time zone j.tz)::date,
+         coalesce(o.vendedor_user_id::text, 'sem_login'),
+         'venda'::text,
+         o.total_cents
+    from public.commercial_orders o cross join janela j
+   where o.organization_id = p_org
+     and o.status in ('aprovado', 'faturado', 'expedido', 'entregue')
+     and o.created_at >= j.ini and o.created_at < j.fim
+  union all
+  select (o.created_at at time zone j.tz)::date,
+         coalesce(o.vendedor_user_id::text, 'sem_login'),
+         'orcamento'::text,
+         o.total_cents
+    from public.commercial_orders o cross join janela j
+   where o.organization_id = p_org
+     and o.status in ('rascunho', 'em_analise')
+     and o.created_at >= j.ini and o.created_at < j.fim
+  union all
+  select (i.created_at at time zone j.tz)::date,
+         coalesce(i.created_by::text, 'sem_login'),
+         'nota'::text,
+         i.total_cents
+    from public.invoices i cross join janela j
+   where i.organization_id = p_org
+     and i.created_at >= j.ini and i.created_at < j.fim
+  union all
+  select (c.created_at at time zone j.tz)::date,
+         coalesce(c.created_by_user_id::text, 'sem_login'),
+         'contato'::text,
+         0::bigint
+    from public.contacts c cross join janela j
+   where c.organization_id = p_org
+     and c.created_at >= j.ini and c.created_at < j.fim
+  union all
+  select (a.ocorrida_em at time zone j.tz)::date,
+         coalesce(a.user_id::text, 'sem_login'),
+         'follow_up'::text,
+         0::bigint
+    from public.commercial_activities a cross join janela j
+   where a.organization_id = p_org
+     and a.ocorrida_em >= j.ini and a.ocorrida_em < j.fim
+  union all
+  select (t.created_at at time zone j.tz)::date,
+         coalesce(t.responsavel_user_id::text, 'sem_login'),
+         'pendencia'::text,
+         0::bigint
+    from public.commercial_tasks t cross join janela j
+   where t.organization_id = p_org
+     and t.status = 'pendente'
+     and t.created_at >= j.ini and t.created_at < j.fim
+  union all
+  select (t.created_at at time zone j.tz)::date,
+         coalesce(t.responsavel_user_id::text, 'sem_login'),
+         'excecao'::text,
+         0::bigint
+    from public.commercial_tasks t cross join janela j
+   where t.organization_id = p_org
+     and t.status = 'cancelada'
+     and t.created_at >= j.ini and t.created_at < j.fim
+  union all
+  select (o.created_at at time zone j.tz)::date,
+         coalesce(o.vendedor_user_id::text, 'sem_login'),
+         'desconto'::text,
+         o.desconto_cents
+    from public.commercial_orders o cross join janela j
+   where o.organization_id = p_org
+     and o.status in ('aprovado', 'faturado', 'expedido', 'entregue')
+     and o.created_at >= j.ini and o.created_at < j.fim
+  union all
+  select (o.created_at at time zone j.tz)::date,
+         coalesce(o.vendedor_user_id::text, 'sem_login'),
+         'cancelamento'::text,
+         o.total_cents
+    from public.commercial_orders o cross join janela j
+   where o.organization_id = p_org
+     and o.status = 'cancelado'
+     and o.created_at >= j.ini and o.created_at < j.fim;
+$$;
+
+comment on function public.fn_gerencia_linhas_periodo(uuid, date, date) is
+  'Helper interno da Gerência Fase 2 (não é RPC): projeta as linhas do período no fuso da org para fn_gerencia_resumo e fn_gerencia_por_login_dia.';
+
+revoke all on function public.fn_gerencia_linhas_periodo(uuid, date, date)
+  from public, anon, authenticated, service_role;
+
+-- ─── 4. RPCs owner-only ─────────────────────────────────────────────────────
+
+create or replace function public.fn_gerencia_resumo(
+  p_org uuid,
+  p_inicio date,
+  p_fim date
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_resumo jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+  if p_inicio is null or p_fim is null or p_inicio > p_fim then
+    raise exception 'gerencia_periodo_invalido' using errcode = '22023';
+  end if;
+
+  select jsonb_build_object(
+    'vendas', jsonb_build_object(
+      'quantidade', (count(*) filter (where l.tipo = 'venda'))::bigint,
+      'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'venda'), 0))::bigint
+    ),
+    'orcamentos', jsonb_build_object(
+      'quantidade', (count(*) filter (where l.tipo = 'orcamento'))::bigint,
+      'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'orcamento'), 0))::bigint
+    ),
+    'notas', jsonb_build_object(
+      'quantidade', (count(*) filter (where l.tipo = 'nota'))::bigint,
+      'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'nota'), 0))::bigint
+    ),
+    'contatos', (count(*) filter (where l.tipo = 'contato'))::bigint,
+    'follow_ups', (count(*) filter (where l.tipo = 'follow_up'))::bigint,
+    'pendencias', (count(*) filter (where l.tipo = 'pendencia'))::bigint,
+    'excecoes', (count(*) filter (where l.tipo = 'excecao'))::bigint,
+    'descontos_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'desconto'), 0))::bigint,
+    'cancelamentos', jsonb_build_object(
+      'quantidade', (count(*) filter (where l.tipo = 'cancelamento'))::bigint,
+      'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'cancelamento'), 0))::bigint
+    )
+  )
+    into v_resumo
+    from public.fn_gerencia_linhas_periodo(p_org, p_inicio, p_fim) l;
+
+  return v_resumo;
+end;
+$$;
+
+comment on function public.fn_gerencia_resumo(uuid, date, date) is
+  'Gerência Fase 2: resumo do período no fuso da org (owner-only; p_org só da org ativa; fail-closed).';
+
+create or replace function public.fn_gerencia_por_login_dia(
+  p_org uuid,
+  p_inicio date,
+  p_fim date
+)
+returns table (dia date, login text, resumo jsonb)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+  if p_inicio is null or p_fim is null or p_inicio > p_fim then
+    raise exception 'gerencia_periodo_invalido' using errcode = '22023';
+  end if;
+
+  return query
+  select l.dia,
+         l.login,
+         jsonb_build_object(
+           'vendas', jsonb_build_object(
+             'quantidade', (count(*) filter (where l.tipo = 'venda'))::bigint,
+             'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'venda'), 0))::bigint
+           ),
+           'orcamentos', jsonb_build_object(
+             'quantidade', (count(*) filter (where l.tipo = 'orcamento'))::bigint,
+             'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'orcamento'), 0))::bigint
+           ),
+           'notas', jsonb_build_object(
+             'quantidade', (count(*) filter (where l.tipo = 'nota'))::bigint,
+             'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'nota'), 0))::bigint
+           ),
+           'contatos', (count(*) filter (where l.tipo = 'contato'))::bigint,
+           'follow_ups', (count(*) filter (where l.tipo = 'follow_up'))::bigint,
+           'pendencias', (count(*) filter (where l.tipo = 'pendencia'))::bigint,
+           'excecoes', (count(*) filter (where l.tipo = 'excecao'))::bigint,
+           'descontos_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'desconto'), 0))::bigint,
+           'cancelamentos', jsonb_build_object(
+             'quantidade', (count(*) filter (where l.tipo = 'cancelamento'))::bigint,
+             'valor_cents', (coalesce(sum(l.valor_cents) filter (where l.tipo = 'cancelamento'), 0))::bigint
+           )
+         )
+    from public.fn_gerencia_linhas_periodo(p_org, p_inicio, p_fim) l
+   group by l.dia, l.login
+   order by l.dia asc, l.login asc;
+end;
+$$;
+
+comment on function public.fn_gerencia_por_login_dia(uuid, date, date) is
+  'Gerência Fase 2: linhas (dia, login, resumo) no fuso da org; login é o user_id (ou sem_login), sem e-mail/PII; owner-only.';
+
+create or replace function public.fn_gerencia_recompra(p_org uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tz text;
+  v_hoje date;
+  v_total integer;
+  v_clientes jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  select coalesce(nullif(btrim(o.timezone), ''), 'America/Sao_Paulo')
+    into v_tz
+    from public.organizations o
+   where o.id = p_org;
+  v_hoje := (now() at time zone v_tz)::date;
+
+  with validas as (
+    select o.contact_id,
+           (o.created_at at time zone v_tz)::date as dia
+      from public.commercial_orders o
+     where o.organization_id = p_org
+       and o.contact_id is not null
+       and o.status in ('aprovado', 'faturado', 'expedido', 'entregue')
+  ),
+  dias as (
+    select distinct contact_id, dia from validas
+  ),
+  por_cliente as (
+    select contact_id,
+           count(*)::integer as dias_distintos,
+           max(dia) as ultima_compra_dia
+      from dias
+     group by contact_id
+  ),
+  compras as (
+    select contact_id, count(*)::integer as compras_validas
+      from validas
+     group by contact_id
+  ),
+  intervalos as (
+    select contact_id,
+           dia - lag(dia) over (partition by contact_id order by dia) as delta
+      from dias
+  ),
+  medias as (
+    select contact_id,
+           round(avg(delta), 6) as media,
+           round(avg(delta))::integer as media_arredondada
+      from intervalos
+     where delta is not null
+     group by contact_id
+  ),
+  base as (
+    select distinct o.contact_id
+      from public.commercial_orders o
+     where o.organization_id = p_org
+       and o.contact_id is not null
+  ),
+  calculado as (
+    select
+      b.contact_id as cliente_id,
+      case
+        when coalesce(pc.dias_distintos, 0) = 0 then 'sem_compras'
+        when pc.dias_distintos = 1 then 'historico_insuficiente'
+        else 'ok'
+      end as situacao,
+      coalesce(c.compras_validas, 0) as compras_validas,
+      coalesce(pc.dias_distintos, 0) as dias_distintos,
+      pc.ultima_compra_dia,
+      m.media as intervalo_medio_dias,
+      m.media_arredondada as media_arredondada_dias,
+      case
+        when coalesce(pc.dias_distintos, 0) >= 2
+          then pc.ultima_compra_dia + m.media_arredondada
+        else null
+      end as previsao_dia,
+      case
+        when coalesce(pc.dias_distintos, 0) >= 2
+          then (pc.ultima_compra_dia + m.media_arredondada) - v_hoje
+        else null
+      end as dias_ate_previsao
+    from base b
+    left join por_cliente pc on pc.contact_id = b.contact_id
+    left join compras c on c.contact_id = b.contact_id
+    left join medias m on m.contact_id = b.contact_id
+  ),
+  final as (
+    select
+      c.cliente_id,
+      c.situacao,
+      c.compras_validas,
+      c.dias_distintos,
+      c.ultima_compra_dia,
+      c.intervalo_medio_dias,
+      c.media_arredondada_dias,
+      c.previsao_dia,
+      c.dias_ate_previsao,
+      case
+        when c.situacao = 'sem_compras' then 'sem_compras'
+        when c.situacao = 'historico_insuficiente' then 'historico_insuficiente'
+        when c.dias_ate_previsao < 0 then 'vencida'
+        when c.dias_ate_previsao = 0 then 'hoje'
+        when c.dias_ate_previsao <= 7 then 'proximos_7'
+        when c.dias_ate_previsao <= 15 then 'proximos_15'
+        when c.dias_ate_previsao <= 30 then 'proximos_30'
+        else 'futuro'
+      end as bucket
+    from calculado c
+  )
+  select
+    (select count(*)::integer from final),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.cliente_id)
+        from (select * from final order by cliente_id limit 1000) x
+    ), '[]'::jsonb)
+  into v_total, v_clientes;
+
+  return jsonb_build_object(
+    'hoje', v_hoje,
+    'timezone', v_tz,
+    'total', v_total,
+    'truncado', v_total > 1000,
+    'clientes', v_clientes
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_recompra(uuid) is
+  'Gerência Fase 2: recompra por cliente (mín. 2 compras válidas em dias distintos; previsão = última + round(média intervalos); buckets sem carência; owner-only).';
+
+create or replace function public.fn_gerencia_atendimento(p_org uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_total integer;
+  v_atendidos integer;
+  v_clientes jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  with ultimas as (
+    select o.contact_id, max(o.created_at) as ultima_compra_em
+      from public.commercial_orders o
+     where o.organization_id = p_org
+       and o.contact_id is not null
+       and o.status in ('aprovado', 'faturado', 'expedido', 'entregue')
+     group by o.contact_id
+  ),
+  calculado as (
+    select
+      u.contact_id as cliente_id,
+      u.ultima_compra_em,
+      exists (
+        select 1 from public.commercial_activities a
+         where a.organization_id = p_org
+           and a.contact_id = u.contact_id
+           and a.ocorrida_em > u.ultima_compra_em
+      ) as por_activity,
+      exists (
+        select 1 from public.commercial_tasks t
+         where t.organization_id = p_org
+           and t.contact_id = u.contact_id
+           and t.status = 'concluida'
+           and t.concluida_em is not null
+           and t.concluida_em > u.ultima_compra_em
+      ) as por_task,
+      exists (
+        select 1 from public.contact_carteira_status_events e
+         where e.organization_id = p_org
+           and e.contact_id = u.contact_id
+           and e.changed_at > u.ultima_compra_em
+           and e.de is distinct from e.para
+      ) as por_carteira
+    from ultimas u
+  ),
+  final as (
+    select
+      c.cliente_id,
+      c.ultima_compra_em,
+      (c.por_activity or c.por_task or c.por_carteira) as atendido,
+      c.por_activity,
+      c.por_task,
+      c.por_carteira
+    from calculado c
+  )
+  select
+    (select count(*)::integer from final),
+    (select count(*) filter (where atendido)::integer from final),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.cliente_id)
+        from (select * from final order by cliente_id limit 1000) x
+    ), '[]'::jsonb)
+  into v_total, v_atendidos, v_clientes;
+
+  return jsonb_build_object(
+    'total', v_total,
+    'atendidos', v_atendidos,
+    'truncado', v_total > 1000,
+    'clientes', v_clientes
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_atendimento(uuid) is
+  'Gerência Fase 2: cliente atendido após a última compra válida (activity, task concluída ou mudança de carteira_status estritamente posterior; owner-only).';
+
+create or replace function public.fn_gerencia_financeiro(
+  p_org uuid,
+  p_hoje date
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tz text;
+  v_hoje date;
+  v_total integer;
+  v_qtd integer;
+  v_valor bigint;
+  v_titulos jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  select coalesce(nullif(btrim(o.timezone), ''), 'America/Sao_Paulo')
+    into v_tz
+    from public.organizations o
+   where o.id = p_org;
+  v_hoje := coalesce(p_hoje, (now() at time zone v_tz)::date);
+
+  with titulos as (
+    select
+      r.id as receivable_id,
+      r.vencimento,
+      (r.valor_original_cents - coalesce((
+        select sum(fp.valor_cents)
+          from public.financial_payments fp
+         where fp.organization_id = p_org
+           and fp.receivable_id = r.id
+      ), 0))::bigint as saldo_cents,
+      (v_hoje - r.vencimento)::integer as dias_atraso
+    from public.financial_receivables r
+    where r.organization_id = p_org
+      and r.status in ('aberto', 'parcial')
+      and r.vencimento < v_hoje
+  ),
+  vencidos as (
+    select * from titulos where saldo_cents > 0
+  )
+  select
+    (select count(*)::integer from titulos),
+    (select count(*)::integer from vencidos),
+    (select coalesce(sum(saldo_cents), 0)::bigint from vencidos),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.vencimento asc, x.receivable_id asc)
+        from (
+          select receivable_id, vencimento, saldo_cents, dias_atraso
+            from vencidos
+           order by vencimento asc, receivable_id asc
+           limit 1000
+        ) x
+    ), '[]'::jsonb)
+  into v_total, v_qtd, v_valor, v_titulos;
+
+  return jsonb_build_object(
+    'hoje', v_hoje,
+    'quantidade', v_qtd,
+    'valor_vencido_cents', v_valor,
+    'truncado', v_total > 1000,
+    'titulos', v_titulos
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_financeiro(uuid, date) is
+  'Gerência Fase 2: inadimplência agregada e links por financial_receivables.id (vencido = vencimento < hoje no fuso e saldo > 0; owner-only; sem PII).';
+
+create or replace function public.fn_gerencia_credito(p_org uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_total integer;
+  v_clientes jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  with abertos as (
+    select o.contact_id,
+           coalesce(sum(o.total_cents), 0)::bigint as em_aberto_cents
+      from public.commercial_orders o
+     where o.organization_id = p_org
+       and o.contact_id is not null
+       and o.status in ('em_analise', 'aprovado', 'concluido', 'faturado', 'expedido')
+     group by o.contact_id
+  ),
+  calculado as (
+    select
+      c.id as cliente_id,
+      (c.limite_credito_cents is not null) as tem_limite,
+      c.limite_credito_cents::bigint as limite_cents,
+      coalesce(a.em_aberto_cents, 0)::bigint as em_aberto_cents,
+      case
+        when c.limite_credito_cents is null then null
+        else (c.limite_credito_cents - coalesce(a.em_aberto_cents, 0))::bigint
+      end as disponivel_cents
+    from public.contacts c
+    left join abertos a on a.contact_id = c.id
+    where c.organization_id = p_org
+      and (c.limite_credito_cents is not null or a.contact_id is not null)
+  )
+  select
+    (select count(*)::integer from calculado),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.cliente_id)
+        from (select * from calculado order by cliente_id limit 1000) x
+    ), '[]'::jsonb)
+  into v_total, v_clientes;
+
+  return jsonb_build_object(
+    'total', v_total,
+    'truncado', v_total > 1000,
+    'clientes', v_clientes
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_credito(uuid) is
+  'Gerência Fase 2: crédito por cliente (tem_limite = limite_credito_cents não nulo; em_aberto = orders em STATUS_EM_ABERTO; disponível = limite - em_aberto ou null; owner-only).';
+
+create or replace function public.fn_gerencia_estoque_critico(p_org uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_total integer;
+  v_produtos jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  with criticos as (
+    select p.id as produto_id,
+           p.quantidade::bigint as saldo,
+           p.estoque_minimo::bigint as minimo
+      from public.catalog_products p
+     where p.organization_id = p_org
+       and p.ativo
+       and p.controla_estoque
+       and p.estoque_minimo > 0
+       and p.quantidade <= p.estoque_minimo
+  )
+  select
+    (select count(*)::integer from criticos),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.produto_id)
+        from (select * from criticos order by produto_id limit 1000) x
+    ), '[]'::jsonb)
+  into v_total, v_produtos;
+
+  return jsonb_build_object(
+    'quantidade', v_total,
+    'truncado', v_total > 1000,
+    'produtos', v_produtos
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_estoque_critico(uuid) is
+  'Gerência Fase 2: estoque crítico (ativo + controla_estoque + estoque_minimo > 0 + quantidade <= estoque_minimo); qtd e links por catalog_products.id; owner-only.';
+
+create or replace function public.fn_gerencia_orcamentos(
+  p_org uuid,
+  p_inicio date,
+  p_fim date
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tz text;
+  v_orc_qtd integer;
+  v_orc_valor bigint;
+  v_coorte integer;
+  v_validas integer;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+  if p_inicio is null or p_fim is null or p_inicio > p_fim then
+    raise exception 'gerencia_periodo_invalido' using errcode = '22023';
+  end if;
+
+  select coalesce(nullif(btrim(o.timezone), ''), 'America/Sao_Paulo')
+    into v_tz
+    from public.organizations o
+   where o.id = p_org;
+
+  with janela as (
+    select (p_inicio::timestamp at time zone v_tz) as ini,
+           ((p_fim + 1)::timestamp at time zone v_tz) as fim
+  ),
+  coorte as (
+    select o.status, o.total_cents
+      from public.commercial_orders o cross join janela j
+     where o.organization_id = p_org
+       and o.created_at >= j.ini and o.created_at < j.fim
+  )
+  select
+    (count(*) filter (where status in ('rascunho', 'em_analise')))::integer,
+    (coalesce(sum(total_cents) filter (where status in ('rascunho', 'em_analise')), 0))::bigint,
+    count(*)::integer,
+    (count(*) filter (where status in ('aprovado', 'faturado', 'expedido', 'entregue')))::integer
+  into v_orc_qtd, v_orc_valor, v_coorte, v_validas
+  from coorte;
+
+  return jsonb_build_object(
+    'inicio', p_inicio,
+    'fim', p_fim,
+    'orcamentos', jsonb_build_object(
+      'quantidade', v_orc_qtd,
+      'valor_cents', v_orc_valor
+    ),
+    'conversao', jsonb_build_object(
+      'coorte_total', v_coorte,
+      'vendas_validas', v_validas,
+      'taxa', case
+        when v_coorte = 0 then null
+        else round(v_validas::numeric / v_coorte, 6)
+      end,
+      'nota_limitacao',
+        'Conversão calculada pelo status atual dos pedidos criados no período no fuso da organização; não há histórico de status, então mudanças de estágio não são reconstruídas.'
+    )
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_orcamentos(uuid, date, date) is
+  'Gerência Fase 2: qtd/valor de orçamentos (rascunho/em_analise, qualquer origem) e conversão da coorte criada no período (num = válidos hoje, den = todos; owner-only).';
+
+create or replace function public.fn_gerencia_itens_alterados(p_org uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_total integer;
+  v_clientes jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+
+  with validas as (
+    select o.id,
+           o.contact_id,
+           o.created_at,
+           row_number() over (
+             partition by o.contact_id
+             order by o.created_at desc, o.id desc
+           ) as rn
+      from public.commercial_orders o
+     where o.organization_id = p_org
+       and o.contact_id is not null
+       and o.status in ('aprovado', 'faturado', 'expedido', 'entregue')
+  ),
+  pares as (
+    select a.contact_id,
+           a.id as atual_id,
+           a.created_at as atual_em,
+           b.id as anterior_id,
+           b.created_at as anterior_em
+      from validas a
+      join validas b
+        on b.contact_id = a.contact_id
+       and b.rn = 2
+     where a.rn = 1
+  ),
+  ordens as (
+    select atual_id as id from pares
+    union
+    select anterior_id as id from pares
+  ),
+  itens as (
+    select oi.order_id,
+           coalesce(oi.product_id::text, 'sem_produto:' || oi.produto_codigo) as produto_id,
+           sum(oi.quantidade)::bigint as quantidade,
+           sum(oi.quantidade::bigint * oi.preco_unit_cents)::bigint as bruto_cents,
+           sum(greatest(
+             0::bigint,
+             oi.quantidade::bigint * oi.preco_unit_cents - oi.subtotal_cents
+           ))::bigint as desconto_cents
+      from public.commercial_order_items oi
+      join ordens ord on ord.id = oi.order_id
+     where oi.organization_id = p_org
+     group by oi.order_id,
+              coalesce(oi.product_id::text, 'sem_produto:' || oi.produto_codigo)
+  ),
+  totais as (
+    select oi.order_id,
+           coalesce(sum(oi.subtotal_cents), 0)::bigint as total_cents
+      from public.commercial_order_items oi
+      join ordens ord on ord.id = oi.order_id
+     where oi.organization_id = p_org
+     group by oi.order_id
+  ),
+  clientes as (
+    select
+      p.contact_id as cliente_id,
+      p.atual_id,
+      p.atual_em,
+      p.anterior_id,
+      p.anterior_em,
+      coalesce(ta.total_cents, 0)::bigint as total_atual,
+      coalesce(tb.total_cents, 0)::bigint as total_anterior,
+      coalesce((
+        select jsonb_agg(
+          jsonb_build_object(
+            'produto_id', x.produto_id,
+            'situacao', x.situacao,
+            'quantidade_atual', x.quantidade_atual,
+            'quantidade_anterior', x.quantidade_anterior,
+            'delta_quantidade', x.quantidade_atual - x.quantidade_anterior,
+            'preco_unitario_atual_cents', x.preco_atual,
+            'preco_unitario_anterior_cents', x.preco_anterior,
+            'delta_preco_unitario_cents', x.delta_preco,
+            'desconto_atual_cents', x.desconto_atual,
+            'desconto_anterior_cents', x.desconto_anterior,
+            'delta_desconto_cents', x.desconto_atual - x.desconto_anterior
+          )
+          order by x.produto_id
+        )
+        from (
+          select
+            u.produto_id,
+            case
+              when ia.produto_id is null then 'removido'
+              when ib.produto_id is null then 'adicionado'
+              when coalesce(ia.quantidade, 0) <> coalesce(ib.quantidade, 0)
+                or coalesce(ia.desconto_cents, 0) <> coalesce(ib.desconto_cents, 0)
+                or coalesce(
+                     case when ia.quantidade > 0
+                       then round(ia.bruto_cents::numeric / ia.quantidade)::bigint
+                       else null end, -1
+                   ) <> coalesce(
+                     case when ib.quantidade > 0
+                       then round(ib.bruto_cents::numeric / ib.quantidade)::bigint
+                       else null end, -1
+                   )
+                then 'alterado'
+              else 'igual'
+            end as situacao,
+            coalesce(ia.quantidade, 0)::bigint as quantidade_atual,
+            coalesce(ib.quantidade, 0)::bigint as quantidade_anterior,
+            case when ia.quantidade > 0
+              then round(ia.bruto_cents::numeric / ia.quantidade)::bigint
+              else null end as preco_atual,
+            case when ib.quantidade > 0
+              then round(ib.bruto_cents::numeric / ib.quantidade)::bigint
+              else null end as preco_anterior,
+            case
+              when ia.quantidade > 0 and ib.quantidade > 0
+                then round(ia.bruto_cents::numeric / ia.quantidade)::bigint
+                   - round(ib.bruto_cents::numeric / ib.quantidade)::bigint
+              else null
+            end as delta_preco,
+            coalesce(ia.desconto_cents, 0)::bigint as desconto_atual,
+            coalesce(ib.desconto_cents, 0)::bigint as desconto_anterior
+          from (
+            select produto_id from itens i where i.order_id = p.atual_id
+            union
+            select produto_id from itens i where i.order_id = p.anterior_id
+          ) u
+          left join itens ia
+            on ia.order_id = p.atual_id and ia.produto_id = u.produto_id
+          left join itens ib
+            on ib.order_id = p.anterior_id and ib.produto_id = u.produto_id
+        ) x
+      ), '[]'::jsonb) as itens
+    from pares p
+    left join totais ta on ta.order_id = p.atual_id
+    left join totais tb on tb.order_id = p.anterior_id
+  ),
+  final as (
+    select
+      c.cliente_id,
+      jsonb_build_object(
+        'id', c.atual_id,
+        'em', c.atual_em,
+        'total_cents', c.total_atual
+      ) as atual,
+      jsonb_build_object(
+        'id', c.anterior_id,
+        'em', c.anterior_em,
+        'total_cents', c.total_anterior
+      ) as anterior,
+      (c.total_atual - c.total_anterior)::bigint as delta_total_cents,
+      case
+        when c.total_anterior = 0 then null
+        else round(((c.total_atual - c.total_anterior)::numeric / c.total_anterior) * 100, 6)
+      end as delta_percentual,
+      c.itens
+    from clientes c
+  )
+  select
+    (select count(*)::integer from final),
+    coalesce((
+      select jsonb_agg(to_jsonb(x) order by x.cliente_id)
+        from (select * from final order by cliente_id limit 1000) x
+    ), '[]'::jsonb)
+  into v_total, v_clientes;
+
+  return jsonb_build_object(
+    'total', v_total,
+    'truncado', v_total > 1000,
+    'clientes', v_clientes
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_itens_alterados(uuid) is
+  'Gerência Fase 2: última venda válida × anterior por cliente (itens adicionado/removido/alterado/igual; preço médio ponderado; owner-only).';
+
+create or replace function public.fn_gerencia_auditoria_acessos(
+  p_org uuid,
+  p_inicio date,
+  p_fim date
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_tz text;
+  v_ini timestamptz;
+  v_fim timestamptz;
+  v_total integer;
+  v_acoes jsonb;
+  v_links jsonb;
+begin
+  if auth.uid() is null or p_org is null or not public.fn_is_org_owner(p_org) then
+    raise exception 'gerencia_owner_required' using errcode = '42501';
+  end if;
+  if p_inicio is null or p_fim is null or p_inicio > p_fim then
+    raise exception 'gerencia_periodo_invalido' using errcode = '22023';
+  end if;
+
+  select coalesce(nullif(btrim(o.timezone), ''), 'America/Sao_Paulo')
+    into v_tz
+    from public.organizations o
+   where o.id = p_org;
+  v_ini := p_inicio::timestamp at time zone v_tz;
+  v_fim := (p_fim + 1)::timestamp at time zone v_tz;
+
+  with acoes_esperadas(action, ordem) as (
+    values
+      ('auth.login_success', 1),
+      ('auth.login_failed', 2),
+      ('auth.login_rate_limited', 3),
+      ('member.invited', 4),
+      ('member.accepted', 5),
+      ('member.role_changed', 6),
+      ('member.revoked', 7),
+      ('team.role_changed', 8),
+      ('team.setor_changed', 9),
+      ('team.nome_changed', 10),
+      ('team.motorista_changed', 11),
+      ('team.canais_changed', 12),
+      ('authz.denied', 13)
+  ),
+  filtrado as (
+    select a.id, a.action, a.created_at
+      from public.api_audit_log a
+     where a.organization_id = p_org
+       and a.action in (
+         'auth.login_success',
+         'auth.login_failed',
+         'auth.login_rate_limited',
+         'member.invited',
+         'member.accepted',
+         'member.role_changed',
+         'member.revoked',
+         'team.role_changed',
+         'team.setor_changed',
+         'team.nome_changed',
+         'team.motorista_changed',
+         'team.canais_changed',
+         'authz.denied'
+       )
+       and a.created_at >= v_ini
+       and a.created_at < v_fim
+  ),
+  contagens as (
+    select e.action, e.ordem, count(f.id)::bigint as quantidade
+      from acoes_esperadas e
+      left join filtrado f on f.action = e.action
+     group by e.action, e.ordem
+  )
+  select
+    (select count(*)::integer from filtrado),
+    coalesce((
+      select jsonb_agg(
+        jsonb_build_object('action', action, 'quantidade', quantidade)
+        order by ordem
+      )
+      from contagens
+    ), '[]'::jsonb),
+    coalesce((
+      select jsonb_agg(
+        jsonb_build_object('id', id, 'action', action)
+        order by created_at desc, id desc
+      )
+      from (
+        select id, action, created_at
+          from filtrado
+         order by created_at desc, id desc
+         limit 1000
+      ) l
+    ), '[]'::jsonb)
+  into v_total, v_acoes, v_links;
+
+  return jsonb_build_object(
+    'total', v_total,
+    'truncado', v_total > 1000,
+    'acoes', v_acoes,
+    'links', v_links
+  );
+end;
+$$;
+
+comment on function public.fn_gerencia_auditoria_acessos(uuid, date, date) is
+  'Gerência Fase 2: contagens por ação e links por api_audit_log.id no período, lista explícita de 13 ações sem LIKE/curinga; nunca retorna metadata, ator, IP, user-agent ou request_id; owner-only.';
+
+-- ─── 5. Privilégios: anon/serviço sem EXECUTE; authenticated é o único papel ─
+
+revoke all on function public.fn_gerencia_resumo(uuid, date, date)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_resumo(uuid, date, date) to authenticated;
+
+revoke all on function public.fn_gerencia_por_login_dia(uuid, date, date)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_por_login_dia(uuid, date, date) to authenticated;
+
+revoke all on function public.fn_gerencia_recompra(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_recompra(uuid) to authenticated;
+
+revoke all on function public.fn_gerencia_atendimento(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_atendimento(uuid) to authenticated;
+
+revoke all on function public.fn_gerencia_financeiro(uuid, date)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_financeiro(uuid, date) to authenticated;
+
+revoke all on function public.fn_gerencia_credito(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_credito(uuid) to authenticated;
+
+revoke all on function public.fn_gerencia_estoque_critico(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_estoque_critico(uuid) to authenticated;
+
+revoke all on function public.fn_gerencia_orcamentos(uuid, date, date)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_orcamentos(uuid, date, date) to authenticated;
+
+revoke all on function public.fn_gerencia_itens_alterados(uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_itens_alterados(uuid) to authenticated;
+
+revoke all on function public.fn_gerencia_auditoria_acessos(uuid, date, date)
+  from public, anon, authenticated, service_role;
+grant execute on function public.fn_gerencia_auditoria_acessos(uuid, date, date) to authenticated;
+
+-- ─── 0404 — CNH na ficha do motorista da Frota (B0) ───
+-- Apêndice idempotente da migration 20261229140000_0404_frota_cnh_motorista:
+-- fleet_drivers ganha cnh_numero (text), cnh_categoria (text) e cnh_validade
+-- (date), todas anuláveis. Quem instala fresco já nasce com elas no create
+-- table acima; quem atualiza recebe por estes alter idempotentes. Sem função
+-- nova e sem policy nova (a RLS por organization_id de 0306/0364 já cobre).
+alter table public.fleet_drivers
+  add column if not exists cnh_numero text,
+  add column if not exists cnh_categoria text,
+  add column if not exists cnh_validade date;
+
+comment on column public.fleet_drivers.cnh_numero is
+  'Número da CNH (11 dígitos, sem separadores) — B0 ficha do motorista; NULL = não informado.';
+comment on column public.fleet_drivers.cnh_categoria is
+  'Categoria da CNH (A–E ou combinação, ex.: AB) — B0 ficha do motorista; NULL = não informada.';
+comment on column public.fleet_drivers.cnh_validade is
+  'Validade da CNH — B0 ficha do motorista; NULL = não informada.';
+
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --

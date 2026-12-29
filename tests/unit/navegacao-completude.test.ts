@@ -35,6 +35,8 @@ const NAV_ALLOWLIST: Record<string, string> = {
     "sub-fluxo de criar agente, alcançado pelo botão dentro da lista de Agentes",
   "/app/pedidos/novo":
     "sub-fluxo de criar pedido, alcançado pelo botão dentro da lista de Pedidos",
+  "/app/expedicao/fase0":
+    "rota interna temporária da P3-Fase 0 (dados sintéticos), deliberadamente NÃO linkada no menu e sem substituir /app/expedicao; some na virada P7",
   "/app/expedicao/nova":
     "sub-fluxo de montar carga, alcançado pelo botão Nova carga da lista de Expedição — tarefa com começo, meio e fim, com endereço próprio para sobreviver ao F5 e ser enviada a quem vai separar",
   "/app/radar/categorias":
@@ -59,6 +61,8 @@ const NAV_ALLOWLIST: Record<string, string> = {
     "redirect para /app/connections?aba=oficial desde o PR #105 — conectar canal passou a ter um lugar só. Conexões é a porta; a aba é navegação interna dela",
   "/app/settings/templates":
     "redirect para /app/connections?aba=oficial&sub=templates — template da Meta só existe por causa do canal oficial, e vive como sub-aba dele",
+  "/app/gerencia":
+    "área do responsável da organização (Gerência Fase 1): placeholder mínimo que só o dono vê; o destino no menu entra na Fase 2 com a tela real de dados",
   "/app/settings/atualizacao":
     "porta é o rodapé de versão (VersionFooter), que aparece justamente quando há versão nova — melhor que um card fixo. Além disso é só do dono do servidor (is_platform_admin), papel que o registro não modela",
 };

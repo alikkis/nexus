@@ -50,7 +50,22 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # LIC-02: SBOM (CycloneDX 1.5) e THIRD_PARTY_NOTICES versionados têm de bater com o
+      # pnpm-lock.yaml; `--self-test` prova determinismo e ausência de AGPL/SSPL no
+      # fechamento de produção. Roda no `verify` (check obrigatório): drift no lockfile
+      # ou SBOM/avisos ausentes reprovam o merge.
+      - name: SBOM e THIRD_PARTY_NOTICES conferem com o lockfile (LIC-02)
+        run: |
+          set -euo pipefail
+          node scripts/ci/gerar-sbom-notices.mjs --check
+          node scripts/ci/gerar-sbom-notices.mjs --self-test
+
       - name: Typecheck
+        # `tsc --noEmit` em todo o repo encosta no heap padrão do Node (~4 GiB)
+        # e aborta com exit 134 (OOM) em runner de 16 GiB; 6 GiB dá folga sem
+        # mudar o que é checado.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm typecheck
 
       - name: Lint
@@ -65,6 +80,16 @@ jobs:
 
       - name: Unit tests
         run: pnpm test:unit
+
+      # Gate G2 / C-07: toda rota real do BFF da Expedição no head precisa de
+      # ao menos um caso adversarial NEGATIVO no catálogo+mapa do QA; rota nova
+      # sem caso = CI vermelho. Validador oficial do QA (v1.2) com autoteste.
+      - name: G2 rota→caso adversarial (C-07)
+        run: |
+          set -euo pipefail
+          node qa/expedicao-p1-g2/catalogo/validar_suite_g2.mjs --self-test
+          node scripts/ci/g2-rota-caso.mjs
+          node scripts/ci/g2-rota-caso.mjs --self-test
 
 
       # Scripts do kit self-host num repo git descartável (docker/crontab
@@ -163,3 +188,76 @@ jobs:
           fi
 
           echo "Fragmento presente — a release vai conseguir cortar versão."
+
+  # ---------------------------------------------------------------------------
+  # FRONTEIRA MIT × AGPL (Z5/C-12/D-08): o Nexus é MIT e não pode receber
+  # arquivo/trecho AGPL nem dependência @fleetbase/*. A zona AGPL vive em
+  # spiesdan/nexus-expedicao (outro repositório, outro CI e outro contexto Docker).
+  # Este job roda no tree atual e um autoteste com fixtures deliberadamente
+  # vermelhas (arquivo AGPL, LICENSE AGPL, dependência @fleetbase em manifesto,
+  # lockfile e código, license AGPL em package.json).
+  # ---------------------------------------------------------------------------
+  licenca-agpl:
+    name: gate de licença AGPL/@fleetbase (Nexus MIT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Gate de licença no tree do Nexus (MIT)
+        run: node scripts/ci/gate-licenca-agpl.mjs --root .
+
+      - name: Autoteste do gate (mutações proibidas reprovam)
+        run: node scripts/ci/gate-licenca-agpl.mjs --self-test
+
+  # ---------------------------------------------------------------------------
+  # LIC-04 — secret scan BLOQUEANTE (árvore + histórico completo), em PR e push.
+  #
+  # Duas camadas na mesma job:
+  #   1) `gitleaks/gitleaks-action` PINADA POR SHA (v3.0.0, commit
+  #      e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e) — action oficial, sinaliza os
+  #      commits do PR (ou do push); GITLEAKS_VERSION fixa o binário 8.30.1 e
+  #      GITLEAKS_CONFIG aponta `.gitleaks.toml` (regras padrão + allowlist estreita
+  #      revisada). Sem comentário no PR (GITLEAKS_ENABLE_COMMENTS=false) e sem
+  #      upload de artefato; o token só precisa ler o conteúdo e os commits do PR.
+  #   2) `scripts/ci/secret-scan-history.sh` — binário oficial do gitleaks 8.30.1
+  #      baixado com sha256 fixado por plataforma; varre a ÁRVORE de HEAD
+  #      (`git archive` + `gitleaks dir`) e o HISTÓRICO COMPLETO (`gitleaks git
+  #      --log-opts=--all`). `--self-test` injeta segredos sintéticos num repo
+  #      descartável (inclusive em tests/) e exige rc != 0, provando que o portão fecha.
+  #
+  # Medição local (macOS arm64, 27/12/2026): histórico `--all` (8.007 commits, ~223 MB)
+  # em ~44 s; árvore de HEAD em ~7 s. No runner ubuntu o tempo é registrado no job.
+  # O job é check obrigatório da main (branch protection, strict=true).
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks action (action pinada por SHA) — commits do PR/push
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+      - name: Árvore de HEAD + histórico completo (gitleaks 8.30.1, sha256 fixado)
+        run: |
+          set -euo pipefail
+          bash scripts/ci/secret-scan-history.sh
+          bash scripts/ci/secret-scan-history.sh --self-test

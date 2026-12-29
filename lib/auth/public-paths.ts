@@ -14,6 +14,13 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/503$/,
   /^\/api\/v1\/health$/,
   /^\/api\/v1\/webhooks\//,
+  // PONTE MIT DA EXPEDIÇÃO (P1, C-05): ingress de webhook da zona AGPL. Sem
+  // cookie/sessão por definição (quem entrega é o servidor da zona); a auth é
+  // HMAC `X-Fleetbase-Signature` + segredo do endpoint/org conferidos DENTRO
+  // da rota, e a org vem do hash do token opaco da rota — nunca do payload.
+  // Ancorado em UM segmento (`[rota]`): um sub-path novo não nasce público de
+  // carona (F-4).
+  /^\/api\/v1\/expedicao\/webhooks\/fleetbase\/[^/]+$/,
   /^\/api\/v1\/cron\//,
   // Heartbeat do agente do host (bearer INTERNAL_SECRET/INTERNAL_CRON_SECRET,
   // checado dentro da própria rota) — sem cookie de sessão, igual /cron/.
@@ -25,6 +32,55 @@ export const PUBLIC_PATHS: RegExp[] = [
   // Ancorado em `/device/` de propósito: `/offline-devices` (gestão, com
   // sessão) NÃO é público.
   /^\/api\/v1\/device\//,
+  // APP MOTORISTA (0397): namespace bearer próprio (`ndm_`). O guard
+  // `requireMotoristaApp` é chamado DENTRO de cada rota; a allowlist pública
+  // real é só `POST drivers/login` e `GET config`. Ancorado no namespace:
+  // `/motorista/` é estático fora do Next e não entra aqui. Sem esta linha o
+  // proxy responderia 401 antes de a rota existir.
+  /^\/api\/v1\/motorista-app\//,
+  // BFF DA EXPEDIÇÃO (P1, #1382): servidor-a-servidor com `Authorization:
+  // Bearer exs_...` (sessão SSO curta revalidada DENTRO de cada rota por
+  // `autenticarSessaoBff`; o gate de cobrança também mora ali). Não é cookie
+  // de sessão e o token nunca vai ao browser; sem esta linha o `proxy` responde
+  // 401 por falta de cookie ANTES de a rota existir — medido no HOLD F-1.
+  // Ancorado no namespace (`/expedicao-bff/`): `/expedicao-bff` sem barra ou
+  // qualquer prefixo vizinho NÃO entra.
+  /^\/api\/v1\/expedicao-bff\//,
+  // BFF DE CONSOLE E P2+ DA EXPEDIÇÃO (#1403 e #1400). Estas rotas não usam
+  // cookie Supabase: o console manda o cookie opaco `nexus_session` (com
+  // Origin/CSRF nas mutações), o motorista manda Bearer `ndm_` ou token
+  // Fleetbase no header, o admin manda token de console ou sessão `exs_` de
+  // platform admin — e cada handler valida a própria credencial (fail-closed)
+  // DENTRO da rota. Sem estas linhas o `proxy` responde 401 antes de a rota
+  // existir, mesmo com o guard correto no handler (b6 da rodada G2).
+  //
+  // Ancoradas por namespace com `$` e no conjunto EXATO de segmentos de cada
+  // rota — NADA de catch-all em `/api/v1/expedicao/`: sub-path novo, prefixo
+  // vizinho ou `/../` não nascem públicos de carona. Webhooks (acima) e
+  // `/api/v1/expedicao-bff/` seguem com as entradas próprias.
+  // BFF DO MOTORISTA (D-24/P5, #1393): fachada fina que reexporta o contrato
+  // N1 de `/api/v1/motorista-app/**`; o guard `requireMotoristaApp` (Bearer
+  // `ndm_`, vínculo, org e cobrança) mora dentro de cada handler original e a
+  // rota `avisos/ciencia` aplica o mesmo guard. Ancorado no namespace inteiro
+  // (`/motorista-app/`), sem pegar prefixo vizinho; o proxy só libera a borda.
+  /^\/api\/v1\/expedicao\/motorista-app\//,
+  /^\/api\/v1\/expedicao\/admin\/(audit|impersonate|login)$/,
+  /^\/api\/v1\/expedicao\/driver\/(logout|orders|switch-organization)$/,
+  /^\/api\/v1\/expedicao\/notifications(\/[^/]+)?$/,
+  /^\/api\/v1\/expedicao\/orders(\/[^/]+(\/(dispatch|publish|tracker))?)?$/,
+  /^\/api\/v1\/expedicao\/files(\/[^/]+)?$/,
+  /^\/api\/v1\/expedicao\/members\/[^/]+$/,
+  /^\/api\/v1\/expedicao\/reports\/[^/]+$/,
+  /^\/api\/v1\/expedicao\/exports\/[^/]+\/download$/,
+  /^\/api\/v1\/expedicao\/socket\/auth$/,
+  // LOGIN HTTP DO CONSOLE (ADV-AUTH-11): o contrato de erros do login precisa
+  // ser medível sem sessão; a rota responde 401 uniforme (sem eco de e-mail,
+  // no-store, piso de tempo) e, no sucesso, mantém o cookie de sessão do login
+  // do console. Ancorado com `$` para nenhum sub-path nascer público.
+  /^\/api\/v1\/auth\/login$/,
+  // PÁGINA PÚBLICA "SOBRE E LICENÇAS" (LIC-01/03/05/P01): transparência de
+  // licença/versão/controlador, linkada do rodapé do /login, sem sessão.
+  /^\/sobre-e-licencas$/,
   // Relógio Hobby (GitHub Actions / cron-job.org). Auth é Bearer na própria
   // rota — sem isto o proxy devolve 401 e o follow-up waiting_reply nunca anda.
   /^\/api\/v1\/system\/relogio\/tick$/,
@@ -79,12 +135,25 @@ export const PUBLIC_PATHS: RegExp[] = [
   // não nasce público de carona.
   /^\/o\/[^/]+$/,
   /^\/api\/v1\/public\/orcamento\/[^/]+$/,
+  // Sobre e licenças da Fase 0 (Z3/C-06). Página pública de leitura: não pede
+  // login e não recebe dado de sessão. Ancorada no path EXATO de propósito:
+  // um sub-path novo em `/ajuda/` não nasce público de carona.
+  /^\/ajuda\/sobre$/,
   // Documentos legais. O checkbox obrigatório de `/onboarding/welcome` linka os
   // dois, e o aceite acontece antes de a pessoa ter qualquer coisa no sistema —
   // exigir sessão para LER o que se está aceitando inverte a ordem. Âncorado nos
   // dois nomes de propósito: `/^\/legal/` deixaria qualquer sub-path futuro
   // nascer público de carona.
   /^\/legal\/(terms|privacy)$/,
+  // TRACKING E INSPEÇÃO PÚBLICOS DA EXPEDIÇÃO (ADV-PUB-01..08, ADV-PUB-P01).
+  // O token/PIN é a credencial e vai na URL (destinatário sem sessão). Cada
+  // rota é ancorada com UM segmento (`[^/]+`) e com `$`: sub-path novo ou
+  // prefixo vizinho não nasce público de carona. A validação do token e o 404
+  // uniforme acontecem DENTRO da página/rota; nada aqui libera dado por si.
+  /^\/public\/tracking\/[^/]+$/,
+  /^\/public\/tracking\/[^/]+\/verify$/,
+  /^\/public\/inspection\/[^/]+$/,
+  /^\/public\/inspection\/[^/]+\/resposta$/,
 ];
 
 export function isPublicPath(pathname: string): boolean {

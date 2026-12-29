@@ -165,11 +165,28 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
     condicao: null,
     efeito: "Este é o check obrigatório `verify` (typecheck + lint + test:unit).",
   },
+  // Fronteira MIT × AGPL (Z5/C-12/D-08): job separado, sem if:, roda em todo
+  // push/PR e reprova arquivo AGPL ou dependência @fleetbase/* no Nexus.
+  "ci.yml::licenca-agpl": {
+    condicao: null,
+    efeito:
+      "Gate de licença do Nexus MIT: reprova arquivo/trecho AGPL ou GPL restritivo, " +
+      "dependência @fleetbase/*/fleetbase/* e license AGPL em manifesto; tem autoteste " +
+      "com 7 mutações proibidas. Desligá-lo permitiria arquivo AGPL entrar no repo MIT.",
+  },
   "ci.yml::invariants": {
     condicao: null,
     efeito:
       "Este é o check obrigatório `invariants` (`pnpm test:db`) — o único que exercita o " +
       "`baseline.sql` que o self-hoster aplica, e o isolamento RLS entre organizações.",
+  },
+  // LIC-04: secret scan bloqueante (árvore de HEAD + histórico completo) em PR e
+  // push, com action pinada por SHA. É check obrigatório da main.
+  "ci.yml::secret-scan": {
+    condicao: null,
+    efeito:
+      "Secret scan bloqueante (gitleaks 8.30.1, árvore e histórico completo, autoteste): " +
+      "desligá-lo permitiria segredo entrar no repositório público sem nenhum check vermelho.",
   },
   // O APK não é container e não entra na cadeia release→tag→GHCR→VPS: é um
   // artefato lateral para sideload. SEM `if:` de job de propósito — o gatilho
