@@ -21,7 +21,8 @@ import { diaDeReferencia, filtrarEmbarcaveisPor, temCidade } from "@/lib/expedic
 import { alcanceDaSelecao, alternarNaSelecao, resumoDaPagina } from "@/lib/expedicao/fila-da-expedicao";
 import { LIMITE_DE_PEDIDOS_POR_CARGA, codigoVisivelDoPedido } from "@/lib/expedicao/montagem-f2/leitura";
 import {
-  CHAVE_SELECAO_F2,
+  CHAVE_LEGADA_SELECAO_F2,
+  chaveDaSelecaoF2,
   lerIdsDaSelecao,
   serializarIdsDaSelecao,
 } from "@/lib/expedicao/montagem-f2/selecao";
@@ -66,6 +67,8 @@ export function MontagemF2Client({
   q,
   enderecoResolvido,
   cidadePorContato,
+  orgId,
+  userId,
   podeOperar,
   podeGerenciarFrota,
   erroInicial,
@@ -80,6 +83,8 @@ export function MontagemF2Client({
   q: string;
   enderecoResolvido: Record<string, string | null>;
   cidadePorContato: Record<string, string>;
+  orgId: string;
+  userId: string;
   podeOperar: boolean;
   podeGerenciarFrota: boolean;
   erroInicial?: boolean;
@@ -99,8 +104,13 @@ export function MontagemF2Client({
 
   const [selecionados, setSelecionados] = React.useState<string[]>([]);
   const [detalhePorId, setDetalhePorId] = React.useState<Record<string, PedidoComercial>>({});
-  const [hidratado, setHidratado] = React.useState(false);
+  const [escopoCarregado, setEscopoCarregado] = React.useState<string | null>(null);
   const [idsComFalha, setIdsComFalha] = React.useState<string[]>([]);
+  const chaveSelecao = React.useMemo(
+    () => chaveDaSelecaoF2(orgId, userId),
+    [orgId, userId],
+  );
+  const hidratado = escopoCarregado === chaveSelecao;
 
   const [placa, setPlaca] = React.useState("");
   const [veiculoTipo, setVeiculoTipo] = React.useState("");
@@ -112,35 +122,40 @@ export function MontagemF2Client({
   const [tecladoPx, setTecladoPx] = React.useState(0);
 
   // A seleção sobrevive a paginar/filtrar e até a um remount da rota — só os
-  // IDs ficam no sessionStorage (minimização LGPD); os detalhes são
-  // re-hidratados da página atual e de GET /api/v1/commercial-orders/[id].
+  // IDs ficam no sessionStorage, escopados por org+usuário (minimização LGPD);
+  // a chave legada sem escopo (que podia conter PII) é removida e ignorada.
+  // Os detalhes são re-hidratados da página atual e de
+  // GET /api/v1/commercial-orders/[id].
   React.useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- restaura a seleção uma vez, depois da hidratação */
+    let idsRestaurados: string[] = [];
     try {
-      const bruto = window.sessionStorage.getItem(CHAVE_SELECAO_F2);
-      if (bruto) {
-        setSelecionados(lerIdsDaSelecao(bruto));
-      }
+      window.sessionStorage.removeItem(CHAVE_LEGADA_SELECAO_F2);
+      const bruto = window.sessionStorage.getItem(chaveSelecao);
+      idsRestaurados = lerIdsDaSelecao(bruto);
     } catch {
       // sessionStorage indisponível: a seleção continua em memória.
     } finally {
-      setHidratado(true);
+      setSelecionados(idsRestaurados);
+      setDetalhePorId({});
+      setIdsComFalha([]);
+      setEscopoCarregado(chaveSelecao);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  }, [chaveSelecao]);
 
   React.useEffect(() => {
     if (!hidratado) return;
     try {
       if (selecionados.length === 0) {
-        window.sessionStorage.removeItem(CHAVE_SELECAO_F2);
+        window.sessionStorage.removeItem(chaveSelecao);
       } else {
-        window.sessionStorage.setItem(CHAVE_SELECAO_F2, serializarIdsDaSelecao(selecionados));
+        window.sessionStorage.setItem(chaveSelecao, serializarIdsDaSelecao(selecionados));
       }
     } catch {
       // Sem storage, o estado em memória segue valendo.
     }
-  }, [hidratado, selecionados]);
+  }, [hidratado, selecionados, chaveSelecao]);
 
   React.useEffect(() => {
     const vv = window.visualViewport;
@@ -410,7 +425,7 @@ export function MontagemF2Client({
       );
 
       try {
-        window.sessionStorage.removeItem(CHAVE_SELECAO_F2);
+        window.sessionStorage.removeItem(chaveSelecao);
       } catch {
         // sem storage, nada a limpar
       }

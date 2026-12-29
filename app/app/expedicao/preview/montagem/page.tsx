@@ -97,6 +97,8 @@ export default async function MontagemF2Page({
       q={dados.q}
       enderecoResolvido={dados.enderecoResolvido}
       cidadePorContato={dados.cidadePorContato}
+      orgId={activeOrg.orgId}
+      userId={user.id}
       podeOperar={podeOperar}
       podeGerenciarFrota={podeGerenciarFrota}
       erroInicial={erroInicial}
