@@ -684,6 +684,15 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "hex64, nome sanitizado e status fechado. Fora de TABLES porque não há policy " +
       "nem grant para o usuário semeado.",
   })),
+  {
+    tabela: "contact_carteira_status_events",
+    razao:
+      "tests/invariants/gerencia-fase2.test.ts (0403) prova, com `set role " +
+      "authenticated` + JWT simulado (`como`) e contagem, que o dono da org lê os " +
+      "eventos da própria org e admin não-dono, platform_admin e o dono da outra org " +
+      "leem 0; insert direto é negado. Fora de TABLES porque a policy de SELECT exige " +
+      "o papel de dono, não o `agent` semeado em rls-isolation.test.ts.",
+  },
 ];
 
 /**

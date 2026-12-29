@@ -461,6 +461,7 @@ describe("0402 — caminho update (banco anterior + baseline reaplicado)", () =>
       drop trigger if exists trg_guard_org_owner_change on public.organizations;
       drop function if exists public.fn_guard_org_owner_membership();
       drop function if exists public.fn_guard_org_owner_change();
+      drop policy if exists contact_carteira_status_events_select_owner on public.contact_carteira_status_events;
       drop function if exists public.fn_is_org_owner(uuid);
       alter table public.organizations drop constraint if exists organizations_owner_user_id_fkey;
       alter table public.organizations drop column if exists owner_user_id;
