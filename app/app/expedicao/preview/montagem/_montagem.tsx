@@ -294,9 +294,9 @@ export function MontagemF2Client({
   function focarPlacaInvalida() {
     if (typeof document === "undefined") return;
     const campo = document.getElementById("placa");
-    if (campo instanceof HTMLElement && campo.offsetParent !== null) {
+    if (campo instanceof HTMLElement) {
       campo.focus();
-      return;
+      if (document.activeElement === campo) return;
     }
     const erro = document.getElementById("f2-placa-erro");
     erro?.focus();

@@ -99,6 +99,7 @@ export function CargaMontagemF2Client({
   } | null>(null);
   const [erroLeitura, setErroLeitura] = React.useState<ErroComRetry | null>(null);
   const leituraRef = React.useRef<HTMLInputElement>(null);
+  const [focoLeitura, setFocoLeitura] = React.useState(0);
 
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [erroAcao, setErroAcao] = React.useState<ErroComRetry | null>(null);
@@ -124,6 +125,13 @@ export function CargaMontagemF2Client({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void recarregar();
   }, [recarregar]);
+
+  React.useEffect(() => {
+    // O input fica desabilitado durante a gravação; só devolve o foco depois
+    // que a ação termina (`ocupado === null`), senão o focus() é ignorado.
+    if (focoLeitura === 0 || ocupado !== null) return;
+    leituraRef.current?.focus();
+  }, [focoLeitura, ocupado]);
 
   const carga = detalhe?.carga ?? {
     id: cargaInicial.id,
@@ -234,7 +242,7 @@ export function CargaMontagemF2Client({
     if (item.separado_em != null) {
       setMensagemLeitura({ tipo: "info", texto: `${codigo} já estava conferido.` });
       setLeitura("");
-      leituraRef.current?.focus();
+      setFocoLeitura((n) => n + 1);
       return;
     }
     setOcupado(`leitura:${item.order_id}`);
@@ -245,7 +253,7 @@ export function CargaMontagemF2Client({
       await recarregar();
       setMensagemLeitura({ tipo: "ok", texto: `${codigo} conferido e marcado como separado.` });
       setLeitura("");
-      leituraRef.current?.focus();
+      setFocoLeitura((n) => n + 1);
     } catch (e) {
       setErroLeitura({
         mensagem: mensagemDoErro(e, `Não foi possível marcar ${codigo} como separado.`),

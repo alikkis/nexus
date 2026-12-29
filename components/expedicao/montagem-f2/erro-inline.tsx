@@ -28,11 +28,11 @@ export function ErroInline({
   const alertaRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    if (!mensagem || !focarAoAparecer) return;
+    if (!mensagem || !focarAoAparecer || tentando) return;
     const alvo =
       alertaRef.current?.querySelector<HTMLElement>("button") ?? alertaRef.current;
     alvo?.focus();
-  }, [mensagem, focarAoAparecer]);
+  }, [mensagem, focarAoAparecer, tentando]);
 
   if (!mensagem) return null;
   return (
