@@ -20,9 +20,10 @@
  *    (`expedicao_correspondencia` pedido_comercial → order da zona), sem
  *    parada ativa/carga (`shipment_orders` → `shipments`), sem destinos
  *    (`shipment_destinations`) ou sem checagem Google válida para todos os
- *    destinos (`carregarGateGoogleDaCarga`/`avaliarGateGoogle`) — inclusive
- *    erro de leitura em qualquer etapa — devolve pendência estruturada
- *    `google_check` para `order:<order_id>`. Nunca `pendencias: []` sem prova;
+ *    destinos (`carregarGateGoogleDaCarga`/`avaliarGateGoogle`) devolve
+ *    pendência estruturada `google_check` para `order:<order_id>`. Erro de
+ *    leitura em qualquer etapa do estado → 503 fail-closed. Nunca
+ *    `pendencias: []` sem prova;
  *  - devolve HTTP 200 com `{ versao_atual: null, pendencias[] }` no schema
  *    estrito que `gate-publicacao.ts` já parseia. Pendência não é erro HTTP
  *    aqui: o BFF decide 422/409 a partir de `pendencias`/`versao_atual`
@@ -154,16 +155,17 @@ function pendenciaGoogleCheck(orderId: string): PendenciaPublicacao {
  * correspondência `pedido_comercial` (order da zona → pedido Nexus) →
  * parada ativa em `shipment_orders` → `shipments` → destinos
  * (`shipment_orders`/`shipment_destinations`) → checagens Google
- * (`carregarGateGoogleDaCarga`/`avaliarGateGoogle`). Qualquer ausência ou
- * erro de leitura bloqueia com `google_check`; só devolve `[]` com todos os
- * destinos da carga em evidência válida.
+ * (`carregarGateGoogleDaCarga`/`avaliarGateGoogle`). Qualquer ausência
+ * bloqueia com `google_check`; só devolve `[]` com todos os destinos da carga
+ * em evidência válida. Erro de leitura em qualquer etapa devolve `null` para
+ * o handler responder 503 fail-closed (nunca lista vazia).
  */
 async function pendenciasDeEstadoGoogle(input: {
   admin: ReturnType<typeof createAdminClient>;
   organizationId: string;
   orderId: string;
   requestId: string;
-}): Promise<PendenciaPublicacao[]> {
+}): Promise<PendenciaPublicacao[] | null> {
   const { admin, organizationId, orderId, requestId } = input;
   const negar = () => [pendenciaGoogleCheck(orderId)];
 
@@ -176,7 +178,7 @@ async function pendenciasDeEstadoGoogle(input: {
     .maybeSingle();
   if (erroCorr) {
     logger.error("expedicao.gate.complemento_correspondencia_erro", { request_id: requestId });
-    return negar();
+    return null;
   }
   const corr = corrData as CorrespondenciaEstado | null;
   if (!corr || typeof corr.nexus_id !== "string" || !UUID_RE.test(corr.nexus_id)) {
@@ -193,7 +195,7 @@ async function pendenciasDeEstadoGoogle(input: {
     .limit(1);
   if (erroStops) {
     logger.error("expedicao.gate.complemento_carga_erro", { request_id: requestId });
-    return negar();
+    return null;
   }
   const stop = Array.isArray(stopsData) ? (stopsData[0] as StopAtivo | undefined) : undefined;
   if (
@@ -214,7 +216,7 @@ async function pendenciasDeEstadoGoogle(input: {
     .maybeSingle();
   if (erroShipment) {
     logger.error("expedicao.gate.complemento_carga_erro", { request_id: requestId });
-    return negar();
+    return null;
   }
   if (!shipmentData) return negar();
 
@@ -225,7 +227,7 @@ async function pendenciasDeEstadoGoogle(input: {
   );
   if (carga.gate.erro_consulta) {
     logger.error("expedicao.gate.complemento_google_erro", { request_id: requestId });
-    return negar();
+    return null;
   }
   if (carga.destinos.length === 0 || carga.gate.total === 0) return negar();
 
@@ -238,7 +240,7 @@ async function pendenciasDeEstadoGoogle(input: {
     .in("id", idsDestinos);
   if (erroDestinos) {
     logger.error("expedicao.gate.complemento_destino_erro", { request_id: requestId });
-    return negar();
+    return null;
   }
   const encontrados = new Set(
     (Array.isArray(destinosData) ? (destinosData as DestinoEstado[]) : [])
@@ -346,6 +348,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     orderId: entrada.order_id,
     requestId,
   });
+  if (pendenciasEstado === null) {
+    return fail("unavailable", "Gate de publicação indisponível.", 503, {
+      requestId,
+      headers: NO_STORE,
+    });
+  }
   const pendencias = [...pendenciasCorpo, ...pendenciasEstado];
   return NextResponse.json(
     { versao_atual: null, pendencias },

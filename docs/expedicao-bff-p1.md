@@ -88,11 +88,13 @@ O complemento devolve HTTP 200 `{ versao_atual, pendencias[] }`; pendência não
   (`shipment_destinations`) e checagens Google
   (`shipment_destination_google_checks`, via
   `carregarGateGoogleDaCarga`/`avaliarGateGoogle`). Sem
-  correspondência/carga/destino, com qualquer destino sem checagem Google
-  válida ou com erro de leitura → pendência estruturada
+  correspondência/carga/destino ou com qualquer destino sem checagem Google
+  válida → pendência estruturada
   `{ regra: "google_check", recurso: "order:<order_id>", motivo, como_resolver }`;
-  nunca `pendencias: []` sem prova. Só com todos os destinos em evidência
-  válida a lista fica vazia.
+  erro de leitura em qualquer etapa do estado → HTTP 503 `unavailable`
+  fail-closed (o BFF também fecha em 503, nunca lista vazia). Nunca
+  `pendencias: []` sem prova; só com todos os destinos em evidência válida a
+  lista fica vazia.
 
 `versao_atual` é `null` porque o pedido da zona não expõe versão CAS ao
 complemento; o BFF aplica a `versao_informada` recebida. Sem schema/migração;

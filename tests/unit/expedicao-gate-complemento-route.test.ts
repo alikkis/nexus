@@ -9,8 +9,8 @@
  * (`avaliarGateConsole`) e de estado default-deny (correspondência →
  * shipment_orders → shipments → destinos → Google check): sem prova devolve
  * `google_check` estruturado e o fluxo BFF vira 422, com Google check
- * confirmado completo devolve `pendencias: []`, e erro de leitura é
- * fail-closed (nunca lista vazia). Nada de segredo/PII em log ou corpo.
+ * confirmado completo devolve `pendencias: []`, e erro de leitura do banco é
+ * 503 fail-closed (nunca lista vazia). Nada de segredo/PII em log ou corpo.
  */
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -444,7 +444,7 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     }
   });
 
-  it("erro de leitura em qualquer etapa do estado → fail-closed (pendência, nunca lista vazia)", async () => {
+  it("erro de leitura em qualquer etapa do estado → 503 fail-closed (nunca lista vazia)", async () => {
     const cenarios: Array<[string, () => void]> = [
       [
         "correspondência",
@@ -493,13 +493,48 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
       semProvaGoogle();
       preparar();
       const res = await chamar(request(corpoBase()));
-      expect(res.status, rotulo).toBe(200);
-      expect(await res.json(), rotulo).toEqual({
-        versao_atual: null,
-        pendencias: [pendenciaGoogleEsperada()],
-      });
+      expect(res.status, rotulo).toBe(503);
+      expect(res.headers.get("cache-control"), rotulo).toBe("no-store");
+      const body = await res.json();
+      expect(body.error.code, rotulo).toBe("unavailable");
+      expect(body.pendencias, rotulo).toBeUndefined();
     }
     expect(mocks.logs.length).toBeGreaterThan(0);
+  });
+
+  it("erro de leitura do estado → fluxo BFF devolve 503 fail-closed (nunca libera)", async () => {
+    mocks.correspondenciaErro = { code: "08006" };
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_URL", "https://complemento.example.invalid");
+    vi.stubEnv("EXPEDICAO_GATE_COMPLEMENTO_SECRET", SEGREDO);
+    const fetchRota = vi.fn(
+      async (url: URL | string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+        return chamar(new NextRequest(url, init));
+      },
+    );
+    vi.stubGlobal("fetch", fetchRota);
+    vi.resetModules();
+    const gate = await import("@/lib/expedicao-bff/gate-publicacao");
+    const estado = await gate.verificarComplementoGateHttp({
+      organizationId: ORG_A,
+      companyUuid: COMPANY_A,
+      orderId: ORDER_A,
+      acao: "publicar",
+      versaoInformada: 1,
+    });
+    expect(estado.complementoDisponivel).toBe(false);
+    expect(estado.pendencias).toBeNull();
+    const avaliacao = gate.avaliarGatePublicacao({
+      acao: "publicar",
+      pendencias: estado.pendencias,
+      complementoDisponivel: estado.complementoDisponivel,
+      versaoAtual: estado.versaoAtual,
+      versaoInformada: 1,
+    });
+    expect(avaliacao.ok).toBe(false);
+    if (!avaliacao.ok) {
+      expect(avaliacao.status).toBe(503);
+      expect(avaliacao.codigo).toBe("unavailable");
+    }
   });
 
   it("fluxo BFF: {versao:1} sem evidência Google vira 422 estruturado com details.pendencias", async () => {
@@ -649,9 +684,10 @@ describe("POST /api/internal/expedicao/gate/publicacao", () => {
     mocks.conexaoErro = null;
     mocks.correspondenciaErro = { code: "08006" };
     const erroEstado = await chamar(request(corpoBase()));
-    expect(erroEstado.status).toBe(200);
+    expect(erroEstado.status).toBe(503);
     const estadoTexto = await erroEstado.text();
-    expect(JSON.parse(estadoTexto).pendencias).toEqual([pendenciaGoogleEsperada()]);
+    expect(JSON.parse(estadoTexto).error.code).toBe("unavailable");
+    expect(JSON.parse(estadoTexto).pendencias).toBeUndefined();
     const saida = JSON.stringify({
       logs: mocks.logs,
       respostas: [await semConfig.text(), await erroBanco.text(), estadoTexto],
