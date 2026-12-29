@@ -56,9 +56,12 @@ function instanteMs(iso: string | null | undefined): number | null {
 }
 
 export function taskConcluida(task: TaskGerencia): boolean {
+  // Alinhado à RPC 0403 (fn_gerencia_atendimento): só conta task com
+  // status concluída E concluida_em preenchido. Dado inconsistente (pendente
+  // com data, ou concluída sem data) não vira atendimento nos dois lados.
   return (
-    instanteMs(task.concluidaEm) !== null ||
-    STATUS_TASK_CONCLUIDA.has(normalizar(task.status))
+    STATUS_TASK_CONCLUIDA.has(normalizar(task.status)) &&
+    instanteMs(task.concluidaEm) !== null
   );
 }
 

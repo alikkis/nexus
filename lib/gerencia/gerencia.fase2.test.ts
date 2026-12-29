@@ -229,6 +229,20 @@ describe("Gerência Fase 2 — atendido após a última compra", () => {
         tasks: [{ status: "concluida", concluidaEm: "2026-12-01T10:00:00.000Z" }],
       }).atendido,
     ).toBe(false);
+    // Dado inconsistente não conta: alinhado à RPC 0403 (status='concluida'
+    // AND concluida_em IS NOT NULL).
+    expect(
+      foiAtendidoApos({
+        ultimaCompraEm: ultima,
+        tasks: [{ status: "pendente", concluidaEm: "2026-12-12T10:00:00.000Z" }],
+      }).atendido,
+    ).toBe(false);
+    expect(
+      foiAtendidoApos({
+        ultimaCompraEm: ultima,
+        tasks: [{ status: "concluida", concluidaEm: null }],
+      }).atendido,
+    ).toBe(false);
   });
 
   it("mudança de carteira_status após a compra conta só se o status mudou", () => {
@@ -458,12 +472,12 @@ describe("Gerência Fase 2 — agregações do dia, login/dia e extras", () => {
     expect(extras).toEqual({
       inadimplencia: { titulos: 2, valorCents: 2000 },
       credito: { clientes: 2, disponivelCents: 750 },
-      estoqueCritico: { itens: 2, saldoCents: 8 },
+      estoqueCritico: { itens: 2, saldo: 8 },
     });
     expect(agregarExtrasGerencia({})).toEqual({
       inadimplencia: { titulos: 0, valorCents: 0 },
       credito: { clientes: 0, disponivelCents: 0 },
-      estoqueCritico: { itens: 0, saldoCents: 0 },
+      estoqueCritico: { itens: 0, saldo: 0 },
     });
   });
 });

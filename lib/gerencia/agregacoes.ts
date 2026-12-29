@@ -182,7 +182,8 @@ export interface ItemEstoqueGerencia {
 export interface ExtrasGerencia {
   inadimplencia: { titulos: number; valorCents: number };
   credito: { clientes: number; disponivelCents: number };
-  estoqueCritico: { itens: number; saldoCents: number };
+  /** `saldo` é a soma de unidades dos itens críticos (não é dinheiro). */
+  estoqueCritico: { itens: number; saldo: number };
 }
 
 export function agregarExtrasGerencia(input: {
@@ -206,7 +207,7 @@ export function agregarExtrasGerencia(input: {
     },
     estoqueCritico: {
       itens: criticos.length,
-      saldoCents: criticos.reduce((s, e) => s + Math.max(0, Math.round(e.saldo)), 0),
+      saldo: criticos.reduce((s, e) => s + Math.max(0, Math.round(e.saldo)), 0),
     },
   };
 }
