@@ -1,7 +1,9 @@
 import type { FontePublica } from "@/lib/expedicao-bff/fonte-publica";
 import type { InspecaoPublica, TrackingPublico } from "@/lib/expedicao-bff/publico";
 import { tagDeIdioma } from "@/lib/i18n/datas";
-import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { preencher } from "@/lib/i18n/frase";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import type { ControladorPublico } from "@/lib/legal/controlador";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 
@@ -20,6 +22,10 @@ import { FUSO_PADRAO } from "@/lib/tempo/fusos";
  * dinâmica é escapada. A 404 é uma constante idêntica para qualquer
  * número/token/motivo.
  */
+
+/** Quem abre o link não tem sessão: vale o idioma da instalação. */
+const IDIOMA = normalizarIdioma(null);
+const t = (texto: string) => traduzir(texto, IDIOMA);
 
 export const HEADERS_HTML_PUBLICO = {
   "content-type": "text/html; charset=utf-8",
@@ -69,14 +75,14 @@ function escaparHtml(texto: string): string {
 }
 
 export function documentoPublico(titulo: string, corpoHtml: string): string {
-  return `<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>${escaparHtml(titulo)}</title><link rel="icon" href="/icon"><style>${CSS_PUBLICO}</style></head><body>${corpoHtml}</body></html>`;
+  return `<!doctype html><html lang="${tagDeIdioma(IDIOMA)}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>${escaparHtml(titulo)}</title><link rel="icon" href="/icon"><style>${CSS_PUBLICO}</style></head><body>${corpoHtml}</body></html>`;
 }
 
 function formatarDataHora(iso: string | null): string {
-  if (!iso) return "Não informado";
+  if (!iso) return t("Não informado");
   const data = new Date(iso);
-  if (Number.isNaN(data.getTime())) return "Não informado";
-  return new Intl.DateTimeFormat(tagDeIdioma(IDIOMA_PADRAO), {
+  if (Number.isNaN(data.getTime())) return t("Não informado");
+  return new Intl.DateTimeFormat(tagDeIdioma(IDIOMA), {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: FUSO_PADRAO,
@@ -94,15 +100,15 @@ function rodapeHtml({
   >;
 }): string {
   const contatoPrivacidade = controlador.dpo_email ?? controlador.contact_channel ?? null;
-  const nome = escaparHtml(controlador.name ?? "Não configurado");
+  const nome = escaparHtml(controlador.name ?? t("Não configurado"));
   const cnpj = controlador.cnpj ? ` · CNPJ ${escaparHtml(controlador.cnpj)}` : "";
   const privacidade = contatoPrivacidade
-    ? ` · Privacidade: ${escaparHtml(contatoPrivacidade)}`
+    ? ` · ${t("Privacidade")}: ${escaparHtml(contatoPrivacidade)}`
     : "";
   const fonteHtml = fonte
-    ? `<a href="${escaparHtml(fonte.url)}" target="_blank" rel="noopener noreferrer" class="publico-link">Código-fonte (AGPL)</a>`
-    : `<span class="publico-link-texto">Código-fonte (AGPL): Não configurado</span>`;
-  return `<footer aria-label="Informações legais" class="publico-rodape" data-testid="rodape-publico"><p><strong>Controlador / operador:</strong> ${nome}${cnpj}${privacidade}</p><p class="publico-rodape-links"><a href="/ajuda/sobre" class="publico-link">Sobre e licenças</a>${fonteHtml}</p><p class="publico-rodape-links"><a href="/legal/privacy" class="publico-link">Política de Privacidade</a><a href="/legal/terms" class="publico-link">Termos de Uso</a></p></footer>`;
+    ? `<a href="${escaparHtml(fonte.url)}" target="_blank" rel="noopener noreferrer" class="publico-link">${t("Código-fonte (AGPL)")}</a>`
+    : `<span class="publico-link-texto">${t("Código-fonte (AGPL): Não configurado")}</span>`;
+  return `<footer aria-label="${t("Informações legais")}" class="publico-rodape" data-testid="rodape-publico"><p><strong>${t("Controlador / operador:")}</strong> ${nome}${cnpj}${privacidade}</p><p class="publico-rodape-links"><a href="/ajuda/sobre" class="publico-link">${t("Sobre e licenças")}</a>${fonteHtml}</p><p class="publico-rodape-links"><a href="/legal/privacy" class="publico-link">${t("Política de Privacidade")}</a><a href="/legal/terms" class="publico-link">${t("Termos de Uso")}</a></p></footer>`;
 }
 
 export function paginaTrackingPublica({
@@ -121,15 +127,15 @@ export function paginaTrackingPublica({
 }): string {
   const eventos =
     tracking.eventos.length === 0
-      ? `<p class="publico-vazio">Nenhum evento registrado ainda.</p>`
+      ? `<p class="publico-vazio">${t("Nenhum evento registrado ainda.")}</p>`
       : `<ol class="publico-eventos">${tracking.eventos
           .map(
             (evento) =>
               `<li class="publico-evento"><p class="publico-evento-descricao">${escaparHtml(evento.descricao)}</p><p class="publico-evento-data">${formatarDataHora(evento.criado_em)}</p></li>`,
           )
           .join("")}</ol>`;
-  const corpo = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">${escaparHtml(marcaNome)} · Acompanhamento público</p><h1 class="publico-titulo">Carga ${escaparHtml(tracking.numero)}</h1><p class="publico-subtitulo"><span class="publico-status">${escaparHtml(tracking.status)}</span> · Atualizado em ${formatarDataHora(tracking.atualizado_em)}</p></header><section aria-labelledby="andamento-titulo" class="publico-cartao"><h2 id="andamento-titulo" class="publico-secao-titulo">Andamento</h2>${eventos}</section>${rodapeHtml({ fonte, controlador })}</div></main>`;
-  return documentoPublico(`Acompanhamento da carga · ${marcaNome}`, corpo);
+  const corpo = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">${escaparHtml(marcaNome)} · ${t("Acompanhamento público")}</p><h1 class="publico-titulo">${preencher(t("Carga {numero}"), { numero: escaparHtml(tracking.numero) })}</h1><p class="publico-subtitulo"><span class="publico-status">${escaparHtml(tracking.status)}</span> · ${preencher(t("Atualizado em {data}"), { data: formatarDataHora(tracking.atualizado_em) })}</p></header><section aria-labelledby="andamento-titulo" class="publico-cartao"><h2 id="andamento-titulo" class="publico-secao-titulo">${t("Andamento")}</h2>${eventos}</section>${rodapeHtml({ fonte, controlador })}</div></main>`;
+  return documentoPublico(`${t("Acompanhamento da carga")} · ${marcaNome}`, corpo);
 }
 
 export function paginaInspecaoPublica({
@@ -147,15 +153,15 @@ export function paginaInspecaoPublica({
   >;
 }): string {
   const resposta = inspecao.pode_responder
-    ? "Este formulário está aberto para resposta por este link."
-    : "Este formulário não está mais aceitando respostas.";
-  const corpo = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">${escaparHtml(marcaNome)} · Inspeção pública</p><h1 class="publico-titulo">${escaparHtml(inspecao.formulario.titulo)}</h1><p class="publico-subtitulo">${escaparHtml(inspecao.formulario.descricao)}</p></header><section aria-labelledby="resposta-titulo" class="publico-cartao"><h2 id="resposta-titulo" class="publico-secao-titulo">Resposta</h2><p class="publico-subtitulo">${resposta}</p></section>${rodapeHtml({ fonte, controlador })}</div></main>`;
-  return documentoPublico(`Inspeção pública · ${marcaNome}`, corpo);
+    ? t("Este formulário está aberto para resposta por este link.")
+    : t("Este formulário não está mais aceitando respostas.");
+  const corpo = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">${escaparHtml(marcaNome)} · ${t("Inspeção pública")}</p><h1 class="publico-titulo">${escaparHtml(inspecao.formulario.titulo)}</h1><p class="publico-subtitulo">${escaparHtml(inspecao.formulario.descricao)}</p></header><section aria-labelledby="resposta-titulo" class="publico-cartao"><h2 id="resposta-titulo" class="publico-secao-titulo">${t("Resposta")}</h2><p class="publico-subtitulo">${resposta}</p></section>${rodapeHtml({ fonte, controlador })}</div></main>`;
+  return documentoPublico(`${t("Inspeção pública")} · ${marcaNome}`, corpo);
 }
 
-const CORPO_NAO_ENCONTRADO = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">404</p><h1 class="publico-titulo">Não encontrado</h1><p class="publico-subtitulo">Este link não existe, expirou ou não está disponível.</p></header></div></main>`;
+const CORPO_NAO_ENCONTRADO = `<main id="conteudo" class="publico-pagina"><div class="publico-conteudo"><header class="publico-cabecalho"><p class="publico-sobretitulo">404</p><h1 class="publico-titulo">${t("Não encontrado")}</h1><p class="publico-subtitulo">${t("Este link não existe, expirou ou não está disponível.")}</p></header></div></main>`;
 
-const PAGINA_NAO_ENCONTRADA = documentoPublico("Não encontrado", CORPO_NAO_ENCONTRADO);
+const PAGINA_NAO_ENCONTRADA = documentoPublico(t("Não encontrado"), CORPO_NAO_ENCONTRADO);
 
 /** 404 uniforme: constante idêntica para qualquer número, token ou motivo. */
 export function paginaNaoEncontradaPublica(): string {

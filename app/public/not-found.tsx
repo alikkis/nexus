@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
+
+/** Idioma da instalação, nunca o da sessão: a resposta tem de ser idêntica para todos. */
+const t = (texto: string) => traduzir(texto, normalizarIdioma(null));
+
 export const metadata: Metadata = {
-  title: "Não encontrado",
+  title: t("Não encontrado"),
   robots: { index: false, follow: false },
 };
 
@@ -18,9 +24,9 @@ export default function PublicoNaoEncontrado() {
     <main id="conteudo" className="min-h-dvh bg-bg px-4 py-10 text-text sm:px-6">
       <div className="mx-auto w-full max-w-lg space-y-2">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">404</p>
-        <h1 className="text-2xl font-medium tracking-tight">Não encontrado</h1>
+        <h1 className="text-2xl font-medium tracking-tight">{t("Não encontrado")}</h1>
         <p className="text-sm text-muted-foreground">
-          Este link não existe, expirou ou não está disponível.
+          {t("Este link não existe, expirou ou não está disponível.")}
         </p>
       </div>
     </main>

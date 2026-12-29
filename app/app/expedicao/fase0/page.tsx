@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 
 import { MesaFase0 } from "@/components/expedicao/live-ops/mesa-fase0";
 import { requireAuth } from "@/lib/auth/server";
+import { marcar } from "@/lib/i18n/dicionario";
 import { estadoEnsaioSchema } from "@/lib/expedicao-bff/contratos-fase0";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Expedição — prévia Fase 0" };
+export const metadata: Metadata = { title: marcar("Expedição — prévia Fase 0") };
 
 /**
  * P3-Fase 0 — rota interna isolada, NÃO linkada no menu e sem substituir

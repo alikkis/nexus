@@ -17,30 +17,32 @@ const CLASSE_LINK =
 export function RodapePublico({
   fonte,
   controlador,
+  t = (texto) => texto,
 }: {
   readonly fonte: FontePublica | null;
   readonly controlador: Pick<
     ControladorPublico,
     "name" | "cnpj" | "dpo_email" | "contact_channel"
   >;
+  readonly t?: (texto: string) => string;
 }) {
   const contatoPrivacidade = controlador.dpo_email ?? controlador.contact_channel ?? null;
 
   return (
     <footer
-      aria-label="Informações legais"
+      aria-label={t("Informações legais")}
       className="space-y-2 border-t border-border pt-4 text-xs text-muted-foreground"
       data-testid="rodape-publico"
     >
       <p className="break-words">
-        <strong className="font-medium text-text">Controlador / operador:</strong>{" "}
-        {controlador.name ?? "Não configurado"}
+        <strong className="font-medium text-text">{t("Controlador / operador:")}</strong>{" "}
+        {controlador.name ?? t("Não configurado")}
         {controlador.cnpj ? ` · CNPJ ${controlador.cnpj}` : ""}
-        {contatoPrivacidade ? ` · Privacidade: ${contatoPrivacidade}` : ""}
+        {contatoPrivacidade ? ` · ${t("Privacidade")}: ${contatoPrivacidade}` : ""}
       </p>
       <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <Link href="/ajuda/sobre" className={CLASSE_LINK}>
-          Sobre e licenças
+          {t("Sobre e licenças")}
         </Link>
         {fonte ? (
           <a
@@ -49,20 +51,20 @@ export function RodapePublico({
             rel="noopener noreferrer"
             className={CLASSE_LINK}
           >
-            Código-fonte (AGPL)
+            {t("Código-fonte (AGPL)")}
           </a>
         ) : (
           <span className="inline-flex min-h-11 items-center justify-center px-1">
-            Código-fonte (AGPL): Não configurado
+            {t("Código-fonte (AGPL): Não configurado")}
           </span>
         )}
       </p>
       <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <Link href="/legal/privacy" className={CLASSE_LINK}>
-          Política de Privacidade
+          {t("Política de Privacidade")}
         </Link>
         <Link href="/legal/terms" className={CLASSE_LINK}>
-          Termos de Uso
+          {t("Termos de Uso")}
         </Link>
       </p>
     </footer>

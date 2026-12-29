@@ -1,3 +1,4 @@
+import { marcar } from "@/lib/i18n/dicionario";
 import { ErroBff } from "./erros";
 import type {
   CargaDoMapa,
@@ -100,17 +101,17 @@ const CARGAS: readonly CargaDoMapa[] = [
 ];
 
 const ROTULOS_TIMELINE: Record<string, string> = {
-  "shipment.created": "Carga criada",
-  "route.started": "Rota iniciada",
-  "order.separated": "Pedido separado",
-  "shipment.updated": "Carga atualizada",
-  "shipment.delivered": "Entrega registrada",
-  "shipment.issue": "Problema registrado",
+  "shipment.created": marcar("Carga criada"),
+  "route.started": marcar("Rota iniciada"),
+  "order.separated": marcar("Pedido separado"),
+  "shipment.updated": marcar("Carga atualizada"),
+  "shipment.delivered": marcar("Entrega registrada"),
+  "shipment.issue": marcar("Problema registrado"),
 };
 
 /** Nunca devolve o tipo cru (`shipment.*`) para a tela; desconhecido vira S-xx. */
 export function rotularEventoTimeline(tipo: string): string {
-  return ROTULOS_TIMELINE[tipo] ?? "Evento registrado";
+  return ROTULOS_TIMELINE[tipo] ?? marcar("Evento registrado");
 }
 
 export function listarCidadesFixture(): string[] {
