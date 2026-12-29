@@ -240,6 +240,7 @@ export function AdicionarPedidosF2({
             erroAcao ? () => void adicionar(erroAcao.ids) : undefined
           }
           tentando={salvando}
+          focarAoAparecer
         />
         {aviso ? (
           <p role="status" className="rounded-lg border border-success/30 bg-success-bg px-3 py-2 text-sm text-success-fg">

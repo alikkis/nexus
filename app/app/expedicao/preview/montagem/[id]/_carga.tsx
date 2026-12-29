@@ -56,6 +56,8 @@ interface Detalhe {
 interface ErroComRetry {
   mensagem: string;
   tentar: () => void;
+  /** Leva o foco ao retry quando o erro é de ação (não quando o foco já está no campo). */
+  focar?: boolean;
 }
 
 function mensagemDoErro(e: unknown, fallback: string): string {
@@ -168,6 +170,7 @@ export function CargaMontagemF2Client({
       setErroAcao({
         mensagem: mensagemDoErro(e, "Não foi possível atualizar a separação do pedido."),
         tentar: () => void separarItem(orderId, marcar),
+        focar: true,
       });
     } finally {
       setOcupado(null);
@@ -197,6 +200,7 @@ export function CargaMontagemF2Client({
       setErroAcao({
         mensagem: mensagemDoErro(e, "Não foi possível separar todos os pedidos."),
         tentar: () => void separarTodos(),
+        focar: true,
       });
     } finally {
       setOcupado(null);
@@ -246,6 +250,7 @@ export function CargaMontagemF2Client({
       setErroLeitura({
         mensagem: mensagemDoErro(e, `Não foi possível marcar ${codigo} como separado.`),
         tentar: () => void marcarPorLeitura(entrada),
+        focar: true,
       });
     } finally {
       setOcupado(null);
@@ -267,6 +272,7 @@ export function CargaMontagemF2Client({
       setErroAcao({
         mensagem: mensagemDoErro(e, "Não foi possível registrar a reconferência."),
         tentar: () => void reconferir(orderId, codigo),
+        focar: true,
       });
     } finally {
       setOcupado(null);
@@ -286,6 +292,7 @@ export function CargaMontagemF2Client({
       setErroAcao({
         mensagem: mensagemDoErro(e, `Não foi possível remover ${codigo} da carga.`),
         tentar: () => void executarRemocao(orderId, codigo),
+        focar: true,
       });
     } finally {
       setOcupado(null);
@@ -453,12 +460,14 @@ export function CargaMontagemF2Client({
           mensagem={erroCarga}
           aoTentarNovamente={() => void recarregar()}
           rotuloTentar="Recarregar"
+          focarAoAparecer
         />
       ) : null}
       <ErroInline
         mensagem={erroAcao?.mensagem}
         aoTentarNovamente={erroAcao?.tentar}
         tentando={ocupado !== null}
+        focarAoAparecer={erroAcao?.focar === true}
       />
       {aviso ? (
         <p
@@ -517,6 +526,7 @@ export function CargaMontagemF2Client({
                   mensagem={erroLeitura.mensagem}
                   aoTentarNovamente={erroLeitura.tentar}
                   tentando={ocupado !== null}
+                  focarAoAparecer={erroLeitura.focar === true}
                 />
               ) : null}
               {mensagemLeitura ? (

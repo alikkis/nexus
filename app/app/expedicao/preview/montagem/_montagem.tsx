@@ -274,6 +274,27 @@ export function MontagemF2Client({
     motorista,
   });
 
+  const placaInvalida = placa.trim() !== "" && !placaEhValida(placa);
+
+  function focarPlacaInvalida() {
+    if (typeof document === "undefined") return;
+    const campo = document.getElementById("placa");
+    if (campo instanceof HTMLElement && campo.offsetParent !== null) {
+      campo.focus();
+      return;
+    }
+    const erro = document.getElementById("f2-placa-erro");
+    erro?.focus();
+  }
+
+  function irParaPasso(n: 1 | 2 | 3) {
+    if (n === 3 && placaInvalida) {
+      focarPlacaInvalida();
+      return;
+    }
+    setPasso(n);
+  }
+
   function urlDaPagina(n: number): string {
     const params = new URLSearchParams();
     if (q !== "") params.set("q", q);
@@ -463,7 +484,7 @@ export function MontagemF2Client({
             type="button"
             variant={passo === n ? "default" : "outline"}
             aria-current={passo === n ? "step" : undefined}
-            onClick={() => setPasso(n)}
+            onClick={() => irParaPasso(n)}
             className="min-h-11"
           >
             {rotulo}
@@ -910,10 +931,16 @@ export function MontagemF2Client({
             }}
             aoMudarMotorista={setMotorista}
             podeGerenciar={podeGerenciarFrota}
+            placaInvalida={placaInvalida}
           />
           <div className="space-y-2">
-            {placa.trim() && !placaEhValida(placa) ? (
-              <p role="alert" className="text-xs font-medium text-error-fg">
+            {placaInvalida ? (
+              <p
+                id="f2-placa-erro"
+                role="alert"
+                tabIndex={-1}
+                className="text-xs font-medium text-error-fg"
+              >
                 Placa inválida — use ABC1D23 ou ABC1234.
               </p>
             ) : null}
@@ -992,6 +1019,7 @@ export function MontagemF2Client({
             mensagem={erroCriacao}
             aoTentarNovamente={() => void criar()}
             tentando={enviando}
+            focarAoAparecer
           />
           <div className="flex flex-wrap gap-2">
             <Button
@@ -1049,7 +1077,7 @@ export function MontagemF2Client({
               <Button
                 type="button"
                 className="min-h-11 w-full md:w-auto"
-                onClick={() => setPasso((p) => (p === 1 ? 2 : 3) as 2 | 3)}
+                onClick={() => irParaPasso(passo === 1 ? 2 : 3)}
                 disabled={
                   passo === 1 &&
                   (selecionados.length === 0 ||
