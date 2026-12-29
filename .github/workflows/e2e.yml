@@ -980,6 +980,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .superpowers/evidence/expedicao-live-ops/
           retention-days: 7
 
       # Diagnóstico sem secrets: chaves locais vazariam `.env.e2e` se o
