@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-27T04:20:08.915Z",
+  "geradoEm": "2026-12-30T23:31:26.416Z",
   "telas": [
     {
       "rota": "/",
@@ -349,19 +349,19 @@
           "tipo": "nav-rota",
           "rotulo": "(rótulo dinâmico)",
           "arquivo": "components/shell/Sidebar.tsx",
-          "linha": 193
+          "linha": 214
         },
         {
           "tipo": "nav-rota",
           "rotulo": "(rótulo dinâmico)",
           "arquivo": "components/shell/Sidebar.tsx",
-          "linha": 224
+          "linha": 245
         },
         {
           "tipo": "nav-rota",
           "rotulo": "(rótulo dinâmico)",
           "arquivo": "components/shell/Sidebar.tsx",
-          "linha": 262
+          "linha": 292
         }
       ],
       "semTitulo": 0
@@ -1365,7 +1365,7 @@
           "tipo": "gaveta",
           "rotulo": "Detalhes da carga",
           "arquivo": "components/expedicao/live-ops/mesa-fase0.tsx",
-          "linha": 670
+          "linha": 679
         }
       ],
       "rotasIrmaes": [],
@@ -1394,13 +1394,40 @@
       "semTitulo": 0
     },
     {
+      "rota": "/app/expedicao/preview",
+      "abas": [
+        {
+          "tipo": "aba-caseira",
+          "rotulo": "Carga · / entregues ·",
+          "arquivo": "app/app/expedicao/preview/_cliente.tsx",
+          "linha": 1021
+        },
+        {
+          "tipo": "aba-caseira",
+          "rotulo": "Carga · ·",
+          "arquivo": "app/app/expedicao/preview/_cliente.tsx",
+          "linha": 1113
+        },
+        {
+          "tipo": "aba-caseira",
+          "rotulo": "(rótulo dinâmico)",
+          "arquivo": "components/expedicao/live-ops/DetalheCarga.tsx",
+          "linha": 281
+        }
+      ],
+      "modais": [],
+      "gavetas": [],
+      "rotasIrmaes": [],
+      "semTitulo": 0
+    },
+    {
       "rota": "/app/expedicao/preview/montagem",
       "abas": [
         {
           "tipo": "aba-caseira",
           "rotulo": "(rótulo dinâmico)",
           "arquivo": "app/app/expedicao/preview/montagem/_montagem.tsx",
-          "linha": 390
+          "linha": 490
         }
       ],
       "modais": [],
@@ -1630,6 +1657,14 @@
           "linha": 44
         }
       ],
+      "modais": [],
+      "gavetas": [],
+      "rotasIrmaes": [],
+      "semTitulo": 0
+    },
+    {
+      "rota": "/app/gerencia",
+      "abas": [],
       "modais": [],
       "gavetas": [],
       "rotasIrmaes": [],
@@ -1893,13 +1928,13 @@
           "tipo": "modal",
           "rotulo": "Prévia do pedido",
           "arquivo": "app/app/pedidos/novo/_editor.tsx",
-          "linha": 1449
+          "linha": 1466
         },
         {
           "tipo": "modal",
           "rotulo": "(rótulo dinâmico)",
           "arquivo": "app/app/pedidos/novo/_editor.tsx",
-          "linha": 1598
+          "linha": 1617
         },
         {
           "tipo": "modal",
@@ -2696,6 +2731,14 @@
     },
     {
       "rota": "/onboarding/welcome",
+      "abas": [],
+      "modais": [],
+      "gavetas": [],
+      "rotasIrmaes": [],
+      "semTitulo": 0
+    },
+    {
+      "rota": "/sobre-e-licencas",
       "abas": [],
       "modais": [],
       "gavetas": [],
