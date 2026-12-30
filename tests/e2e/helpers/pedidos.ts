@@ -135,6 +135,28 @@ export async function semearPedido(page: Page, clienteNome: string, opcoes: Opco
   return { id: corpo.data.id, numero: corpo.data.numero };
 }
 
+/**
+ * Define a referência do Mercos (`numero_mercos`) de um pedido já semeado.
+ *
+ * A criação via API não aceita `numero_mercos` (o campo vem da importação do
+ * ERP), então o e2e usa o service role para provar a leitura pelo número do
+ * Mercos no detalhe da carga.
+ */
+export async function definirNumeroMercosDoPedido(orderId: string, numeroMercos: number) {
+  const creds = lerCreds() as unknown as { org_id?: string };
+  const orgId = creds.org_id;
+  if (!orgId) throw new Error(".e2e-creds.json sem org_id — rode seed-e2e-credentials.ts");
+  const { data, error } = await clienteDeServico()
+    .from("commercial_orders")
+    .update({ numero_mercos: numeroMercos })
+    .eq("id", orderId)
+    .eq("organization_id", orgId)
+    .select("id, numero_mercos")
+    .single();
+  expect(error, `não deu para definir o numero_mercos do pedido ${orderId}`).toBeNull();
+  expect((data as { numero_mercos?: number | null } | null)?.numero_mercos).toBe(numeroMercos);
+}
+
 /** `PED-0001` — o formato do `numeroDoPedido` de `lib/format/moeda.ts`. */
 export function rotuloDoPedido(numero: number): string {
   return `PED-${String(numero).padStart(4, "0")}`;

@@ -18,7 +18,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { semearContatoComEndereco } from "./helpers/expedicao";
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
-import { rotuloDoPedido, semearPedido, semearProduto } from "./helpers/pedidos";
+import {
+  definirNumeroMercosDoPedido,
+  rotuloDoPedido,
+  semearPedido,
+  semearProduto,
+} from "./helpers/pedidos";
 
 const EVIDENCE = path.join(process.cwd(), ".superpowers", "evidence", "expedicao-f2");
 mkdirSync(EVIDENCE, { recursive: true });
@@ -105,6 +110,8 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
   const p2 = await semearPedido(page, cliente, { produtoId, contactId: contatoId });
   const numero1 = rotuloDoPedido(p1.numero);
   const numero2 = rotuloDoPedido(p2.numero);
+  const mercos1 = 8_000_000 + Math.floor(Math.random() * 1_000_000);
+  await definirNumeroMercosDoPedido(p1.id, mercos1);
 
   await page.goto(`/app/expedicao/preview/montagem?q=${encodeURIComponent(cliente)}`);
   await expect(page.getByRole("heading", { name: "Montagem de carga" })).toBeVisible({
@@ -193,8 +200,9 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
   expect(mCargaEscuro.overflowX).toBe(false);
 
   await setTheme(page, "light");
-  // Leitura marca a separação do primeiro pedido.
-  await page.getByTestId("f2-leitura").fill(String(p1.numero));
+  // Leitura pelo número do Mercos marca a separação do primeiro pedido; o
+  // número interno do pedido é coberto no fluxo mobile e em leitura.test.ts.
+  await page.getByTestId("f2-leitura").fill(String(mercos1));
   await page.getByRole("button", { name: "Marcar separação" }).click();
   await expect(page.getByTestId("f2-leitura-feedback")).toContainText(
     `${numero1} conferido e marcado como separado.`,
@@ -231,7 +239,9 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   const produtoId = await semearProduto(page, `Produto F2 mobile ${carimbo}`);
   const contatoId = await semearContatoComEndereco(page, cliente);
   const p1 = await semearPedido(page, cliente, { produtoId, contactId: contatoId });
+  const p2 = await semearPedido(page, cliente, { produtoId, contactId: contatoId });
   const numero1 = rotuloDoPedido(p1.numero);
+  const numero2 = rotuloDoPedido(p2.numero);
   const termo = `SemResultado F2 ${carimbo}`;
   await page.goto(`/app/expedicao/preview/montagem?q=${encodeURIComponent(termo)}`);
   await expect(page.getByRole("heading", { name: "Montagem de carga" })).toBeVisible({
@@ -297,6 +307,7 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   await expect(page.getByRole("checkbox", { name: `Selecionar ${numero1}` })).toBeVisible({
     timeout: 30_000,
   });
+  await expect(page.getByRole("checkbox", { name: `Selecionar ${numero2}` })).toBeVisible();
 
   await setTheme(page, "light");
   await capturar(page, "f2-390-claro-montagem");
@@ -310,11 +321,13 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   const mMontagemEscuro = await medirTela(page, "390-escuro-montagem", out);
   expect(mMontagemEscuro.overflowX).toBe(false);
 
-  // Fluxo mobile completo: seleciona o pedido fictício, cria a carga e confere 1/2 → 2/2.
+  // Fluxo mobile completo: seleciona os pedidos fictícios, cria a carga e confere 1/2 → 2/2.
   await setTheme(page, "light");
   await page.getByRole("checkbox", { name: `Selecionar ${numero1}` }).click();
   await expect(page.getByRole("heading", { name: "Na carga (1)" })).toBeVisible();
-  await page.getByRole("button", { name: "Continuar: equipe (1)" }).click();
+  await page.getByRole("checkbox", { name: `Selecionar ${numero2}` }).click();
+  await expect(page.getByRole("heading", { name: "Na carga (2)" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuar: equipe (2)" }).click();
   await expect(page.getByText("2 · Quem leva")).toBeVisible();
   await page.getByText("Usar texto legado (sem cadastro)").click();
   await page.locator("#placa").fill("ABC1D23");
