@@ -246,9 +246,40 @@ export async function DELETE(
     status_comercial_ao_embarcar: string | null;
   };
   const st = itemRow.status;
-  // Entregue/devolvido é histórico da rota — não sai; volta pela operação.
-  if (st !== "na_carga" && st !== "em_rota") {
+  // D-02/F2.4: depois que a rota sai, todos os itens viram `em_rota` e o
+  // pedido é histórico da viagem publicada — não sai mais da carga. Entregue/
+  // devolvido também é histórico e volta pela operação.
+  if (st === "em_rota") {
+    return fail(
+      "validation_failed",
+      "Pedido já está em rota — não pode ser removido da carga.",
+      422,
+      { requestId },
+    );
+  }
+  if (st !== "na_carga") {
     return fail("validation_failed", "Só pedido ainda na carga pode sair dela.", 422, { requestId });
+  }
+
+  // A carga também precisa estar em montagem: um item `na_carga` numa carga
+  // que já saiu não pode ser removido por chamada direta à rota.
+  const { data: carga, error: erroCarga } = await supabase
+    .from("shipments")
+    .select("status")
+    .eq("id", id)
+    .eq("organization_id", authz.org.orgId)
+    .maybeSingle();
+  if (erroCarga) {
+    return fail("internal_error", "Erro ao conferir a carga.", 500, { requestId });
+  }
+  if (!carga) return fail("not_found", "Carga não encontrada.", 404, { requestId });
+  if ((carga as unknown as { status: string }).status !== "montando") {
+    return fail(
+      "validation_failed",
+      "Só carga em montagem aceita remover pedido — a que já saiu tem a rota lida pelo motorista.",
+      422,
+      { requestId },
+    );
   }
 
   // Remoção + renumeracao na MESMA transação (0353): preserve 1,2 sem furo.
