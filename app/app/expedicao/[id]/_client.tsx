@@ -32,7 +32,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   MOTIVOS_DEVOLUCAO,
   numeroDaCarga,
@@ -229,6 +230,7 @@ export function CargaClient({
   textos: Textos;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const router = useRouter();
   const [detalhe, setDetalhe] = React.useState<Detalhe | null>(null);

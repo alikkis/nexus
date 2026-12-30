@@ -45,7 +45,8 @@ import { legendaDoEnvio } from "@/lib/comercial/legenda-orcamento";
 import { cnpjFormatadoDoCadastro } from "@/lib/contacts/documento-do-cadastro";
 import { municipioDoContato } from "@/lib/contacts/endereco-em-linha";
 import { nomeDeExibicao } from "@/lib/contacts/nome-de-exibicao";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   numeroMercosEhReferencia,
   rotuloNumeroDoPedido,
@@ -169,9 +170,13 @@ async function esperarExecucaoDoMercos(id: string): Promise<ExecucaoMercosNaTela
 }
 
 /** Um valor da revisão como a ficha mostra: dinheiro formatado, resto literal. */
-function valorDaMudanca(campo: string, valor: string | number | null, moeda: string): string {
+function valorDaMudanca(
+  campo: string,
+  valor: string | number | null,
+  comoMoeda: (cents: number) => string,
+): string {
   if (valor === null || valor === undefined || valor === "") return "—";
-  if (MUDANCA_EM_DINHEIRO.has(campo)) return comoMoeda(Number(valor), moeda);
+  if (MUDANCA_EM_DINHEIRO.has(campo)) return comoMoeda(Number(valor));
   return String(valor);
 }
 
@@ -181,6 +186,7 @@ function valorDaMudanca(campo: string, valor: string | number | null, moeda: str
  */
 function FinanceiroDoPedido({ pedidoId, status }: { pedidoId: string; status: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const [linhas, setLinhas] = React.useState<
     | {
@@ -523,6 +529,7 @@ export function DetalheDoPedido({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const router = useRouter();
   const [pedido, setPedido] = React.useState(inicial);
@@ -1410,9 +1417,9 @@ export function DetalheDoPedido({
               <li key={`${m.campo}-${i}`} className="text-xs">
                 <span className="font-medium">{t(ROTULO_DA_MUDANCA[m.campo] ?? m.campo)}</span>
                 {": "}
-                {valorDaMudanca(m.campo, m.de, pedido.moeda)}
+                {valorDaMudanca(m.campo, m.de, (c) => comoMoeda(c, pedido.moeda))}
                 {" → "}
-                <span className="font-medium">{valorDaMudanca(m.campo, m.para, pedido.moeda)}</span>
+                <span className="font-medium">{valorDaMudanca(m.campo, m.para, (c) => comoMoeda(c, pedido.moeda))}</span>
               </li>
             ))}
           </ul>

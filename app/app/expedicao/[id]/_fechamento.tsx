@@ -63,7 +63,8 @@ import {
   type ContaDoCaixa,
   type LinhaDoCaixa,
 } from "@/lib/comercial/fechamento-carga";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   ROTULO_MOTIVO_DEVOLUCAO,
   ROTULO_NA_CARGA,
@@ -139,6 +140,7 @@ export function FechamentoCarga({
   podeFechar: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [dados, setDados] = React.useState<CargaDoFechamento | null>(null);
   const [falhou, setFalhou] = React.useState(false);
   const [salvando, setSalvando] = React.useState(false);
@@ -220,7 +222,7 @@ export function FechamentoCarga({
 
   async function salvar() {
     if (temErro) {
-      for (const a of avisosPrevios.filter((x) => x.nivel === "erro")) toast.error(a.texto);
+      for (const a of avisosPrevios.filter((x) => x.nivel === "erro")) toast.error(t(a.texto));
       return;
     }
     // `conferidos` é não-nulo aqui pelo guarda do render, mas o TypeScript não
@@ -239,8 +241,8 @@ export function FechamentoCarga({
         observacao: observacao.trim() || null,
       });
       for (const a of r.data.avisos ?? []) {
-        if (a.nivel === "erro") toast.error(a.texto);
-        else toast.warning(a.texto);
+        if (a.nivel === "erro") toast.error(t(a.texto));
+        else toast.warning(t(a.texto));
       }
       if ((r.data.avisos ?? []).length === 0) toast.success(t("Fechamento gravado."));
       else if (r.data.conta?.bate) toast.success(t("Fechamento gravado. O caixa bateu."));
@@ -607,7 +609,7 @@ export function FechamentoCarga({
                         a.nivel === "erro" ? "font-medium text-error-fg" : "text-warning-fg"
                       }
                     >
-                      {a.texto}
+                      {t(a.texto)}
                     </li>
                   ))}
                 </ul>

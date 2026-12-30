@@ -32,7 +32,8 @@ import {
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import type { LinhaComissao } from "@/app/api/v1/commissions/route";
 
@@ -48,6 +49,7 @@ export function ComissoesClient({
   const router = useRouter();
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const [mes, setMes] = React.useState(mesInicial);
   const [vendedor, setVendedor] = React.useState("");

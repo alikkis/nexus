@@ -17,7 +17,7 @@ import {
   MapPin,
   Warning,
 } from "@/lib/ui/icons";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { fonteEhPontoConfirmado } from "@/lib/rotas/entradas";
 import { cn } from "@/lib/utils";
 
@@ -170,6 +170,7 @@ export function BancadaRota({
   aoMarcarEntrada?: (chave: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   /** No celular só uma das duas aparece por vez; o mapa continua montado. */
   const [vista, setVista] = React.useState<"lista" | "mapa">("lista");
   /** Paradas frescas para o efeito de seleção sem reinscrevê-lo a cada poll. */

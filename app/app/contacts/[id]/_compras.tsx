@@ -14,7 +14,8 @@ import {
   type PedidoComercial,
   type StatusDoPedido,
 } from "@/lib/schemas/pedidos";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 /**
  * Aba COMPRAS da ficha 360° — o histórico de pedidos do cliente.
@@ -24,6 +25,7 @@ import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
  */
 export function ComprasDoContato({ contactId }: { contactId: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const [pedidos, setPedidos] = React.useState<PedidoComercial[] | null>(null);
 

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { traduzir } from "./dicionario";
 import { normalizarIdioma, IDIOMA_PADRAO, type Idioma } from "./idiomas";
 import { tagDeIdioma } from "./datas";
+import { MOEDA_PADRAO, trocarSimbolo } from "@/lib/regiao/regiao";
 
 /**
  * O idioma da interface, com contexto PRÓPRIO — não pendurado no de autenticação.
@@ -38,8 +39,9 @@ import { tagDeIdioma } from "./datas";
  * essa reconciliação o estado local venceria para sempre e uma gravação que
  * FALHOU continuaria parecendo aplicada.
  */
-const Ctx = createContext<{ idioma: Idioma; aplicar: (i: Idioma) => void }>({
+const Ctx = createContext<{ idioma: Idioma; moeda: string; aplicar: (i: Idioma) => void }>({
   idioma: IDIOMA_PADRAO,
+  moeda: MOEDA_PADRAO,
   aplicar: () => {},
 });
 
@@ -61,9 +63,12 @@ export function idiomaAtual(): Idioma {
 
 export function IdiomaProvider({
   locale,
+  moeda = MOEDA_PADRAO,
   children,
 }: {
   locale: string | null | undefined;
+  /** Moeda da organização ativa (`lib/regiao`). Ausente = padrão do produto. */
+  moeda?: string;
   children: React.ReactNode;
 }) {
   const doServidor = normalizarIdioma(locale);
@@ -91,16 +96,25 @@ export function IdiomaProvider({
     };
   }, [idioma]);
 
-  const valor = useMemo(() => ({ idioma, aplicar: setIdioma }), [idioma]);
+  const valor = useMemo(() => ({ idioma, moeda, aplicar: setIdioma }), [idioma, moeda]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
 
 /** `t("Assumir")` → "Asumir" para quem escolheu espanhol. */
 export function useT(): (texto: string) => string {
-  const { idioma } = useContext(Ctx);
+  const { idioma, moeda } = useContext(Ctx);
   // Identidade estável: sem isto, todo `useMemo`/`useEffect` que dependa de `t`
   // reexecutaria a cada render.
-  return useMemo(() => (texto: string) => traduzir(texto, idioma), [idioma]);
+  // O "R$" dos rótulos ("Valor (R$)") segue a moeda da organização.
+  return useMemo(
+    () => (texto: string) => trocarSimbolo(traduzir(texto, idioma), moeda),
+    [idioma, moeda],
+  );
+}
+
+/** A moeda da organização ativa. Para formatar valor, use `useComoMoeda`. */
+export function useMoedaDaOrganizacao(): string {
+  return useContext(Ctx).moeda;
 }
 
 /** O idioma em vigor, para quem precisa do código e não da tradução. */

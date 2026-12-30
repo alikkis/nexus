@@ -19,7 +19,7 @@ import {
   ROTULO_NIVEL,
   type NivelRadar,
 } from "@/lib/comercial/radar-score";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 import {
   useCriarTarefaDoRadar,
@@ -49,6 +49,7 @@ const VARIANTE_NIVEL: Record<NivelRadar, "success" | "warning" | "error" | "info
  */
 export function OportunidadesDoRadar() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const params = useSearchParams();
   const { filtros, limpar } = useRadarDados();

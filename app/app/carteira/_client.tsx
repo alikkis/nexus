@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import type { SituacaoDaCarteira } from "@/lib/comercial/carteira";
 
@@ -63,6 +63,7 @@ export function CarteiraClient({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [filtro, setFiltro] = React.useState<keyof typeof ROTULO | "">("");
   const [busca, setBusca] = React.useState("");
 

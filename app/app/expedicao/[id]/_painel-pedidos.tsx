@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { NumeroDoPedido } from "@/components/pedidos/numero-do-pedido";
 import { resumoDaPagina } from "@/lib/expedicao/fila-da-expedicao";
 import { STATUS_EMBARCAVEIS } from "@/lib/schemas/expedicao";
@@ -69,6 +69,7 @@ export function PainelDePedidosDisponiveis({
   aoAdicionar: () => void | Promise<void>;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   /** A página do painel é a mesma 50 da fila da nova carga. */
   const LIMITE = 50;
   const [pedidos, setPedidos] = React.useState<Elegivel[] | null>(null);

@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   CheckCircle,
   Clock,
@@ -383,6 +383,7 @@ function CartaoDaBusca({
   ) => Promise<void>;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const pct = percentualDaBusca(busca);
   const progresso = rotuloDoProgresso(busca);
   const termos = termosDaBusca(busca);

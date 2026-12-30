@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api/client";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 import type { ItemDeTabelaSalvo, TabelaDePreco } from "@/lib/schemas/precos";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 /**
  * As tabelas de preço da loja (atacado, varejo, cliente X).
@@ -31,6 +31,7 @@ export function TabelasClient({
   podeEditar: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const [aberta, setAberta] = React.useState<string | null>(inicial.find((x) => x.padrao)?.id ?? inicial[0]?.id ?? null);
   const [nome, setNome] = React.useState("");

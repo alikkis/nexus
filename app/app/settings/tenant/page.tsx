@@ -4,6 +4,8 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { PaginaDeConfiguracao } from "@/components/nexus-ui/layout/PaginaDeConfiguracao";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
+import { lerRegiao } from "@/lib/regiao/regiao";
 import { createClient } from "@/lib/supabase/server";
 import { TenantForm } from "./_form";
 
@@ -81,9 +83,10 @@ export default async function TenantSettingsPage() {
             uf: row.uf,
             cep: row.cep,
             timezone: row.timezone,
-            // Produto em pt-BR apenas: linha antiga com outro idioma cai no
-            // padrão em vez de quebrar a tela ou reprovar a validação.
-            locale: "pt-BR",
+            // Valor desconhecido cai no padrão em vez de reprovar a validação.
+            // Fixar "pt-BR" aqui trocava o idioma da empresa a cada "Salvar".
+            locale: normalizarIdioma(row.locale),
+            ...lerRegiao(row.settings),
             media_retention_days: row.media_retention_days,
             dpo_email: row.dpo_email,
             privacy_policy_url: row.privacy_policy_url,

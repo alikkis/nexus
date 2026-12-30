@@ -9,7 +9,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { UsersThree } from "@/lib/ui/icons";
 import { apiClient } from "@/lib/api/client";
 import { copyToClipboard } from "@/lib/clipboard";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { ROTULO_RECOMPRA } from "@/lib/comercial/radar-compras";
 import { useNexusIntelligence } from "@/hooks/nexus/useNexusIntelligence";
 import {
@@ -69,6 +69,7 @@ function LinhaCliente({
   busy: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   return (
     <li className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3">
       <div className="min-w-0">

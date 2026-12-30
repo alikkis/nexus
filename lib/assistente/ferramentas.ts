@@ -103,7 +103,7 @@ const buscarProduto = (ctx: AssistenteCtx) =>
           codigo: p.codigo,
           nome: p.nome,
           ...(p.marca ? { marca: p.marca } : {}),
-          preco: reais(vitrine.cents),
+          preco: reais(vitrine.cents, ctx.moeda),
           preco_cents: vitrine.cents,
           ...(vitrine.emPromocao ? { em_promocao: true as const } : {}),
           estoque: !p.controla_estoque ? "não controlado" : String(p.quantidade),
@@ -147,7 +147,7 @@ const verPedidos = (ctx: AssistenteCtx) =>
           id: p.id,
           cliente: p.cliente_nome,
           status: p.status,
-          total: reais(p.total_cents),
+          total: reais(p.total_cents, ctx.moeda),
           ...(p.condicao_pagamento ? { pagamento: p.condicao_pagamento } : {}),
           criado_em: String(p.created_at).slice(0, 10),
         })),
@@ -184,7 +184,7 @@ const verPedido = (ctx: AssistenteCtx) =>
           id: ped.id,
           cliente: ped.cliente_nome,
           status: ped.status,
-          total: reais(ped.total_cents),
+          total: reais(ped.total_cents, ctx.moeda),
           ...(ped.condicao_pagamento ? { pagamento: ped.condicao_pagamento } : {}),
           ...(ped.previsao_entrega ? { entrega_prevista: ped.previsao_entrega } : {}),
           ...(ped.transportadora_nome ? { transportadora: ped.transportadora_nome } : {}),
@@ -193,8 +193,8 @@ const verPedido = (ctx: AssistenteCtx) =>
           codigo: i.produto_codigo,
           nome: i.produto_nome,
           qtd: i.quantidade,
-          unitario: reais(i.preco_unit_cents),
-          subtotal: reais(i.subtotal_cents),
+          unitario: reais(i.preco_unit_cents, ctx.moeda),
+          subtotal: reais(i.subtotal_cents, ctx.moeda),
         })),
       };
     },
@@ -260,7 +260,7 @@ const diagnosticarNota = (ctx: AssistenteCtx) =>
       return {
         pedido: `PED-${String(ped.numero).padStart(4, "0")}`,
         order_id: ped.id,
-        total: reais(ped.total_cents),
+        total: reais(ped.total_cents, ctx.moeda),
         pode_emitir: podeEmitir,
         checklist,
         ...(podeEmitir
@@ -477,13 +477,13 @@ const proporPedido = (ctx: AssistenteCtx) =>
       }
       const total = resolvidos.reduce((s, r) => s + r.quantidade * r.unitario_cents, 0);
       const linhas = resolvidos
-        .map((r) => `${r.quantidade}× ${r.nome} (${r.codigo}) — ${reais(r.quantidade * r.unitario_cents)}`)
+        .map((r) => `${r.quantidade}× ${r.nome} (${r.codigo}) — ${reais(r.quantidade * r.unitario_cents, ctx.moeda)}`)
         .join("\n");
       const proposta: PropostaMontada = {
         acao: "criar_pedido",
-        titulo: `Pedido para ${args.cliente_nome} — ${reais(total)}`,
+        titulo: `Pedido para ${args.cliente_nome} — ${reais(total, ctx.moeda)}`,
         resumo:
-          `Cliente: ${args.cliente_nome}\n${linhas}\nTotal: ${reais(total)}` +
+          `Cliente: ${args.cliente_nome}\n${linhas}\nTotal: ${reais(total, ctx.moeda)}` +
           (args.condicao_pagamento ? `\nPagamento: ${args.condicao_pagamento}` : "") +
           `\nNasce como RASCUNHO (origem assistente).`,
         payload: {
@@ -524,8 +524,8 @@ const proporNota = (ctx: AssistenteCtx) =>
       if (!ped) return { erro: "pedido não encontrado." };
       const proposta: PropostaMontada = {
         acao: "emitir_nota",
-        titulo: `Emitir nota do PED-${String(ped.numero).padStart(4, "0")} — ${reais(ped.total_cents)}`,
-        resumo: `Pedido PED-${String(ped.numero).padStart(4, "0")} de ${ped.cliente_nome}, total ${reais(ped.total_cents)}.\nA nota entra em emissão e a SEFAZ responde na fila (acompanhe em Notas).`,
+        titulo: `Emitir nota do PED-${String(ped.numero).padStart(4, "0")} — ${reais(ped.total_cents, ctx.moeda)}`,
+        resumo: `Pedido PED-${String(ped.numero).padStart(4, "0")} de ${ped.cliente_nome}, total ${reais(ped.total_cents, ctx.moeda)}.\nA nota entra em emissão e a SEFAZ responde na fila (acompanhe em Notas).`,
         payload: { order_id: ped.id },
       };
       return { proposta };
@@ -559,7 +559,7 @@ const proporTarefa = () =>
     },
   });
 
-const proporLead = () =>
+const proporLead = (ctx: AssistenteCtx) =>
   tool({
     description: "MONTA (não cria) proposta de negócio no funil. Descubra pipeline_id e stage_id com ver_funis antes.",
     inputSchema: z.object({
@@ -573,7 +573,7 @@ const proporLead = () =>
       const proposta: PropostaMontada = {
         acao: "criar_lead",
         titulo: `Negócio: ${args.titulo}`,
-        resumo: `No funil, etapa escolhida${args.valor_reais ? `, valor ${reais(Math.round(args.valor_reais * 100))}` : ""}.`,
+        resumo: `No funil, etapa escolhida${args.valor_reais ? `, valor ${reais(Math.round(args.valor_reais * 100), ctx.moeda)}` : ""}.`,
         payload: {
           pipeline_id: args.pipeline_id,
           stage_id: args.stage_id,
@@ -658,7 +658,7 @@ export function montarFerramentas(ctx: AssistenteCtx) {
     propor_pedido: proporPedido(ctx),
     propor_nota: proporNota(ctx),
     propor_tarefa: proporTarefa(),
-    propor_lead: proporLead(),
+    propor_lead: proporLead(ctx),
     propor_contato: proporContato(),
     propor_agendamento: proporAgendamento(),
   };

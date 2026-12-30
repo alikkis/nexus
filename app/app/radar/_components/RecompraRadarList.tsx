@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { ROTULO_RECOMPRA, type HistoricoCompra, type SituacaoRecompra } from "@/lib/comercial/radar-compras";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { marcar } from "@/lib/i18n/dicionario";
@@ -93,6 +93,7 @@ export function RecompraRadarList({
   onSituacaoExternaChange?: (s: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [situacao, setSituacao] = React.useState("");
   const [linhas, setLinhas] = React.useState<Linha[] | null>(null);

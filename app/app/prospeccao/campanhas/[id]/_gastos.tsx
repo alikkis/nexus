@@ -31,7 +31,7 @@ import {
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   guardOrcamento,
   type GuardDeOrcamento,
@@ -60,6 +60,7 @@ export function GastosDaCampanha({
   podeEditar: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [lancamentos, setLancamentos] = React.useState<Lancamento[] | null>(null);
   const [erro, setErro] = React.useState<string | null>(null);

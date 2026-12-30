@@ -42,7 +42,8 @@ import { useT } from "@/hooks/i18n/useT";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import { Receipt } from "@/lib/ui/icons";
 import type { Titulo } from "@/app/api/v1/titulos/route";
@@ -100,6 +101,7 @@ export function AbaTitulos({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [situacao, setSituacao] = React.useState("");
   const [busca, setBusca] = React.useState(buscaInicial ?? "");
   const [linhas, setLinhas] = React.useState<Titulo[]>([]);

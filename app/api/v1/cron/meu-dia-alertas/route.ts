@@ -28,6 +28,8 @@
  * sobra fica para o próximo, porque a reconciliação é por chave e o que não foi
  * varrido não é resolvido. Nenhum alerta some por isso.
  */
+import { trocarSimbolo } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 
 import type { NextRequest } from "next/server";
@@ -458,7 +460,11 @@ async function varrerVencimentos(
     (futuros ?? []) as unknown as RecebivelParaConferir[],
   );
 
-  return alertasDeVencimento([...lista, ...futurosComNome], hoje, organizationId);
+  const moeda = await moedaDaOrganizacao(admin, organizationId);
+  return alertasDeVencimento([...lista, ...futurosComNome], hoje, organizationId).map((a) => ({
+    ...a,
+    descricao: a.descricao && trocarSimbolo(a.descricao, moeda),
+  }));
 }
 
 /**

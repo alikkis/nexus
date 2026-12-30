@@ -10,6 +10,8 @@
  * `ai_indisponivel` — o chat cai para as regras locais e avisa. Chat morto
  * com spinner infinito seria pior que chat básico funcionando.
  */
+import { trocarSimbolo } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -78,10 +80,11 @@ function rodarTurno(input: {
   mensagens: { papel: "user" | "assistente"; texto: string }[];
   ferramentas: ReturnType<typeof montarFerramentas>;
   contexto?: string;
+  moeda: string;
 }) {
   return generateText({
     model: input.model,
-    system: SYSTEM_PROMPT_DO_ASSISTENTE + (input.contexto ?? ""),
+    system: trocarSimbolo(SYSTEM_PROMPT_DO_ASSISTENTE, input.moeda) + (input.contexto ?? ""),
     messages: input.mensagens.map((m) => ({
       role: m.papel === "user" ? ("user" as const) : ("assistant" as const),
       content: m.texto,
@@ -108,6 +111,7 @@ export async function POST(req: NextRequest): Promise<Response> {  const request
   }
 
   const supabase = await createClient();
+  const moeda = await moedaDaOrganizacao(supabase, authz.org.orgId);
   const ferramentas = montarFerramentas({
     organizationId: authz.org.orgId,
     userId: authz.user.id,
@@ -115,6 +119,7 @@ export async function POST(req: NextRequest): Promise<Response> {  const request
     requestId,
     supabase,
     admin: createAdminClient(),
+    moeda,
   });
 
   // Copilot §33: o modelo sabe de onde chamam (resumo real do servidor).
@@ -139,6 +144,7 @@ export async function POST(req: NextRequest): Promise<Response> {  const request
       mensagens: parsed.data.mensagens,
       ferramentas,
       contexto,
+      moeda,
     });
   } catch (err) {
     logger.warn("[assistente] falha no modelo", {

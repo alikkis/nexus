@@ -3,6 +3,7 @@
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatarDataHoraCurta } from "@/lib/inbox/datas";
 import { Badge } from "@/components/ui/badge";
@@ -198,16 +199,6 @@ function MarcarProximoPasso({ demandaId, onPronto }: { demandaId: string; onPron
   );
 }
 
-function formatMoney(cents: number | null, currency: string | null): string {
-  if (cents == null) return "—";
-  const cur = currency ?? "BRL";
-  try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(cents / 100);
-  } catch {
-    return `${(cents / 100).toFixed(2)} ${cur}`;
-  }
-}
-
 function shortDate(iso: string, tag: string): string {
   return formatarDataHoraCurta(iso, tag);
 }
@@ -267,6 +258,7 @@ function InboxLeadEditor({
   onSelecionar: (id: string) => void;
   onSalvo: () => void;
 }) {
+  const comoMoeda = useComoMoeda();
   const ativo = leads.find((l) => l.id === selecionadoId) ?? leads[0]!;
 
   return (
@@ -290,7 +282,7 @@ function InboxLeadEditor({
                 >
                   <div className="truncate font-medium">{l.title}</div>
                   <div className="text-muted-foreground">
-                    {l.status} · {formatMoney(l.value_cents, l.currency)}
+                    {l.status} · {l.value_cents == null ? "—" : comoMoeda(l.value_cents, l.currency ?? "BRL")}
                   </div>
                 </button>
               </li>
@@ -372,6 +364,7 @@ function CamposDoFunil({
 export function CRMSidePanel({ conversation }: Props) {
   const tagDaData = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const contact = conversation?.contacts ?? null;
   const contactId = contact?.id ?? null;
 
@@ -666,7 +659,7 @@ export function CRMSidePanel({ conversation }: Props) {
                     {o.external_id ?? o.id.slice(0, 8)}
                   </div>
                   <div className="text-muted-foreground">
-                    {o.status ?? "—"} · {formatMoney(o.total_cents, o.currency)}
+                    {o.status ?? "—"} · {o.total_cents == null ? "—" : comoMoeda(o.total_cents, o.currency ?? "BRL")}
                   </div>
                 </div>
               </li>

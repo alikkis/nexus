@@ -1,4 +1,4 @@
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 import type { DadosIndicadores } from "./_indicadores";
 import { marcar } from "@/lib/i18n/dicionario";
@@ -17,6 +17,7 @@ export function Saudacao({
   dados: DadosIndicadores;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const cumprimento =
     hora >= 5 && hora < 12 ? t("Bom dia") : hora >= 12 && hora < 18 ? t("Boa tarde") : t("Boa noite");
   const primeiro = nome?.trim().split(/\s+/)[0];

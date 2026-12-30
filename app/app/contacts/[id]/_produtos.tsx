@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { ItemDoPedido } from "@/lib/schemas/pedidos";
 import { NexusEmptyState } from "@/components/nexus-ui/feedback/NexusEmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,6 +55,7 @@ function emDias(a: string, b: string): number {
  */
 export function ProdutosDoContato({ contactId }: { contactId: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [reposicaoAberta, setReposicaoAberta] = useState(false);
   const [mixAberto, setMixAberto] = useState(false);
   const pedidos = useQuery({

@@ -2160,7 +2160,7 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Mostrando os primeiros trechos de": "Показано перші фрагменти з",
   "Uma tela não folheia mil pedaços — o restante está no acervo e o agente alcança todos.":
     "На екрані не погортаєш тисячу фрагментів — решта є в базі, і агент до всіх має доступ.",
-  "Quanto gastou por dia (R$)": "Витрати за день (R$)",
+  "Quanto gastou por dia (R$)": "Витрати за день (US$)",
   "Volume de texto processado por dia": "Обсяг тексту, оброблений за день",
   Tokens: "Токени",
   "Tempo de resposta por dia (segundos)": "Час відповіді за день (секунди)",
@@ -7351,7 +7351,7 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Redigido": "Приховано",
   "Users": "Користувачі",
   "Mensagens / dia": "Повідомлень/день",
-  "Custo AI / dia (R$)": "Витрати на ШІ/день (R$)",
+  "Custo AI / dia (R$)": "Витрати на ШІ/день (US$)",
   "AI Tokens / dia": "Токени ШІ/день",
   "Invoc. AI": "Виклики ШІ",
   "Custo AI": "Витрати на ШІ",
@@ -9409,4 +9409,8 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Este pedido foi cancelado.": "Це замовлення скасовано.",
   "Orçamento não encontrado.": "Пропозицію не знайдено.",
   "Não foi possível registrar a aprovação.": "Не вдалося зареєструвати схвалення.",
+  "País": "Країна",
+  "Registro da empresa": "ЄДРПОУ / ІПН",
+  "Os valores já gravados não são convertidos: muda só a moeda mostrada.":
+    "Уже збережені суми не перераховуються: змінюється лише валюта, у якій їх показано.",
 };

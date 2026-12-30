@@ -30,7 +30,7 @@ import {
   type ResumoRadar,
 } from "@/lib/comercial/radar-score";
 import { comRecorte } from "@/lib/comercial/radar-filtros-url";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 import {
   useInativosDoRadar,
@@ -58,6 +58,7 @@ const COR_NIVEL: Record<NivelRadar, string> = {
  */
 export function VisaoGeralDoRadar() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const { filtros, mudar } = useRadarDados();
   const { linhas, falhou, recarregar, amostraParcial } = useLinhasDoRadar();

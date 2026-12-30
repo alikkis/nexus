@@ -65,6 +65,7 @@ export async function updateTenant(input: TenantInput): Promise<UpdateTenantResu
   const nextSettings = {
     ...currentSettings,
     lost_reasons_extra: parsed.data.lost_reasons_extra,
+    regiao: { pais: parsed.data.pais, moeda: parsed.data.moeda },
   };
 
   const { error } = await supabase
@@ -121,6 +122,7 @@ export async function updateTenant(input: TenantInput): Promise<UpdateTenantResu
       if (e) console.error("[updateTenant] emit_event failed", e.message);
     });
 
-  revalidatePath("/app/settings/tenant");
+  // O layout de `/app` entrega a moeda a todas as telas, não só a esta.
+  revalidatePath("/app", "layout");
   return { ok: true };
 }

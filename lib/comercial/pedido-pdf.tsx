@@ -69,6 +69,7 @@ import { larguraDoTexto, quebrarEmLinhas, type Fonte } from "./helvetica";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
+import { MOEDA_PADRAO, PAIS_PADRAO, rotuloDoRegistro, valorNoPdf } from "@/lib/regiao/regiao";
 
 /** A4 em pontos — a página da referência (exemplo 1) e o que nós imprimimos. */
 const A4 = { largura: 595.28, altura: 841.89 };
@@ -272,6 +273,9 @@ export interface PedidoPdfEmitente {
   /** Idem: o modelo deles não imprime o endereço da loja. */
   endereco?: string | null;
   logo?: PedidoPdfLogo | null;
+  /** Moeda e país da organização (`lib/regiao`). Ausentes = padrão do produto. */
+  moeda?: string;
+  pais?: string;
 }
 
 /** Bloco do cliente — os mesmos campos da impressão do Mercos. */
@@ -331,13 +335,13 @@ interface Contexto {
   moeda: (cents: number) => string;
 }
 
-function contextoDoPedido(idioma: Idioma): Contexto {
+function contextoDoPedido(idioma: Idioma, moeda = MOEDA_PADRAO): Contexto {
   const locale = idioma === "uk" ? "uk-UA" : "pt-BR";
   return {
     t: (texto) => traduzir(texto, idioma),
     fonte: idioma === "uk" ? "cirilica" : "helvetica",
     familia: familiaDoPdf(idioma),
-    moeda: (cents) => `R$ ${(cents / 100).toLocaleString(locale, { minimumFractionDigits: 2 })}`,
+    moeda: (cents) => valorNoPdf(cents, moeda, locale),
   };
 }
 
@@ -698,7 +702,7 @@ function linhasDoCabecalho(
         {
           x: GEO.esquerda,
           largura: COLUNA.cheia,
-          rotulo: "CNPJ",
+          rotulo: rotuloDoRegistro(emitente.pais, ctx.t),
           valor: ouTraco(documentoFormatado(emitente.documento, "CNPJ")),
         },
       ],
@@ -727,7 +731,7 @@ function linhasDoCabecalho(
         {
           x: GEO.esquerda,
           largura: COLUNA.esquerda,
-          rotulo: c.rotuloDocumento,
+          rotulo: !emitente.pais || emitente.pais === PAIS_PADRAO ? c.rotuloDocumento : rotuloDoRegistro(emitente.pais, ctx.t),
           valor: ouTraco(documentoFormatado(c.documento, c.rotuloDocumento)),
         },
         ...(c.ie?.trim()
@@ -760,7 +764,7 @@ function linhasDoCabecalho(
         {
           x: GEO.direita,
           largura: COLUNA.direita,
-          rotulo: "CEP",
+          rotulo: ctx.t("CEP"),
           valor: ouTraco(cepFormatado(c.cep)),
         },
       ],
@@ -859,7 +863,7 @@ export function montarCabecalho(
   pedido: PedidoPdfDados,
   idioma: Idioma = IDIOMA_PADRAO,
 ): CabecalhoMontado {
-  const ctx = contextoDoPedido(idioma);
+  const ctx = contextoDoPedido(idioma, emitente.moeda);
   const linhas: CabecalhoMontado["linhas"] = [];
   const reguas: CabecalhoMontado["reguas"] = [];
   let empurrao = 0;
@@ -1369,7 +1373,7 @@ export function PedidoPagina({
   // O cabeçalho é montado UMA vez: ele é o mesmo em todas as páginas do pedido,
   // e é ele que diz quantos itens a página aceita (campo quebrado desce a
   // grade e encurta a fatia).
-  const ctx = contextoDoPedido(idioma);
+  const ctx = contextoDoPedido(idioma, emitente.moeda);
   const cabecalho = montarCabecalho(emitente, pedido, idioma);
   const grade = montarLinhasDaGrade(pedido.itens, ctx);
   const fatias = paginarGrade(grade, cabecalho.empurrao);

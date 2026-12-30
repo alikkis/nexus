@@ -21,6 +21,7 @@ import {
   type ImpersonatingInfo,
 } from "@/components/app/ImpersonateBanner";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
+import { lerRegiao } from "@/lib/regiao/regiao";
 import { RegistrarServiceWorker } from "./_components/RegistrarServiceWorker";
 import { SincronizadorOffline } from "./_components/SincronizadorOffline";
 import { ConfirmacaoProvider } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
@@ -216,7 +217,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // O idioma envolve a árvore inteira e recebe o código PRONTO — ele não
     // pergunta quem está logado. Ver `lib/i18n/IdiomaProvider`: foi o
     // acoplamento com a autenticação que derrubou 32 casos.
-    <IdiomaProvider locale={user.idioma}>
+    <IdiomaProvider locale={user.idioma} moeda={lerRegiao(orgRow?.settings).moeda}>
     <AuthProvider user={user} activeOrg={activeOrg}>
       {/*
         O MARCADOR da marca da organização — o elemento cuja existência define o

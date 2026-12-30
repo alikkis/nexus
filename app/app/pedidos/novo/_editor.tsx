@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { rotuloItensEUnidades } from "@/lib/pedidos/rotulo-itens";
 import { enderecoEmLinha } from "@/lib/contacts/endereco-em-linha";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -195,6 +195,7 @@ export function OrderEditor({
   prazos?: { codigo: string; nome: string }[];
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   // SÓ as condições cadastradas pela organização. Sem lista legada e sem
   // texto livre: o pedido nasce com uma condição que existe em Configurações,
   // para o financeiro e a nota não receberem um rótulo inventado na hora.
@@ -1807,6 +1808,7 @@ function CartaoDeCredito({
   total: number;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const limite = resumo?.limite_cents ?? null;
   if (limite === null || total <= 0) return null;
   const emAberto = resumo?.emAberto_cents ?? 0;

@@ -28,6 +28,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit } from "@/lib/audit";
 import { IDIOMA_DO_CLIENTE, tCliente } from "@/lib/i18n/idioma-do-cliente";
 import type { Idioma } from "@/lib/i18n/idiomas";
+import { lerRegiao, moedaEfetiva } from "@/lib/regiao/regiao";
 import { ROTULO_DO_STATUS, type StatusDoPedido } from "@/lib/schemas/pedidos";
 
 import { resolverSegmentoDoOrcamento } from "./orcamento-codigo-db";
@@ -170,10 +171,10 @@ export async function carregarOrcamentoPublico(
 
   const { data: org } = await admin
     .from("organizations")
-    .select("display_name")
+    .select("display_name, settings")
     .eq("id", carga.orgId)
     .maybeSingle();
-  const organizacao = org as unknown as { display_name: string } | null;
+  const organizacao = org as unknown as { display_name: string; settings: unknown } | null;
 
   const esperaGerente =
     !jaAprovado && !cancelado ? await precisaDeGerente(admin, carga.orgId, pedido, itens) : false;
@@ -188,7 +189,7 @@ export async function carregarOrcamentoPublico(
     descontoCents: pedido.desconto_cents,
     freteCents: pedido.frete_cents,
     totalCents: pedido.total_cents,
-    moeda: pedido.moeda,
+    moeda: moedaEfetiva(pedido.moeda, lerRegiao(organizacao?.settings).moeda),
     condicaoPagamento: pedido.condicao_pagamento,
     observacoes: pedido.observacoes,
     itens: itens.map((i) => ({

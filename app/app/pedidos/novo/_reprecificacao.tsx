@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { MudancaDePreco } from "@/lib/comercial/reprecificacao";
 
 /**
@@ -36,6 +36,7 @@ export function DialogReprecificacao({
   onCancelar: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   return (
     <Dialog open={aberto}>
       <DialogContent data-testid="reprecificacao" className="max-w-lg">

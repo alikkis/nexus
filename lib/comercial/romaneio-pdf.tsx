@@ -40,6 +40,7 @@ import { numeroDaCarga } from "@/lib/schemas/expedicao";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
+import { valorNoPdf } from "@/lib/regiao/regiao";
 
 const styles = StyleSheet.create({
   page: { padding: 22, fontSize: 9, fontFamily: "Helvetica", color: "#1f2937" },
@@ -454,7 +455,7 @@ export function RomaneioPdf({
   carga,
   idioma = IDIOMA_PADRAO,
 }: {
-  emitente: { nome: string };
+  emitente: { nome: string; moeda?: string };
   carga: RomaneioDados;
   idioma?: Idioma;
 }) {
@@ -473,12 +474,13 @@ function ConteudoRomaneio({
   carga,
   idioma,
 }: {
-  emitente: { nome: string };
+  emitente: { nome: string; moeda?: string };
   carga: RomaneioDados;
   idioma: Idioma;
 }) {
   const tr = (texto: string) => traduzir(texto, idioma);
   const moeda = (cents: number) => formatarMoeda(cents, idioma);
+  const valor = (cents: number) => valorNoPdf(cents, emitente.moeda, idioma === "uk" ? "uk-UA" : "pt-BR");
   const paradas = ordenarParadasDoRomaneio(carga.paradas);
   const produtos = agregarProdutosDaCarga(paradas);
   const totalCents = paradas.reduce((s, p) => s + p.total_cents, 0);
@@ -535,7 +537,7 @@ function ConteudoRomaneio({
           </View>
           <View style={styles.campo}>
             <Text style={styles.rotulo}>{tr("Valor Total:")}</Text>
-            <Text style={styles.valor}>R$ {moeda(totalCents)}</Text>
+            <Text style={styles.valor}>{valor(totalCents)}</Text>
           </View>
           {temPeso && (
             <View style={styles.campo}>
@@ -647,7 +649,7 @@ function ConteudoRomaneio({
         <Text style={styles.totalRotulo}>{tr("Por meio de pagamento")}</Text>
         <Text style={styles.linhaPagamento}>
           {porPagamento
-            .map((t) => `${tr(t.rotulo)}: R$ ${moeda(t.totalCents)} (${t.pedidos})`)
+            .map((t) => `${tr(t.rotulo)}: ${valor(t.totalCents)} (${t.pedidos})`)
             .join("   ·   ")}
         </Text>
       </View>
@@ -663,7 +665,7 @@ function ConteudoRomaneio({
         </View>
         <View style={styles.totalBloco}>
           <Text style={styles.totalRotulo}>{tr("Valor Total")}</Text>
-          <Text style={styles.totalValor}>R$ {moeda(totalCents)}</Text>
+          <Text style={styles.totalValor}>{valor(totalCents)}</Text>
         </View>
         {temPeso && (
           <View style={styles.totalBloco}>
@@ -691,7 +693,7 @@ function Rodape({ emitenteNome, idioma }: { emitenteNome: string; idioma: Idioma
 }
 
 export async function renderRomaneioPdf(
-  emitente: { nome: string },
+  emitente: { nome: string; moeda?: string },
   carga: RomaneioDados,
   idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {

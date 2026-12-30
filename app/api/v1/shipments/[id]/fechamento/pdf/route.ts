@@ -19,6 +19,7 @@
  * Leitura (`viewer`): quem gera o documento não muda estado — o fechamento vem
  * do banco e do que foi conferido, nunca é reescrito aqui.
  */
+import { lerRegiao } from "@/lib/regiao/regiao";
 import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -55,12 +56,16 @@ export async function GET(
     const [{ data: org }] = await Promise.all([
       admin
         .from("organizations")
-        .select("display_name, legal_name")
+        .select("display_name, legal_name, settings")
         .eq("id", authz.org.orgId)
         .maybeSingle(),
     ]);
-    const o = (org ?? {}) as unknown as { display_name: string | null; legal_name: string | null };
-    const emitente: EmitenteDoFechamentoPdf = { nome: o.legal_name ?? o.display_name ?? "Empresa" };
+    const o = (org ?? {}) as unknown as {
+    display_name: string | null;
+    legal_name: string | null;
+    settings: unknown;
+  };
+    const emitente: EmitenteDoFechamentoPdf = { nome: o.legal_name ?? o.display_name ?? "Empresa", moeda: lerRegiao(o.settings).moeda };
 
     const buf = await renderFechamentoPdf(emitente, payload, authz.user.idioma);
     const nome = `fechamento-${numeroDaCarga(carga.numero).replace(/\s+/g, "-").toLowerCase()}.pdf`;

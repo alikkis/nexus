@@ -21,7 +21,7 @@ import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { Saudacao } from "./_saudacao";
 import { Briefing } from "./_briefing";
 import { Funil } from "./_funil";
@@ -169,10 +169,6 @@ export interface DadosIndicadores {
   iaFase1?: { o01: boolean; o02: boolean; o08: boolean };
 }
 
-function brl(cents: number): string {
-  return comoMoeda(cents, "BRL");
-}
-
 /**
  * `role="progressbar"` EXIGE NOME ACESSÍVEL.
  *
@@ -191,6 +187,8 @@ const CORES_CARTEIRA = ["#16a34a", "#eab308", "#dc2626", "#9ca3af"];
  */
 function PerguntarIA({ mes }: { mes: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
+  const brl = (cents: number) => comoMoeda(cents, "BRL");
   const sugestoes = [
     t("Quem vendeu mais este mês?"),
     t("Como está a carteira de clientes?"),

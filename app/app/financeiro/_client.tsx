@@ -41,7 +41,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CondicoesDePagamento } from "./_condicoes";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, centavosDeBr } from "@/lib/format/moeda";
+import { centavosDeBr } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { randomId } from "@/lib/random-id";
 import { AbaTitulos } from "./_titulos";
 
@@ -106,6 +107,7 @@ export function FinanceiroClient({
   buscaInicial?: string;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [aba, setAba] = React.useState(abaInicial ?? "recebiveis");
   const [linhas, setLinhas] = React.useState<Recebivel[] | null>(null);
@@ -601,6 +603,7 @@ function situacaoDoPagavel(p: Pagavel, hoje: string): Situacao {
 
 function AbaPagar() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [pagaveis, setPagaveis] = React.useState<Pagavel[] | null>(null);
   const [erro, setErro] = React.useState(false);
@@ -785,6 +788,7 @@ function AbaPagar() {
 
 function AbaCobrancas({ aoAbrirTitulos }: { aoAbrirTitulos: () => void }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [linhas, setLinhas] = React.useState<Recebivel[] | null>(null);
   const [erro, setErro] = React.useState(false);
@@ -906,6 +910,7 @@ function AbaCobrancas({ aoAbrirTitulos }: { aoAbrirTitulos: () => void }) {
 
 function AbaFluxo() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [dias, setDias] = React.useState(60);
   const [fluxo, setFluxo] = React.useState<Fluxo | null>(null);
@@ -1055,6 +1060,7 @@ function DetalheRecebivel({
   aoMudar: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const confirmar = useConfirmar();
   const [dados, setDados] = React.useState<{

@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/table";
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { HistoricoCompra } from "@/lib/comercial/radar-compras";
 import type {
   ComprasValidas,
@@ -131,6 +132,7 @@ function Numero({
 
 function UltimaCompra({ dados }: { dados: VisaoComercialDados }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const compra = dados.ultimaCompra;
   if (!compra) return null;
@@ -313,6 +315,7 @@ function HistoricoDeCompras({
   onVerPedidos?: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const totalPaginas = Math.max(1, Math.ceil(compras.total / Math.max(1, compras.limite)));
   const primeiroDaPagina =
@@ -530,6 +533,7 @@ export function VisaoComercial({
   onVerProdutos?: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const { historico, financeiro } = dados;
   const semCompras = historico.qtd_pedidos === 0;
   const semTitulo = !financeiro.temTitulo;

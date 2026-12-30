@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { CustoDeProvider } from "@/lib/prospeccao/custos";
 import {
   faixaProspeccao,
@@ -40,6 +40,7 @@ export function SimulacaoDeGastosCard({
   liberacao?: LiberacaoDeOrcamento | null;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const faixa = faixaProspeccao({ celulas, custo });
   const midia = simulacaoMidia({ verbaCents, cpm, ctr });
   const guarda = guardOrcamento({ gastoCents, limiteCents, liberacao });

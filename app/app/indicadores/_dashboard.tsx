@@ -39,7 +39,7 @@ import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { formatarParticipacao } from "@/lib/indicadores/participacao";
 import {
   CaretRight,
@@ -135,10 +135,6 @@ const PADRAO: WidgetId[] = [
   "cidades",
 ];
 
-function brl(cents: number): string {
-  return comoMoeda(cents, "BRL");
-}
-
 function barra(pct: number | null, cor: string, rotulo?: string) {
   const v = pct == null ? 0 : Math.min(100, Math.max(0, pct));
   return (
@@ -181,6 +177,8 @@ export function PainelIndicadores({ dados }: { dados: DadosIndicadores }) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useT();
+  const comoMoeda = useComoMoeda();
+  const brl = (cents: number) => comoMoeda(cents, "BRL");
   const tagDoIdioma = useTagDeIdioma();
   const [mes, setMes] = React.useState(dados.mes);
   const [vendedor, setVendedor] = React.useState(dados.filtroVendedor);

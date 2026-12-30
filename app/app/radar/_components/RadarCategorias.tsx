@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { ROTULO_RECOMPRA, type SituacaoRecompra } from "@/lib/comercial/radar-compras";
 import type { LinhaRadar } from "@/lib/comercial/radar-score";
 import type { AtRiskData } from "@/hooks/leads/useAtRiskLeads";
@@ -66,6 +66,7 @@ export function RadarCategorias({
   tarefaEmCurso: string | null;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const ROTULO_CATEGORIA: Record<CategoriaId, string> = {
     risco: t("Risco"),
     recompra: t("Recompra"),

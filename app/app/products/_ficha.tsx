@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/hooks/i18n/useT";
+import { useMoedaDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { Categoria } from "@/lib/schemas/precos";
 import { marcar } from "@/lib/i18n/dicionario";
@@ -314,6 +315,7 @@ export function FichaDoProduto({
   codigo?: string | null;
 }) {
   const t = useT();
+  const moedaDaOrg = useMoedaDaOrganizacao();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const opcoesCativ = React.useMemo(() => opcoesCativsn(), []);
   const cclassEfetivo = rascunho.rtcCclassTrib.trim() || padraoRtc?.cclassTrib || "";
@@ -352,7 +354,7 @@ export function FichaDoProduto({
     if (
       rascunho.comissao.trim() ||
       rascunho.observacoes.trim() ||
-      (rascunho.moeda && rascunho.moeda !== "BRL")
+      (rascunho.moeda && rascunho.moeda !== moedaDaOrg && rascunho.moeda !== "BRL")
     ) {
       iniciais.push("comissao");
     }
@@ -921,7 +923,7 @@ export function FichaDoProduto({
                   inputMode="decimal"
                   placeholder="0,00"
                 />
-                {rascunho.moeda && rascunho.moeda !== "BRL" ? (
+                {rascunho.moeda && rascunho.moeda !== moedaDaOrg && rascunho.moeda !== "BRL" ? (
                   <Field id={`${prefixo}-moeda`} label={t("Moeda")} error={erros.moeda}>
                     <NativeSelect
                       id={`${prefixo}-moeda`}
@@ -929,7 +931,9 @@ export function FichaDoProduto({
                       value={rascunho.moeda}
                       onChange={(e) => setRascunho((r) => ({ ...r, moeda: e.target.value }))}
                     >
-                      <option value="BRL">{t("R$ (BRL)")}</option>
+                      <option value="BRL">
+                        {moedaDaOrg === "BRL" ? t("R$ (BRL)") : moedaDaOrg}
+                      </option>
                       <option value={rascunho.moeda}>{rascunho.moeda}</option>
                     </NativeSelect>
                   </Field>

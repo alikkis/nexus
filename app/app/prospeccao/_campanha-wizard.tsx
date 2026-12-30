@@ -52,7 +52,7 @@ import {
 } from "@/lib/prospeccao/nome-da-campanha";
 import { ESPACO_ANTIBAN_MS, ESPACO_MAXIMO_MS } from "@/lib/prospeccao/disparo";
 import type { MacroCategoria } from "@/lib/prospeccao/categorias";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   custoDaCampanha,
   faixaProspeccao,
@@ -210,6 +210,7 @@ export function CampanhaWizard({
   aoConcluir: (id: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const templates = useMessageTemplates();
 
   const [passo, setPasso] = React.useState(0);

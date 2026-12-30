@@ -6,7 +6,7 @@ import type { Map as MapaMaplibre, Marker as MarcadorMaplibre } from "maplibre-g
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { limitesDe, linhaDeRota, poligonoDePrecisao } from "@/lib/mapas/geometria";
 import { CENTRO_PADRAO, estiloOsm } from "@/lib/mapas/estilo";
 import { estadoDoMapaVazio } from "@/lib/expedicao/estado-do-mapa";
@@ -223,6 +223,7 @@ export function MapaRota({
   semLegenda?: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const refCaixa = React.useRef<HTMLDivElement>(null);
   const refMapa = React.useRef<MapaMaplibre | null>(null);
   /** O módulo já importado — o desenho é síncrono depois da primeira carga. */

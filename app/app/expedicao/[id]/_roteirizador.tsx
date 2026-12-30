@@ -18,7 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   FONTE_ENTRADA,
   FONTE_MANUAL,
@@ -307,6 +308,7 @@ export function Roteirizador({
   aoTrocarVeiculo?: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   // O histórico de rotas mostra data e hora: o formato tem de seguir o idioma
   // de quem lê, não um "pt-BR" fixo no código (gate i18n).
   const tagDeIdioma = useTagDeIdioma();

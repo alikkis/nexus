@@ -17,7 +17,7 @@ import { RecorteDaLista } from "@/components/fiscal/RecorteDaLista";
 import { FilterActions, FilterBar } from "@/components/filters/FilterBar";
 import { NexusPageHeader } from "@/components/nexus-ui/layout/NexusPageHeader";
 import { paraCSV, reais, type LinhaABC, type LinhaAgregada } from "@/lib/comercial/relatorios";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 
 interface Textos {
@@ -76,6 +76,7 @@ function Tabela({
   comClasse?: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   if (linhas.length === 0) {
     return <p className="text-sm text-muted-foreground">{textos.vazio}</p>;
   }

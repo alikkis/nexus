@@ -16,7 +16,7 @@ import {
 } from "@/lib/contacts/documento-do-cadastro";
 import { municipioDoContato } from "@/lib/contacts/endereco-em-linha";
 import { nomeDeExibicao } from "@/lib/contacts/nome-de-exibicao";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 export interface ContatoOpcao {
   id: string;
@@ -152,6 +152,7 @@ export function CustomerSelector({
   aoMudarResumo?: (resumo: ResumoDoCliente | null) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [busca, setBusca] = React.useState(clienteNome);
   // A lista abre ao focar/digitar e fecha ao escolher. Antes não havia estado:
   // o resultado da busca anterior ficava na tela depois do clique.

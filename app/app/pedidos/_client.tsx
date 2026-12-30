@@ -56,7 +56,8 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { apiClient } from "@/lib/api/client";
 import { ehOrcamento } from "@/lib/comercial/eh-orcamento";
 import { paraCSV } from "@/lib/comercial/relatorios";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { idsDoLote } from "@/lib/comercial/ids-do-lote";
 import { chaveDoDia } from "@/lib/tempo/dia";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
@@ -342,6 +343,7 @@ export function PedidosClient({
   textos: Textos;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const tagIdioma = useTagDeIdioma();
   const router = useRouter();

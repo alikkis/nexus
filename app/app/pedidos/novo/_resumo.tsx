@@ -3,7 +3,7 @@
 import { useT } from "@/hooks/i18n/useT";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { Parcela } from "@/lib/schemas/pedidos";
 
 export interface TotaisDoResumo {
@@ -63,6 +63,7 @@ export function OrderSummary({
   };
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   return (
     <>
       <Card

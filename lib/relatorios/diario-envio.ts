@@ -20,6 +20,7 @@
  * O contato "Boss" é resolvido pelo telefone e criado na primeira vez, para o
  * envio não depender de alguém cadastrá-lo à mão.
  */
+import { lerRegiao, trocarSimbolo } from "@/lib/regiao/regiao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { sendMessageHandler } from "@/app/api/v1/messages/_handler";
@@ -313,6 +314,7 @@ export async function enviarRelatorioDiario(args: {
   const config = lerConfigDoRelatorio((org as { settings?: unknown }).settings);
   if (!config) return { organizationId, status: "desligado" };
 
+  const moedaDaOrg = lerRegiao((org as { settings?: unknown }).settings).moeda;
   const fuso = fusoValido((org as { timezone?: string | null }).timezone ?? null);
   if (horaNoFuso(agora.toISOString(), fuso) < HORA_DO_RELATORIO) {
     return { organizationId, status: "aguardando" };
@@ -364,7 +366,7 @@ export async function enviarRelatorioDiario(args: {
         actor: { type: "webhook_source", id: `relatorio-diario:${dia}` },
         requestId: `relatorio-diario:${organizationId}:${dia}`,
       },
-      { conversation_id: conversationId, type: "text", body: textoDoRelatorio(relatorio) },
+      { conversation_id: conversationId, type: "text", body: trocarSimbolo(textoDoRelatorio(relatorio), moedaDaOrg) },
     );
 
     // O handler NÃO lança em falha de canal: ele devolve a mensagem com

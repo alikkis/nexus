@@ -1,6 +1,7 @@
 import { promessasEmAberto, declaracaoDoTurnoSchema } from "@/lib/agent-engine/agent/declaracao";
 import { contaComoVenda } from "@/lib/comercial/dashboard";
 import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { trocarSimbolo } from "@/lib/regiao/regiao";
 import {
   historicoDeCompra,
   type HistoricoCompra,
@@ -194,6 +195,18 @@ function semInfo(id: BlocoId, href: string, referencia: string, texto: string): 
     titulo: TITULOS_DOS_BLOCOS[id],
     linhas: [{ texto, href, referencia }],
     sem_informacao_suficiente: true,
+  };
+}
+
+/** Os textos são gerados com "R$"; a moeda da organização entra na saída. */
+export function resumoNaMoeda(r: ResumoHistorico, moeda: string): ResumoHistorico {
+  return {
+    ...r,
+    blocos: r.blocos.map((b) =>
+      b.id === "o_que_comprou"
+        ? { ...b, linhas: b.linhas.map((l) => ({ ...l, texto: trocarSimbolo(l.texto, moeda) })) }
+        : b,
+    ),
   };
 }
 

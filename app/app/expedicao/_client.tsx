@@ -25,7 +25,7 @@ import {
   type ExcecaoDoDespacho,
 } from "@/lib/expedicao/excecoes-do-despacho";
 import type { SituacaoDaExpedicao } from "@/lib/expedicao/situacao-da-expedicao";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   numeroDaCarga,
   ROTULO_DA_CARGA,
@@ -219,6 +219,7 @@ export function ExpedicaoClient({
   textos: Textos;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const confirmar = useConfirmar();
   const online = React.useSyncExternalStore(assinarRede, lerRede, () => true);

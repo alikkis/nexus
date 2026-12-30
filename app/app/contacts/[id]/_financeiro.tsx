@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api/client";
 import { precoParaCentavos } from "@/lib/schemas/produtos";
 import type { Contact } from "@/lib/types/contacts";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 /**
  * Aba FINANCEIRO da ficha 360° — limite de crédito e condição padrão.
@@ -34,6 +34,7 @@ export function FinanceiroDoContato({
   aoSalvar: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [limiteTexto, setLimiteTexto] = React.useState(
     contato.limite_credito_cents !== null
       ? (contato.limite_credito_cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })
@@ -111,6 +112,7 @@ export function FinanceiroDoContato({
  */
 export function ContasDoCliente({ contactId }: { contactId: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [resumo, setResumo] = React.useState<{ aberto_cents: number; vencido_cents: number; qtd: number } | null>(null);
 
   React.useEffect(() => {

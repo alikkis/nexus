@@ -1,6 +1,6 @@
 "use client";
 
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 import { NexusEmptyState } from "@/components/nexus-ui/feedback/NexusEmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +13,7 @@ import { useResumo360 } from "./_resumo360";
  */
 export function OportunidadesDoContato({ contactId }: { contactId: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const { resumo, isLoading, isError } = useResumo360(contactId);
 
   if (isLoading) return <Skeleton className="h-32 w-full" />;

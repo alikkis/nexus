@@ -35,7 +35,7 @@ import {
   rotuloStatusCompra,
   tonalidadeStatusCompra,
 } from "@/lib/comercial/rotulo-status-compra";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { resumoDoRecebimento } from "@/lib/compras/resumo-do-recebimento";
 import { mensagemDeErro } from "@/lib/ui/erros";
 import {
@@ -95,6 +95,7 @@ const CONFIRMA: Record<Acao, { titulo: string; descricao: string; botao: string 
 
 export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscrever: boolean }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [pedido, setPedido] = React.useState<Pedido | null>(null);
   const [fornecedores, setFornecedores] = React.useState<Fornecedor[]>([]);

@@ -24,6 +24,7 @@
  */
 import { marcaDaSaida } from "@/lib/branding/saida";
 import { enderecoEmLinha } from "@/lib/contacts/endereco-em-linha";
+import { lerRegiao } from "@/lib/regiao/regiao";
 import type { createClient } from "@/lib/supabase/server";
 
 import type { PedidoPdfEmitente, PedidoPdfLogo } from "./pedido-pdf";
@@ -85,6 +86,7 @@ export async function emitenteDoPdf(
     telefone: org?.phone ?? null,
     endereco: endereco || null,
     logo: await baixarLogo(organizationId),
+    ...lerRegiao(org?.settings),
   };
 }
 

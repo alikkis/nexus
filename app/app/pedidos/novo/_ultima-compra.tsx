@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 
 export interface ResumoDaUltimaCompra {
@@ -21,6 +21,7 @@ export interface ResumoDaUltimaCompra {
  */
 export function UltimaCompraCard({ ultima }: { ultima: ResumoDaUltimaCompra | null }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   if (!ultima) return null;
 
   const data = ultima.criadoEm.slice(0, 10).split("-").reverse().join("/");

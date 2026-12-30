@@ -14,6 +14,7 @@
  * efeito libera a chave para retry; 5xx/incerto depois de iniciar grava a
  * resposta 500, para que o retry da mesma chave não duplique efeito.
  */
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -140,6 +141,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         requestId,
         supabase,
         admin: createAdminClient(),
+        moeda: await moedaDaOrganizacao(supabase, authz.org.orgId),
       },
       acao,
       parsed.data.payload,

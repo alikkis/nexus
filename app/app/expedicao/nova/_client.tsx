@@ -17,7 +17,8 @@ import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { diaDeReferencia, filtrarEmbarcaveisPor, temCidade } from "@/lib/expedicao/buscar-embarcavel";
 import { alcanceDaSelecao, alternarNaSelecao, resumoDaPagina } from "@/lib/expedicao/fila-da-expedicao";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { prontidaoDaCarga } from "@/lib/expedicao/prontidao";
 import { EquipeDaCarga } from "./_equipe";
 import { numeroDaCarga } from "@/lib/schemas/expedicao";
@@ -80,6 +81,7 @@ export function NovaCargaClient({
   textos: { titulo: string; subtitulo: string; voltar: string };
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
 
   const [placa, setPlaca] = React.useState("");

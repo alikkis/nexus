@@ -7,9 +7,24 @@
  * queria formatar um número. Mesmo comportamento = mesmo módulo.
  */
 
-/** O valor como quem vende lê. */
-export function comoMoeda(cents: number, moeda: string): string {
-  const v = (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+/**
+ * O valor como quem vende lê. Fora do pt-BR, moeda que não é o real sai no
+ * formato do idioma ("1 234,56 ₴"); em pt-BR nada muda.
+ */
+export function comoMoeda(cents: number, moeda: string, opcoes: { tag?: string; casas?: number } = {}): string {
+  const { tag = "pt-BR", casas } = opcoes;
+  if (moeda !== "BRL" && tag !== "pt-BR") {
+    return new Intl.NumberFormat(tag, {
+      style: "currency",
+      currency: moeda,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: casas,
+    }).format(cents / 100);
+  }
+  const v = (cents / 100).toLocaleString("pt-BR", {
+    minimumFractionDigits: casas ?? 2,
+    maximumFractionDigits: casas,
+  });
   return moeda === "BRL" ? `R$ ${v}` : `${moeda} ${v}`;
 }
 

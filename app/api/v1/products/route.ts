@@ -6,6 +6,8 @@
  * papel de leitura, e é o motivo de este catálogo não morar na tabela da
  * Nuvemshop, cuja policy é org-flat sem checagem de papel.
  */
+import { moedaEfetiva } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 
@@ -192,7 +194,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const supabase = await createClient();
-  const { codigo: codigoInformado, ...dadosDoProduto } = parsed.data;
+  const { codigo: codigoInformado, ...dadosDoProduto } = {
+    ...parsed.data,
+    moeda: moedaEfetiva(parsed.data.moeda, await moedaDaOrganizacao(supabase, authz.org.orgId)),
+  };
   const dadosBase = {
     ...dadosDoProduto,
     organization_id: authz.org.orgId,

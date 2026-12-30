@@ -61,7 +61,7 @@ import { apiClient } from "@/lib/api/client";
 import type { CandidatoDeNcm } from "@/lib/catalogo/sugerir-ncm";
 import { janelaDePaginas, totalDePaginas, urlDoCatalogo } from "@/lib/catalogo/paginacao";
 import { eanValido, normalizarEan } from "@/lib/catalogo/ean";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { Categoria, TabelaDePreco } from "@/lib/schemas/precos";
 import {
   numeroDecimal,
@@ -724,6 +724,7 @@ export function ProdutosClient({
   catalogoVazio?: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const [busca, setBusca] = React.useState(buscaInicial ?? "");
 

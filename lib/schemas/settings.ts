@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { ehHexValido } from "@/lib/branding/rampa";
 import { IDIOMAS } from "@/lib/i18n/idiomas";
+import { MOEDA_PADRAO, moedaSchema, PAIS_PADRAO, paisSchema } from "@/lib/regiao/regiao";
 
 import { conversationTagSchema } from "./messaging";
 
@@ -117,6 +118,8 @@ export const tenantSchema = z.object({
   cep: campoDeTexto(20),
   timezone: z.string().min(1).max(64),
   locale: z.enum(LOCALES),
+  pais: paisSchema.default(PAIS_PADRAO),
+  moeda: moedaSchema.default(MOEDA_PADRAO),
   media_retention_days: z.coerce.number().int().min(30).max(3650),
   dpo_email: z
     .string()

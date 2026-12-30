@@ -19,8 +19,8 @@ ARQUIVOS = {
     "LIBERATION_BOLD_TTF": "LiberationSans-Bold.ttf",
 }
 # Faixas de código medidas: ASCII + Latin-1 + Latin Extended-A + cirílico, e
-# pontuação geral (aspas, travessão, reticências) e o "№". O resto não é medido.
-FAIXAS = [(0x20, 0x7E), (0xA0, 0x24F), (0x400, 0x4FF), (0x2000, 0x206F), (0x2116, 0x2116)]
+# pontuação geral (aspas, travessão, reticências), moedas (₴, €) e o "№". O resto não é medido.
+FAIXAS = [(0x20, 0x7E), (0xA0, 0x24F), (0x400, 0x4FF), (0x2000, 0x206F), (0x20A0, 0x20BF), (0x2116, 0x2116)]
 PASTA_FONTES = os.path.join(os.path.dirname(__file__), "..", "lib", "pdf", "fontes")
 SAIDA = os.path.join(PASTA_FONTES, "liberation-sans.gerado.ts")
 SAIDA_LARGURAS = os.path.join(PASTA_FONTES, "larguras-liberation-sans.gerado.ts")

@@ -45,7 +45,7 @@ import {
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { FlowArrow, Lightbulb, Package, Plus } from "@/lib/ui/icons";
 
@@ -545,6 +545,7 @@ function AbaMovimentos({ podeEscrever }: { podeEscrever: boolean }) {
 
 function AbaSugestoes() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [resposta, setResposta] = React.useState<RespostaSugestoes | null>(null);
   const [estado, setEstado] = React.useState<"loading" | "error" | "ready" | "empty">("loading");
   const [erro, setErro] = React.useState("");

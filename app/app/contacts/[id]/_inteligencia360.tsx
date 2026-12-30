@@ -2,7 +2,7 @@
 
 import { ROTULO_RECOMPRA, type HistoricoCompra } from "@/lib/comercial/radar-compras";
 import { recomendar } from "@/lib/ai/sales-brain/recommend";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 import { linkDoNovoPedido } from "@/lib/pedidos/link-do-novo-pedido";
 import { NexusAiBriefing, type NexusInsight } from "@/components/nexus-ui/ai/NexusAi";
@@ -22,6 +22,7 @@ export function InteligenciaDoContato({
   historico: HistoricoCompra;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const { resumo, isLoading, isError } = useResumo360(contactId);
 
   if (isLoading) return <Skeleton className="h-36 w-full" />;

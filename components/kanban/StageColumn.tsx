@@ -2,6 +2,7 @@
 import { Droppable } from "@hello-pangea/dnd";
 import type { CSSProperties } from "react";
 import { useT } from "@/hooks/i18n/useT";
+import { useValorDoFunil } from "@/hooks/i18n/useMoeda";
 import { cn } from "@/lib/utils";
 import type { Lead } from "@/lib/types/leads";
 import type { Stage } from "@/lib/kanban/types";
@@ -28,18 +29,6 @@ interface StageColumnProps {
   onOpen?: (leadId: string) => void;
 }
 
-function formatBRL(cents: number): string {
-  try {
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-      maximumFractionDigits: 0,
-    }).format(cents / 100);
-  } catch {
-    return `R$ ${(cents / 100).toFixed(0)}`;
-  }
-}
-
 export function StageColumn({
   stage,
   leads,
@@ -54,6 +43,7 @@ export function StageColumn({
   onOpen,
 }: StageColumnProps) {
   const t = useT();
+  const formatarValor = useValorDoFunil();
   const totalCents = leads.reduce((sum, l) => sum + (l.value_cents ?? 0), 0);
   const accentStyle: CSSProperties | undefined = stage.color
     ? { backgroundColor: stage.color }
@@ -80,7 +70,7 @@ export function StageColumn({
 
       {totalCents > 0 && (
         <div className="border-b border-border px-3 py-1.5 text-[12px] tabular-nums text-text-muted">
-          {formatBRL(totalCents)}
+          {formatarValor(totalCents, "BRL")}
         </div>
       )}
 
