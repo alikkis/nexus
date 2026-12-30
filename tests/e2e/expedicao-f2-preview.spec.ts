@@ -95,6 +95,23 @@ async function capturar(page: Page, nome: string) {
   await page.screenshot({ path: path.join(EVIDENCE, `${nome}.png`), fullPage: true });
 }
 
+/**
+ * O aviso global de criação (`ToasterDoProduto`, pré-existente e fora do
+ * diff — A1) fica 4 s montado. Se o axe medir durante a saída dele numa troca
+ * de tema, o toast ainda herda o par de cores do tema anterior e reprova
+ * `color-contrast` no escuro (run 52854717724, `1440-escuro-carga-conferida`).
+ * Fecha o aviso e espera o DOM secar antes das capturas/medições; a tela em si
+ * continua medida com axe estrito (zero violações).
+ */
+async function fecharAvisoGlobal(page: Page) {
+  const avisos = page.locator("[data-sonner-toast]");
+  if ((await avisos.count()) === 0) return;
+  for (const botao of await page.locator("[data-sonner-toast] [data-close-button]").all()) {
+    await botao.click({ timeout: 2000 }).catch(() => {});
+  }
+  await expect(avisos).toHaveCount(0, { timeout: 15_000 });
+}
+
 test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Separar todos e temas", async ({
   page,
 }) => {
@@ -184,6 +201,7 @@ test("F2 desktop 1440×900: fila, seleção, placa/foco, criação, leitura, Sep
     timeout: 30_000,
   });
   await expect(page.getByTestId("f2-criada-aviso")).toContainText("criada");
+  await fecharAvisoGlobal(page);
 
   await setTheme(page, "light");
   await capturar(page, "f2-1440-claro-carga");
@@ -341,6 +359,7 @@ test("F2 mobile 390×844 e reflow 200%/400%: busca vazia honesta, temas, axe, al
   await expect(page.getByRole("heading", { name: "Conferência por leitura" })).toBeVisible({
     timeout: 30_000,
   });
+  await fecharAvisoGlobal(page);
 
   await setTheme(page, "light");
   await capturar(page, "f2-390-claro-carga");
