@@ -110,7 +110,10 @@ export async function proxy(request: NextRequest) {
   // Origem separada é opt-in por MOTORISTA_APP_ORIGIN (igualdade exata, sem
   // wildcard, sem credenciais, Vary: Origin); qualquer outra origem não recebe
   // cabeçalho CORS.
-  if (pathname.startsWith("/api/v1/motorista-app/")) {
+  if (
+    pathname.startsWith("/api/v1/motorista-app/") ||
+    pathname.startsWith("/api/v1/expedicao/motorista-app/")
+  ) {
     const origem = request.headers.get("origin");
     const permitida = env.MOTORISTA_APP_ORIGIN.trim();
     if (origem && permitida && origem === permitida) {

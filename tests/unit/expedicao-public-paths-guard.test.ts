@@ -47,6 +47,11 @@ const GUARDA = {
   ] as Guarda,
   sessao0401: ["sessão de console 0401 (requireConsoleSession)", /requireConsoleSession\s*\(/] as Guarda,
   motorista: ["Bearer do motorista (autenticarMotoristaBff)", /autenticarMotoristaBff\s*\(/] as Guarda,
+  motoristaApp: ["Bearer do motorista N1 (requireMotoristaApp)", /requireMotoristaApp\s*\(/] as Guarda,
+  fachadaMotorista: [
+    "fachada fina do BFF do motorista (reexporta handler N1 com guard ndm_/requireMotoristaApp)",
+    /from\s+["'][^"']*\/motorista-app\/[^"']*\/route["']/,
+  ] as Guarda,
   adminConsole: ["admin de console (autenticarAdminConsole)", /autenticarAdminConsole\s*\(/] as Guarda,
   adminFechado: ["admin fechado por padrão (negadoAdmin)", /negadoAdmin\s*\(/] as Guarda,
   webhook: [
@@ -76,6 +81,76 @@ const ROTAS: readonly RotaLiberada[] = [
     arquivo: "app/api/v1/expedicao/admin/login/route.ts",
     url: "/api/v1/expedicao/admin/login",
     guarda: GUARDA.adminFechado,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/[...naoHabilitado]/route.ts",
+    url: "/api/v1/expedicao/motorista-app/rota-nao-habilitada",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/avisos/ciencia/route.ts",
+    url: "/api/v1/expedicao/motorista-app/avisos/ciencia",
+    guarda: GUARDA.motoristaApp,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/config/route.ts",
+    url: "/api/v1/expedicao/motorista-app/config",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/drivers/[driverId]/manifests/route.ts",
+    url: "/api/v1/expedicao/motorista-app/drivers/driver-sintetico-01/manifests",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/drivers/[driverId]/track/route.ts",
+    url: "/api/v1/expedicao/motorista-app/drivers/driver-sintetico-01/track",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/drivers/login/route.ts",
+    url: "/api/v1/expedicao/motorista-app/drivers/login",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/drivers/logout/route.ts",
+    url: "/api/v1/expedicao/motorista-app/drivers/logout",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/drivers/me/route.ts",
+    url: "/api/v1/expedicao/motorista-app/drivers/me",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/manifest-stops/[stopId]/route.ts",
+    url: "/api/v1/expedicao/motorista-app/manifest-stops/parada-sintetica-01",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/manifests/[id]/[[...recurso]]/route.ts",
+    url: "/api/v1/expedicao/motorista-app/manifests/manifesto-sintetico-01/route",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/navigator/settings/route.ts",
+    url: "/api/v1/expedicao/motorista-app/navigator/settings",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/orders/route.ts",
+    url: "/api/v1/expedicao/motorista-app/orders",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/orders/[orderId]/[[...recurso]]/route.ts",
+    url: "/api/v1/expedicao/motorista-app/orders/pedido-sintetico-01",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/motorista-app/organizations/current/route.ts",
+    url: "/api/v1/expedicao/motorista-app/organizations/current",
+    guarda: GUARDA.fachadaMotorista,
   },
   {
     arquivo: "app/api/v1/expedicao/driver/logout/route.ts",
