@@ -30,7 +30,9 @@
       "GET /api/v1/expedicao/drivers/:id",
       "GET /api/v1/expedicao/fleets/:id",
       "GET /api/v1/expedicao/places/:id",
-      "GET /api/v1/expedicao/vehicles/:id"
+      "GET /api/v1/expedicao/vehicles/:id",
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -368,7 +370,9 @@
       "GET /api/v1/expedicao/places/:id",
       "PATCH /api/v1/expedicao/places/:id",
       "GET /api/v1/expedicao/vehicles/:id",
-      "PATCH /api/v1/expedicao/vehicles/:id"
+      "PATCH /api/v1/expedicao/vehicles/:id",
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -401,7 +405,9 @@
       "GET /api/v1/expedicao/places/:id",
       "DELETE /api/v1/expedicao/places/:id",
       "GET /api/v1/expedicao/vehicles/:id",
-      "DELETE /api/v1/expedicao/vehicles/:id"
+      "DELETE /api/v1/expedicao/vehicles/:id",
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2521,7 +2527,10 @@
       "GET /api/v1/expedicao/places/:id",
       "GET /api/v1/expedicao/vehicles",
       "POST /api/v1/expedicao/vehicles",
-      "GET /api/v1/expedicao/vehicles/:id"
+      "GET /api/v1/expedicao/vehicles/:id",
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao",
+      "POST /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2577,7 +2586,8 @@
       "POST /api/v1/expedicao/places",
       "PATCH /api/v1/expedicao/places/:id",
       "POST /api/v1/expedicao/vehicles",
-      "PATCH /api/v1/expedicao/vehicles/:id"
+      "PATCH /api/v1/expedicao/vehicles/:id",
+      "POST /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2610,7 +2620,10 @@
       "GET /api/v1/expedicao/places",
       "POST /api/v1/expedicao/places",
       "GET /api/v1/expedicao/vehicles",
-      "POST /api/v1/expedicao/vehicles"
+      "POST /api/v1/expedicao/vehicles",
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao",
+      "POST /api/v1/expedicao-bff/cargas/:id/separacao"
     ],
     "escopo_v1_11": "implementado"
   },

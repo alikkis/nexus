@@ -282,9 +282,17 @@ async function selfTest(root) {
   if (base.length) falhas.push(`manifesto real do head deveria passar: ${base[0]}`);
   // 0) O adendo suplementar é obrigatório para o mapa: sem ele, as rotas que só
   //    têm caso suplementar (ou que o citam) ficam sem caso no catálogo selado.
-  const eSemSup = val.validarMapa(catalogo.casos, manifesto, mapaReal);
-  if (!eSemSup.some((e) => e.includes('caso inexistente no catálogo: ADV-API-22'))) {
-    falhas.push('sem o adendo suplementar o validador não acusou caso suplementar ausente');
+  //    Escolhe um id suplementar que o mapa real deste head referencia (varia
+  //    conforme o head tenha as rotas de cadastros e/ou as de cargas).
+  const idsSup = new Set(catalogo.suplementares.map((c) => c.id));
+  const supNoMapaReal = Object.values(mapaReal.rotas).flat().find((id) => idsSup.has(id));
+  if (!supNoMapaReal) {
+    falhas.push('mapa real do head não referencia nenhum caso do adendo suplementar');
+  } else {
+    const eSemSup = val.validarMapa(catalogo.casos, manifesto, mapaReal);
+    if (!eSemSup.some((e) => e.includes(`caso inexistente no catálogo: ${supNoMapaReal}`))) {
+      falhas.push('sem o adendo suplementar o validador não acusou caso suplementar ausente');
+    }
   }
   const supMut = JSON.parse(JSON.stringify(catalogo.suplementares));
   if (supMut.length > 0) {
