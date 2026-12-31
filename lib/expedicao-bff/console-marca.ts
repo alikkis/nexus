@@ -95,8 +95,12 @@ function rampaNeutraDoProduto(): { claro: RampaDeTema; escuro: RampaDeTema } {
 export function logoDoConsole(url: string | null | undefined, baseStorage: string = baseDoStorage()): string | null {
   const limpo = typeof url === "string" ? url.trim() : "";
   if (!limpo) return null;
-  if (LOGO_RELATIVO.test(limpo) || LOGO_DATA.test(limpo)) return limpo;
+  // Controle/espaço, barra invertida e traversal/encoded são rejeitados ANTES
+  // de qualquer ramo: `new URL('/\\evil.com/x', base)` resolveria cross-origin
+  // e `/\t/evil.com` vira host estranho no parser WHATWG.
+  if (/[\u0000-\u0020\u007f\\]/.test(limpo)) return null;
   if (/\.\.|%2e|%2f|%5c/i.test(limpo)) return null;
+  if (LOGO_RELATIVO.test(limpo) || LOGO_DATA.test(limpo)) return limpo;
   let candidato: URL;
   let base: URL;
   try {

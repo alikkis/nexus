@@ -523,6 +523,12 @@ describe("P3.1a marca: logo permitido e cookie vazio/malformado", () => {
     expect(logoDoConsole(`${STORAGE}/storage/v1/object/public/outro-bucket/x.png`, STORAGE)).toBeNull();
     expect(logoDoConsole("/images/logo.png", STORAGE)).toBe("/images/logo.png");
     expect(logoDoConsole("data:image/png;base64,AAAA", STORAGE)).toBe("data:image/png;base64,AAAA");
+    expect(logoDoConsole("/\\evil.com/x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole("/\t/evil.com", STORAGE)).toBeNull();
+    expect(logoDoConsole("/images/../x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole("/%2e%2e/x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole("/images/%2f/x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole("/images/x y.png", STORAGE)).toBeNull();
     expect(logoDoConsole("javascript:alert(1)", STORAGE)).toBeNull();
     expect(logoDoConsole("https://hostil.invalid/storage/v1/object/public/x.png", STORAGE)).toBeNull();
     expect(logoDoConsole(`${STORAGE}/storage/v1/object/sign/x.png`, STORAGE)).toBeNull();
