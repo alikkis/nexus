@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- fake em memória do Supabase (teste) */
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -183,6 +183,18 @@ function usuarioAuth(): Record<string, unknown> {
 }
 
 function seedSessao(token: string, mfaHash: string | null, extra: Record<string, unknown> = {}): void {
+  const orgs = (estado.tables.organizations ??= []);
+  if (!orgs.some((o) => o.id === ORG_A)) orgs.push({ id: ORG_A, status: "active", name: "Org Sintética A" });
+  const membros = (estado.tables.user_organizations ??= []);
+  if (!membros.some((m) => m.organization_id === ORG_A && m.user_id === USER_A)) {
+    membros.push({
+      organization_id: ORG_A,
+      user_id: USER_A,
+      role: "manager",
+      accepted_at: "2026-01-01T00:00:00.000Z",
+      revoked_at: null,
+    });
+  }
   (estado.tables.expedicao_console_sessoes ??= []).push({
     id: `cs-${token.slice(0, 2)}`,
     organization_id: ORG_A,
