@@ -38801,7 +38801,8 @@ create table if not exists public.expedicao_correspondencia (
   constraint expedicao_correspondencia_entidade_check check (
     entidade = any (array[
       'organizacao', 'usuario', 'papel', 'pedido_comercial', 'carga',
-      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista'
+      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista',
+      'frota', 'local', 'contato'
     ]::text[])
   ),
   constraint expedicao_correspondencia_nexus_id_formato check (
@@ -41159,6 +41160,123 @@ end $$;
 
 comment on column public.expedicao_console_sessoes.mfa_hash is
   'SHA-256 canônico dos fatores MFA no bootstrap (P3.1a/A1); divergência/pendência revoga a sessão. NULL = linha legada (só vale sem fatores MFA).';
+
+-- ---- Apêndice 0407 (P4.2-01): espelho e aliases de frota/cadastros ----
+-- Apêndice idempotente da migration 20261231120000_0407_expedicao_frota_cadastros.
+-- A lista de entidades de expedicao_correspondencia já inclui frota/local/contato
+-- no bloco único acima (baseline-constraint-reconstruida: uma constraint, um bloco).
+do $$
+begin
+  if not exists (
+    select 1
+      from pg_constraint
+     where conname = 'expedicao_conexoes_org_company_key'
+       and conrelid = 'public.expedicao_conexoes'::regclass
+  ) then
+    alter table public.expedicao_conexoes
+      add constraint expedicao_conexoes_org_company_key
+      unique (organization_id, company_uuid);
+  end if;
+end $$;
+
+create table if not exists public.expedicao_cadastros (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  company_uuid uuid not null,
+  tipo text not null,
+  chave_normalizada text not null,
+  dados jsonb not null default '{}'::jsonb,
+  ativo boolean not null default true,
+  criado_em timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  constraint expedicao_cadastros_tipo_check check (
+    tipo = any (array['driver', 'vehicle', 'fleet', 'place', 'contact']::text[])
+  ),
+  constraint expedicao_cadastros_chave_formato check (
+    char_length(btrim(chave_normalizada)) between 1 and 120
+    and chave_normalizada = btrim(chave_normalizada)
+    and chave_normalizada !~ '[[:space:]]{2,}'
+  ),
+  constraint expedicao_cadastros_dados_objeto check (
+    jsonb_typeof(dados) = 'object' and octet_length(dados::text) <= 8192
+  ),
+  constraint expedicao_cadastros_org_company_fkey
+    foreign key (organization_id, company_uuid)
+    references public.expedicao_conexoes (organization_id, company_uuid)
+    on delete cascade,
+  constraint expedicao_cadastros_org_id_key unique (organization_id, id),
+  constraint expedicao_cadastros_chave_key unique (organization_id, tipo, chave_normalizada)
+);
+
+comment on table public.expedicao_cadastros is
+  'Espelho Nexus dos cadastros de frota/contatos/local do console Expedição (P4.2-01/0407). Liga organização↔company via FK composta em expedicao_conexoes; leitura pela própria org via RLS (fn_user_org_ids), escrita só service_role (BFF).';
+comment on column public.expedicao_cadastros.company_uuid is
+  'Espelho do company_uuid da conexão ativa da organização (mapa organization_id↔company_uuid). Nunca vem do request; FK composta garante que casa com expedicao_conexoes.';
+comment on column public.expedicao_cadastros.chave_normalizada is
+  'Chave natural normalizada por tipo (nome sem acento/caixa/pontuação; placa só alfanumérico maiúsculo) — find_or_create por organização e tipo.';
+comment on column public.expedicao_cadastros.dados is
+  'Campos canônicos validados pelo BFF (sem tenant, sem PII além do cadastro). Objeto JSON <= 8 KiB.';
+
+create index if not exists expedicao_cadastros_org_tipo_idx
+  on public.expedicao_cadastros (organization_id, tipo, criado_em);
+
+create table if not exists public.expedicao_cadastros_aliases (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  company_uuid uuid not null,
+  tipo text not null,
+  chave_normalizada text not null,
+  cadastro_id uuid not null,
+  criado_em timestamptz not null default now(),
+  constraint expedicao_cadastros_aliases_tipo_check check (
+    tipo = any (array['driver', 'vehicle', 'fleet', 'place', 'contact']::text[])
+  ),
+  constraint expedicao_cadastros_aliases_chave_formato check (
+    char_length(btrim(chave_normalizada)) between 1 and 120
+    and chave_normalizada = btrim(chave_normalizada)
+    and chave_normalizada !~ '[[:space:]]{2,}'
+  ),
+  constraint expedicao_cadastros_aliases_org_company_fkey
+    foreign key (organization_id, company_uuid)
+    references public.expedicao_conexoes (organization_id, company_uuid)
+    on delete cascade,
+  constraint expedicao_cadastros_aliases_cadastro_fkey
+    foreign key (organization_id, cadastro_id)
+    references public.expedicao_cadastros (organization_id, id)
+    on delete cascade,
+  constraint expedicao_cadastros_aliases_chave_key unique (organization_id, tipo, chave_normalizada)
+);
+
+comment on table public.expedicao_cadastros_aliases is
+  'Aliases de grafia normalizados dos cadastros de frota (P4.2-01/0407): unique (org, tipo, chave) garante um único dono por grafia; leitura pela própria org via RLS, escrita só service_role.';
+
+create index if not exists expedicao_cadastros_aliases_org_cadastro_idx
+  on public.expedicao_cadastros_aliases (organization_id, cadastro_id);
+
+alter table public.expedicao_cadastros enable row level security;
+alter table public.expedicao_cadastros_aliases enable row level security;
+
+revoke all on table public.expedicao_cadastros from public, anon, authenticated;
+grant select on table public.expedicao_cadastros to authenticated;
+grant select, insert, update, delete on table public.expedicao_cadastros to service_role;
+
+revoke all on table public.expedicao_cadastros_aliases from public, anon, authenticated;
+grant select on table public.expedicao_cadastros_aliases to authenticated;
+grant select, insert, update, delete on table public.expedicao_cadastros_aliases to service_role;
+
+drop policy if exists expedicao_cadastros_select_org on public.expedicao_cadastros;
+create policy expedicao_cadastros_select_org
+  on public.expedicao_cadastros
+  for select
+  to authenticated
+  using (organization_id in (select public.fn_user_org_ids()));
+
+drop policy if exists expedicao_cadastros_aliases_select_org on public.expedicao_cadastros_aliases;
+create policy expedicao_cadastros_aliases_select_org
+  on public.expedicao_cadastros_aliases
+  for select
+  to authenticated
+  using (organization_id in (select public.fn_user_org_ids()));
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --

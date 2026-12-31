@@ -335,6 +335,9 @@ describe("varredura de resourceId nos audit() da Expedição", () => {
       "lib/expedicao-bff/arquivos.ts": new Set(["id", "row.id", "arquivoId"]),
       "lib/expedicao-bff/membros.ts": new Set(["alvo.id"]),
       "lib/expedicao-bff/p4-1-cargas.ts": new Set(["item.id", "cargaId"]),
+      // P4.2-01: `row` é a linha de expedicao_cadastros (PK id uuid, default
+      // gen_random_uuid()) lida/gravada pelo BFF de frota — nunca um id da zona.
+      "lib/expedicao-bff/frota-cadastros.ts": new Set(["row.id"]),
       "app/api/v1/expedicao/exports/[id]/download/route.ts": new Set(["registro.id"]),
       "app/api/v1/expedicao/reports/export/route.ts": new Set(["registro.id"]),
       "app/api/v1/expedicao/webhooks/fleetbase/[rota]/route.ts": new Set(["endpoint.id", "linha.id", "(gravado as { id: string }).id"]),

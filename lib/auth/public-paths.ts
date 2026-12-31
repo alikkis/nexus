@@ -73,6 +73,12 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/expedicao\/reports\/[^/]+$/,
   /^\/api\/v1\/expedicao\/exports\/[^/]+\/download$/,
   /^\/api\/v1\/expedicao\/socket\/auth$/,
+  // P4.2-01: cadastros de Frota/contatos/local do console (drivers, vehicles,
+  // fleets, places, contacts). O proxy só libera a borda; cada handler exige
+  // sessão de console + escopo via `autenticarConsole` na fábrica
+  // `lib/expedicao-bff/frota-cadastros-rotas.ts` (fail-closed dentro da rota).
+  // Ancorado no conjunto fechado de recursos, sem sub-path extra.
+  /^\/api\/v1\/expedicao\/(drivers|vehicles|fleets|places|contacts)(\/[^/]+)?$/,
   // P3.1a: bootstrap/context/logout do console (cookie opaco nexus_session,
   // Origin exato + CSRF por sessão; guard P3 dentro de cada handler).
   /^\/api\/v1\/expedicao\/console\/(bootstrap|context|logout)$/,

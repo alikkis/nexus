@@ -61,6 +61,13 @@ const GUARDA = {
     "ingress de webhook (verificarAssinaturaFleetbase)",
     /verificarAssinaturaFleetbase\s*\(/,
   ] as Guarda,
+  cadastrosFrota: [
+    "fábrica de cadastros da Frota (autenticarConsole em frota-cadastros-rotas)",
+    // Caminho relativo de propósito: o gate de cobrança (billing-gate-rotas)
+    // segue um salto de import relativo para achar o guard no módulo local; o
+    // alias `@/lib/...` esconderia a fábrica com `autenticarConsole(` dele.
+    /from\s+["'](?:\.\.\/)+lib\/expedicao-bff\/frota-cadastros-rotas["']/,
+  ] as Guarda,
 };
 
 interface RotaLiberada {
@@ -265,6 +272,18 @@ const ROTAS: readonly RotaLiberada[] = [
     url: "/api/v1/expedicao/webhooks/fleetbase/rota-sintetica-01",
     guarda: GUARDA.webhook,
   },
+  ...(["drivers", "vehicles", "fleets", "places", "contacts"] as const).flatMap((recurso) => [
+    {
+      arquivo: `app/api/v1/expedicao/${recurso}/route.ts`,
+      url: `/api/v1/expedicao/${recurso}`,
+      guarda: GUARDA.cadastrosFrota,
+    },
+    {
+      arquivo: `app/api/v1/expedicao/${recurso}/[id]/route.ts`,
+      url: `/api/v1/expedicao/${recurso}/${recurso}-sintetico-01`,
+      guarda: GUARDA.cadastrosFrota,
+    },
+  ]),
 ];
 
 function routeTs(dir: string): string[] {
@@ -289,6 +308,11 @@ describe("allowlist das rotas de console e P2+ da Expedição", () => {
     expect(isPublicPath(url), url).toBe(true);
     const fonte = readFileSync(path.join(RAIZ, arquivo), "utf8");
     expect(fonte, `${arquivo} sem guarda: ${guarda[0]}`).toMatch(guarda[1]);
+  });
+
+  it("a fábrica de cadastros da Frota autentica cada handler com autenticarConsole (5 handlers)", () => {
+    const fonte = readFileSync(path.join(RAIZ, "lib/expedicao-bff/frota-cadastros-rotas.ts"), "utf8");
+    expect(fonte.match(/autenticarConsole\s*\(/g)?.length ?? 0).toBe(5);
   });
 
   it("não existe catch-all em /api/v1/expedicao/: rota inexistente fica de fora", () => {
