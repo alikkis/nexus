@@ -40,7 +40,22 @@ const TITULO_DA_SECAO: Record<Secao, string> = {
 function item(f: Fragmento): string {
   const [primeira, ...resto] = f.corpo.split("\n");
   const continuacao = resto.map((l) => (l.trim() === "" ? "" : `  ${l}`));
-  return [`- **${f.titulo}** ${primeira ?? ""}`.trimEnd(), ...continuacao].join("\n");
+  return [`- **${tituloSeguro(f.titulo)}** ${primeira ?? ""}`.trimEnd(), ...continuacao].join("\n");
+}
+
+/**
+ * O título vai embrulhado em `**...**`, e o renderizador da tela só converte
+ * negrito cujo miolo não tem asterisco — ou seja, QUALQUER `*` dentro do título
+ * (o `**` de um glob de rota, por exemplo) fecha o negrito cedo e deixa
+ * asteriscos literais no texto. O parser de fragmento recusa `*` no título;
+ * esta é a segunda barreira, para fragmento montado sem passar pelo parser.
+ */
+function tituloSeguro(titulo: string): string {
+  const limpo = titulo.replace(/\*+/g, "").replace(/\s{2,}/g, " ").trim();
+  if (!limpo) {
+    throw new Error(`título sem texto depois de remover asteriscos: ${JSON.stringify(titulo)}`);
+  }
+  return limpo;
 }
 
 export interface SecaoMontada {
@@ -70,7 +85,7 @@ export function montarSecao(
   if (avisos.length > 0) {
     partes.push(HEADING_ATENCAO, "");
     for (const f of avisos) {
-      partes.push(`- **${f.titulo}** ${f.atencao?.split("\n")[0] ?? ""}`.trimEnd());
+      partes.push(`- **${tituloSeguro(f.titulo)}** ${f.atencao?.split("\n")[0] ?? ""}`.trimEnd());
       const resto = (f.atencao ?? "").split("\n").slice(1);
       for (const l of resto) partes.push(l.trim() === "" ? "" : `  ${l}`);
     }

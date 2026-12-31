@@ -4,6 +4,7 @@ import { useTransition } from "react";
 
 import { signOut } from "@/app/actions/auth/signOut";
 import { Button } from "@/components/ui/button";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 import { traduzir } from "@/lib/i18n/dicionario";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -18,6 +19,7 @@ export function BotaoSair({ rotulo, idioma }: { rotulo: string; idioma: Idioma }
   return (
     <form
       action={() => {
+        limparSelecoesF2();
         iniciar(async () => {
           await signOut();
         });

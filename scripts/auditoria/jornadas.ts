@@ -65,6 +65,8 @@ export const TRANSVERSAIS: Record<string, string> = {
     "contrato transversal do painel de pedidos (J4): busca e página no servidor com fila >50 — mede a busca do painel, não a jornada até a rota",
   "expedicao-separar-todos":
     "contrato transversal da ficha da carga (J4): Separar todos marca a carga inteira num PATCH, sem duplo envio e só em carga montando — mede a ação, não a jornada até a rota",
+  "expedicao-f2-preview":
+    "contrato transversal da prévia F2 (montagem e despacho atrás de EXPEDICAO_F2_PREVIEW): fila, seleção, criação de carga, leitura por número e Mercos, Separar todos, estados honestos, temas, axe e overflow em 1440/390/320 — roda na prévia, não é a jornada ponta a ponta",
   "expedicao-rotas-390":
     "contrato transversal de viewport da aba de rotas (J4): abas sem corte, aviso de próxima ação sem sobreposição e folga do dock em 390 — mede layout, não o fluxo até a rota",
   "expedicao-fase0":

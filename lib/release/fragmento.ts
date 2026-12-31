@@ -144,6 +144,16 @@ export function parseFragmento(arquivo: string, texto: string): Fragmento {
     throw new FragmentoInvalido(`frontmatter inválido → ${detalhe}`);
   }
 
+  // O título é embrulhado em `**...**` por `montarSecao`, e `markdownParaTextoSimples`
+  // converte negrito com `/\*\*([^*]+)\*\*/g`: um `*` dentro do título — inclusive
+  // o `**` de um glob de rota, como `/api/v1/expedicao-bff/**` — fecha o negrito
+  // cedo e deixa asteriscos literais na tela do dono da VPS. Recusa na entrada.
+  if (parsed.data.titulo.includes("*")) {
+    throw new FragmentoInvalido(
+      "titulo com `*`: o gerador embrulha o título em `**...**` e o asterisco interno quebra o negrito na tela",
+    );
+  }
+
   // A marca de atenção é a única exceção à proibição de heading, e some antes
   // da varredura: quem emite o heading de verdade é o gerador.
   const linhas = corpo.split("\n");

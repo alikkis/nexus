@@ -42,6 +42,14 @@ describe("fragmento — o que o PR declara", () => {
     ["impacto fora do vocabulário", bom.replace("nada_mudou", "minor")],
     ["seção fora do vocabulário", bom.replace("secao: corrigido", "secao: removido")],
     ["título vazio", bom.replace("titulo: A IA avisa antes de chamar uma pessoa", "titulo:   ")],
+    [
+      "título com `**` (glob de rota quebra o negrito da tela)",
+      bom.replace("titulo: A IA avisa antes de chamar uma pessoa", "titulo: Expedição P1: BFF de domínio /api/v1/expedicao-bff/**"),
+    ],
+    [
+      "título com `*` (o renderizador não converte negrito com asterisco dentro)",
+      bom.replace("titulo: A IA avisa antes de chamar uma pessoa", "titulo: Campo * obrigatório"),
+    ],
     ["corpo vazio", bom.split("\n").slice(0, 5).join("\n")],
   ])("recusa: %s", (_nome, texto) => {
     expect(() => parseFragmento("x.md", texto)).toThrow(FragmentoInvalido);

@@ -141,4 +141,11 @@ describe("o texto do aviso passa AA sobre o fundo composto", () => {
     expect(CLASSES_DO_AVISO.default).toContain("bg-surface");
     expect(CLASSES_DO_AVISO.default).toContain("text-text");
   });
+
+  it("o aviso não anima opacidade (o texto nunca some em baixo contraste)", () => {
+    expect(CLASSES_DO_AVISO.toast).toContain("nexus-aviso");
+    const regra = bloco("[data-sonner-toast].nexus-aviso");
+    expect(regra).toMatch(/transition:/);
+    expect(regra).not.toMatch(/\bopacity\b/);
+  });
 });
