@@ -8,6 +8,7 @@ import { RecoveryCodesPanel } from "@/components/auth/RecoveryCodesPanel";
 import { MfaEnrollModal } from "@/components/auth/MfaEnrollModal";
 import { regenerateRecoveryCodes } from "@/app/actions/settings/regenerateRecoveryCodes";
 import { signOutEverywhere } from "@/app/actions/settings/signOutEverywhere";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 import {
   definirExigenciaDeMfa,
   desativarMfaDaConta,
@@ -60,6 +61,7 @@ export function SecurityClient({
     });
     if (!ok) return;
     startSignOut(async () => {
+      limparSelecoesF2();
       await signOutEverywhere();
     });
   }

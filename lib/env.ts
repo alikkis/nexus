@@ -268,6 +268,18 @@ const schema = z.object({
    */
   EXPEDICAO_BFF_ORIGEM: z.string().optional().default(""),
   EXPEDICAO_BFF_CSRF_TOKEN: z.string().optional().default(""),
+  /**
+   * Segredo HMAC (>=32 chars) do CSRF por sessão do console P3.1
+   * (`X-CSRF-Token` derivado do cookie `nexus_session`). Vazio/curto =
+   * bootstrap/context/mutações do console fecham (503 fail-closed).
+   */
+  EXPEDICAO_CONSOLE_CSRF_SECRET: z.string().optional().default(""),
+  /**
+   * Prévia F2 — montagem e despacho em `/app/expedicao/preview/montagem`
+   * (e `/[id]`). 1 liga; ausente/0/inválido = 404 (fail-closed). Lida só no
+   * servidor; a UI antiga de `/app/expedicao` continua sendo a de produção.
+   */
+  EXPEDICAO_F2_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
 
   // Postgres direto do Supabase (Settings → Database) — só as rotas de skills
   // instaláveis (import/install) usam `pg` cru (mesmo pool do agent-engine).
@@ -435,6 +447,26 @@ const schema = z.object({
   // e pela API Maps JavaScript no console Google. Pública por natureza (entregue
   // só em GET /api/v1/motorista-app/config, nunca no bundle do app AGPL).
   MOTORISTA_APP_GOOGLE_MAPS_BROWSER_KEY: z.string().optional().default(""),
+  // Expedição F1 (prévia, atrás de EXPEDICAO_F1_PREVIEW): chave de NAVEGADOR do
+  // Google Maps, restrita por HTTP referrer do domínio Nexus + Maps JavaScript
+  // API. Pública por natureza, mas entregue por prop do servidor só na prévia;
+  // NUNCA reutilizar GOOGLE_MAPS_API_KEY (servidor/Places) aqui.
+  EXPEDICAO_F1_GOOGLE_MAPS_BROWSER_KEY: z.string().optional().default(""),
+  // Expedição P4.1 (contrato p4.1.1): chave Google Maps Platform do dono para
+  // Geocoding/Places/Distância/Mapa chamadas SOMENTE pelo BFF/zona. Server-side
+  // por definição — nunca no bundle/DOM/localStorage/log/URL; distinta de
+  // GOOGLE_MAPS_API_KEY (Prospecção) e das chaves browser. Vazia = fallback
+  // OSM/OpenFreeMap (degradado), nunca tela branca.
+  EXPEDICAO_GOOGLE_MAPS_SERVER_KEY: z.string().optional().default(""),
+  // Prévia F1 Live Ops (/app/expedicao/preview): 1 liga, 0/ausente = 404
+  // (fail-closed). Validada no schema (DoD 9) e lida só no servidor.
+  EXPEDICAO_F1_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
+  // Fonte de leitura da prévia F1: "api" (padrão — endpoints reais do #1371,
+  // somente GET/RLS por sessão) ou "fixtures" (dados sintéticos para medição
+  // visual/estados; o E2E usa fixtures por padrão e ?fonte=api exercita a API).
+  // `.catch("api")`: valor vazio/typo (ex.: "api-real") cai no padrão real,
+  // nunca derruba o boot (mesmo padrão da O-4 em EXPEDICAO_F1_PREVIEW).
+  EXPEDICAO_F1_FONTE: z.enum(["api", "fixtures"]).optional().default("api").catch("api"),
   // URL de tiles/fallback declarada para o mapa do app motorista (opcional).
   MOTORISTA_APP_TILES_URL: z.string().optional().default(""),
   // Identidade de fonte/versão do app AGPL exposta em config (link nunca vazio).

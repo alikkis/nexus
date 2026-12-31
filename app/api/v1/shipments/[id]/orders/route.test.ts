@@ -24,7 +24,7 @@ const PEDIDO = "33333333-3333-4333-8333-333333333333";
 
 type Chamada = { tabela: string; op: string; args: unknown[] };
 
-function fake() {
+function fake(itensNaCarga = 0) {
   const chamadas: Chamada[] = [];
   const resposta = (tabela: string, op: string) => {
     if (tabela === "shipments" && op === "select") {
@@ -45,9 +45,14 @@ function fake() {
   const cliente = {
     from(tabela: string) {
       let op = "select";
+      let contagem = false;
       const q: Record<string, unknown> = {};
       q.select = (...args: unknown[]) => {
         chamadas.push({ tabela, op, args });
+        const opcoes = args[1];
+        if (opcoes && typeof opcoes === "object" && (opcoes as { head?: boolean }).head === true) {
+          contagem = true;
+        }
         return q;
       };
       q.eq = (...args: unknown[]) => {
@@ -71,8 +76,15 @@ function fake() {
         chamadas.push({ tabela, op, args });
         return q;
       };
-      q.then = (ok: unknown, err: unknown) =>
-        Promise.resolve(resposta(tabela, op)).then(ok as never, err as never);
+      q.then = (ok: unknown, err: unknown) => {
+        if (tabela === "shipment_orders" && contagem) {
+          return Promise.resolve({ data: null, count: itensNaCarga, error: null }).then(
+            ok as never,
+            err as never,
+          );
+        }
+        return Promise.resolve(resposta(tabela, op)).then(ok as never, err as never);
+      };
       return q;
     },
   };
@@ -140,5 +152,37 @@ describe("POST /api/v1/shipments/[id]/orders", () => {
             "d-sem-endereco",
       ),
     ).toBe(true);
+  });
+
+  it("D-01: 150 pedidos na carga + 100 novos recusa 422 pelo total de 200", async () => {
+    const { cliente, chamadas } = fake(150);
+    vi.mocked(createClient).mockResolvedValue(cliente as never);
+
+    const novos = Array.from(
+      { length: 100 },
+      (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+    );
+    const { POST } = await import("./route");
+    const res = await POST(
+      new NextRequest(`http://localhost/api/v1/shipments/${CARGA}/orders`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order_ids: novos }),
+      }),
+      { params: Promise.resolve({ id: CARGA }) },
+    );
+
+    expect(res.status).toBe(422);
+    const corpo = (await res.json()) as {
+      error: { message: string; details?: { limite?: number; total_atual?: number; solicitados?: number } };
+    };
+    expect(corpo.error.message).toContain("200");
+    expect(corpo.error.message).toContain("150");
+    expect(corpo.error.message).toContain("250");
+    expect(corpo.error.details).toMatchObject({ limite: 200, total_atual: 150, solicitados: 100 });
+    // Recusa antes de qualquer efeito: nada é inserido, atualizado ou preparado.
+    expect(chamadas.some((c) => c.tabela === "shipment_orders" && c.op === "insert")).toBe(false);
+    expect(chamadas.some((c) => c.tabela === "commercial_orders" && c.op === "update")).toBe(false);
+    expect(garantirDestinosDosPedidos).not.toHaveBeenCalled();
   });
 });

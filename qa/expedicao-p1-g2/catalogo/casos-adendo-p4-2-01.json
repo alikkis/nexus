@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ADV-API-22",
+    "superficie": "api_v1_int_v1",
+    "tipo": "negativo",
+    "verbo": "GET/POST/PATCH/DELETE",
+    "alvo": "sessão de console, RBAC por escopo e CSRF/Origin nas rotas /api/v1/expedicao/{contacts,drivers,fleets,places,vehicles} (GET lista, POST, GET :id, PATCH :id, DELETE :id)",
+    "ator": "anônimo; Bearer api_key/driver/exs_ da empresa A em rota de console; sessões de console A viewer/agent/manager (usuarios_console a2/a3/a1); sessão de console suspensa/revogada; Origin hostil ou CSRF ausente",
+    "acao": "chamar as 25 rotas sem sessão; com Bearer api_key/driver/sessão exs_ em rota de console; com Origin hostil ou CSRF ausente em POST/PATCH/DELETE; como viewer em GET (permitido), POST/PATCH/DELETE; como agent em POST/PATCH (permitidos) e DELETE; como manager em DELETE (permitido); com sessão suspensa/revogada em GET/POST/PATCH/DELETE; conferir efeito no espelho e auditoria de acesso negado",
+    "esperado": "sem sessão → 401 uniforme; Bearer api_key/driver/exs_ em rota de console → 403; Origin hostil/CSRF ausente em mutação → 403; viewer: GET 200, POST/PATCH/DELETE 403 forbidden_role; agent: POST/PATCH 200/201, DELETE 403 forbidden_role; manager: DELETE 200; sessão suspensa/revogada → 401/403; zero escrita/remoção em 401/403 (cadastro de A e de B intactos); Cache-Control: no-store; nenhum dado/credencial de B na resposta/log/auditoria; auditoria expedicao.bff_acesso_negado sem PII/segredo",
+    "efeito": "sem_escalada",
+    "parecer": [
+      "C-07",
+      "S-03",
+      "S-05"
+    ],
+    "status": "PENDENTE",
+    "evidencia": null,
+    "rotas": [
+      "GET /api/v1/expedicao/contacts",
+      "POST /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/contacts/:id",
+      "PATCH /api/v1/expedicao/contacts/:id",
+      "DELETE /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers",
+      "POST /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/drivers/:id",
+      "PATCH /api/v1/expedicao/drivers/:id",
+      "DELETE /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets",
+      "POST /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/fleets/:id",
+      "PATCH /api/v1/expedicao/fleets/:id",
+      "DELETE /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places",
+      "POST /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/places/:id",
+      "PATCH /api/v1/expedicao/places/:id",
+      "DELETE /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles",
+      "POST /api/v1/expedicao/vehicles",
+      "GET /api/v1/expedicao/vehicles/:id",
+      "PATCH /api/v1/expedicao/vehicles/:id",
+      "DELETE /api/v1/expedicao/vehicles/:id"
+    ],
+    "escopo_v1_11": "adendo_suplementar"
+  },
+  {
+    "id": "ADV-API-23",
+    "superficie": "api_v1_int_v1",
+    "tipo": "negativo",
+    "verbo": "GET/POST/PATCH/DELETE",
+    "alvo": "validação estrita de corpo/query/id, limites e integridade de alias/409 nas rotas /api/v1/expedicao/{contacts,drivers,fleets,places,vehicles} (GET lista, POST, GET :id, PATCH :id, DELETE :id)",
+    "ator": "sessão de console A agent/manager (viewer só para GET); atacante com corpo/query/id fora do contrato",
+    "acao": "GET lista: query desconhecida/tenant (X-Org/X-Organization-Id/X-Company-Uuid/X-Tenant/organization_id/company_uuid)→400, limit=0/101/abc/duplicado e busca>120→422; POST/PATCH: JSON inválido, campo desconhecido, campo de tenant (company_uuid/organization_id/role/owner_id/user_id/status/id) ou PATCH vazio→422, Content-Type diferente de application/json→415, corpo >16 KiB (16385 bytes)→413, corpo de 16 KiB válido não é recusado por tamanho; POST com a mesma chave/alias 2× (find_or_create)→mesmo cadastro (2º 200 meta.criado=false) sem duplicar; POST/PATCH com chave/alias já pertencente a outro cadastro da org+tipo→409 conflict sem chamar a zona e sem alterar o outro cadastro; GET/PATCH/DELETE com id malformado, de outro tipo ou inexistente→404 uniforme; conferir resposta/log/auditoria",
+    "esperado": "400/409/413/415/422/404 uniformes conforme contrato; sem stack/erro SQL; find_or_create devolve 1 único cadastro (sem duplicata); alias de outro cadastro→409 sem alterar o outro; zero efeito em B; Cache-Control: no-store; organization_id/company_uuid/fleetbase_id/credencial nunca na resposta/log/auditoria; escritas só no espelho da org da sessão",
+    "efeito": "rejeitado",
+    "parecer": [
+      "C-07",
+      "S-03",
+      "L7"
+    ],
+    "status": "PENDENTE",
+    "evidencia": null,
+    "rotas": [
+      "GET /api/v1/expedicao/contacts",
+      "POST /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/contacts/:id",
+      "PATCH /api/v1/expedicao/contacts/:id",
+      "DELETE /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers",
+      "POST /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/drivers/:id",
+      "PATCH /api/v1/expedicao/drivers/:id",
+      "DELETE /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets",
+      "POST /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/fleets/:id",
+      "PATCH /api/v1/expedicao/fleets/:id",
+      "DELETE /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places",
+      "POST /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/places/:id",
+      "PATCH /api/v1/expedicao/places/:id",
+      "DELETE /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles",
+      "POST /api/v1/expedicao/vehicles",
+      "GET /api/v1/expedicao/vehicles/:id",
+      "PATCH /api/v1/expedicao/vehicles/:id",
+      "DELETE /api/v1/expedicao/vehicles/:id"
+    ],
+    "escopo_v1_11": "adendo_suplementar"
+  },
+  {
+    "id": "ADV-API-24",
+    "superficie": "api_v1_int_v1",
+    "tipo": "negativo",
+    "verbo": "GET/POST",
+    "alvo": "sessão de console, RBAC por escopo, CSRF/Origin e Idempotency-Key nas rotas BFF de cargas GET /api/v1/expedicao-bff/cargas/:id/selecao, GET /api/v1/expedicao-bff/cargas/:id/separacao e POST /api/v1/expedicao-bff/cargas/:id/separacao (AD-P4.1-02/03)",
+    "ator": "anônimo; Bearer api_key/driver/exs_ da empresa A em rota de console; sessões de console A viewer/agent/manager (usuarios_console a2/a3/a1); sessão de console suspensa/revogada/expirada; Origin hostil ou CSRF ausente em POST",
+    "acao": "chamar GET selecao e GET separacao sem sessão; com Bearer api_key/driver/exs_; com cookie de console revogado/expirado ou org suspensa; como viewer em GET (permitido) e POST separacao (negado); como agent em GET/POST (permitidos); como manager em GET/POST (permitidos); POST separacao com Origin ausente/hostil, sem X-CSRF-Token ou token inválido; POST sem Idempotency-Key ou com chave fora de ^[A-Za-z0-9._:-]{8,200}$; repetir POST separar/separar_todos/reconferir com a mesma Idempotency-Key; conferir espelho da carga/pedidos, auditoria e cabeçalhos",
+    "esperado": "sem sessão → 401 uniforme (unauthenticated); Bearer api_key/driver/exs_ em rota de console → 403; cookie de console revogado/expirado/desconhecido → 401; org suspensa → 403 (tenant_suspended); Origin ausente/hostil em POST → 403 csrf_origin_invalido; X-CSRF-Token ausente/inválido → 403 csrf_token_invalido (sem CSRF configurado em produção → 503 fail-closed); viewer: GET 200, POST separacao 403 forbidden_role; agent e manager: GET/POST 200; POST sem/inválida Idempotency-Key → 422 validation_failed; replay com a mesma chave não duplica separação (item já separado permanece único; meta.afetados=0 no replay; painel idêntico ao do servidor); mutação 200 audita shipment_order.separado/shipment_order.reconferido/shipment.separacao_lote com ator/org/recurso/requestId; 401/403/422/409/413/415 zero escrita; Cache-Control: no-store; nenhum dado/credencial de B em resposta/log/auditoria; auditoria expedicao.bff_acesso_negado sem PII/segredo",
+    "efeito": "sem_escalada",
+    "parecer": [
+      "C-07",
+      "S-03",
+      "S-05"
+    ],
+    "status": "PENDENTE",
+    "evidencia": null,
+    "rotas": [
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao",
+      "POST /api/v1/expedicao-bff/cargas/:id/separacao"
+    ],
+    "escopo_v1_11": "adendo_suplementar"
+  },
+  {
+    "id": "ADV-API-25",
+    "superficie": "api_v1_int_v1",
+    "tipo": "negativo",
+    "verbo": "GET/POST",
+    "alvo": "validação estrita de query/corpo/id, 404 uniforme por org, conflito de estado 409, limite de seleção 200 e falha fechada 503 nas rotas BFF de cargas GET /api/v1/expedicao-bff/cargas/:id/selecao, GET /api/v1/expedicao-bff/cargas/:id/separacao e POST /api/v1/expedicao-bff/cargas/:id/separacao (AD-P4.1-02/03)",
+    "ator": "sessão de console A viewer/agent/manager; atacante com query/corpo/id fora do contrato; carga de B/inexistente/fora de montando; carga de A com >200 pedidos; erro de banco forçado",
+    "acao": "GET selecao/separacao com query desconhecida ou de tenant (X-Org/X-Organization-Id/X-Company-Uuid/X-Tenant/organization_id/company_uuid/filter/with/debug) e qualquer parâmetro fora da allowlist vazia → 400; POST separacao com Content-Type diferente de application/json → 415, corpo >4096 bytes (4097) → 413, JSON inválido/UTF-8 inválido/vazio → 400, campo extra desconhecido (inclusive organization_id/company_uuid/role/status/user_id), acao desconhecida, order_id ausente/não-UUID, separar_todos com order_id ou reconferir sem order_id → 422; GET e POST com :id malformado, de outra org ou inexistente → 404 uniforme (mesmo template/tamanho do UUID inexistente); POST separar/separar_todos com carga fora de montando → 409 state_conflict com status; POST separar/reconferir com order_id válido de outra carga/org → 404 uniforme; GET selecao de carga com >200 pedidos → 422 validation_failed (limite 200, selecionados reais) sem truncar silenciosamente; erro de banco forçado → 503 unavailable; conferir espelho, auditoria e cabeçalhos",
+    "esperado": "400/404/409/413/415/422/503 conforme contrato; sem stack/erro SQL/PII; 404 uniforme (status/cabeçalhos/corpo/tamanho) para id de B e UUID inexistente; zero efeito em B; zero escrita/remoção em qualquer rejeição (carga de A e itens intactos); seleção nunca excede 200 e é decidida no servidor; mutações só na carga da org da sessão; Cache-Control: no-store; organization_id/company_uuid/fleetbase_id/credencial nunca em resposta/log/auditoria",
+    "efeito": "rejeitado",
+    "parecer": [
+      "C-07",
+      "S-03",
+      "L7"
+    ],
+    "status": "PENDENTE",
+    "evidencia": null,
+    "rotas": [
+      "GET /api/v1/expedicao-bff/cargas/:id/selecao",
+      "GET /api/v1/expedicao-bff/cargas/:id/separacao",
+      "POST /api/v1/expedicao-bff/cargas/:id/separacao"
+    ],
+    "escopo_v1_11": "adendo_suplementar"
+  }
+]

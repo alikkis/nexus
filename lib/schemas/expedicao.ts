@@ -34,6 +34,9 @@ export const ROTULO_NA_CARGA: Record<StatusNaCarga, string> = {
   devolvido: "Devolvido",
 };
 
+/** Teto de pedidos por carga (D-01): vale ao criar e ao incluir pedido depois. */
+export const LIMITE_PEDIDOS_POR_CARGA = 200;
+
 export const cargaCreateSchema = z.object({
   // A MESMA régua da Frota (`./placa.ts`): placa antiga/hífen passa nos dois.
   // Vazio continua valendo — a carga pode ser criada sem veículo.
@@ -41,7 +44,7 @@ export const cargaCreateSchema = z.object({
   veiculo_tipo: z.string().trim().max(60).optional(),
   motorista_nome: z.string().trim().max(120).optional(),
   /** Pedidos que abrem a carga (só embarcável — a rota confere). */
-  order_ids: z.array(z.string().uuid()).max(200).default([]),
+  order_ids: z.array(z.string().uuid()).max(LIMITE_PEDIDOS_POR_CARGA).default([]),
 });
 
 export const cargaPatchSchema = z.object({

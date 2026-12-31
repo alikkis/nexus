@@ -41,6 +41,7 @@ export function EquipeDaCarga({
   aoMudarVeiculo,
   aoMudarMotorista,
   podeGerenciar,
+  placaInvalida = false,
 }: {
   placa: string;
   veiculoTipo: string;
@@ -48,6 +49,7 @@ export function EquipeDaCarga({
   aoMudarVeiculo: (placa: string, tipo: string) => void;
   aoMudarMotorista: (nome: string) => void;
   podeGerenciar: boolean;
+  placaInvalida?: boolean;
 }) {
   const t = useT();
   const [veiculos, setVeiculos] = React.useState<VeiculoDaFrota[]>([]);
@@ -205,6 +207,8 @@ export function EquipeDaCarga({
               placeholder={t("ABC1D23")}
               autoComplete="off"
               className="h-10"
+              aria-invalid={placaInvalida || undefined}
+              aria-describedby={placaInvalida ? "f2-placa-erro" : undefined}
             />
           </div>
           <div className="space-y-1.5">

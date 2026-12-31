@@ -780,7 +780,12 @@ export const AUDIT_ACTIONS = [
   "expedicao.console_relatorio_exportado",
   "expedicao.console_arquivo_alterado",
   "expedicao.console_arquivo_removido",
+  "expedicao.console_bootstrap",
+  "expedicao.console_logout_falhou",
   "expedicao.admin_auditoria_lida",
+  "expedicao.frota_cadastro_criado",
+  "expedicao.frota_cadastro_atualizado",
+  "expedicao.frota_cadastro_removido",
   /** Gerência Fase 1: acesso permitido pelo gate do dono da organização. */
   "gerencia.acesso_permitido",
 ] as const;

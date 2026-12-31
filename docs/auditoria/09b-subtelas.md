@@ -4,8 +4,8 @@
 > Fonte: segmento de rota (`page.tsx` + arquivos locais + imports relativos),
 > com comentários removidos. Não editar à mão.
 
-**170 telas** medidas; **59** têm ao menos uma subtela.
-Total: **90 abas**, **85 modais**, **15 gavetas**.
+**175 telas** medidas; **61** têm ao menos uma subtela.
+Total: **94 abas**, **85 modais**, **15 gavetas**.
 
 > **O que este número é.** Inventário **estático** com nome e arquivo — o que abrir.
 > **O que não é.** Prova de que a subtela abre, renderiza ou está correta: isso exige
@@ -48,8 +48,10 @@ Total: **90 abas**, **85 modais**, **15 gavetas**.
 | `/app/expedicao/[id]/motorista` | Sem coordenada / Pino aproximado `app/app/expedicao/[id]/_bancada-rota.tsx:412` | Veículo e motorista `app/app/expedicao/[id]/_client.tsx:1563` | — |
 | `/app/expedicao/[id]/resumo` | Sem coordenada / Pino aproximado `app/app/expedicao/[id]/_bancada-rota.tsx:412` | Veículo e motorista `app/app/expedicao/[id]/_client.tsx:1563` | — |
 | `/app/expedicao/[id]/rota` | Sem coordenada / Pino aproximado `app/app/expedicao/[id]/_bancada-rota.tsx:412` | Veículo e motorista `app/app/expedicao/[id]/_client.tsx:1563` | — |
-| `/app/expedicao/fase0` | — | — | Detalhes da carga `components/expedicao/live-ops/mesa-fase0.tsx:670` |
+| `/app/expedicao/fase0` | — | — | Detalhes da carga `components/expedicao/live-ops/mesa-fase0.tsx:679` |
 | `/app/expedicao/nova` | (rótulo dinâmico) `app/app/expedicao/nova/_client.tsx:295` | (rótulo dinâmico) `components/nexus-ui/forms/NexusFormDialog.tsx:41` | — |
+| `/app/expedicao/preview` | Carga · / entregues · `app/app/expedicao/preview/_cliente.tsx:1021`<br>Carga · · `app/app/expedicao/preview/_cliente.tsx:1113`<br>(rótulo dinâmico) `components/expedicao/live-ops/DetalheCarga.tsx:281` | — | — |
+| `/app/expedicao/preview/montagem` | (rótulo dinâmico) `app/app/expedicao/preview/montagem/_montagem.tsx:490` | — | — |
 | `/app/financeiro` | Contas a receber `app/app/financeiro/_client.tsx:284`<br>Contas a pagar `app/app/financeiro/_client.tsx:285`<br>Cobranças `app/app/financeiro/_client.tsx:286`<br>Conciliação `app/app/financeiro/_client.tsx:287`<br>Fluxo de caixa `app/app/financeiro/_client.tsx:288`<br>Títulos `app/app/financeiro/_client.tsx:289`<br>Configurações `app/app/financeiro/_client.tsx:290` | Dar baixa / Estornar baixa `app/app/financeiro/_titulos.tsx:468` | — |
 | `/app/fiscal` | — | Associar item ao catálogo `app/app/fiscal/_components/AssociarProduto.tsx:145` | — |
 | `/app/fiscal/notas/[id]` | — | Associar item ao catálogo `app/app/fiscal/_components/AssociarProduto.tsx:145` | — |
@@ -60,7 +62,7 @@ Total: **90 abas**, **85 modais**, **15 gavetas**.
 | `/app/lgpd/requests/[id]` | — | Prévia de dados do titular `app/app/lgpd/requests/[id]/PreviewPanel.tsx:58` | — |
 | `/app/notas` | (rótulo dinâmico) `app/app/notas/page.tsx:610` | Corrigir nota `app/app/notas/_components/CorrigirNota.tsx:412`<br>Descartar rascunho? `app/app/notas/_components/EmitirNota.tsx:1899`<br>(rótulo dinâmico) `app/app/notas/_components/GradeNotas.tsx:900`<br>(rótulo dinâmico) `app/app/notas/_components/GradeNotas.tsx:946`<br>Associar item ao catálogo `app/app/notas/_components/ProdutoParaItem.tsx:64` | — |
 | `/app/pedidos/[id]` | — | Enviar por WhatsApp `app/app/pedidos/[id]/_detalhe.tsx:1297`<br>Foto do produto `components/fotos/LightboxDeFotos.tsx:31` | — |
-| `/app/pedidos/novo` | Pessoa jurídica `components/contacts/NewContactDialog.tsx:134`<br>Pessoa física `components/contacts/NewContactDialog.tsx:135` | Prévia do pedido `app/app/pedidos/novo/_editor.tsx:1449`<br>(rótulo dinâmico) `app/app/pedidos/novo/_editor.tsx:1598`<br>Adicionar produtos com IA / Confira os produtos encontrados `app/app/pedidos/novo/_ia.tsx:442`<br>Trocar a tabela muda estes preços `app/app/pedidos/novo/_reprecificacao.tsx:37`<br>Novo cliente `components/contacts/NewContactDialog.tsx:127` | — |
+| `/app/pedidos/novo` | Pessoa jurídica `components/contacts/NewContactDialog.tsx:134`<br>Pessoa física `components/contacts/NewContactDialog.tsx:135` | Prévia do pedido `app/app/pedidos/novo/_editor.tsx:1466`<br>(rótulo dinâmico) `app/app/pedidos/novo/_editor.tsx:1617`<br>Adicionar produtos com IA / Confira os produtos encontrados `app/app/pedidos/novo/_ia.tsx:442`<br>Trocar a tabela muda estes preços `app/app/pedidos/novo/_reprecificacao.tsx:37`<br>Novo cliente `components/contacts/NewContactDialog.tsx:127` | — |
 | `/app/pipelines/[id]` | — | Excluir `components/kanban/BulkActionBar.tsx:199`<br>Novo Lead `components/kanban/NewLeadDialog.tsx:147` | — |
 | `/app/products` | Produtos `app/app/products/_catalogo.tsx:133`<br>Promoções `app/app/products/_catalogo.tsx:137`<br>Destaques `app/app/products/_catalogo.tsx:141`<br>Categorias e tabelas `app/app/products/_catalogo.tsx:145`<br>Categorias `app/app/products/_catalogo.tsx:178`<br>Tabelas de preço `app/app/products/_catalogo.tsx:179`<br>Todos `app/app/products/_client.tsx:1433`<br>Sem foto `app/app/products/_client.tsx:1447`<br>(rótulo dinâmico) `app/app/products/_client.tsx:1749` | Foto do produto `components/fotos/LightboxDeFotos.tsx:31` | Cadastrar produto `app/app/products/_client.tsx:1795`<br>Editar produto `app/app/products/_client.tsx:1892` |
 | `/app/prospeccao` | (rótulo dinâmico) `app/app/prospeccao/_client.tsx:249`<br>(rótulo dinâmico) `app/app/prospeccao/_client.tsx:250`<br>(rótulo dinâmico) `app/app/prospeccao/_client.tsx:257`<br>(rótulo dinâmico) `app/app/prospeccao/_client.tsx:266`<br>(rótulo dinâmico) `app/app/prospeccao/_client.tsx:275`<br>(rótulo dinâmico) `app/app/prospeccao/_client.tsx:285`<br>(rótulo dinâmico) `components/nexus-ui/forms/NexusSteps.tsx:28` | Enviar mensagem para   empresas `app/app/prospeccao/_disparo.tsx:398`<br>Importar arquivo `app/app/prospeccao/_importar-arquivo.tsx:95` | (rótulo dinâmico) `components/shell/ContextualDrawer.tsx:37` |

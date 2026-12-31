@@ -68,7 +68,7 @@ async function detalhe(
           supabase
             .from("commercial_orders")
             .select(
-              "id, numero, cliente_nome, endereco_entrega, contact_id, cliente_documento, total_cents, status",
+              "id, numero, numero_mercos, cliente_nome, endereco_entrega, contact_id, cliente_documento, total_cents, status",
             )
             .eq("organization_id", orgId)
             .in("id", lote),

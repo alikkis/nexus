@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { setActiveOrg } from "@/app/actions/shell/setActiveOrg";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 
 /**
  * Troca de empresa (padrão account-switcher): marca com inicial, nome,
@@ -84,9 +85,10 @@ export function TenantSwitcher() {
               key={org.organization_id}
               data-testid={`tenant-switcher-item-${org.organization_id}`}
               aria-current={ativa || undefined}
-              onClick={() =>
-                startTransition(async () => void (await setActiveOrg(org.organization_id)))
-              }
+              onClick={() => {
+                limparSelecoesF2();
+                startTransition(async () => void (await setActiveOrg(org.organization_id)));
+              }}
               className="flex items-center gap-2.5"
             >
               <span

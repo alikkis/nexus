@@ -47,6 +47,8 @@ export const TRANSVERSAIS: Record<string, string> = {
     "desfecho offline da cabine (J4) — retry/idempotência/conflito; bloqueio declarado onde exige aparelho real",
   "cabine-mobile-workbench":
     "cabine em viewport 390 com as abas do workbench (J4) — contrato de viewport da expedição",
+  "expedicao-live-ops-preview":
+    "prévia F1 Live Ops (somente leitura) atrás de flag: mapa/fila/drawer/estados, 1440/1280/390/320 nos dois temas, axe/overflow/foco e fixtures do contrato B1 — não é a jornada de produção da UI antiga",
   "expedicao-lacunas-qa":
     "contrato transversal da expedição (J4): ordem manual × recálculo, descarte de proposta e estados de erro/carregando/vazio — não é a jornada ponta a ponta",
   "expedicao-acao-do-cabecalho":
@@ -63,6 +65,8 @@ export const TRANSVERSAIS: Record<string, string> = {
     "contrato transversal do painel de pedidos (J4): busca e página no servidor com fila >50 — mede a busca do painel, não a jornada até a rota",
   "expedicao-separar-todos":
     "contrato transversal da ficha da carga (J4): Separar todos marca a carga inteira num PATCH, sem duplo envio e só em carga montando — mede a ação, não a jornada até a rota",
+  "expedicao-f2-preview":
+    "contrato transversal da prévia F2 (montagem e despacho atrás de EXPEDICAO_F2_PREVIEW): fila, seleção, criação de carga, leitura por número e Mercos, Separar todos, estados honestos, temas, axe e overflow em 1440/390/320 — roda na prévia, não é a jornada ponta a ponta",
   "expedicao-rotas-390":
     "contrato transversal de viewport da aba de rotas (J4): abas sem corte, aviso de próxima ação sem sobreposição e folga do dock em 390 — mede layout, não o fluxo até a rota",
   "expedicao-fase0":

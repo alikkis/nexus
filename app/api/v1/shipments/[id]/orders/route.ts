@@ -29,7 +29,7 @@ import {
   enfileirarGeocodificacaoDeDestinos,
   type ClienteDaFila,
 } from "@/lib/rotas/geocodificacao-fila";
-import { STATUS_EMBARCAVEIS } from "@/lib/schemas/expedicao";
+import { LIMITE_PEDIDOS_POR_CARGA, STATUS_EMBARCAVEIS } from "@/lib/schemas/expedicao";
 import { termosDeBusca } from "@/lib/api/busca";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,7 +45,7 @@ const STATUS_ATIVOS_NA_CARGA = ["na_carga", "em_rota"] as const;
 type Params = { params: Promise<{ id: string }> };
 
 const corpoSchema = z.object({
-  order_ids: z.array(z.string().uuid()).min(1).max(200),
+  order_ids: z.array(z.string().uuid()).min(1).max(LIMITE_PEDIDOS_POR_CARGA),
 });
 
 const listaQuerySchema = z.object({
@@ -219,6 +219,35 @@ export async function POST(req: NextRequest, { params }: Params): Promise<Respon
       "Só carga em montagem aceita pedido novo — a que já saiu tem a rota lida pelo motorista.",
       422,
       { requestId },
+    );
+  }
+
+  // D-01: o teto de 200 é da CARGA inteira, não de cada requisição. Conta o
+  // que já está nela antes de tocar em qualquer outra tabela, para uma carga
+  // com 150 pedidos não aceitar mais 100 (ou duas inclusões de 100).
+  const { count: itensAtuais, error: erroContagem } = await supabase
+    .from("shipment_orders")
+    .select("id", { count: "exact", head: true })
+    .eq("shipment_id", id)
+    .eq("organization_id", authz.org.orgId);
+  if (erroContagem) {
+    return fail("internal_error", "Erro ao conferir o total de pedidos da carga.", 500, { requestId });
+  }
+  const totalAtual = itensAtuais ?? 0;
+  const totalDepois = totalAtual + ids.length;
+  if (totalDepois > LIMITE_PEDIDOS_POR_CARGA) {
+    return fail(
+      "validation_failed",
+      `A carga aceita no máximo ${LIMITE_PEDIDOS_POR_CARGA} pedidos — ela já tem ${totalAtual} e esta inclusão levaria a ${totalDepois}.`,
+      422,
+      {
+        requestId,
+        details: {
+          limite: LIMITE_PEDIDOS_POR_CARGA,
+          total_atual: totalAtual,
+          solicitados: ids.length,
+        },
+      },
     );
   }
 

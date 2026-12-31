@@ -1,0 +1,201 @@
+{
+  "schema": "expedicao-p6-fixture-sintetica-v1",
+  "sintetico": true,
+  "aviso": "Fixture 100% sintetica para dry-run descartavel; ids com prefixo syn-; sem PII, sem segredo, sem dado real.",
+  "organizacoes": [{ "id": "syn-org-0001", "company_uuid": "syn-company-0001" }],
+  "entidades": {
+    "organizacao": [
+      {
+        "id": "syn-org-0001",
+        "organization_id": "syn-org-0001",
+        "slug": "syn-org-a",
+        "nome": "ORGANIZACAO SINTETICA A"
+      }
+    ],
+    "usuario": [
+      { "id": "syn-user-0001", "organization_id": "syn-org-0001", "rotulo": "USUARIO SINTETICO 1" },
+      { "id": "syn-user-0002", "organization_id": "syn-org-0001", "rotulo": "USUARIO SINTETICO 2" }
+    ],
+    "papel": [
+      {
+        "id": "syn-papel-0001",
+        "organization_id": "syn-org-0001",
+        "usuario_id": "syn-user-0001",
+        "role": "manager"
+      },
+      {
+        "id": "syn-papel-0002",
+        "organization_id": "syn-org-0001",
+        "usuario_id": "syn-user-0002",
+        "role": "agent"
+      }
+    ],
+    "pedido_comercial": [
+      { "id": "syn-pedido-0001", "organization_id": "syn-org-0001", "numero": "SYN-PED-1001" },
+      { "id": "syn-pedido-0002", "organization_id": "syn-org-0001", "numero": "SYN-PED-1002" }
+    ],
+    "carga": [
+      {
+        "id": "syn-carga-0001",
+        "organization_id": "syn-org-0001",
+        "numero": 1001,
+        "status": "em_rota",
+        "rota_versao_confirmada": 1
+      },
+      {
+        "id": "syn-carga-0002",
+        "organization_id": "syn-org-0001",
+        "numero": 1002,
+        "status": "concluida",
+        "rota_versao_confirmada": 2
+      }
+    ],
+    "carga_parada": [
+      {
+        "id": "syn-parada-0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "order_id": "syn-pedido-0001",
+        "sequencia": 1,
+        "status": "entregue"
+      },
+      {
+        "id": "syn-parada-0002",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "order_id": "syn-pedido-0002",
+        "sequencia": 2,
+        "status": "em_rota"
+      },
+      {
+        "id": "syn-parada-0003",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0002",
+        "order_id": "syn-pedido-0002",
+        "sequencia": 1,
+        "status": "entregue"
+      }
+    ],
+    "destino": [
+      {
+        "id": "syn-destino-0001",
+        "organization_id": "syn-org-0001",
+        "carga_id": "syn-carga-0001",
+        "pedido_id": "syn-pedido-0001",
+        "chave": "syn-chave-0001"
+      },
+      {
+        "id": "syn-destino-0002",
+        "organization_id": "syn-org-0001",
+        "carga_id": "syn-carga-0001",
+        "pedido_id": "syn-pedido-0002",
+        "chave": "syn-chave-0002"
+      },
+      {
+        "id": "syn-destino-0003",
+        "organization_id": "syn-org-0001",
+        "carga_id": "syn-carga-0002",
+        "pedido_id": "syn-pedido-0002",
+        "chave": "syn-chave-0003"
+      }
+    ],
+    "destino_google_check": [
+      {
+        "id": "syn-check-0001",
+        "organization_id": "syn-org-0001",
+        "destination_id": "syn-destino-0001",
+        "status": "confirmado",
+        "versao": 1
+      }
+    ],
+    "rota_versao": [
+      {
+        "id": "syn-rota-v0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "versao": 1,
+        "ativa": true
+      },
+      {
+        "id": "syn-rota-v0002",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0002",
+        "versao": 2,
+        "ativa": true
+      }
+    ],
+    "comprovante": [
+      {
+        "id": "syn-proof-0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "order_id": "syn-pedido-0001",
+        "arquivo_conteudo": "prova-sintetica-01",
+        "arquivo_sha256": "753192f672eaf560ff333f81affe232aa94944cf169348b178af88472fd31537",
+        "tamanho_bytes": 18
+      }
+    ],
+    "posicao": [
+      {
+        "id": "syn-pos-0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "ordem": 1
+      },
+      {
+        "id": "syn-pos-0002",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0002",
+        "ordem": 1
+      }
+    ],
+    "fechamento": [
+      {
+        "id": "syn-fech-0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0002",
+        "liquido_cents": 12345
+      }
+    ],
+    "aviso": [
+      {
+        "id": "syn-aviso-0001",
+        "organization_id": "syn-org-0001",
+        "shipment_id": "syn-carga-0001",
+        "status": "enviado"
+      }
+    ],
+    "veiculo": [
+      {
+        "id": "syn-veiculo-0001",
+        "organization_id": "syn-org-0001",
+        "placa": "SYN0001",
+        "veiculo_tipo": "van"
+      }
+    ],
+    "motorista": [
+      {
+        "id": "syn-motorista-0001",
+        "organization_id": "syn-org-0001",
+        "user_id": "syn-user-0002",
+        "nome": "MOTORISTA SINTETICO 1"
+      }
+    ],
+    "motorista_alias": [
+      {
+        "id": "syn-alias-0001",
+        "organization_id": "syn-org-0001",
+        "driver_id": "syn-motorista-0001",
+        "chave_normalizada": "motorista sintetico 1"
+      }
+    ],
+    "credencial_motorista": [
+      {
+        "id": "syn-cred-0001",
+        "organization_id": "syn-org-0001",
+        "user_id": "syn-user-0002",
+        "revogada": false
+      }
+    ]
+  }
+}

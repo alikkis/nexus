@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { extractChangelogSection, markdownParaTextoSimples } from "../system/changelog";
-import { parseFragmento } from "./fragmento";
+import { parseFragmento, type Fragmento } from "./fragmento";
 import { aplicarNoChangelog, montarSecao } from "./montar-secao";
 
 /** URL sintética: este arquivo é varrido pela catraca de marca e não nomeia o repo. */
@@ -73,6 +73,32 @@ describe("montarSecao — o que a TELA da VPS vai mostrar", () => {
     // O identificador precisa chegar inteiro: a regra de ênfase do renderizador
     // ignora `_` colado em letra justamente por causa de nomes de função.
     expect(naTela).toContain("fn_user_org_ids()");
+  });
+
+  it.each([
+    [
+      "glob com `**`",
+      "Expedição P1: BFF de domínio /api/v1/expedicao-bff/** (sessão/logout, C-04)",
+      "Expedição P1: BFF de domínio /api/v1/expedicao-bff/ (sessão/logout, C-04)",
+    ],
+    ["`*` solto", "Campo * obrigatório", "Campo obrigatório"],
+  ])("título com %s não vaza asterisco para a tela", (_caso, titulo, esperado) => {
+    // Fragmento montado à mão (sem passar pelo parser, que já recusa `*` no
+    // título): é assim que um fragmento legado ou externo chegaria ao gerador.
+    const fragmento: Fragmento = {
+      arquivo: "x.md",
+      impacto: "nada_mudou",
+      secao: "corrigido",
+      titulo,
+      corpo: "O que estava quebrado voltou a funcionar.",
+      atencao: null,
+    };
+    const secao = montarSecao([fragmento], "1.6.1", "2026-08-27");
+    const s = extractChangelogSection(aplicarNoChangelog(CABECALHO, secao, "1.6.0", comparar), "1.6.1")!;
+    const naTela = markdownParaTextoSimples(s.body);
+    expect(naTela).not.toContain("**");
+    expect(naTela).not.toContain("*");
+    expect(naTela).toContain(esperado);
   });
 
   it("preserva o corpo verbatim, sem refluir — negrito partido chegaria com asterisco à mostra", () => {
