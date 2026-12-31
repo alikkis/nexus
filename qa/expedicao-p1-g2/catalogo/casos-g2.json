@@ -25,7 +25,12 @@
       "GET /v1/issues/:id",
       "GET /v1/proofs/:id",
       "GET /v1/positions/:id",
-      "GET /v1/documents/:id"
+      "GET /v1/documents/:id",
+      "GET /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -71,7 +76,12 @@
     "evidencia": null,
     "rotas": [
       "PATCH /api/v1/expedicao/orders/:id",
-      "PATCH /v1/orders/:id"
+      "PATCH /v1/orders/:id",
+      "PATCH /api/v1/expedicao/contacts/:id",
+      "PATCH /api/v1/expedicao/drivers/:id",
+      "PATCH /api/v1/expedicao/fleets/:id",
+      "PATCH /api/v1/expedicao/places/:id",
+      "PATCH /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -94,7 +104,12 @@
     "evidencia": null,
     "rotas": [
       "DELETE /api/v1/expedicao/orders/:id",
-      "DELETE /v1/orders/:id"
+      "DELETE /v1/orders/:id",
+      "DELETE /api/v1/expedicao/contacts/:id",
+      "DELETE /api/v1/expedicao/drivers/:id",
+      "DELETE /api/v1/expedicao/fleets/:id",
+      "DELETE /api/v1/expedicao/places/:id",
+      "DELETE /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -116,7 +131,12 @@
     "status": "PENDENTE",
     "evidencia": null,
     "rotas": [
-      "GET /api/v1/expedicao/orders"
+      "GET /api/v1/expedicao/orders",
+      "GET /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/vehicles"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -138,7 +158,12 @@
     "status": "PENDENTE",
     "evidencia": null,
     "rotas": [
-      "GET /api/v1/expedicao/orders"
+      "GET /api/v1/expedicao/orders",
+      "GET /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/vehicles"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -333,7 +358,17 @@
     "status": "PENDENTE",
     "evidencia": null,
     "rotas": [
-      "GET /int/v1/orders/:id"
+      "GET /int/v1/orders/:id",
+      "GET /api/v1/expedicao/contacts/:id",
+      "PATCH /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers/:id",
+      "PATCH /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets/:id",
+      "PATCH /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places/:id",
+      "PATCH /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles/:id",
+      "PATCH /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -356,7 +391,17 @@
     "status": "PENDENTE",
     "evidencia": null,
     "rotas": [
-      "GET /api/v1/expedicao/orders/:id"
+      "GET /api/v1/expedicao/orders/:id",
+      "GET /api/v1/expedicao/contacts/:id",
+      "DELETE /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers/:id",
+      "DELETE /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets/:id",
+      "DELETE /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places/:id",
+      "DELETE /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles/:id",
+      "DELETE /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2461,7 +2506,22 @@
       "GET /api/v1/expedicao-bff/orders/:id",
       "POST /api/v1/expedicao/console/bootstrap",
       "GET /api/v1/expedicao/console/context",
-      "POST /api/v1/expedicao/console/logout"
+      "POST /api/v1/expedicao/console/logout",
+      "GET /api/v1/expedicao/contacts",
+      "POST /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers",
+      "POST /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets",
+      "POST /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places",
+      "POST /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles",
+      "POST /api/v1/expedicao/vehicles",
+      "GET /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2507,7 +2567,17 @@
     "rotas": [
       "PATCH /api/v1/expedicao/orders/:id",
       "POST /api/v1/expedicao/orders",
-      "POST /api/v1/expedicao/console/bootstrap"
+      "POST /api/v1/expedicao/console/bootstrap",
+      "POST /api/v1/expedicao/contacts",
+      "PATCH /api/v1/expedicao/contacts/:id",
+      "POST /api/v1/expedicao/drivers",
+      "PATCH /api/v1/expedicao/drivers/:id",
+      "POST /api/v1/expedicao/fleets",
+      "PATCH /api/v1/expedicao/fleets/:id",
+      "POST /api/v1/expedicao/places",
+      "PATCH /api/v1/expedicao/places/:id",
+      "POST /api/v1/expedicao/vehicles",
+      "PATCH /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2530,7 +2600,17 @@
     "evidencia": null,
     "rotas": [
       "GET /api/v1/expedicao/orders",
-      "GET /v1/orders"
+      "GET /v1/orders",
+      "GET /api/v1/expedicao/contacts",
+      "POST /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/drivers",
+      "POST /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/fleets",
+      "POST /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/places",
+      "POST /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/vehicles",
+      "POST /api/v1/expedicao/vehicles"
     ],
     "escopo_v1_11": "implementado"
   },
@@ -2554,7 +2634,22 @@
       "GET /api/v1/expedicao-bff/orders/:id",
       "POST /api/v1/expedicao/console/bootstrap",
       "GET /api/v1/expedicao/console/context",
-      "POST /api/v1/expedicao/console/logout"
+      "POST /api/v1/expedicao/console/logout",
+      "GET /api/v1/expedicao/contacts",
+      "POST /api/v1/expedicao/contacts",
+      "GET /api/v1/expedicao/contacts/:id",
+      "GET /api/v1/expedicao/drivers",
+      "POST /api/v1/expedicao/drivers",
+      "GET /api/v1/expedicao/drivers/:id",
+      "GET /api/v1/expedicao/fleets",
+      "POST /api/v1/expedicao/fleets",
+      "GET /api/v1/expedicao/fleets/:id",
+      "GET /api/v1/expedicao/places",
+      "POST /api/v1/expedicao/places",
+      "GET /api/v1/expedicao/places/:id",
+      "GET /api/v1/expedicao/vehicles",
+      "POST /api/v1/expedicao/vehicles",
+      "GET /api/v1/expedicao/vehicles/:id"
     ],
     "escopo_v1_11": "implementado"
   },
