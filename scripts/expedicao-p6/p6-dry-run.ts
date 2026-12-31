@@ -36,6 +36,15 @@ try {
     fixturePath: valorDoArg("--fixture", FIXTURE_PADRAO),
   });
   console.log(JSON.stringify(resultado));
+  if (
+    !resultado.idempotente ||
+    resultado.divergencias.length > 0 ||
+    !resultado.reconciliacao.ok ||
+    !resultado.rollback.ok
+  ) {
+    console.error("fail-closed: dry-run com divergencias de reconciliacao");
+    process.exit(2);
+  }
 } catch (erro) {
   const mensagem = erro instanceof ErroP6 ? erro.message : "erro_interno_no_dry_run";
   console.error(`fail-closed: ${mensagem}`);
