@@ -65,3 +65,7 @@ Fail-closed: `--aplicar`, `--real`, `--executar`, `--commit` ou `--producao` sae
 - O dry-run prova o **algoritmo de correspondência e a idempotência** sobre 27 linhas sintéticas (24 correspondências + 3 complementos preservados), não a migração real nem o volume/performance de produção.
 - Não copia arquivos reais de bucket, não testa redirects HTTP, não cumpre L1–L11 (inventário PII/RIPD, expurgo, certificado) — tudo depende de G2 PASS no head exato + L1–L11.
 - Próximo: revisão do TL/QA/Segurança, evolução do mapa para contrato P2 (campos finos) e, quando o gate permitir, ensaio em cópia sintética maior; execução com dado real só no P6/P7 autorizado.
+
+## Evolução P6.1
+
+O P6.1 (31/12/2026) acrescenta ao mapa o bloco `correspondencia_alvos` (carga→Manifest, pedido→Order, parada→Waypoint, destino→Place) e estende o dry-run com tabela de correspondência por chave estável, reconciliação/checksum/amostras, arquivos/comprovantes por hash, simulação dos deep links R-20 e rollback ensaiado na cópia sintética. Ver [`p6-1-correspondencia-e-dry-run.md`](p6-1-correspondencia-e-dry-run.md). Migração real/dado real seguem bloqueados até G2 PASS no head exato + L1–L11.
