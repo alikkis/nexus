@@ -98,6 +98,11 @@ const ROTAS: readonly RotaLiberada[] = [
     guarda: GUARDA.fachadaMotorista,
   },
   {
+    arquivo: "app/api/v1/expedicao/motorista-app/context/route.ts",
+    url: "/api/v1/expedicao/motorista-app/context",
+    guarda: GUARDA.fachadaMotorista,
+  },
+  {
     arquivo: "app/api/v1/expedicao/motorista-app/drivers/[driverId]/manifests/route.ts",
     url: "/api/v1/expedicao/motorista-app/drivers/driver-sintetico-01/manifests",
     guarda: GUARDA.fachadaMotorista,

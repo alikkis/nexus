@@ -1,5 +1,5 @@
 ---
-impacto: adicionado
+impacto: capacidade_nova
 secao: adicionado
 titulo: Contexto do motorista em um único GET no BFF do app
 ---
