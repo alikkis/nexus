@@ -141,7 +141,8 @@ vi.mock("@/lib/supabase/admin", () => ({
 import { GET as contextGet } from "@/app/api/v1/expedicao/console/context/route";
 import { POST as bootstrapPost } from "@/app/api/v1/expedicao/console/bootstrap/route";
 import { POST as logoutPost } from "@/app/api/v1/expedicao/console/logout/route";
-import { fingerprintMfa, hashTokenSessao } from "@/lib/expedicao-bff/console-p3";
+import { fingerprintMfa } from "@/lib/expedicao-bff/console-mfa";
+import { hashTokenSessao } from "@/lib/expedicao-bff/console-p3";
 
 function req(
   path: string,
