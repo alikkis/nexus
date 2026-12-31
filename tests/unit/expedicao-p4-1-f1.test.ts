@@ -305,7 +305,7 @@ describe("P4.1 F1 — serviço de carga com banco fake", () => {
     expect(r1.painel.conferidos).toBe(2);
     expect(r1.painel.a_separar).toBe(0);
     expect(tabelas.shipment_orders[0]).toMatchObject({ separado_por: USER });
-    expect(tabelas.shipment_orders[0].separado_em).toEqual(expect.any(String));
+    expect(tabelas.shipment_orders[0]!.separado_em).toEqual(expect.any(String));
     expect(audit).toHaveBeenCalledTimes(1);
     expect(audit).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -333,7 +333,7 @@ describe("P4.1 F1 — serviço de carga com banco fake", () => {
 
   it("separar fora de montando → conflito de estado sem escrita", async () => {
     const dados = baseBanco();
-    dados.shipments[0].status = "em_rota";
+    dados.shipments[0]!.status = "em_rota";
     const { admin, tabelas } = bancoFake(dados);
     await expect(
       executarAcaoSeparacao({
@@ -347,7 +347,7 @@ describe("P4.1 F1 — serviço de carga com banco fake", () => {
         admin,
       }),
     ).rejects.toBeInstanceOf(CargaEstadoConflitoP4Error);
-    expect(tabelas.shipment_orders[0].separado_em).toBeNull();
+    expect(tabelas.shipment_orders[0]!.separado_em).toBeNull();
   });
 
   it("pedido que não está na carga → não encontrado uniforme", async () => {
@@ -436,8 +436,8 @@ describe("P4.1 F1 — serviço de carga com banco fake", () => {
       admin,
     });
     expect(r1.afetados).toBe(1);
-    expect(r1.painel.itens[1].reconferir).toBe(false);
-    expect(r1.painel.itens[1].motivo).toBeNull();
+    expect(r1.painel.itens[1]!.reconferir).toBe(false);
+    expect(r1.painel.itens[1]!.motivo).toBeNull();
     expect(tabelas.shipment_orders[1]).toMatchObject({ reconferir_em: null, reconferir_motivo: null });
     expect(audit).toHaveBeenCalledWith(
       expect.objectContaining({
