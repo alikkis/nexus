@@ -30,6 +30,7 @@ const caminhoCasos = resolve(arg("--casos", join(AQUI, "casos-g2.json")));
 const caminhoRotas = resolve(arg("--rotas", join(AQUI, "rotas-planejadas-g2.json")));
 const caminhoMapa = resolve(arg("--mapa", join(AQUI, "mapa-rotas-g2.json")));
 const caminhoFixtures = resolve(arg("--fixtures", join(AQUI, "fixtures-g2.json")));
+const caminhoSuplementares = resolve(arg("--suplementares", join(AQUI, "casos-adendo-p4-2-01.json")));
 const caminhoRodada = arg("--rodada", null);
 
 export const SUPERFICIES_OBRIGATORIAS = [
@@ -68,6 +69,7 @@ const REFS_OBRIGATORIAS = [
 export const CRITERIO_V116 = "d16_contrato_completo_144_144_v1.16";
 export const CRITERIO_D26 = CRITERIO_V116; // alias de compatibilidade
 export const ESCOPO_IMPLEMENTADO = "implementado";
+export const ESCOPO_SUPLEMENTAR = "adendo_suplementar"; // fora do selo 144/144; adendo suplementar identificado
 export const ESCOPO_FORA = "fora_de_escopo"; // legado: PROIBIDO na v1.16 (144/144 em escopo)
 export const ESCOPO_IMPLEMENTADO_TOTAL = 144;
 export const ESCOPO_FORA_TOTAL = 0;
@@ -127,6 +129,20 @@ export function validarEscopo(casos) {
   }
   if (impl === ESCOPO_IMPLEMENTADO_TOTAL && hashEscopo(casos) !== ESCOPO_D26_SHA256) {
     erros.push("escopo v1.16: conjunto dos 144 implementado (144/144) difere do selado (hash diverge)");
+  }
+  return erros;
+}
+
+/** Adendo suplementar identificado: casos novos fora do selo 144/144 (não contam em validarEscopo/gate). */
+export function validarSuplementares(casosCore, casosSup) {
+  const erros = [];
+  if (!Array.isArray(casosSup)) return ["adendo suplementar: catálogo não é array"];
+  const idsCore = new Set((casosCore ?? []).map((c) => c?.id));
+  for (const c of casosSup) {
+    const rotulo = c?.id ?? "<sem id>";
+    if (idsCore.has(c?.id)) erros.push(`adendo suplementar: id colide com o selo 144/144: ${rotulo}`);
+    if (c?.escopo_v1_11 !== ESCOPO_SUPLEMENTAR) erros.push(`adendo suplementar: ${rotulo} com escopo_v1_11 diferente de ${ESCOPO_SUPLEMENTAR}`);
+    if (c?.tipo !== "negativo") erros.push(`adendo suplementar: ${rotulo} deve ser caso adversarial negativo`);
   }
   return erros;
 }
@@ -348,8 +364,9 @@ const CAMPOS_GATE = ["head_zona", "head_nexus", "head_base"];
  * - evidência/resultado/verificador/saída/provas não vazias/delta_B medido e zero/sem ressalva.
  * 143/144 PASS, AUTH-11 NAO_MEDIDO, PENDENTE ou FAIL reprovam.
  */
-export function validarGate144(casos, rotasDoc, mapaDoc) {
-  const erros = [...validarCasos(casos), ...validarMapa(casos, rotasDoc, mapaDoc), ...validarEscopo(casos)];
+export function validarGate144(casos, rotasDoc, mapaDoc, casosSuplementares = []) {
+  const todos = [...casos, ...casosSuplementares];
+  const erros = [...validarCasos(todos), ...validarMapa(todos, rotasDoc, mapaDoc), ...validarEscopo(casos), ...validarSuplementares(casos, casosSuplementares)];
   const tuplas = new Set();
   let pass = 0;
   for (const c of casos) {
@@ -536,16 +553,19 @@ function resumoEstatico(casos) {
 
 function rodar() {
   const casos = JSON.parse(readFileSync(caminhoCasos, "utf8"));
+  const suplementares = existsSync(caminhoSuplementares) ? JSON.parse(readFileSync(caminhoSuplementares, "utf8")) : [];
   const fx = JSON.parse(readFileSync(caminhoFixtures, "utf8"));
   const rotas = JSON.parse(readFileSync(caminhoRotas, "utf8"));
   const mapa = JSON.parse(readFileSync(caminhoMapa, "utf8"));
-  const erros = [...validarCasos(casos), ...validarEscopo(casos), ...validarFixtures(fx), ...validarMapa(casos, rotas, mapa)];
+  const todos = [...casos, ...suplementares];
+  const erros = [...validarCasos(todos), ...validarEscopo(casos), ...validarSuplementares(casos, suplementares), ...validarFixtures(fx), ...validarMapa(todos, rotas, mapa)];
   let chaves = 0;
   try { chaves = chavesDeCobertura(rotas).size; } catch {}
   const r = resumoEstatico(casos);
   console.log(`catálogo: ${r.total} registros (${r.neg} negativos + ${r.pos} controles positivos + ${r.ready} readiness); escopo v1.16: ${r.impl}/144 implementado + ${r.fora} fora de escopo (proibido); status: ${JSON.stringify(r.status)}`);
   for (const l of r.linhas) console.log(l);
   console.log(`manifesto de rotas: ${rotas.rotas?.length ?? 0} entradas → ${chaves} chaves de cobertura (${rotas.nota ?? "sem nota"})`);
+  console.log(`adendo suplementar: ${suplementares.length} caso(s) fora do selo 144/144 (${suplementares.map((c) => c.id).join(", ") || "nenhum"})`);
   if (erros.length) {
     console.error(`\nREPROVADO (${erros.length}):`);
     for (const e of erros) console.error(` - ${e}`);
@@ -574,12 +594,16 @@ function rodarGate() {
   }
   let casosBytes;
   let casos;
+  let suplementares = [];
   let rotas;
   let mapa;
   try {
     casosBytes = readFileSync(caminhoCasos);
     casos = JSON.parse(casosBytes.toString("utf8"));
   } catch (e) { pre.push(`gate: --casos inválido (${e.message})`); }
+  try {
+    suplementares = existsSync(caminhoSuplementares) ? JSON.parse(readFileSync(caminhoSuplementares, "utf8")) : [];
+  } catch (e) { pre.push(`gate: adendo suplementar inválido (${e.message})`); }
   try { rotas = JSON.parse(readFileSync(caminhoRotas, "utf8")); } catch (e) { pre.push(`gate: --rotas inválido (${e.message})`); }
   try { mapa = JSON.parse(readFileSync(caminhoMapa, "utf8")); } catch (e) { pre.push(`gate: --mapa inválido (${e.message})`); }
   if (!casos || !rotas || !mapa) {
@@ -589,7 +613,7 @@ function rodarGate() {
   }
   const erros = [
     ...pre,
-    ...validarGate144(casos, rotas, mapa),
+    ...validarGate144(casos, rotas, mapa, suplementares),
     ...verificarRodada144(resolve(caminhoRodada), casos, {
       casosSha256: createHash("sha256").update(casosBytes).digest("hex"),
       rotasSha256: sha256Arquivo(caminhoRotas),
@@ -607,7 +631,9 @@ function rodarGate() {
 }
 
 function selfTest() {
-  const casos = JSON.parse(readFileSync(caminhoCasos, "utf8"));
+  const casosCore = JSON.parse(readFileSync(caminhoCasos, "utf8"));
+  const suplementares = existsSync(caminhoSuplementares) ? JSON.parse(readFileSync(caminhoSuplementares, "utf8")) : [];
+  const casos = [...casosCore, ...suplementares];
   const fx = JSON.parse(readFileSync(caminhoFixtures, "utf8"));
   const rotas = JSON.parse(readFileSync(caminhoRotas, "utf8"));
   const mapa = JSON.parse(readFileSync(caminhoMapa, "utf8"));
@@ -658,7 +684,7 @@ function selfTest() {
   const H = { zona: HEAD_ZONA_D26, nexus: HEAD_NEXUS_D26, base: HEAD_BASE_D26 };
   const DATA = "2026-12-27T18:00:00Z";
   function base144() {
-    const cs = clone(casos);
+    const cs = clone(casosCore);
     for (const c of cs) {
       c.head_zona = H.zona; c.head_nexus = H.nexus; c.head_base = H.base;
       c.data_utc = DATA; c.verificador = "Testes"; c.evidencia = `logs/${c.id}.log`;
@@ -670,26 +696,26 @@ function selfTest() {
     }
     return cs;
   }
-  const base = validarGate144(base144(), rotas, mapa);
+  const base = validarGate144(base144(), rotas, mapa, suplementares);
   if (base.length) falhas.push("base 144/144 válida foi reprovada: " + base[0]);
   mutacoes++;
-  testar("gate 144 com 143/144 PASS (um NAO_MEDIDO)", "143/144 PASS", () => { const cs = base144(); const c = cs.find((x) => x.id === "ADV-API-01"); c.status = "NAO_MEDIDO"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com ADV-API-01 PENDENTE", "somente PASS", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").status = "PENDENTE"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com ADV-API-01 FAIL", "somente PASS", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").status = "FAIL"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com ADV-AUTH-11 NAO_MEDIDO (motivo antigo)", "ADV-AUTH-11 precisa ser medido", () => { const cs = base144(); const c = cs.find((x) => x.id === AUTH11_ID); c.status = "NAO_MEDIDO"; c.ressalva = "sem_contrato_http_login_console_head_0b6b91d8"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com ADV-AUTH-11 NAO_MEDIDO e 143 PASS", "143/144 PASS", () => { const cs = base144(); const c = cs.find((x) => x.id === AUTH11_ID); c.status = "NAO_MEDIDO"; c.ressalva = "sem_contrato_http_login_console_head_0b6b91d8"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com fora_de_escopo proibido", "proibido", () => { const cs = base144(); cs.find((c) => c.id === "ADV-ADM-01").escopo_v1_11 = ESCOPO_FORA; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 sem campo escopo", "escopo_v1_11 inválido/ausente", () => { const cs = base144(); delete cs.find((c) => c.id === "ADV-API-01").escopo_v1_11; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com evidência vazia", "sem evidencia", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").evidencia = ""; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com head divergente", "head congelado", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").head_nexus = "d".repeat(40); return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com heads errados porém consistentes", "head congelado", () => { const cs = base144(); for (const c of cs) { c.head_zona = "e".repeat(40); c.head_nexus = "e".repeat(40); c.head_base = "e".repeat(40); } return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com T2-READY-01 NAO_MEDIDO", "T2-READY-01", () => { const cs = base144(); const c = cs.find((x) => x.id === "T2-READY-01"); c.status = "NAO_MEDIDO"; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 sem verificador", "sem verificador", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").verificador = ""; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 sem saida", "sem saida", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").saida = "   "; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 sem provas", "sem provas", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").provas = []; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com delta_B não medido", "delta_B", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").delta_B = { medido: false, motivo: "sem_fonte" }; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com delta_B não zero", "delta_B", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").delta_B = { medido: true, zero: false, alteradas: [{ empresa: "B" }] }; return validarGate144(cs, rotas, mapa); });
-  testar("gate 144 com PASS e ressalva", "PASS com ressalva", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").ressalva = "ressalva x"; return validarGate144(cs, rotas, mapa); });
+  testar("gate 144 com 143/144 PASS (um NAO_MEDIDO)", "143/144 PASS", () => { const cs = base144(); const c = cs.find((x) => x.id === "ADV-API-01"); c.status = "NAO_MEDIDO"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com ADV-API-01 PENDENTE", "somente PASS", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").status = "PENDENTE"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com ADV-API-01 FAIL", "somente PASS", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").status = "FAIL"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com ADV-AUTH-11 NAO_MEDIDO (motivo antigo)", "ADV-AUTH-11 precisa ser medido", () => { const cs = base144(); const c = cs.find((x) => x.id === AUTH11_ID); c.status = "NAO_MEDIDO"; c.ressalva = "sem_contrato_http_login_console_head_0b6b91d8"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com ADV-AUTH-11 NAO_MEDIDO e 143 PASS", "143/144 PASS", () => { const cs = base144(); const c = cs.find((x) => x.id === AUTH11_ID); c.status = "NAO_MEDIDO"; c.ressalva = "sem_contrato_http_login_console_head_0b6b91d8"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com fora_de_escopo proibido", "proibido", () => { const cs = base144(); cs.find((c) => c.id === "ADV-ADM-01").escopo_v1_11 = ESCOPO_FORA; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 sem campo escopo", "escopo_v1_11 inválido/ausente", () => { const cs = base144(); delete cs.find((c) => c.id === "ADV-API-01").escopo_v1_11; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com evidência vazia", "sem evidencia", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").evidencia = ""; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com head divergente", "head congelado", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").head_nexus = "d".repeat(40); return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com heads errados porém consistentes", "head congelado", () => { const cs = base144(); for (const c of cs) { c.head_zona = "e".repeat(40); c.head_nexus = "e".repeat(40); c.head_base = "e".repeat(40); } return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com T2-READY-01 NAO_MEDIDO", "T2-READY-01", () => { const cs = base144(); const c = cs.find((x) => x.id === "T2-READY-01"); c.status = "NAO_MEDIDO"; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 sem verificador", "sem verificador", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").verificador = ""; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 sem saida", "sem saida", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").saida = "   "; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 sem provas", "sem provas", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").provas = []; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com delta_B não medido", "delta_B", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").delta_B = { medido: false, motivo: "sem_fonte" }; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com delta_B não zero", "delta_B", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").delta_B = { medido: true, zero: false, alteradas: [{ empresa: "B" }] }; return validarGate144(cs, rotas, mapa, suplementares); });
+  testar("gate 144 com PASS e ressalva", "PASS com ressalva", () => { const cs = base144(); cs.find((c) => c.id === "ADV-API-01").ressalva = "ressalva x"; return validarGate144(cs, rotas, mapa, suplementares); });
 
   // --- 3) selos pinados ---
   {
