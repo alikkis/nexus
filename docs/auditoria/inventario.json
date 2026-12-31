@@ -1,116 +1,101 @@
 {
   "resumo": {
-    "gerado_em": "2026-12-31T01:12:40.316Z",
+    "gerado_em": "2026-11-24T04:46:09.524Z",
     "commit": null,
-    "telas": 160,
+    "telas": 149,
     "resolvers": 13,
-    "apis": 569,
+    "apis": 455,
     "layouts": 13,
-    "erros": 11,
-    "estados": 12,
+    "erros": 8,
+    "estados": 9,
     "arquivos_especiais": 2,
     "migrations": {
-      "total": 381,
+      "total": 330,
       "primeira": "00001_initial_schema.sql",
-      "ultima": "20261230120000_0406_expedicao_console_mfa.sql",
+      "ultima": "20261124270000_0349_mercos_run_tipo.sql",
       "semPadrao": [
         "00001_initial_schema.sql"
       ],
       "duplicadas": []
     },
     "testes": {
-      "tests/unit": 955,
-      "lib": 444,
-      "tests/invariants": 230,
-      "tests/e2e": 152,
-      "app": 137,
-      "components": 25,
-      "tests/shell": 12,
+      "tests/unit": 770,
+      "lib": 321,
+      "tests/invariants": 195,
+      "tests/e2e": 113,
+      "app": 80,
       "tests/api": 10,
       "tests/fiscal": 10,
+      "components": 9,
+      "tests/shell": 7,
       "tests/journeys": 4,
-      "scripts": 4,
-      "tests/contracts": 1
+      "scripts": 2
     },
     "componentes": {
-      "ui": 42,
-      "inbox": 41,
-      "nexus-ui": 32,
+      "inbox": 40,
       "admin": 31,
+      "nexus-ui": 31,
       "assistente": 22,
       "kanban": 20,
-      "contacts": 19,
-      "shell": 17,
+      "ui": 19,
       "ai": 16,
-      "auth": 12,
+      "shell": 15,
+      "contacts": 11,
       "agenda": 10,
+      "auth": 10,
       "connections": 9,
-      "expedicao": 5,
       "feedback": 5,
-      "app": 3,
+      "app": 4,
       "empty": 3,
       "branding": 2,
       "filters": 2,
-      "fiscal": 2,
       "observabilidade": 2,
-      "patterns": 2,
       "prospeccao": 2,
-      "contatos": 1,
+      "fiscal": 1,
       "fotos": 1,
       "operacao": 1,
-      "pedidos": 1,
-      "publico": 1
+      "pedidos": 1
     },
     "apis_por_prefixo": {
-      "/api/v1/ai": 72,
-      "/api/v1/cron": 38,
-      "/api/v1/expedicao": 38,
+      "/api/v1/ai": 69,
       "/api/v1/prospecting": 35,
-      "/api/v1/contacts": 27,
-      "/api/v1/admin": 25,
-      "/api/v1/shipments": 25,
+      "/api/v1/cron": 32,
+      "/api/v1/shipments": 26,
+      "/api/v1/admin": 22,
       "/api/v1/conversations": 21,
       "/api/v1/leads": 13,
-      "/api/v1/motorista-app": 13,
       "/api/v1/products": 13,
       "/api/v1/commercial-orders": 12,
+      "/api/v1/contacts": 12,
       "/api/v1/invoices": 10,
       "/api/v1/sentinel": 10,
       "/api/v1/team": 10,
-      "/api/v1/webhooks": 10,
+      "/api/v1/webhooks": 9,
       "/api/v1/financeiro": 8,
       "/api/v1/fiscal-entradas": 8,
-      "/api/v1/fleet": 8,
-      "/api/v1/expedicao-bff": 7,
       "/api/v1/pipelines": 7,
       "/api/v1/agenda": 6,
-      "/api/v1/settings": 6,
       "/api/v1/automatic-sales": 5,
       "/api/v1/automation-rules": 5,
       "/api/v1/channels": 5,
+      "/api/v1/fleet": 5,
       "/api/v1/lgpd": 5,
       "/api/v1/system": 5,
       "/api/v1/channel-sessions": 4,
       "/api/v1/fiscal-inutilizacoes": 4,
-      "/api/v1/me": 4,
-      "/api/v1/billing": 3,
       "/api/v1/device": 3,
       "/api/v1/fiscal-ibpt": 3,
       "/api/v1/price-tables": 3,
       "/api/v1/purchase-orders": 3,
+      "/api/v1/settings": 3,
       "/api/v1/webhook-sources": 3,
-      "/api/internal/expedicao": 2,
       "/api/v1/alertas": 2,
       "/api/v1/assistente": 2,
-      "/api/v1/atividades": 2,
       "/api/v1/attendants": 2,
       "/api/v1/audit": 2,
-      "/api/v1/auth": 2,
       "/api/v1/categories": 2,
       "/api/v1/commissions": 2,
       "/api/v1/fiscal-cfop-equivalentes": 2,
-      "/api/v1/fiscal-invoice-drafts": 2,
-      "/api/v1/fiscal-rtc-aliquotas": 2,
       "/api/v1/fiscal-settings": 2,
       "/api/v1/inventory": 2,
       "/api/v1/message-templates": 2,
@@ -121,13 +106,12 @@
       "/api/v1/payment-methods": 2,
       "/api/v1/tarefas": 2,
       "/api/v1/titulos": 2,
-      "/public/inspection/:token": 2,
-      "/public/tracking/:numero": 2,
       "/api/auth/signout": 1,
       "/api/internal/agents": 1,
       "/api/internal/observabilidade": 1,
       "/api/mcp": 1,
-      "/api/v1/busca": 1,
+      "/api/v1/atividades": 1,
+      "/api/v1/auth": 1,
       "/api/v1/comercial": 1,
       "/api/v1/commercial-goals": 1,
       "/api/v1/commercial-policies": 1,
@@ -143,10 +127,8 @@
       "/api/v1/fiscal-manifestacoes": 1,
       "/api/v1/fiscal-produtos": 1,
       "/api/v1/fiscal-relatorios": 1,
-      "/api/v1/fiscal-rtc": 1,
       "/api/v1/fiscal-sincronizacoes": 1,
       "/api/v1/fiscal": 1,
-      "/api/v1/gerencia": 1,
       "/api/v1/health": 1,
       "/api/v1/home": 1,
       "/api/v1/indicadores": 1,
@@ -165,24 +147,23 @@
       "/api/v1/sped": 1,
       "/api/v1/suppliers": 1,
       "/auth/confirm": 1,
-      "/icone-512": 1,
-      "/o/:token/pdf": 1
+      "/icone-512": 1
     },
     "telas_por_grupo": {
-      "administração": 22,
-      "app (outros)": 10,
+      "administração": 21,
+      "app (outros)": 7,
       "atendimento": 2,
-      "configuração": 24,
-      "crm": 6,
-      "expedição": 10,
+      "configuração": 23,
+      "crm": 5,
+      "expedição": 7,
       "financeiro": 2,
       "fiscal": 13,
       "ia": 22,
-      "insights": 5,
+      "insights": 4,
       "onboarding": 8,
-      "público e legal": 18,
+      "público e legal": 16,
       "receita": 9,
-      "vendas e catálogo": 9
+      "vendas e catálogo": 10
     }
   },
   "itens": [
@@ -348,18 +329,6 @@
       "grupo": "administração",
       "flags": [],
       "linhas": 15
-    },
-    {
-      "tipo": "tela",
-      "rota": "/admin/billing",
-      "arquivo": "app/admin/(protected)/billing/page.tsx",
-      "grupo": "administração",
-      "flags": [
-        "platform-admin",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 30
     },
     {
       "tipo": "tela",
@@ -548,16 +517,6 @@
       "linhas": 13
     },
     {
-      "tipo": "tela",
-      "rota": "/ajuda/sobre",
-      "arquivo": "app/ajuda/sobre/page.tsx",
-      "grupo": "público e legal",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 24
-    },
-    {
       "tipo": "api",
       "rota": "/api/auth/signout",
       "arquivo": "app/api/auth/signout/route.ts",
@@ -582,34 +541,6 @@
         "force-dynamic"
       ],
       "linhas": 115
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/internal/expedicao/gate/publicacao",
-      "arquivo": "app/api/internal/expedicao/gate/publicacao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 363
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/internal/expedicao/sso/exchange",
-      "arquivo": "app/api/internal/expedicao/sso/exchange/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 418
     },
     {
       "tipo": "api",
@@ -666,51 +597,6 @@
         "service-role"
       ],
       "linhas": 132
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/admin/billing",
-      "arquivo": "app/api/v1/admin/billing/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "platform-admin",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 52
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/admin/billing/:organizationId/checkout",
-      "arquivo": "app/api/v1/admin/billing/[organizationId]/checkout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "platform-admin",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 160
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/admin/billing/:organizationId/portal",
-      "arquivo": "app/api/v1/admin/billing/[organizationId]/portal/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "platform-admin",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 114
     },
     {
       "tipo": "api",
@@ -1289,51 +1175,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/ai/approvals",
-      "arquivo": "app/api/v1/ai/approvals/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 103
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/ai/approvals/:id/approve",
-      "arquivo": "app/api/v1/ai/approvals/[id]/approve/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 268
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/ai/approvals/:id/reject",
-      "arquivo": "app/api/v1/ai/approvals/[id]/reject/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 128
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/ai/automatico-ativo",
       "arquivo": "app/api/v1/ai/automatico-ativo/route.ts",
       "grupo": "api",
@@ -1509,7 +1350,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 133
+      "linhas": 130
     },
     {
       "tipo": "api",
@@ -2000,7 +1841,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 97
+      "linhas": 58
     },
     {
       "tipo": "api",
@@ -2223,7 +2064,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 170
+      "linhas": 76
     },
     {
       "tipo": "api",
@@ -2238,21 +2079,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 117
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/atividades/bulk",
-      "arquivo": "app/api/v1/atividades/bulk/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 140
+      "linhas": 95
     },
     {
       "tipo": "api",
@@ -2310,19 +2137,6 @@
         "force-dynamic"
       ],
       "linhas": 104
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/auth/login",
-      "arquivo": "app/api/v1/auth/login/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 101
     },
     {
       "tipo": "api",
@@ -2487,65 +2301,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/billing/checkout",
-      "arquivo": "app/api/v1/billing/checkout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 97
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/billing/portal",
-      "arquivo": "app/api/v1/billing/portal/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 45
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/billing/subscription",
-      "arquivo": "app/api/v1/billing/subscription/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 139
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/busca",
-      "arquivo": "app/api/v1/busca/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 109
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/categories",
       "arquivo": "app/api/v1/categories/route.ts",
       "grupo": "api",
@@ -2557,7 +2312,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 93
+      "linhas": 89
     },
     {
       "tipo": "api",
@@ -2573,7 +2328,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 151
+      "linhas": 143
     },
     {
       "tipo": "api",
@@ -2753,7 +2508,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 291
+      "linhas": 231
     },
     {
       "tipo": "api",
@@ -2770,7 +2525,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 568
+      "linhas": 477
     },
     {
       "tipo": "api",
@@ -2785,7 +2540,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 204
+      "linhas": 195
     },
     {
       "tipo": "api",
@@ -2815,7 +2570,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 111
+      "linhas": 103
     },
     {
       "tipo": "api",
@@ -2827,10 +2582,9 @@
       ],
       "flags": [
         "requireRole",
-        "service-role",
-        "force-dynamic"
+        "service-role"
       ],
-      "linhas": 294
+      "linhas": 154
     },
     {
       "tipo": "api",
@@ -2844,7 +2598,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 63
+      "linhas": 62
     },
     {
       "tipo": "api",
@@ -2890,7 +2644,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 92
+      "linhas": 82
     },
     {
       "tipo": "api",
@@ -2919,7 +2673,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 70
+      "linhas": 69
     },
     {
       "tipo": "api",
@@ -2976,7 +2730,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 111
+      "linhas": 125
     },
     {
       "tipo": "api",
@@ -3066,21 +2820,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/contacts/:id/resumo-historico",
-      "arquivo": "app/api/v1/contacts/[id]/resumo-historico/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 218
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/contacts/:id/timeline",
       "arquivo": "app/api/v1/contacts/[id]/timeline/route.ts",
       "grupo": "api",
@@ -3105,34 +2844,6 @@
         "force-dynamic"
       ],
       "linhas": 98
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/carteira/bulk",
-      "arquivo": "app/api/v1/contacts/carteira/bulk/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 101
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/carteira/resumo",
-      "arquivo": "app/api/v1/contacts/carteira/resumo/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 82
     },
     {
       "tipo": "api",
@@ -3164,44 +2875,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/contacts/duplicados",
-      "arquivo": "app/api/v1/contacts/duplicados/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 78
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/duplicados/descartar",
-      "arquivo": "app/api/v1/contacts/duplicados/descartar/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 85
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/duplicados/fundir",
-      "arquivo": "app/api/v1/contacts/duplicados/fundir/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 115
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/contacts/import",
       "arquivo": "app/api/v1/contacts/import/route.ts",
       "grupo": "api",
@@ -3213,141 +2886,6 @@
         "force-dynamic"
       ],
       "linhas": 303
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/confirmacao",
-      "arquivo": "app/api/v1/contacts/uf/confirmacao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 137
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/confirmacao/:id/revogar",
-      "arquivo": "app/api/v1/contacts/uf/confirmacao/[id]/revogar/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 71
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/correcao",
-      "arquivo": "app/api/v1/contacts/uf/correcao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 120
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/correcao/:id/reverter",
-      "arquivo": "app/api/v1/contacts/uf/correcao/[id]/reverter/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 76
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/correcao/lote/:lote/reverter",
-      "arquivo": "app/api/v1/contacts/uf/correcao/lote/[lote]/reverter/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 66
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/ensaio",
-      "arquivo": "app/api/v1/contacts/uf/ensaio/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 48
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/historico",
-      "arquivo": "app/api/v1/contacts/uf/historico/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 60
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/legado",
-      "arquivo": "app/api/v1/contacts/uf/legado/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 110
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/contacts/uf/legado/:id/reverter",
-      "arquivo": "app/api/v1/contacts/uf/legado/[id]/reverter/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 81
     },
     {
       "tipo": "api",
@@ -3372,7 +2910,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 158
+      "linhas": 96
     },
     {
       "tipo": "api",
@@ -3672,7 +3210,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 256
+      "linhas": 253
     },
     {
       "tipo": "api",
@@ -3764,36 +3302,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/cron/billing-notices",
-      "arquivo": "app/api/v1/cron/billing-notices/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 83
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/cron/billing-reconcile",
-      "arquivo": "app/api/v1/cron/billing-reconcile/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 88
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/cron/channel-health",
       "arquivo": "app/api/v1/cron/channel-health/route.ts",
       "grupo": "api",
@@ -3802,7 +3310,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 171
+      "linhas": 158
     },
     {
       "tipo": "api",
@@ -3856,7 +3364,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 728
+      "linhas": 305
     },
     {
       "tipo": "api",
@@ -3920,21 +3428,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/cron/fiscal-rtc-aliquotas",
-      "arquivo": "app/api/v1/cron/fiscal-rtc-aliquotas/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 163
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/cron/followup-flow-worker",
       "arquivo": "app/api/v1/cron/followup-flow-worker/route.ts",
       "grupo": "api",
@@ -3947,21 +3440,6 @@
         "force-dynamic"
       ],
       "linhas": 143
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/cron/geocode",
-      "arquivo": "app/api/v1/cron/geocode/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 62
     },
     {
       "tipo": "api",
@@ -4004,7 +3482,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 75
+      "linhas": 69
     },
     {
       "tipo": "api",
@@ -4019,7 +3497,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 76
+      "linhas": 70
     },
     {
       "tipo": "api",
@@ -4035,21 +3513,6 @@
         "force-dynamic"
       ],
       "linhas": 644
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/cron/motorista-app-retencao",
-      "arquivo": "app/api/v1/cron/motorista-app-retencao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 77
     },
     {
       "tipo": "api",
@@ -4113,21 +3576,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/cron/relatorio-diario",
-      "arquivo": "app/api/v1/cron/relatorio-diario/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 95
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/cron/risk-watcher",
       "arquivo": "app/api/v1/cron/risk-watcher/route.ts",
       "grupo": "api",
@@ -4153,7 +3601,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 101
+      "linhas": 82
     },
     {
       "tipo": "api",
@@ -4276,580 +3724,6 @@
         "force-dynamic"
       ],
       "linhas": 132
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/files",
-      "arquivo": "app/api/v1/expedicao-bff/files/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 76
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/files/:id",
-      "arquivo": "app/api/v1/expedicao-bff/files/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 54
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/members/:id",
-      "arquivo": "app/api/v1/expedicao-bff/members/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "PATCH"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 79
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/orders/:id",
-      "arquivo": "app/api/v1/expedicao-bff/orders/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 58
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/orders/:id/publish",
-      "arquivo": "app/api/v1/expedicao-bff/orders/[id]/publish/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 92
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/session",
-      "arquivo": "app/api/v1/expedicao-bff/session/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 34
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao-bff/session/logout",
-      "arquivo": "app/api/v1/expedicao-bff/session/logout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 44
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/admin/audit",
-      "arquivo": "app/api/v1/expedicao/admin/audit/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 74
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/admin/impersonate",
-      "arquivo": "app/api/v1/expedicao/admin/impersonate/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 18
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/admin/login",
-      "arquivo": "app/api/v1/expedicao/admin/login/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 18
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/console/bootstrap",
-      "arquivo": "app/api/v1/expedicao/console/bootstrap/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 192
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/console/context",
-      "arquivo": "app/api/v1/expedicao/console/context/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 33
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/console/logout",
-      "arquivo": "app/api/v1/expedicao/console/logout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 62
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/driver/logout",
-      "arquivo": "app/api/v1/expedicao/driver/logout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 47
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/driver/orders",
-      "arquivo": "app/api/v1/expedicao/driver/orders/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 45
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/driver/switch-organization",
-      "arquivo": "app/api/v1/expedicao/driver/switch-organization/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 46
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/exports/:id/download",
-      "arquivo": "app/api/v1/expedicao/exports/[id]/download/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 69
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/files",
-      "arquivo": "app/api/v1/expedicao/files/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 158
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/files/:id",
-      "arquivo": "app/api/v1/expedicao/files/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PATCH",
-        "DELETE"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 146
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/members/:id",
-      "arquivo": "app/api/v1/expedicao/members/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "PATCH"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 79
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/:naoHabilitado*",
-      "arquivo": "app/api/v1/expedicao/motorista-app/[...naoHabilitado]/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/avisos/ciencia",
-      "arquivo": "app/api/v1/expedicao/motorista-app/avisos/ciencia/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 105
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/config",
-      "arquivo": "app/api/v1/expedicao/motorista-app/config/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/drivers/:driverId/manifests",
-      "arquivo": "app/api/v1/expedicao/motorista-app/drivers/[driverId]/manifests/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/drivers/:driverId/track",
-      "arquivo": "app/api/v1/expedicao/motorista-app/drivers/[driverId]/track/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/drivers/login",
-      "arquivo": "app/api/v1/expedicao/motorista-app/drivers/login/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/drivers/logout",
-      "arquivo": "app/api/v1/expedicao/motorista-app/drivers/logout/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/drivers/me",
-      "arquivo": "app/api/v1/expedicao/motorista-app/drivers/me/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/manifest-stops/:stopId",
-      "arquivo": "app/api/v1/expedicao/motorista-app/manifest-stops/[stopId]/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/manifests/:id/:recurso*",
-      "arquivo": "app/api/v1/expedicao/motorista-app/manifests/[id]/[[...recurso]]/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/navigator/settings",
-      "arquivo": "app/api/v1/expedicao/motorista-app/navigator/settings/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/orders",
-      "arquivo": "app/api/v1/expedicao/motorista-app/orders/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/orders/:orderId/:recurso*",
-      "arquivo": "app/api/v1/expedicao/motorista-app/orders/[orderId]/[[...recurso]]/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/motorista-app/organizations/current",
-      "arquivo": "app/api/v1/expedicao/motorista-app/organizations/current/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 10
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/notifications",
-      "arquivo": "app/api/v1/expedicao/notifications/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 63
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/notifications/:id",
-      "arquivo": "app/api/v1/expedicao/notifications/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 59
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/orders",
-      "arquivo": "app/api/v1/expedicao/orders/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 176
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/orders/:id",
-      "arquivo": "app/api/v1/expedicao/orders/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 188
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/orders/:id/dispatch",
-      "arquivo": "app/api/v1/expedicao/orders/[id]/dispatch/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 14
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/orders/:id/publish",
-      "arquivo": "app/api/v1/expedicao/orders/[id]/publish/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 14
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/orders/:id/tracker",
-      "arquivo": "app/api/v1/expedicao/orders/[id]/tracker/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 167
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/reports/:id",
-      "arquivo": "app/api/v1/expedicao/reports/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 26
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/reports/export",
-      "arquivo": "app/api/v1/expedicao/reports/export/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 109
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/socket/auth",
-      "arquivo": "app/api/v1/expedicao/socket/auth/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 78
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/expedicao/webhooks/fleetbase/:rota",
-      "arquivo": "app/api/v1/expedicao/webhooks/fleetbase/[rota]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 294
     },
     {
       "tipo": "api",
@@ -5165,7 +4039,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 193
+      "linhas": 124
     },
     {
       "tipo": "api",
@@ -5288,37 +4162,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/fiscal-invoice-drafts",
-      "arquivo": "app/api/v1/fiscal-invoice-drafts/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 90
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/fiscal-invoice-drafts/:id",
-      "arquivo": "app/api/v1/fiscal-invoice-drafts/[id]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PATCH",
-        "DELETE"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 174
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/fiscal-jobs",
       "arquivo": "app/api/v1/fiscal-jobs/route.ts",
       "grupo": "api",
@@ -5375,49 +4218,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/fiscal-rtc-aliquotas",
-      "arquivo": "app/api/v1/fiscal-rtc-aliquotas/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PUT"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 132
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/fiscal-rtc-aliquotas/consultar-rfb",
-      "arquivo": "app/api/v1/fiscal-rtc-aliquotas/consultar-rfb/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 137
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/fiscal-rtc/prontidao",
-      "arquivo": "app/api/v1/fiscal-rtc/prontidao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 52
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/fiscal-settings",
       "arquivo": "app/api/v1/fiscal-settings/route.ts",
       "grupo": "api",
@@ -5430,7 +4230,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 294
+      "linhas": 204
     },
     {
       "tipo": "api",
@@ -5487,21 +4287,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 89
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/fleet/driver-aliases",
-      "arquivo": "app/api/v1/fleet/driver-aliases/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 151
+      "linhas": 45
     },
     {
       "tipo": "api",
@@ -5535,36 +4321,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/fleet/drivers/:id/credentials",
-      "arquivo": "app/api/v1/fleet/drivers/[id]/credentials/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 48
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/fleet/drivers/:id/credentials/:credentialId",
-      "arquivo": "app/api/v1/fleet/drivers/[id]/credentials/[credentialId]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "DELETE"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 50
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/fleet/vehicles",
       "arquivo": "app/api/v1/fleet/vehicles/route.ts",
       "grupo": "api",
@@ -5595,19 +4351,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/gerencia/acesso",
-      "arquivo": "app/api/v1/gerencia/acesso/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 22
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/health",
       "arquivo": "app/api/v1/health/route.ts",
       "grupo": "api",
@@ -5615,10 +4358,9 @@
         "GET"
       ],
       "flags": [
-        "service-role",
         "force-dynamic"
       ],
-      "linhas": 419
+      "linhas": 315
     },
     {
       "tipo": "api",
@@ -5646,7 +4388,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 100
+      "linhas": 133
     },
     {
       "tipo": "api",
@@ -5750,7 +4492,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 315
+      "linhas": 289
     },
     {
       "tipo": "api",
@@ -5765,7 +4507,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 135
+      "linhas": 109
     },
     {
       "tipo": "api",
@@ -5794,7 +4536,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 183
+      "linhas": 153
     },
     {
       "tipo": "api",
@@ -5837,7 +4579,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 260
+      "linhas": 254
     },
     {
       "tipo": "api",
@@ -6157,67 +4899,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/me/phone-links",
-      "arquivo": "app/api/v1/me/phone-links/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 230
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/me/phone-links/:id/approve",
-      "arquivo": "app/api/v1/me/phone-links/[id]/approve/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 99
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/me/phone-links/:id/reject",
-      "arquivo": "app/api/v1/me/phone-links/[id]/reject/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 94
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/me/phone-links/:id/revoke",
-      "arquivo": "app/api/v1/me/phone-links/[id]/revoke/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 96
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/mercos/colisoes",
       "arquivo": "app/api/v1/mercos/colisoes/route.ts",
       "grupo": "api",
@@ -6324,186 +5005,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/motorista-app/:naoHabilitado*",
-      "arquivo": "app/api/v1/motorista-app/[...naoHabilitado]/route.ts",
-      "grupo": "api",
-      "metodos": [],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 26
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/config",
-      "arquivo": "app/api/v1/motorista-app/config/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 80
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/drivers/:driverId/manifests",
-      "arquivo": "app/api/v1/motorista-app/drivers/[driverId]/manifests/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 47
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/drivers/:driverId/track",
-      "arquivo": "app/api/v1/motorista-app/drivers/[driverId]/track/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 169
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/drivers/login",
-      "arquivo": "app/api/v1/motorista-app/drivers/login/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 372
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/drivers/logout",
-      "arquivo": "app/api/v1/motorista-app/drivers/logout/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 44
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/drivers/me",
-      "arquivo": "app/api/v1/motorista-app/drivers/me/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 33
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/manifest-stops/:stopId",
-      "arquivo": "app/api/v1/motorista-app/manifest-stops/[stopId]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "PATCH"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 157
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/manifests/:id/:recurso*",
-      "arquivo": "app/api/v1/motorista-app/manifests/[id]/[[...recurso]]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 170
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/navigator/settings",
-      "arquivo": "app/api/v1/motorista-app/navigator/settings/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 25
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/orders",
-      "arquivo": "app/api/v1/motorista-app/orders/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 90
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/orders/:orderId/:recurso*",
-      "arquivo": "app/api/v1/motorista-app/orders/[orderId]/[[...recurso]]/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 439
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/motorista-app/organizations/current",
-      "arquivo": "app/api/v1/motorista-app/organizations/current/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 20
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/notifications/push",
       "arquivo": "app/api/v1/notifications/push/route.ts",
       "grupo": "api",
@@ -6569,7 +5070,7 @@
         "POST"
       ],
       "flags": [],
-      "linhas": 226
+      "linhas": 199
     },
     {
       "tipo": "api",
@@ -6715,7 +5216,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 89
+      "linhas": 85
     },
     {
       "tipo": "api",
@@ -6730,7 +5231,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 107
+      "linhas": 103
     },
     {
       "tipo": "api",
@@ -6744,7 +5245,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 103
+      "linhas": 99
     },
     {
       "tipo": "api",
@@ -6759,7 +5260,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 291
+      "linhas": 142
     },
     {
       "tipo": "api",
@@ -6774,7 +5275,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 163
+      "linhas": 118
     },
     {
       "tipo": "api",
@@ -6790,7 +5291,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 165
+      "linhas": 161
     },
     {
       "tipo": "api",
@@ -6806,7 +5307,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 107
+      "linhas": 103
     },
     {
       "tipo": "api",
@@ -6911,7 +5412,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 241
+      "linhas": 233
     },
     {
       "tipo": "api",
@@ -6925,7 +5426,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 301
+      "linhas": 297
     },
     {
       "tipo": "api",
@@ -7434,7 +5935,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 356
+      "linhas": 295
     },
     {
       "tipo": "api",
@@ -7449,7 +5950,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 162
+      "linhas": 105
     },
     {
       "tipo": "api",
@@ -7465,7 +5966,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 134
+      "linhas": 108
     },
     {
       "tipo": "api",
@@ -7479,7 +5980,7 @@
       "flags": [
         "service-role"
       ],
-      "linhas": 150
+      "linhas": 71
     },
     {
       "tipo": "api",
@@ -7539,7 +6040,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 214
+      "linhas": 210
     },
     {
       "tipo": "api",
@@ -7567,7 +6068,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 66
+      "linhas": 59
     },
     {
       "tipo": "api",
@@ -7582,7 +6083,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 120
+      "linhas": 117
     },
     {
       "tipo": "api",
@@ -7762,54 +6263,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/settings/ia-fase1",
-      "arquivo": "app/api/v1/settings/ia-fase1/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PATCH"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 90
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/settings/orcamento-pdf",
-      "arquivo": "app/api/v1/settings/orcamento-pdf/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PATCH"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 158
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/settings/relatorio-diario",
-      "arquivo": "app/api/v1/settings/relatorio-diario/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "PATCH"
-      ],
-      "flags": [
-        "requireRole",
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 137
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/settings/routing",
       "arquivo": "app/api/v1/settings/routing/route.ts",
       "grupo": "api",
@@ -7822,7 +6275,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 174
+      "linhas": 151
     },
     {
       "tipo": "api",
@@ -7837,7 +6290,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 323
+      "linhas": 217
     },
     {
       "tipo": "api",
@@ -7853,7 +6306,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 440
+      "linhas": 332
     },
     {
       "tipo": "api",
@@ -7872,6 +6325,20 @@
     },
     {
       "tipo": "api",
+      "rota": "/api/v1/shipments/:id/destinos/:destinationId/confirmar",
+      "arquivo": "app/api/v1/shipments/[id]/destinos/[destinationId]/confirmar/route.ts",
+      "grupo": "api",
+      "metodos": [
+        "POST"
+      ],
+      "flags": [
+        "requireRole",
+        "force-dynamic"
+      ],
+      "linhas": 125
+    },
+    {
+      "tipo": "api",
       "rota": "/api/v1/shipments/:id/destinos/:destinationId/entrada/confirmar",
       "arquivo": "app/api/v1/shipments/[id]/destinos/[destinationId]/entrada/confirmar/route.ts",
       "grupo": "api",
@@ -7883,6 +6350,34 @@
         "force-dynamic"
       ],
       "linhas": 200
+    },
+    {
+      "tipo": "api",
+      "rota": "/api/v1/shipments/:id/destinos/:destinationId/rejeitar",
+      "arquivo": "app/api/v1/shipments/[id]/destinos/[destinationId]/rejeitar/route.ts",
+      "grupo": "api",
+      "metodos": [
+        "POST"
+      ],
+      "flags": [
+        "requireRole",
+        "force-dynamic"
+      ],
+      "linhas": 103
+    },
+    {
+      "tipo": "api",
+      "rota": "/api/v1/shipments/:id/destinos/:destinationId/reverter",
+      "arquivo": "app/api/v1/shipments/[id]/destinos/[destinationId]/reverter/route.ts",
+      "grupo": "api",
+      "metodos": [
+        "POST"
+      ],
+      "flags": [
+        "requireRole",
+        "force-dynamic"
+      ],
+      "linhas": 113
     },
     {
       "tipo": "api",
@@ -7917,21 +6412,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/shipments/:id/google-checks",
-      "arquivo": "app/api/v1/shipments/[id]/google-checks/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "GET",
-        "POST"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 335
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/shipments/:id/orders",
       "arquivo": "app/api/v1/shipments/[id]/orders/route.ts",
       "grupo": "api",
@@ -7943,7 +6423,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 384
+      "linhas": 254
     },
     {
       "tipo": "api",
@@ -7958,7 +6438,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 324
+      "linhas": 267
     },
     {
       "tipo": "api",
@@ -7976,20 +6456,6 @@
         "force-dynamic"
       ],
       "linhas": 135
-    },
-    {
-      "tipo": "api",
-      "rota": "/api/v1/shipments/:id/orders/separacao",
-      "arquivo": "app/api/v1/shipments/[id]/orders/separacao/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "PATCH"
-      ],
-      "flags": [
-        "requireRole",
-        "force-dynamic"
-      ],
-      "linhas": 117
     },
     {
       "tipo": "api",
@@ -8072,7 +6538,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 186
+      "linhas": 156
     },
     {
       "tipo": "api",
@@ -8127,7 +6593,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 221
+      "linhas": 196
     },
     {
       "tipo": "api",
@@ -8160,8 +6626,8 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/shipments/:id/timeline",
-      "arquivo": "app/api/v1/shipments/[id]/timeline/route.ts",
+      "rota": "/api/v1/shipments/:id/rota/recuperacoes",
+      "arquivo": "app/api/v1/shipments/[id]/rota/recuperacoes/route.ts",
       "grupo": "api",
       "metodos": [
         "GET"
@@ -8170,21 +6636,21 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 276
+      "linhas": 208
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/shipments/mapa",
-      "arquivo": "app/api/v1/shipments/mapa/route.ts",
+      "rota": "/api/v1/shipments/:id/rota/recuperar",
+      "arquivo": "app/api/v1/shipments/[id]/rota/recuperar/route.ts",
       "grupo": "api",
       "metodos": [
-        "GET"
+        "POST"
       ],
       "flags": [
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 63
+      "linhas": 207
     },
     {
       "tipo": "api",
@@ -8389,7 +6855,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 101
+      "linhas": 84
     },
     {
       "tipo": "api",
@@ -8457,7 +6923,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 302
+      "linhas": 114
     },
     {
       "tipo": "api",
@@ -8472,7 +6938,7 @@
         "requireRole",
         "force-dynamic"
       ],
-      "linhas": 143
+      "linhas": 112
     },
     {
       "tipo": "api",
@@ -8622,20 +7088,6 @@
     },
     {
       "tipo": "api",
-      "rota": "/api/v1/webhooks/stripe",
-      "arquivo": "app/api/v1/webhooks/stripe/route.ts",
-      "grupo": "api",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 154
-    },
-    {
-      "tipo": "api",
       "rota": "/api/v1/webhooks/waha",
       "arquivo": "app/api/v1/webhooks/waha/route.ts",
       "grupo": "api",
@@ -8646,7 +7098,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 195
+      "linhas": 185
     },
     {
       "tipo": "api",
@@ -8660,7 +7112,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 192
+      "linhas": 182
     },
     {
       "tipo": "erro",
@@ -8682,7 +7134,7 @@
         "service-role",
         "metadata"
       ],
-      "linhas": 268
+      "linhas": 279
     },
     {
       "tipo": "estado",
@@ -8701,7 +7153,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 31
+      "linhas": 136
     },
     {
       "tipo": "erro",
@@ -8828,7 +7280,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 41
+      "linhas": 39
     },
     {
       "tipo": "tela",
@@ -9024,10 +7476,9 @@
       "grupo": "atendimento",
       "flags": [
         "redirect",
-        "service-role",
         "force-dynamic"
       ],
-      "linhas": 140
+      "linhas": 92
     },
     {
       "tipo": "tela",
@@ -9042,26 +7493,6 @@
     },
     {
       "tipo": "tela",
-      "rota": "/app/clientes/corrigir-uf",
-      "arquivo": "app/app/clientes/corrigir-uf/page.tsx",
-      "grupo": "app (outros)",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 15
-    },
-    {
-      "tipo": "tela",
-      "rota": "/app/clientes/duplicados",
-      "arquivo": "app/app/clientes/duplicados/page.tsx",
-      "grupo": "app (outros)",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 16
-    },
-    {
-      "tipo": "tela",
       "rota": "/app/comissoes",
       "arquivo": "app/app/comissoes/page.tsx",
       "grupo": "financeiro",
@@ -9070,7 +7501,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 66
+      "linhas": 65
     },
     {
       "tipo": "tela",
@@ -9122,15 +7553,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 42
-    },
-    {
-      "tipo": "estado",
-      "rota": "/app/contacts/:id",
-      "arquivo": "app/app/contacts/[id]/loading.tsx",
-      "grupo": "crm",
-      "flags": [],
-      "linhas": 59
+      "linhas": 8
     },
     {
       "tipo": "tela",
@@ -9142,17 +7565,7 @@
         "notFound",
         "force-dynamic"
       ],
-      "linhas": 98
-    },
-    {
-      "tipo": "tela",
-      "rota": "/app/contacts/carteira",
-      "arquivo": "app/app/contacts/carteira/page.tsx",
-      "grupo": "crm",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 27
+      "linhas": 31
     },
     {
       "tipo": "tela",
@@ -9166,14 +7579,6 @@
       "linhas": 27
     },
     {
-      "tipo": "estado",
-      "rota": "/app/expedicao",
-      "arquivo": "app/app/expedicao/loading.tsx",
-      "grupo": "expedição",
-      "flags": [],
-      "linhas": 49
-    },
-    {
       "tipo": "tela",
       "rota": "/app/expedicao",
       "arquivo": "app/app/expedicao/page.tsx",
@@ -9182,7 +7587,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 368
+      "linhas": 244
     },
     {
       "tipo": "tela",
@@ -9217,33 +7622,13 @@
     },
     {
       "tipo": "tela",
-      "rota": "/app/expedicao/:id/resumo",
-      "arquivo": "app/app/expedicao/[id]/resumo/page.tsx",
-      "grupo": "expedição",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 11
-    },
-    {
-      "tipo": "tela",
       "rota": "/app/expedicao/:id/rota",
       "arquivo": "app/app/expedicao/[id]/rota/page.tsx",
       "grupo": "expedição",
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 32
-    },
-    {
-      "tipo": "tela",
-      "rota": "/app/expedicao/fase0",
-      "arquivo": "app/app/expedicao/fase0/page.tsx",
-      "grupo": "expedição",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 28
+      "linhas": 12
     },
     {
       "tipo": "tela",
@@ -9254,19 +7639,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 224
-    },
-    {
-      "tipo": "tela",
-      "rota": "/app/expedicao/preview",
-      "arquivo": "app/app/expedicao/preview/page.tsx",
-      "grupo": "expedição",
-      "flags": [
-        "redirect",
-        "notFound",
-        "force-dynamic"
-      ],
-      "linhas": 45
+      "linhas": 133
     },
     {
       "tipo": "tela",
@@ -9278,7 +7651,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 51
+      "linhas": 50
     },
     {
       "tipo": "resolver",
@@ -9289,7 +7662,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 63
+      "linhas": 43
     },
     {
       "tipo": "layout",
@@ -9442,17 +7815,6 @@
       "linhas": 64
     },
     {
-      "tipo": "tela",
-      "rota": "/app/gerencia",
-      "arquivo": "app/app/gerencia/page.tsx",
-      "grupo": "app (outros)",
-      "flags": [
-        "redirect",
-        "force-dynamic"
-      ],
-      "linhas": 34
-    },
-    {
       "tipo": "estado",
       "rota": "/app/inbox",
       "arquivo": "app/app/inbox/loading.tsx",
@@ -9488,9 +7850,11 @@
       "arquivo": "app/app/indicadores/page.tsx",
       "grupo": "insights",
       "flags": [
+        "redirect",
+        "service-role",
         "force-dynamic"
       ],
-      "linhas": 11
+      "linhas": 213
     },
     {
       "tipo": "tela",
@@ -9628,7 +7992,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 737
+      "linhas": 680
     },
     {
       "tipo": "erro",
@@ -9658,7 +8022,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 349
+      "linhas": 316
     },
     {
       "tipo": "tela",
@@ -9670,7 +8034,18 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 168
+      "linhas": 159
+    },
+    {
+      "tipo": "tela",
+      "rota": "/app/pedidos/colisoes-mercos",
+      "arquivo": "app/app/pedidos/colisoes-mercos/page.tsx",
+      "grupo": "vendas e catálogo",
+      "flags": [
+        "redirect",
+        "force-dynamic"
+      ],
+      "linhas": 40
     },
     {
       "tipo": "tela",
@@ -9692,7 +8067,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 275
+      "linhas": 222
     },
     {
       "tipo": "tela",
@@ -9707,24 +8082,6 @@
       "linhas": 31
     },
     {
-      "tipo": "erro",
-      "rota": "/app/products",
-      "arquivo": "app/app/products/error.tsx",
-      "grupo": "vendas e catálogo",
-      "flags": [
-        "client"
-      ],
-      "linhas": 28
-    },
-    {
-      "tipo": "estado",
-      "rota": "/app/products",
-      "arquivo": "app/app/products/loading.tsx",
-      "grupo": "vendas e catálogo",
-      "flags": [],
-      "linhas": 28
-    },
-    {
       "tipo": "tela",
       "rota": "/app/products",
       "arquivo": "app/app/products/page.tsx",
@@ -9733,7 +8090,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 239
+      "linhas": 222
     },
     {
       "tipo": "tela",
@@ -9877,15 +8234,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 190
-    },
-    {
-      "tipo": "tela",
-      "rota": "/app/relatorios/catalogo",
-      "arquivo": "app/app/relatorios/catalogo/page.tsx",
-      "grupo": "insights",
-      "flags": [],
-      "linhas": 128
+      "linhas": 136
     },
     {
       "tipo": "tela",
@@ -9906,7 +8255,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 66
+      "linhas": 40
     },
     {
       "tipo": "tela",
@@ -9928,7 +8277,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 72
+      "linhas": 70
     },
     {
       "tipo": "tela",
@@ -9950,7 +8299,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 46
+      "linhas": 52
     },
     {
       "tipo": "resolver",
@@ -10007,17 +8356,6 @@
     },
     {
       "tipo": "tela",
-      "rota": "/app/settings/relatorios",
-      "arquivo": "app/app/settings/relatorios/page.tsx",
-      "grupo": "configuração",
-      "flags": [
-        "redirect",
-        "force-dynamic"
-      ],
-      "linhas": 57
-    },
-    {
-      "tipo": "tela",
       "rota": "/app/settings/security",
       "arquivo": "app/app/settings/security/page.tsx",
       "grupo": "configuração",
@@ -10025,7 +8363,7 @@
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 80
+      "linhas": 73
     },
     {
       "tipo": "resolver",
@@ -10110,7 +8448,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 96
+      "linhas": 102
     },
     {
       "tipo": "tela",
@@ -10227,7 +8565,7 @@
         "redirect",
         "force-dynamic"
       ],
-      "linhas": 197
+      "linhas": 156
     },
     {
       "tipo": "tela",
@@ -10237,7 +8575,7 @@
       "flags": [
         "force-dynamic"
       ],
-      "linhas": 166
+      "linhas": 157
     },
     {
       "tipo": "tela",
@@ -10245,7 +8583,7 @@
       "arquivo": "app/(public)/login/page.tsx",
       "grupo": "público e legal",
       "flags": [],
-      "linhas": 116
+      "linhas": 112
     },
     {
       "tipo": "tela",
@@ -10282,40 +8620,15 @@
       "linhas": 30
     },
     {
-      "tipo": "erro",
-      "rota": "/o/:token",
-      "arquivo": "app/o/[token]/not-found.tsx",
-      "grupo": "público e legal",
-      "flags": [
-        "notFound"
-      ],
-      "linhas": 33
-    },
-    {
       "tipo": "tela",
       "rota": "/o/:token",
       "arquivo": "app/o/[token]/page.tsx",
       "grupo": "público e legal",
       "flags": [
-        "notFound",
         "service-role",
         "force-dynamic"
       ],
-      "linhas": 154
-    },
-    {
-      "tipo": "api",
-      "rota": "/o/:token/pdf",
-      "arquivo": "app/o/[token]/pdf/route.ts",
-      "grupo": "público e legal",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "service-role",
-        "force-dynamic"
-      ],
-      "linhas": 51
+      "linhas": 151
     },
     {
       "tipo": "layout",
@@ -10427,82 +8740,12 @@
       "linhas": 44
     },
     {
-      "tipo": "erro",
-      "rota": "/public",
-      "arquivo": "app/public/not-found.tsx",
-      "grupo": "público e legal",
-      "flags": [],
-      "linhas": 29
-    },
-    {
-      "tipo": "api",
-      "rota": "/public/inspection/:token",
-      "arquivo": "app/public/inspection/[token]/route.ts",
-      "grupo": "público e legal",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 66
-    },
-    {
-      "tipo": "api",
-      "rota": "/public/inspection/:token/resposta",
-      "arquivo": "app/public/inspection/[token]/resposta/route.ts",
-      "grupo": "público e legal",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 74
-    },
-    {
-      "tipo": "api",
-      "rota": "/public/tracking/:numero",
-      "arquivo": "app/public/tracking/[numero]/route.ts",
-      "grupo": "público e legal",
-      "metodos": [
-        "GET"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 65
-    },
-    {
-      "tipo": "api",
-      "rota": "/public/tracking/:numero/verify",
-      "arquivo": "app/public/tracking/[numero]/verify/route.ts",
-      "grupo": "público e legal",
-      "metodos": [
-        "POST"
-      ],
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 65
-    },
-    {
       "tipo": "tela",
       "rota": "/signup",
       "arquivo": "app/(public)/signup/page.tsx",
       "grupo": "público e legal",
       "flags": [],
       "linhas": 73
-    },
-    {
-      "tipo": "tela",
-      "rota": "/sobre-e-licencas",
-      "arquivo": "app/sobre-e-licencas/page.tsx",
-      "grupo": "público e legal",
-      "flags": [
-        "force-dynamic"
-      ],
-      "linhas": 27
     },
     {
       "tipo": "tela",
