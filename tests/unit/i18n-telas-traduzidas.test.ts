@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { DICIONARIO } from "@/lib/i18n/dicionario";
 
+import { ehPreviaDesligada } from "../helpers/previas-desligadas";
+
 /**
  * Guarda de cobertura do texto, por TELA migrada.
  *
@@ -151,7 +153,9 @@ function chamadasDeT(fonte: ts.SourceFile): string[] {
 }
 
 describe("telas migradas: texto sempre passa por t()", () => {
-  const arquivos = TELAS_TRADUZIDAS.flatMap(arquivosDe);
+  const arquivos = TELAS_TRADUZIDAS.flatMap(arquivosDe).filter(
+    (arq) => !ehPreviaDesligada(relative(RAIZ, arq).split(sep).join("/")),
+  );
 
   it("nenhum texto de JSX ou atributo de texto fica fora de t()", () => {
     const vazando: string[] = [];

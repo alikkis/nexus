@@ -9413,4 +9413,10 @@ export const TRADUCOES_UK: Record<string, string> = {
   "Registro da empresa": "ЄДРПОУ / ІПН",
   "Os valores já gravados não são convertidos: muda só a moeda mostrada.":
     "Уже збережені суми не перераховуються: змінюється лише валюта, у якій їх показано.",
+  "Montagem de carga": "Формування рейсу",
+  "Escolha os pedidos, monte a equipe e confira o que vai sair.": "Виберіть замовлення, призначте екіпаж і перевірте, що їде.",
+  "Pedido já está em rota — não pode ser removido da carga.": "Замовлення вже в дорозі — його не можна прибрати з рейсу.",
+  "Erro ao conferir a carga.": "Не вдалося перевірити рейс.",
+  "Só carga em montagem aceita remover pedido — a que já saiu tem a rota lida pelo motorista.": "Прибрати замовлення можна лише з рейсу, який формується: маршрут рейсу, що виїхав, уже в роботі у водія.",
+  "Erro ao conferir o total de pedidos da carga.": "Не вдалося перевірити кількість замовлень у рейсі.",
 };

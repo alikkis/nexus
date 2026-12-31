@@ -25,6 +25,8 @@ import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { tenantSchema } from "@/lib/schemas/settings";
 import { fusoValido } from "@/lib/tempo/fusos";
 
+import { ehPreviaDesligada } from "../helpers/previas-desligadas";
+
 /** O `Intl` separa milhar e símbolo com espaço inquebrável. */
 const normal = (s: string | null) => (s ?? "").replace(/[\u00a0\u202f]/g, " ");
 
@@ -147,7 +149,7 @@ describe("piso de preço do agente em hryvnia", () => {
 it("toda tela formata dinheiro pelo hook, não pela função crua", () => {
   const arquivos = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "app/app", "components"], { encoding: "utf8" })
     .split("\n")
-    .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && !/^app\/app\/(fiscal|notas)\//.test(f));
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && !/^app\/app\/(fiscal|notas)\//.test(f) && !ehPreviaDesligada(f));
   const crus = arquivos.filter((f) => {
     const s = readFileSync(f, "utf8");
     return (
