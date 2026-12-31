@@ -19,6 +19,7 @@ import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { carregarConexaoOrg } from "./cliente-zona";
+import { marcaDoConsole, type MarcaDoConsole } from "./console-marca";
 import { temFatorPendente, verificarUsuarioMfa } from "./console-mfa";
 import { mapearPapelSso, type ScopeSso } from "./sso";
 
@@ -40,6 +41,7 @@ export interface SessaoConsoleP3 {
   companyUuid: string;
   expiraEm: string;
   mfaHash: string | null;
+  marca: MarcaDoConsole;
 }
 
 export type ResultadoSessaoP3 =
@@ -64,6 +66,7 @@ interface MembroRow {
 interface OrgRow {
   status: string | null;
   name?: string | null;
+  settings?: unknown;
 }
 
 function iguaisSeguro(a: string, b: string): boolean {
@@ -279,7 +282,7 @@ export async function validarSessaoOpaca(
 
   const { data: orgData, error: erroOrg } = await admin
     .from("organizations")
-    .select("status, name")
+    .select("status, name, settings")
     .eq("id", row.organization_id)
     .maybeSingle();
   if (erroOrg) return indisponivel();
@@ -358,6 +361,7 @@ export async function validarSessaoOpaca(
     };
   }
 
+  const marca = await marcaDoConsole(org.settings ?? null);
   return {
     ok: true,
     requestId,
@@ -373,6 +377,7 @@ export async function validarSessaoOpaca(
       companyUuid,
       expiraEm: row.expira_em,
       mfaHash: row.mfa_hash ?? null,
+      marca,
     },
   };
 }
@@ -437,7 +442,7 @@ export function contextoMinimo(
       source_url:
         process.env.APP_SOURCE_URL ?? "https://github.com/spiesdan/nexus-expedicao",
     },
-    marca: null,
+    marca: sessao.marca,
     flags: { console_habilitado: true, white_label: false },
     csrf_token: csrfToken,
     expira_em: sessao.expiraEm,

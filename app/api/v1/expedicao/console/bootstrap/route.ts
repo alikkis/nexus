@@ -27,6 +27,7 @@ import {
   requestTemTenantOuQueryLivre,
   respostaTenantInvalido,
 } from "@/lib/expedicao-bff/console-p3";
+import { marcaDoConsole } from "@/lib/expedicao-bff/console-marca";
 import { mapearPapelSso } from "@/lib/expedicao-bff/sso";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -162,6 +163,17 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
   }
 
+  const orgSettings = await admin
+    .from("organizations")
+    .select("settings")
+    .eq("id", org.orgId)
+    .maybeSingle();
+  const marca = await marcaDoConsole(
+    orgSettings.data && typeof orgSettings.data === "object"
+      ? (orgSettings.data as { settings?: unknown }).settings ?? null
+      : null,
+  );
+
   await audit({
     action: "expedicao.console_bootstrap",
     actorUserId: usuario.id,
@@ -182,6 +194,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       companyUuid: "",
       expiraEm,
       mfaHash: mfa.fingerprint,
+      marca,
     },
     csrfToken,
   );

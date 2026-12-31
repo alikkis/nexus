@@ -24,6 +24,8 @@ const estado = vi.hoisted(() => ({
     EXPEDICAO_CONSOLE_CSRF_SECRET: "segredo-csrf-console-sintetico-1234567890",
   },
   authUser: null as null | Record<string, unknown>,
+  orgRole: "manager" as string,
+  semOrg: false,
   mfaDivida: false,
   cobrancaBloqueada: false,
   conexaoErro: false,
@@ -42,8 +44,8 @@ vi.mock("@/lib/auth/server", () => ({
   loadAuthUser: async () => estado.authUser,
   mfaEmDivida: async () => estado.mfaDivida,
   resolveActiveOrg: async () =>
-    estado.authUser
-      ? { orgId: ORG_A, name: "Org Sintética A", role: "manager" }
+    estado.authUser && !estado.semOrg
+      ? { orgId: ORG_A, name: "Org Sintética A", role: estado.orgRole }
       : null,
 }));
 vi.mock("@/lib/auth/rate-limit", () => ({
@@ -60,6 +62,7 @@ vi.mock("@/lib/expedicao-bff/cliente-zona", () => ({
     return { organizationId, companyUuid: COMPANY_A, origemUrl: null, credencial: null };
   },
 }));
+vi.mock("@/lib/branding/instalacao", () => ({ marcaDaInstalacao: async () => null }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: (): any => {
     const linhas = (t: string): any[] => {
@@ -213,6 +216,8 @@ beforeEach(() => {
   estado.env.EXPEDICAO_BFF_ORIGEM = ORIGEM;
   estado.env.EXPEDICAO_CONSOLE_CSRF_SECRET = CSRF_SECRET;
   estado.authUser = usuarioAuth();
+  estado.orgRole = "manager";
+  estado.semOrg = false;
   estado.mfaDivida = false;
   estado.cobrancaBloqueada = false;
   estado.conexaoErro = false;
@@ -375,5 +380,201 @@ describe("P3.1a context/CSRF por sessão e MFA ao vivo", () => {
     expect(texto).not.toContain(ORG_A);
     expect(texto).not.toContain(`${TOKEN_A}`);
     expect(res.headers.get("etag")).toBeNull();
+  });
+});
+
+describe("P3.1a A1 — revalidação negativa ao vivo (bootstrap/context)", () => {
+  function cookie(token: string): Record<string, string> {
+    return { cookie: `nexus_session=${token}` };
+  }
+  async function codigo(res: Response): Promise<string> {
+    const body = (await res.json()) as { error?: { code?: string } };
+    return body.error?.code ?? "";
+  }
+  function bootstrapReq() {
+    return req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } });
+  }
+
+  it("bootstrap: loadAuthUser nulo → 401 sem criar linha", async () => {
+    estado.authUser = null;
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(401);
+    expect(await codigo(res)).toBe("unauthenticated");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: rate limit → 429 com Retry-After sem criar linha", async () => {
+    estado.rateLimited = true;
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("60");
+    expect(await codigo(res)).toBe("rate_limited");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: resolveActiveOrg nulo → 403 forbidden_tenant", async () => {
+    estado.semOrg = true;
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("forbidden_tenant");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: organização suspensa/cancelada → 403 tenant_suspended", async () => {
+    for (const status of ["suspended", "canceled"]) {
+      const u = usuarioAuth();
+      (u.organizations as Array<Record<string, unknown>>)[0]!.status = status;
+      estado.authUser = u;
+      const res = await bootstrapPost(bootstrapReq());
+      expect(res.status).toBe(403);
+      expect(await codigo(res)).toBe("tenant_suspended");
+    }
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: papel sem mapeamento SSO → 403 forbidden_role", async () => {
+    estado.orgRole = "papel_desconhecido";
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("forbidden_role");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: cobrança bloqueada → 403 tenant_suspended sem criar linha", async () => {
+    estado.cobrancaBloqueada = true;
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("tenant_suspended");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("bootstrap: conexão da Expedição indisponível → 403 tenant_suspended sem criar linha", async () => {
+    estado.conexaoErro = true;
+    const res = await bootstrapPost(bootstrapReq());
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("tenant_suspended");
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("context: token de formato válido sem linha (desconhecido) → 401 uniforme", async () => {
+    const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_B) }));
+    expect(res.status).toBe(401);
+    expect(await codigo(res)).toBe("unauthenticated");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("context: organização suspensa → 403 tenant_suspended", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    const org = (estado.tables.organizations ?? [])[0]!;
+    org.status = "suspended";
+    const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("tenant_suspended");
+  });
+
+  it("context: cobrança bloqueada → 403 tenant_suspended", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    estado.cobrancaBloqueada = true;
+    const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("tenant_suspended");
+  });
+
+  it("context: conexão da Expedição indisponível → 403 tenant_suspended", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    estado.conexaoErro = true;
+    const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("tenant_suspended");
+  });
+
+  it("context: papel do membro sem mapeamento SSO → 403 forbidden_role", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    (estado.tables.user_organizations ?? [])[0]!.role = "papel_desconhecido";
+    const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(res.status).toBe(403);
+    expect(await codigo(res)).toBe("forbidden_role");
+  });
+
+  it("context: membro revogado/ausente → 401 uniforme", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    (estado.tables.user_organizations ?? [])[0]!.revoked_at = "2026-01-01T00:00:00Z";
+    const rev = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(rev.status).toBe(401);
+    expect(await codigo(rev)).toBe("unauthenticated");
+    estado.tables.user_organizations = [];
+    const ausente = await contextGet(req("/api/v1/expedicao/console/context", { headers: cookie(TOKEN_A) }));
+    expect(ausente.status).toBe(401);
+    expect(await codigo(ausente)).toBe("unauthenticated");
+  });
+});
+
+describe("P3.1a marca.rampa_accent (contrato P3.2)", () => {
+  const CHAVES = [
+    "primary",
+    "primary_hover",
+    "primary_fg",
+    "accent",
+    "accent_fg",
+    "accent_soft",
+    "link",
+    "link_hover",
+    "focus",
+  ] as const;
+  const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
+
+  function checarRampa(marca: Record<string, any>) {
+    for (const tema of ["claro", "escuro"]) {
+      const rampa = marca.rampa_accent[tema];
+      for (const chave of CHAVES) {
+        expect(typeof rampa[chave], `${tema}.${chave}`).toBe("string");
+        expect(rampa[chave], `${tema}.${chave} hex`).toMatch(HEX);
+      }
+    }
+  }
+
+  it("context devolve marca com rampa_accent claro/escuro (9 papéis hex) e nome da organização", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    (estado.tables.organizations ?? [])[0]!.settings = {
+      branding: { app_name: "Frota Sintética", accent_hex: "#0f766e" },
+    };
+    const res = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    expect(res.status).toBe(200);
+    const body = JSON.parse(await res.text()) as { data: Record<string, any> };
+    expect(body.data.marca.nome).toBe("Frota Sintética");
+    expect(body.data.marca.favicon).toBe("/favicon.svg");
+    checarRampa(body.data.marca);
+    expect(body.data.marca.rampa_accent.claro.primary).toBe(body.data.marca.rampa_accent.claro.accent);
+    expect(body.data.marca.rampa_accent.escuro.primary).toBe(body.data.marca.rampa_accent.escuro.accent);
+  });
+
+  it("cor inválida/sem marca cai em fallback neutro determinístico (hex válido, sem eco do valor cru)", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    (estado.tables.organizations ?? [])[0]!.settings = {
+      branding: { app_name: "Org X", accent_hex: "javascript:alert(1)" },
+    };
+    const r1 = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    const r2 = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    const t1 = await r1.text();
+    expect(t1).not.toContain("javascript");
+    const m1 = (JSON.parse(t1) as { data: Record<string, any> }).data.marca;
+    const m2 = (JSON.parse(await r2.text()) as { data: Record<string, any> }).data.marca;
+    checarRampa(m1);
+    expect(m1.rampa_accent).toEqual(m2.rampa_accent);
+  });
+
+  it("bootstrap também devolve marca com rampa_accent", async () => {
+    const res = await bootstrapPost(
+      req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } }),
+    );
+    expect(res.status).toBe(200);
+    const body = JSON.parse(await res.text()) as { data: Record<string, any> };
+    checarRampa(body.data.marca);
   });
 });
