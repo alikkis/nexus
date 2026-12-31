@@ -147,6 +147,16 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "(update/delete) negadas aos dois papéis e leitura permitida ao service_role " +
       "nas sete tabelas service-role-only do BFF P2+ da Expedição.",
   })),
+  ...(
+    ["expedicao_cadastros", "expedicao_cadastros_aliases"] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-frota-cadastros.test.ts (0407/P4.2-01) prova, " +
+      "em Postgres, RLS ligada com SELECT só da própria org via fn_user_org_ids(), " +
+      "zero leitura cross-org, motorista sem linha, escrita negada a authenticated, " +
+      "anon sem leitura e service_role lendo/escrevendo as duas orgs.",
+  })),
   {
     tabela: "fiscal_action_proposals",
     razao:
