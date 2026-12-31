@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseFragmento } from "@/lib/release/fragmento";
 import { montarSecao } from "@/lib/release/montar-secao";
-import { extractChangelogSection } from "@/lib/system/changelog";
+import { extractChangelogSection, markdownParaTextoSimples } from "@/lib/system/changelog";
 
 /**
  * A seção mais nova do CHANGELOG é TELA DE PRODUTO, e ela tem um teto.
@@ -246,6 +246,16 @@ describe("o CHANGELOG da versão nova cabe no que a VPS recebe", () => {
       `A seção termina no byte ${fim}, além do corte de ${TETO} bytes que o agent.sh aplica ` +
         `sobre o arquivo TAGUEADO. O dono da VPS receberia o texto cortado no meio. ${conserto}`,
     ).toBeLessThanOrEqual(TETO);
+  });
+
+  it("a seção numerada mais nova não deixa `**` literal na tela do changelog", () => {
+    const { secoes } = fatiar(RAW);
+    const maisNova = secoes.find((s) => s.versao !== null);
+    expect(maisNova, "nenhuma seção numerada no CHANGELOG").toBeDefined();
+    const secao = extractChangelogSection(RAW, maisNova!.versao!);
+    expect(secao).not.toBeNull();
+    const naTela = markdownParaTextoSimples(secao!.body);
+    expect(naTela).not.toContain("**");
   });
 
   it.each(CANDIDATAS)("o aviso de ação manual de $nome sobrevive ao corte", ({ versao, texto, conserto }) => {
