@@ -14,6 +14,7 @@ import { resolverMarcaDaOrganizacao } from "@/lib/branding/organizacao";
 import { REGUA_DO_PRODUTO } from "@/lib/branding/regua-do-produto";
 import type { MarcaResolvida } from "@/lib/branding/resolve";
 import { env } from "@/lib/env";
+import { baseDoStorage } from "@/lib/branding/logo";
 
 export type RampaDeTema = {
   primary: string;
@@ -37,7 +38,9 @@ export type MarcaDoConsole = {
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RGBA = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)$/i;
-const LOGO_SEGURO = /^\/(?!\/)|^data:image\/(?:png|svg\+xml|webp|gif);/i;
+const LOGO_RELATIVO = /^\/(?!\/)/;
+const LOGO_DATA = /^data:image\/(?:png|svg\+xml|webp|gif);/i;
+const LOGO_PATH_STORAGE = "/storage/v1/object/public/brand-logos/";
 
 /** Converte hex ou rgb()/rgba() em hex minúsculo; qualquer outra forma vira null. */
 export function hexDoConsole(valor: unknown): string | null {
@@ -83,9 +86,33 @@ function rampaNeutraDoProduto(): { claro: RampaDeTema; escuro: RampaDeTema } {
   return fallbackNeutro;
 }
 
-function logoPermitido(url: string | null | undefined): string | null {
+/**
+ * Logo do console: relativo same-origin (`/...`, nunca `//`), `data:image/...`
+ * ou https absoluto SOMENTE da mesma origem do Storage e sob
+ * `/storage/v1/object/public/...` (URL pública do bucket de logos). Qualquer
+ * outro host/esquema/path vira null — o console cai no nome textual.
+ */
+export function logoDoConsole(url: string | null | undefined, baseStorage: string = baseDoStorage()): string | null {
   const limpo = typeof url === "string" ? url.trim() : "";
-  return limpo && LOGO_SEGURO.test(limpo) ? limpo : null;
+  if (!limpo) return null;
+  if (LOGO_RELATIVO.test(limpo) || LOGO_DATA.test(limpo)) return limpo;
+  if (/\.\.|%2e|%2f|%5c/i.test(limpo)) return null;
+  let candidato: URL;
+  let base: URL;
+  try {
+    candidato = new URL(limpo);
+    base = new URL(baseStorage);
+  } catch {
+    return null;
+  }
+  if (candidato.protocol !== "https:" || base.protocol !== "https:") return null;
+  if (candidato.origin !== base.origin) return null;
+  if (candidato.username || candidato.password || candidato.search || candidato.hash) return null;
+  const caminho = candidato.pathname;
+  if (!caminho.startsWith(LOGO_PATH_STORAGE)) return null;
+  const resto = caminho.slice(LOGO_PATH_STORAGE.length);
+  if (!resto || resto.includes("..") || /%[0-9a-f]{2}/i.test(caminho)) return null;
+  return candidato.toString();
 }
 
 export async function marcaDoConsole(organizationSettings: unknown): Promise<MarcaDoConsole> {
@@ -105,7 +132,7 @@ export async function marcaDoConsole(organizationSettings: unknown): Promise<Mar
   const rampa = derivada
     ? { claro: rampaDeTema(derivada.claro), escuro: rampaDeTema(derivada.escuro) }
     : rampaNeutraDoProduto();
-  const logo = logoPermitido(resolvida.logoUrl);
+  const logo = logoDoConsole(resolvida.logoUrl);
   return {
     nome: resolvida.name || "Expedição",
     logo_claro: logo,

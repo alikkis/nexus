@@ -13,6 +13,7 @@ import { audit } from "@/lib/audit";
 import { authRateLimited } from "@/lib/auth/rate-limit";
 import { loadAuthUser, mfaEmDivida, resolveActiveOrg } from "@/lib/auth/server";
 import { bloqueioPorCobranca } from "@/lib/billing/gate-servidor";
+import { logger } from "@/lib/logger";
 import { carregarConexaoOrg } from "@/lib/expedicao-bff/cliente-zona";
 import { temFatorPendente, verificarUsuarioMfa } from "@/lib/expedicao-bff/console-mfa";
 import {
@@ -168,6 +169,11 @@ export async function POST(req: NextRequest): Promise<Response> {
     .select("settings")
     .eq("id", org.orgId)
     .maybeSingle();
+  if (orgSettings.error) {
+    logger.warn("[expedicao-console] falha ao ler settings da organização; usando marca padrão", {
+      requestId,
+    });
+  }
   const marca = await marcaDoConsole(
     orgSettings.data && typeof orgSettings.data === "object"
       ? (orgSettings.data as { settings?: unknown }).settings ?? null

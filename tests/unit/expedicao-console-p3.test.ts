@@ -509,6 +509,70 @@ describe("P3.1a A1 — revalidação negativa ao vivo (bootstrap/context)", () =
   });
 });
 
+describe("P3.1a marca: logo permitido e cookie vazio/malformado", () => {
+  const STORAGE = "https://storage.staging.invalid";
+  const LOGO_REAL = `${STORAGE}/storage/v1/object/public/brand-logos/${ORG_A}/11111111-1111-4111-8111-111111111111.png`;
+
+  it("logoDoConsole aceita Storage https + /storage/v1/object/public, / relativo e data:image; rejeita javascript/host estranho/fora do path/http", async () => {
+    const { logoDoConsole } = await import("@/lib/expedicao-bff/console-marca");
+    expect(logoDoConsole(LOGO_REAL, STORAGE)).toBe(LOGO_REAL);
+    expect(logoDoConsole(`${STORAGE}/storage/v1/object/public/brand-logos/${ORG_A}/../platform/x.png`, STORAGE)).toBeNull();
+    expect(logoDoConsole(`${STORAGE}/storage/v1/object/public/brand-logos/%2e%2e/platform/x.png`, STORAGE)).toBeNull();
+    expect(logoDoConsole(`${LOGO_REAL}?x=1`, STORAGE)).toBeNull();
+    expect(logoDoConsole(`${LOGO_REAL}#x`, STORAGE)).toBeNull();
+    expect(logoDoConsole(`${STORAGE}/storage/v1/object/public/outro-bucket/x.png`, STORAGE)).toBeNull();
+    expect(logoDoConsole("/images/logo.png", STORAGE)).toBe("/images/logo.png");
+    expect(logoDoConsole("data:image/png;base64,AAAA", STORAGE)).toBe("data:image/png;base64,AAAA");
+    expect(logoDoConsole("javascript:alert(1)", STORAGE)).toBeNull();
+    expect(logoDoConsole("https://hostil.invalid/storage/v1/object/public/x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole(`${STORAGE}/storage/v1/object/sign/x.png`, STORAGE)).toBeNull();
+    expect(logoDoConsole(`http://storage.staging.invalid/storage/v1/object/public/x.png`, STORAGE)).toBeNull();
+    expect(logoDoConsole("//storage.staging.invalid/storage/v1/object/public/x.png", STORAGE)).toBeNull();
+    expect(logoDoConsole(LOGO_REAL, "")).toBeNull();
+    expect(logoDoConsole("https://user:pass@storage.staging.invalid/storage/v1/object/public/x.png", STORAGE)).toBeNull();
+  });
+
+  it("context devolve logo real do Storage não nulo quando a org tem logo_path", async () => {
+    const anterior = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const win = window as unknown as { __PUBLIC_ENV__?: Record<string, string> };
+    const anteriorWin = win.__PUBLIC_ENV__;
+    process.env.NEXT_PUBLIC_SUPABASE_URL = STORAGE;
+    win.__PUBLIC_ENV__ = { ...(anteriorWin ?? {}), NEXT_PUBLIC_SUPABASE_URL: STORAGE };
+    try {
+      seedSessao(TOKEN_A, fingerprintMfa([]));
+      (estado.tables.organizations ?? [])[0]!.settings = {
+        branding: {
+          app_name: "Org Com Logo",
+          logo_path: `${ORG_A}/11111111-1111-4111-8111-111111111111.png`,
+        },
+      };
+      const res = await contextGet(
+        req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+      );
+      expect(res.status).toBe(200);
+      const body = JSON.parse(await res.text()) as { data: Record<string, any> };
+      expect(body.data.marca.logo_claro).toBe(LOGO_REAL);
+      expect(body.data.marca.logo_escuro).toBe(LOGO_REAL);
+    } finally {
+      if (anterior === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = anterior;
+      if (anteriorWin === undefined) delete win.__PUBLIC_ENV__;
+      else win.__PUBLIC_ENV__ = anteriorWin;
+    }
+  });
+
+  it("cookie nexus_session vazio ou malformado → 401 uniforme no-store", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    for (const cookie of ["nexus_session=", "nexus_session=curto", "nexus_session=com espaco", `nexus_session=${"A".repeat(600)}`]) {
+      const res = await contextGet(req("/api/v1/expedicao/console/context", { headers: { cookie } }));
+      expect(res.status, cookie).toBe(401);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      const body = (await res.json()) as { error?: { code?: string } };
+      expect(body.error?.code).toBe("unauthenticated");
+    }
+  });
+});
+
 describe("P3.1a marca.rampa_accent (contrato P3.2)", () => {
   const CHAVES = [
     "primary",
