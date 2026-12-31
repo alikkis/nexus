@@ -69,6 +69,7 @@ function arquivosDeRota(dir: string): string[] {
 
 const ESPELHOS: ReadonlyArray<readonly [string, string]> = [
   ["config", "config"],
+  ["context", "context"],
   ["drivers/login", "drivers/login"],
   ["drivers/logout", "drivers/logout"],
   ["drivers/me", "drivers/me"],
@@ -133,6 +134,37 @@ describe("fachada BFF do motorista — reexporta o handler N1 existente", () => 
     expect(isPublicPath("/api/v1/expedicao/motorista-app/avisos/ciencia")).toBe(true);
     expect(isPublicPath("/api/v1/expedicao/motorista-appx/drivers/login")).toBe(false);
     expect(isPublicPath("/api/v1/expedicao/motorista-app")).toBe(false);
+  });
+});
+
+describe("GET /api/v1/expedicao/motorista-app/context", () => {
+  it("devolve motorista, organização, capabilities, versão publicada e veículo null (no-store)", async () => {
+    const { GET } = await import("@/app/api/v1/expedicao/motorista-app/context/route");
+    const { FEATURES_N1 } = await import("@/lib/motorista-app/features");
+    const res = await GET(new NextRequest("http://localhost/api/v1/expedicao/motorista-app/context"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const body = (await res.json()) as { data: Record<string, unknown> };
+    expect(body.data.motorista).toEqual({ id: "driver-1", nome: "Ana", telefone: null });
+    expect(body.data.organizacao).toEqual({
+      id: "org-1",
+      nome: "Org",
+      timezone: "America/Sao_Paulo",
+      locale: "pt-BR",
+    });
+    expect(body.data.veiculo).toBeNull();
+    expect(body.data.capabilities).toEqual(FEATURES_N1);
+    expect(body.data.versao_publicada).toMatchObject({ version: null, commit: null });
+  });
+
+  it("sem credencial (guard nega) devolve a resposta do guard sem envelope de dados", async () => {
+    mocks.requireMotoristaApp.mockResolvedValueOnce({
+      ok: false,
+      response: new Response(JSON.stringify({ error: { code: "unauthenticated" } }), { status: 401 }),
+    });
+    const { GET } = await import("@/app/api/v1/expedicao/motorista-app/context/route");
+    const res = await GET(new NextRequest("http://localhost/api/v1/expedicao/motorista-app/context"));
+    expect(res.status).toBe(401);
   });
 });
 
