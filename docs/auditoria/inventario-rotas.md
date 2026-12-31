@@ -707,6 +707,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/prospecting/mercado` | GET | requireRole, force-dynamic | 245 | `app/api/v1/prospecting/mercado/route.ts` |
 | `/api/v1/prospecting/prospects` | GET | requireRole, service-role, force-dynamic | 413 | `app/api/v1/prospecting/prospects/route.ts` |
 | `/api/v1/prospecting/prospects/:id` | PATCH/DELETE | requireRole, force-dynamic | 242 | `app/api/v1/prospecting/prospects/[id]/route.ts` |
+| `/api/v1/prospecting/prospects/:id/contato` | GET/POST | requireRole, force-dynamic | 172 | `app/api/v1/prospecting/prospects/[id]/contato/route.ts` |
 | `/api/v1/prospecting/prospects/:id/raio-x` | POST | requireRole, service-role, force-dynamic | 152 | `app/api/v1/prospecting/prospects/[id]/raio-x/route.ts` |
 | `/api/v1/prospecting/prospects/categorias` | GET | requireRole, service-role, force-dynamic | 189 | `app/api/v1/prospecting/prospects/categorias/route.ts` |
 | `/api/v1/prospecting/prospects/disparar` | POST | requireRole, service-role, force-dynamic | 1054 | `app/api/v1/prospecting/prospects/disparar/route.ts` |
@@ -797,7 +798,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/auth/confirm` | GET | redirect | 154 | `app/auth/confirm/route.ts` |
 | `/icone-512` | GET | force-dynamic | 53 | `app/icone-512/route.ts` |
 
-## Delta de handlers desde o baseline de 17/11 (419 → 576)
+## Delta de handlers desde o baseline de 17/11 (419 → 577)
 
 Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-1711.txt`), não um número decorado. O total do gerador acima inclui dois `route.ts` fora de `app/api` (`/auth/confirm`, `/icone-512`); esta seção compara só `app/api/**`.
 
@@ -835,6 +836,7 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 | Offline — credencial | 2 | Aparelho do APK: token hasheado `nod_...`, escopo e revogação (0322). | `/api/v1/offline-devices`<br>`/api/v1/offline-devices/:id/revoke` |
 | Configuração — formas de pagamento | 2 | 0334 separa forma (t pag NT 2020.006) de prazo; lista e manutenção para a tela de configuração do tenant. | `/api/v1/payment-methods`<br>`/api/v1/payment-methods/:id` |
 | Produtos — catálogo PDF | 4 | Configuração, prévia e download do catálogo em PDF, com logo própria e preço zero. | `/api/v1/products/catalogo-pdf`<br>`/api/v1/products/catalogo-pdf/download`<br>`/api/v1/products/catalogo-pdf/logo`<br>`/api/v1/products/catalogo-pdf/preview` |
+| Prospecção — contato manual | 1 | Registro de contato por e-mail ou LinkedIn feito à mão, com histórico e próxima tarefa; nada é enviado. | `/api/v1/prospecting/prospects/:id/contato` |
 | Prospecção — gastos da campanha | 2 | Painel de gastos no detalhe da campanha: lanca e edita midia manual para comparar orcado com gasto (rotas GET/POST/PATCH/DELETE). | `/api/v1/prospecting/campaigns/:id/gastos`<br>`/api/v1/prospecting/campaigns/:id/gastos/:spendId` |
 | Prospecção — relatório | 1 | Relatório mensal de gastos da campanha (orçado × prospecção × mídia), com CSV. | `/api/v1/prospecting/relatorio-gastos` |
 | Sentinel — detecção | 4 | Rodada, ocorrências e config: Nível 1 do sistema vivo (0321–0329). | `/api/v1/sentinel/occurrences`<br>`/api/v1/sentinel/occurrences/:id`<br>`/api/v1/sentinel/scan`<br>`/api/v1/sentinel/settings` |

@@ -40,6 +40,8 @@ export function normalizarTelefone(telefone: string | null | undefined): string 
  */
 export function whatsappPotencial(normalizado: string | null): boolean {
   if (!normalizado) return false;
+  // Celular ucraniano (E.164): os prefixos das operadoras móveis.
+  if (/^\+380(39|50|63|66|67|68|73|75|77|9[1-9])\d{7}$/.test(normalizado)) return true;
   const d = normalizado.replace(/\D/g, "");
   return /^55\d{2}9\d{8}$/.test(d);
 }

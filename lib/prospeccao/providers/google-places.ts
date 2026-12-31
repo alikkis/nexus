@@ -10,6 +10,8 @@
  * Cada chamada conta (requisicoes/detalhes) para o custo estimado da busca.
  */
 
+import { idiomaLocal, termoNoMapa } from "@/lib/regiao/busca-no-mapa";
+
 import type {
   BusinessDetails,
   BusinessDiscoveryProvider,
@@ -37,14 +39,16 @@ async function dormir(ms: number): Promise<void> {
 export class GooglePlacesProvider implements BusinessDiscoveryProvider {
   readonly nome = "google_places";
   private chave: string;
+  private pais: string;
   private timeoutMs: number;
   private tentativas: number;
 
-  constructor(chave: string, opts?: { timeoutMs?: number; tentativas?: number }) {
+  constructor(chave: string, opts?: { timeoutMs?: number; tentativas?: number; pais?: string }) {
     if (!chave || !chave.trim()) {
       throw new Error("sem_chave: configure GOOGLE_MAPS_API_KEY (Configurações → Prospecção).");
     }
     this.chave = chave.trim();
+    this.pais = opts?.pais ?? "BR";
     this.timeoutMs = opts?.timeoutMs ?? 15000;
     this.tentativas = opts?.tentativas ?? 3;
   }
@@ -70,7 +74,7 @@ export class GooglePlacesProvider implements BusinessDiscoveryProvider {
   }
 
   async geocodificar(consulta: string): Promise<Geocodificado | null> {
-    const url = `${GEOCODE}?address=${encodeURIComponent(consulta)}&region=br&key=${encodeURIComponent(this.chave)}`;
+    const url = `${GEOCODE}?address=${encodeURIComponent(consulta)}&region=${this.pais === "GB" ? "uk" : this.pais.toLowerCase()}&key=${encodeURIComponent(this.chave)}`;
     const res = await this.chamar<{ status: string; results: { geometry: { location: { lat: number; lng: number } }; formatted_address: string }[] }>(
       url,
       { method: "GET" },
@@ -93,9 +97,9 @@ export class GooglePlacesProvider implements BusinessDiscoveryProvider {
     // por consulta — é exatamente por isso que a grade existe.
     for (let pagina = 0; pagina < 3; pagina++) {
       const corpo: Record<string, unknown> = {
-        textQuery: params.categoria,
-        languageCode: "pt-BR",
-        regionCode: "BR",
+        textQuery: termoNoMapa(params.categoria, this.pais),
+        languageCode: idiomaLocal(this.pais),
+        regionCode: this.pais,
         maxResultCount: Math.min(20, params.limite - negocios.length),
         locationBias: {
           circle: {
@@ -150,7 +154,7 @@ export class GooglePlacesProvider implements BusinessDiscoveryProvider {
           cidade: null,
           estado: null,
           cep: null,
-          pais: "BR",
+          pais: this.pais,
           latitude: p.location?.latitude ?? null,
           longitude: p.location?.longitude ?? null,
           urlExterna: `https://www.google.com/maps/search/?api=1&query_place_id=${p.id}`,
@@ -214,7 +218,7 @@ export class GooglePlacesProvider implements BusinessDiscoveryProvider {
       cidade: null,
       estado: null,
       cep: null,
-      pais: "BR",
+      pais: this.pais,
       latitude: res.location?.latitude ?? null,
       longitude: res.location?.longitude ?? null,
       urlExterna: `https://www.google.com/maps/search/?api=1&query_place_id=${res.id}`,

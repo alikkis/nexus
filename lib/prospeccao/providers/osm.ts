@@ -231,8 +231,10 @@ export class OSMOverpassProvider implements BusinessDiscoveryProvider {
   private overpassUrl: string;
   private timeoutMs: number;
   private tentativas: number;
+  private pais: string;
 
-  constructor(opts?: { overpassUrl?: string; timeoutMs?: number; tentativas?: number }) {
+  constructor(opts?: { overpassUrl?: string; timeoutMs?: number; tentativas?: number; pais?: string }) {
+    this.pais = opts?.pais ?? "BR";
     this.overpassUrl =
       opts?.overpassUrl?.trim() || process.env.OSM_OVERPASS_URL?.trim() || OVERPASS_PADRAO;
     this.timeoutMs = opts?.timeoutMs ?? 60000;
@@ -363,7 +365,7 @@ export class OSMOverpassProvider implements BusinessDiscoveryProvider {
     try {
       // Nominatim exige identificação honesta (política de uso): quem somos.
       const res = await fetch(
-        `${NOMINATIM_PADRAO}?q=${encodeURIComponent(consulta)}&format=json&limit=1&countrycodes=br`,
+        `${NOMINATIM_PADRAO}?q=${encodeURIComponent(consulta)}&format=json&limit=1&countrycodes=${this.pais.toLowerCase()}`,
         {
           headers: {
             Referer: "https://nexus.local/prospeccao",
@@ -442,7 +444,7 @@ export class OSMOverpassProvider implements BusinessDiscoveryProvider {
           cidade: tags["addr:city"] ?? null,
           estado: tags["addr:state"] ?? null,
           cep: tags["addr:postcode"] ?? null,
-          pais: "BR",
+          pais: this.pais,
           latitude: lat,
           longitude: lng,
           urlExterna:

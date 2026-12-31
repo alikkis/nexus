@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { linkedinSchema } from "@/lib/prospeccao/contato-manual";
 import type { Classificacao } from "@/lib/prospeccao/classificacao";
 import { semAcento } from "@/lib/prospeccao/categoria-pt";
 import { mapsBrowserHabilitado } from "@/lib/prospeccao/chave";
@@ -23,7 +24,8 @@ export const buscaCreateSchema = z.object({
   categorias: z.array(z.string().trim().min(2).max(80)).min(1).max(CATEGORIAS_MAX),
   cidade: z.string().trim().max(120).optional(),
   estado: z.string().trim().max(10).optional(),
-  pais: z.string().trim().length(2).default("BR"),
+  /** Ausente = país da organização (`settings.regiao`). */
+  pais: z.string().trim().length(2).optional(),
   raio_km: z.number().int().min(1).max(500).default(30),
   max_empresas: z.number().int().min(1).max(10000).default(500),
   // Opcional SEM default: sem ele vale `provider_ativo` (Configurações →
@@ -96,6 +98,8 @@ export const prospectPatchSchema = z.object({
   // válido (desatribuir / limpar o passo), por isso o .nullable().
   owner_user_id: z.string().uuid().nullable().optional(),
   proximo_passo: z.string().trim().max(300).nullable().optional(),
+  email: z.string().trim().email().max(200).nullable().optional(),
+  linkedin_url: linkedinSchema.nullable().optional(),
 });
 
 export type ProspectPatch = z.infer<typeof prospectPatchSchema>;
@@ -655,6 +659,9 @@ export interface Prospect {
   cidade: string | null;
   estado: string | null;
   telefone: string | null;
+  telefone_normalizado?: string | null;
+  email?: string | null;
+  linkedin_url?: string | null;
   website: string | null;
   whatsapp_potencial: boolean;
   nota: number | null;
@@ -681,7 +688,7 @@ export interface Prospect {
 
 export const COLUNAS_DO_PROSPECT =
   "id, nome, categoria, categorias, categoria_canonica, categoria_confianca, categoria_revisar, " +
-  "cidade, estado, telefone, email, website, whatsapp_potencial, " +
+  "cidade, estado, telefone, telefone_normalizado, email, linkedin_url, website, whatsapp_potencial, " +
   "nota, total_avaliacoes, provider, status_comercial, score, contact_id, lead_id, " +
   "do_not_contact, latitude, longitude, endereco, discovered_at, owner_user_id, proximo_passo, " +
   "laya_fit, laya_fit_em";

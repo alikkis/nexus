@@ -441,6 +441,11 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     razao: "Health check do agente Laya.",
   },
   {
+    prefixo: "app/api/v1/prospecting/prospects/[id]/contato",
+    area: "Prospecção — contato manual",
+    razao: "Registro de contato por e-mail ou LinkedIn feito à mão, com histórico e próxima tarefa; nada é enviado.",
+  },
+  {
     prefixo: "app/api/v1/prospecting/relatorio-gastos",
     area: "Prospecção — relatório",
     razao: "Relatório mensal de gastos da campanha (orçado × prospecção × mídia), com CSV.",

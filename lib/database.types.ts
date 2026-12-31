@@ -2076,6 +2076,7 @@ export type Database = {
           laya_fit: string | null;
           laya_fit_em: string | null;
           lead_id: string | null;
+          linkedin_url: string | null;
           logradouro: string | null;
           longitude: number | null;
           nome: string;
@@ -2130,6 +2131,7 @@ export type Database = {
           laya_fit?: string | null;
           laya_fit_em?: string | null;
           lead_id?: string | null;
+          linkedin_url?: string | null;
           logradouro?: string | null;
           longitude?: number | null;
           nome: string;
@@ -2184,6 +2186,7 @@ export type Database = {
           laya_fit?: string | null;
           laya_fit_em?: string | null;
           lead_id?: string | null;
+          linkedin_url?: string | null;
           logradouro?: string | null;
           longitude?: number | null;
           nome?: string;
@@ -3205,6 +3208,7 @@ export type Database = {
           observacao: string | null;
           ocorrida_em: string;
           organization_id: string;
+          prospect_id: string | null;
           resultado: string | null;
           tipo: string;
           user_id: string | null;
@@ -3216,6 +3220,7 @@ export type Database = {
           observacao?: string | null;
           ocorrida_em?: string;
           organization_id: string;
+          prospect_id?: string | null;
           resultado?: string | null;
           tipo?: string;
           user_id?: string | null;
@@ -3227,6 +3232,7 @@ export type Database = {
           observacao?: string | null;
           ocorrida_em?: string;
           organization_id?: string;
+          prospect_id?: string | null;
           resultado?: string | null;
           tipo?: string;
           user_id?: string | null;
@@ -3244,6 +3250,13 @@ export type Database = {
             columns: ["organization_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_activities_prospect_id_fkey";
+            columns: ["prospect_id"];
+            isOneToOne: false;
+            referencedRelation: "business_prospects";
             referencedColumns: ["id"];
           },
         ];

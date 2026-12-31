@@ -14,7 +14,7 @@ import type { Prospect } from "@/lib/schemas/prospeccao";
  */
 export function payloadDaConversaDoProspect(p: Prospect): Record<string, unknown> {
   return {
-    phone_number: p.telefone,
+    phone_number: p.telefone_normalizado ?? p.telefone,
     name: p.nome,
     source: "prospeccao",
     source_metadata: { prospect_id: p.id, categoria: p.categoria, cidade: p.cidade },
