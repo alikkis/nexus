@@ -26,11 +26,17 @@ const ID_101 = "c1010000-0000-4000-8000-000000000101";
 
 test.describe.configure({ timeout: 600_000 });
 
-const preview = (page: Page) => page.locator('[data-f1-preview="true"]');
-const mapaArea = (page: Page) => page.locator('[data-f1-mapa-area="true"]');
-const mapaBox = (page: Page) => page.locator('[data-testid="f1-mapa"]');
-const fila = (page: Page) => page.locator('[data-f1-fila="true"]');
-const card = (page: Page, numero: number) => page.locator(`[data-f1-carga-numero="${numero}"]`);
+// O streaming do React deixa um `<div hidden id="S:0">` com uma cópia da
+// casca da prévia no DOM enquanto o payload chega (SSR/navegação). O locator
+// global casava a seção real e a cópia escondida e estourava em strict mode
+// no mobile (run 52868532893, `locator('[data-f1-preview="true"]') resolved to
+// 2 elements`). Escopar em `#conteudo` mede só a árvore real da página.
+const preview = (page: Page) => page.locator('#conteudo [data-f1-preview="true"]');
+const mapaArea = (page: Page) => page.locator('#conteudo [data-f1-mapa-area="true"]');
+const mapaBox = (page: Page) => page.locator('#conteudo [data-testid="f1-mapa"]');
+const fila = (page: Page) => page.locator('#conteudo [data-f1-fila="true"]');
+const card = (page: Page, numero: number) =>
+  page.locator(`#conteudo [data-f1-carga-numero="${numero}"]`);
 
 async function esperarMapa(page: Page) {
   await expect(mapaBox(page)).toHaveAttribute("data-mapa-pronto", "true", { timeout: 30_000 });
