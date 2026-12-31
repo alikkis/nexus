@@ -31,7 +31,9 @@ export type TipoDeAviso = "success" | "error" | "warning" | "info";
 
 /** As classes por tipo. `default` cobre o `toast()` sem tipo. */
 export const CLASSES_DO_AVISO = {
-  toast: "!rounded-xl !border !shadow-lg !font-sans",
+  // `nexus-aviso` zera o fade de opacidade do sonner em globals.css: o aviso
+  // nunca fica translúcido (contraste real cai enquanto some).
+  toast: "nexus-aviso !rounded-xl !border !shadow-lg !font-sans",
   success: "!bg-success-bg !text-success-fg !border-success/40",
   error: "!bg-error-bg !text-error-fg !border-error/40",
   warning: "!bg-warning-bg !text-warning-fg !border-warning/40",
