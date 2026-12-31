@@ -7,7 +7,7 @@
 import {
   criarCadastroRota,
   listarCadastrosRota,
-} from "@/lib/expedicao-bff/frota-cadastros-rotas";
+} from "../../../../../lib/expedicao-bff/frota-cadastros-rotas";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -63,7 +63,10 @@ const GUARDA = {
   ] as Guarda,
   cadastrosFrota: [
     "fábrica de cadastros da Frota (autenticarConsole em frota-cadastros-rotas)",
-    /from\s+["']@\/lib\/expedicao-bff\/frota-cadastros-rotas["']/,
+    // Caminho relativo de propósito: o gate de cobrança (billing-gate-rotas)
+    // segue um salto de import relativo para achar o guard no módulo local; o
+    // alias `@/lib/...` esconderia a fábrica com `autenticarConsole(` dele.
+    /from\s+["'](?:\.\.\/)+lib\/expedicao-bff\/frota-cadastros-rotas["']/,
   ] as Guarda,
 };
 
