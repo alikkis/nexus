@@ -452,6 +452,12 @@ const schema = z.object({
   // API. Pública por natureza, mas entregue por prop do servidor só na prévia;
   // NUNCA reutilizar GOOGLE_MAPS_API_KEY (servidor/Places) aqui.
   EXPEDICAO_F1_GOOGLE_MAPS_BROWSER_KEY: z.string().optional().default(""),
+  // Expedição P4.1 (contrato p4.1.1): chave Google Maps Platform do dono para
+  // Geocoding/Places/Distância/Mapa chamadas SOMENTE pelo BFF/zona. Server-side
+  // por definição — nunca no bundle/DOM/localStorage/log/URL; distinta de
+  // GOOGLE_MAPS_API_KEY (Prospecção) e das chaves browser. Vazia = fallback
+  // OSM/OpenFreeMap (degradado), nunca tela branca.
+  EXPEDICAO_GOOGLE_MAPS_SERVER_KEY: z.string().optional().default(""),
   // Prévia F1 Live Ops (/app/expedicao/preview): 1 liga, 0/ausente = 404
   // (fail-closed). Validada no schema (DoD 9) e lida só no servidor.
   EXPEDICAO_F1_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
