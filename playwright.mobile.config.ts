@@ -16,7 +16,8 @@ const PORTA = Number(process.env.MOBILE_E2E_PORT ?? 5173);
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: /mobile-.*\.spec\.ts/,
+  // Só o INÍCIO do nome: `cabine-mobile-workbench` é do config principal (usa banco).
+  testMatch: /[\\/]mobile-[^\\/]*\.spec\.ts$/,
   timeout: 90_000,
   retries: 0,
   workers: 1,
