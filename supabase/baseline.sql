@@ -38801,8 +38801,7 @@ create table if not exists public.expedicao_correspondencia (
   constraint expedicao_correspondencia_entidade_check check (
     entidade = any (array[
       'organizacao', 'usuario', 'papel', 'pedido_comercial', 'carga',
-      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista',
-      'frota', 'local', 'contato'
+      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista'
     ]::text[])
   ),
   constraint expedicao_correspondencia_nexus_id_formato check (
@@ -41163,8 +41162,6 @@ comment on column public.expedicao_console_sessoes.mfa_hash is
 
 -- ---- Apêndice 0407 (P4.2-01): espelho e aliases de frota/cadastros ----
 -- Apêndice idempotente da migration 20261231120000_0407_expedicao_frota_cadastros.
--- A lista de entidades de expedicao_correspondencia já inclui frota/local/contato
--- no bloco único acima (baseline-constraint-reconstruida: uma constraint, um bloco).
 do $$
 begin
   if not exists (
@@ -41277,6 +41274,19 @@ create policy expedicao_cadastros_aliases_select_org
   for select
   to authenticated
   using (organization_id in (select public.fn_user_org_ids()));
+
+-- 4. Correspondência: entidades novas para o vínculo dos cadastros.
+alter table public.expedicao_correspondencia
+  drop constraint if exists expedicao_correspondencia_entidade_check;
+
+alter table public.expedicao_correspondencia
+  add constraint expedicao_correspondencia_entidade_check check (
+    entidade = any (array[
+      'organizacao', 'usuario', 'papel', 'pedido_comercial', 'carga',
+      'destino', 'comprovante', 'posicao', 'fechamento', 'veiculo', 'motorista',
+      'frota', 'local', 'contato'
+    ]::text[])
+  );
 
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --

@@ -66,21 +66,7 @@ describe("0398 — tripla da migration da ponte MIT da Expedição", () => {
   });
 
   it("o apêndice do baseline replica a migration inteira e fica ANTES da varredura anon", () => {
-    // A constraint de vocabulário `expedicao_correspondencia_entidade_check` é
-    // editada no bloco ÚNICO do baseline quando uma migration amplia a lista de
-    // entidades (regra de `baseline-constraint-reconstruida.test.ts` — o
-    // apêndice não recria a constraint em série). O resto do apêndice 0398
-    // continua literal; 0407 acrescentou frota/local/contato.
-    const semCheckDeEntidade = (sql: string) =>
-      sql.replace(
-        /constraint expedicao_correspondencia_entidade_check check \([\s\S]*?\]::text\[\]\)/,
-        "constraint expedicao_correspondencia_entidade_check check (<entidades>)",
-      );
-    expect(semCheckDeEntidade(MIGRATION.trim())).not.toBe(MIGRATION.trim());
-    expect(semCheckDeEntidade(BASELINE)).toContain(semCheckDeEntidade(MIGRATION.trim()));
-    expect(BASELINE).toMatch(
-      /expedicao_correspondencia_entidade_check check \([\s\S]*?'frota', 'local', 'contato'/,
-    );
+    expect(BASELINE).toContain(MIGRATION.trim());
     const posApendice = BASELINE.indexOf("-- APÊNDICE 0398 — Ponte MIT da Expedição");
     const posVarredura = BASELINE.indexOf("-- ---- VARREDURA anon:");
     expect(posApendice).toBeGreaterThan(0);
