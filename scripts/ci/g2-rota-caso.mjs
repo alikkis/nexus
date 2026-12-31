@@ -45,7 +45,9 @@ function carregarCatalogo() {
   const planejado = JSON.parse(readFileSync(join(CATALOGO, 'rotas-planejadas-g2.json'), 'utf8'));
   const mapaQA = JSON.parse(readFileSync(join(CATALOGO, 'mapa-rotas-g2.json'), 'utf8'));
   const prov = JSON.parse(readFileSync(join(CATALOGO, 'PROVENIENCIA.json'), 'utf8'));
-  return { casos, fixtures, planejado, mapaQA, prov };
+  const caminhoSuplementares = join(CATALOGO, 'casos-adendo-p4-2-01.json');
+  const suplementares = existsSync(caminhoSuplementares) ? JSON.parse(readFileSync(caminhoSuplementares, 'utf8')) : [];
+  return { casos, fixtures, planejado, mapaQA, prov, suplementares };
 }
 
 function conferirProveniencia(prov) {
@@ -235,13 +237,16 @@ function montarManifesto(root, catalogo) {
 async function executar(root, exportDir) {
   const catalogo = carregarCatalogo();
   const val = await import(pathToFileURL(join(CATALOGO, 'validar_suite_g2.mjs')).href);
+  const casosTodos = [...catalogo.casos, ...catalogo.suplementares];
   const { manifesto, mapaReal, erros, naoPlanejadas } = montarManifesto(root, catalogo);
   const problemas = [
     ...erros,
     ...conferirProveniencia(catalogo.prov),
-    ...val.validarCasos(catalogo.casos),
+    ...val.validarCasos(casosTodos),
+    ...val.validarEscopo(catalogo.casos),
+    ...val.validarSuplementares(catalogo.casos, catalogo.suplementares),
     ...val.validarFixtures(catalogo.fixtures),
-    ...val.validarMapa(catalogo.casos, manifesto, mapaReal),
+    ...val.validarMapa(casosTodos, manifesto, mapaReal),
   ];
   const unicos = [...new Set(problemas)];
   if (exportDir) {
@@ -249,7 +254,7 @@ async function executar(root, exportDir) {
     writeFileSync(join(exportDir, 'rotas-real-bff.json'), JSON.stringify(manifesto, null, 2) + '\n');
     writeFileSync(join(exportDir, 'mapa-real-bff.json'), JSON.stringify(mapaReal, null, 2) + '\n');
   }
-  console.log(`G2 rota->caso (BFF): ${manifesto.rotas.length} rotas reais, ${Object.keys(mapaReal.rotas).length} chaves no mapa real, ${catalogo.casos.length} casos no catálogo v1.16.`);
+  console.log(`G2 rota->caso (BFF): ${manifesto.rotas.length} rotas reais, ${Object.keys(mapaReal.rotas).length} chaves no mapa real, ${catalogo.casos.length} casos no catálogo v1.16 (+${catalogo.suplementares.length} no adendo suplementar fora do selo 144/144).`);
   if (naoPlanejadas.length) console.log(`rotas descobertas fora do contrato planejado: ${naoPlanejadas.length} (${naoPlanejadas.join(', ')})`);
   if (exportDir) console.log(`manifesto/mapa gravados em ${exportDir}`);
   if (unicos.length) {
@@ -264,19 +269,43 @@ async function executar(root, exportDir) {
 async function selfTest(root) {
   const catalogo = carregarCatalogo();
   const val = await import(pathToFileURL(join(CATALOGO, 'validar_suite_g2.mjs')).href);
+  const casosTodos = [...catalogo.casos, ...catalogo.suplementares];
   const { manifesto, mapaReal } = montarManifesto(root, catalogo);
   const falhas = [];
   const base = [
-    ...val.validarCasos(catalogo.casos),
+    ...val.validarCasos(casosTodos),
+    ...val.validarEscopo(catalogo.casos),
+    ...val.validarSuplementares(catalogo.casos, catalogo.suplementares),
     ...val.validarFixtures(catalogo.fixtures),
-    ...val.validarMapa(catalogo.casos, manifesto, mapaReal),
+    ...val.validarMapa(casosTodos, manifesto, mapaReal),
   ];
   if (base.length) falhas.push(`manifesto real do head deveria passar: ${base[0]}`);
+  // 0) O adendo suplementar é obrigatório para o mapa: sem ele, as rotas que só
+  //    têm caso suplementar (ou que o citam) ficam sem caso no catálogo selado.
+  //    Escolhe um id suplementar que o mapa real deste head referencia (varia
+  //    conforme o head tenha as rotas de cadastros e/ou as de cargas).
+  const idsSup = new Set(catalogo.suplementares.map((c) => c.id));
+  const supNoMapaReal = Object.values(mapaReal.rotas).flat().find((id) => idsSup.has(id));
+  if (!supNoMapaReal) {
+    falhas.push('mapa real do head não referencia nenhum caso do adendo suplementar');
+  } else {
+    const eSemSup = val.validarMapa(catalogo.casos, manifesto, mapaReal);
+    if (!eSemSup.some((e) => e.includes(`caso inexistente no catálogo: ${supNoMapaReal}`))) {
+      falhas.push('sem o adendo suplementar o validador não acusou caso suplementar ausente');
+    }
+  }
+  const supMut = JSON.parse(JSON.stringify(catalogo.suplementares));
+  if (supMut.length > 0) {
+    supMut[0].escopo_v1_11 = 'implementado';
+    if (!val.validarSuplementares(catalogo.casos, supMut).some((e) => e.includes('adendo_suplementar'))) {
+      falhas.push('adendo suplementar com escopo implementado não foi reprovado');
+    }
+  }
 
   // 1) Rota nova sem caso => validador reprova (rota SEM caso adversarial).
   const mut = JSON.parse(JSON.stringify(manifesto));
   mut.rotas.push({ metodo: 'GET', padrao: '/api/v1/expedicao-bff/nova-rota-sem-teste', origem: 'bff', superficie: 'api_v1_int_v1' });
-  const e1 = val.validarMapa(catalogo.casos, mut, mapaReal);
+  const e1 = val.validarMapa(casosTodos, mut, mapaReal);
   if (!e1.some((e) => e.includes('rota SEM caso adversarial'))) falhas.push('rota nova sem caso NÃO foi reprovada pelo validador');
 
   // 2) Descoberta real: route.ts novo num diretório temporário deve entrar no
