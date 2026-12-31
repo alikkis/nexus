@@ -15,6 +15,20 @@ O cruzamento das 332 tags `v*` remotas com as 294 GitHub Releases do repositóri
 
 ## [Não lançado]
 
+## [5.8.0] — 2026-12-31
+
+### Adicionado
+
+- **Primeiro slice de P6 (mapa Nexus→Fleetbase e dry-run sintético)** O repositório MIT ganha `scripts/expedicao-p6/` com o mapa legível por máquina das entidades Nexus→base Fleetbase (incluindo correspondência `expedicao_correspondencia` da 0398, autoridade, PII e rotas/deep links R-20), uma fixture 100% sintética (ids `syn-`) e uma CLI de dry-run idempotente que roda somente em cópia temporária descartável, valida reconciliação em duas passagens, remove a cópia e imprime apenas contagens/checksums. Fail-closed contra flags de aplicação real e contra fixture não sintética/chave sensível. Teste unitário cobre mapa, URLs, determinismo, idempotência e CLI. Nenhuma tela, rota, schema ou regra de negócio muda; sem dado real, sem staging e sem produção (`v5.6.0` intocada).
+
+- **Prévia F1 Live Ops** `/app/expedicao/preview` lê mapa/timeline reais via GET com `EXPEDICAO_F1_PREVIEW=1` (ausente=404).
+
+- **Prévia F2 (montagem e despacho)** `/app/expedicao/preview/montagem` com `EXPEDICAO_F2_PREVIEW=1` (ausente=404).
+
+### Corrigido
+
+- **Título de fragmento com asterisco não quebra mais o negrito na tela do changelog** O gerador da seção do `CHANGELOG.md` embrulha o título de cada fragmento em negrito, e o renderizador da tela não converte negrito com asterisco dentro. Um título que trazia um glob de rota fechava o negrito antes da hora e deixava sobra literal na tela do dono da VPS. O parser de fragmento passa a recusar asterisco no título, o montador neutraliza asteriscos de títulos que não passaram pelo parser e a linha da 5.7.0 voltou a mostrar o título inteiro em negrito.
+
 ## [5.7.0] — 2026-12-30
 
 ### Adicionado
@@ -11562,7 +11576,8 @@ Primeira versão marcada do DeskcommCRM. O projeto vinha sendo desenvolvido publ
 
 - **Node 22 é obrigatório para desenvolvimento.** A suíte de invariantes instancia o cliente do Supabase, que exige o `WebSocket` global — nativo apenas a partir do Node 22. Isso não afeta quem apenas hospeda: a VPS roda a imagem pronta.
 
-[Não lançado]: https://github.com/spiesdan/nexus/compare/v5.7.0...HEAD
+[Não lançado]: https://github.com/spiesdan/nexus/compare/v5.8.0...HEAD
+[5.8.0]: https://github.com/spiesdan/nexus/compare/v5.7.0...v5.8.0
 [5.7.0]: https://github.com/spiesdan/nexus/compare/v5.6.0...v5.7.0
 [5.6.0]: https://github.com/spiesdan/nexus/compare/v5.5.3...v5.6.0
 [5.5.3]: https://github.com/spiesdan/nexus/compare/v5.5.2...v5.5.3
