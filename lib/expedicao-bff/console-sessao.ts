@@ -20,6 +20,9 @@ import { bloqueioPorCobranca } from "@/lib/billing/gate-servidor";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { temFatorPendente, verificarUsuarioMfa } from "./console-mfa";
+import { origemExataConsole, validarCsrfSessao } from "./console-p3";
+
 export const COOKIE_SESSAO_CONSOLE = "nexus_session";
 export const NO_STORE_CONSOLE = { "Cache-Control": "no-store" } as const;
 
@@ -48,6 +51,7 @@ interface SessaoRow {
   user_id: string;
   expira_em: string;
   revogado_em: string | null;
+  mfa_hash?: string | null;
 }
 
 interface MembroRow {
@@ -84,11 +88,17 @@ function iguaisEmTempoConstante(a: string, b: string): boolean {
   return timingSafeEqual(ha, hb);
 }
 
-/** true quando a mutação passou em Origin exato + X-CSRF-Token; 503 se env fechado. */
+/** true quando a mutação passou em Origin exato + CSRF; 503 se env fechado. */
 export function verificarCsrfConsole(
-  req: Pick<NextRequest, "headers">,
+  req: NextRequest,
   requestId: string,
+  tokenSessao?: string,
 ): { ok: true } | { ok: false; response: NextResponse } {
+  if (tokenSessao && tokenConsoleFormatoValido(tokenSessao)) {
+    const origem = origemExataConsole(req, requestId);
+    if (!origem.ok) return { ok: false, response: origem.response };
+    return validarCsrfSessao(req, tokenSessao, requestId);
+  }
   const origemEsperada = env.EXPEDICAO_BFF_ORIGEM.trim();
   const csrfEsperado = env.EXPEDICAO_BFF_CSRF_TOKEN.trim();
   if (origemEsperada.length === 0 || csrfEsperado.length < CSRF_MIN) {
@@ -123,6 +133,21 @@ export function verificarCsrfConsole(
   return { ok: true };
 }
 
+async function revogarSessaoPorMfaS(
+  admin: ReturnType<typeof createAdminClient>,
+  id: string,
+): Promise<void> {
+  try {
+    await admin
+      .from("expedicao_console_sessoes")
+      .update({ revogado_em: new Date().toISOString(), revogado_motivo: "mfa_alterado" })
+      .eq("id", id)
+      .is("revogado_em", null);
+  } catch {
+    // 401 já nega; revogação é defesa extra.
+  }
+}
+
 export async function requireConsoleSession(
   req: NextRequest,
   opts: { requestId: string; mutante?: boolean; exigirEscrita?: boolean },
@@ -142,7 +167,7 @@ export async function requireConsoleSession(
   const admin = createAdminClient();
   const { data: sessaoData, error: erroSessao } = await admin
     .from("expedicao_console_sessoes")
-    .select("id, organization_id, user_id, expira_em, revogado_em")
+    .select("id, organization_id, user_id, expira_em, revogado_em, mfa_hash")
     .eq("token_hash", hashTokenConsole(token))
     .maybeSingle();
   if (erroSessao) {
@@ -156,6 +181,58 @@ export async function requireConsoleSession(
   }
   const row = sessaoData as SessaoRow | null;
   if (!row || row.revogado_em !== null || new Date(row.expira_em).getTime() <= Date.now()) {
+    return {
+      ok: false,
+      response: fail("unauthenticated", "Sessão inválida.", 401, {
+        requestId,
+        headers: NO_STORE_CONSOLE,
+      }),
+    };
+  }
+
+  const mfa = await verificarUsuarioMfa(admin, row.user_id);
+  if (!mfa.ok) {
+    if (mfa.kind === "indisponivel") {
+      return {
+        ok: false,
+        response: fail("unavailable", "Sessão indisponível.", 503, {
+          requestId,
+          headers: NO_STORE_CONSOLE,
+        }),
+      };
+    }
+    await revogarSessaoPorMfaS(admin, row.id);
+    return {
+      ok: false,
+      response: fail("unauthenticated", "Sessão inválida.", 401, {
+        requestId,
+        headers: NO_STORE_CONSOLE,
+      }),
+    };
+  }
+  if (temFatorPendente(mfa.fatores)) {
+    await revogarSessaoPorMfaS(admin, row.id);
+    return {
+      ok: false,
+      response: fail("unauthenticated", "Sessão inválida.", 401, {
+        requestId,
+        headers: NO_STORE_CONSOLE,
+      }),
+    };
+  }
+  if (row.mfa_hash == null) {
+    if (mfa.fatores.length > 0) {
+      await revogarSessaoPorMfaS(admin, row.id);
+      return {
+        ok: false,
+        response: fail("unauthenticated", "Sessão inválida.", 401, {
+          requestId,
+          headers: NO_STORE_CONSOLE,
+        }),
+      };
+    }
+  } else if (!iguaisEmTempoConstante(row.mfa_hash, mfa.fingerprint)) {
+    await revogarSessaoPorMfaS(admin, row.id);
     return {
       ok: false,
       response: fail("unauthenticated", "Sessão inválida.", 401, {
@@ -255,7 +332,7 @@ export async function requireConsoleSession(
   }
 
   if (mutante) {
-    const csrf = verificarCsrfConsole(req, requestId);
+    const csrf = verificarCsrfConsole(req, requestId, token);
     if (!csrf.ok) return { ok: false, response: csrf.response };
   }
 

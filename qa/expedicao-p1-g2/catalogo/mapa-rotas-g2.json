@@ -320,6 +320,19 @@
     ],
     "POST /api/v1/auth/login": [
       "ADV-AUTH-11"
+    ],
+    "POST /api/v1/expedicao/console/bootstrap": [
+      "ADV-API-17",
+      "ADV-API-19",
+      "ADV-API-21"
+    ],
+    "GET /api/v1/expedicao/console/context": [
+      "ADV-API-17",
+      "ADV-API-21"
+    ],
+    "POST /api/v1/expedicao/console/logout": [
+      "ADV-API-17",
+      "ADV-API-21"
     ]
   }
 }

@@ -45,6 +45,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import { carregarConexaoOrg } from "./cliente-zona";
+import { temFatorPendente, verificarUsuarioMfa } from "./console-mfa";
+import { origemExataConsole, validarCsrfSessao } from "./console-p3";
 import type { SessaoSsoValidada } from "./sessao";
 import { autenticarSessaoBff, lerTokenSessao, NO_STORE } from "./sessao-bff";
 import { mapearPapelSso, type ScopeSso } from "./sso";
@@ -237,6 +239,7 @@ interface ConsoleSessaoRow {
   user_id: string;
   expira_em: string;
   revogado_em: string | null;
+  mfa_hash?: string | null;
 }
 
 interface ConsoleMembroRow {
@@ -247,6 +250,20 @@ interface ConsoleMembroRow {
 
 interface ConsoleOrgRow {
   status: string | null;
+}
+
+type AdminConsole = ReturnType<typeof createAdminClient>;
+
+async function revogarSessaoPorMfa(admin: AdminConsole, id: string): Promise<void> {
+  try {
+    await admin
+      .from("expedicao_console_sessoes")
+      .update({ revogado_em: new Date().toISOString(), revogado_motivo: "mfa_alterado" })
+      .eq("id", id)
+      .is("revogado_em", null);
+  } catch {
+    // 401 já nega; revogação é defesa extra.
+  }
 }
 
 /**
@@ -266,7 +283,7 @@ async function autenticarCookieOpaco(
   const admin = createAdminClient();
   const { data: sessaoData, error: erroSessao } = await admin
     .from("expedicao_console_sessoes")
-    .select("id, organization_id, user_id, expira_em, revogado_em")
+    .select("id, organization_id, user_id, expira_em, revogado_em, mfa_hash")
     .eq("token_hash", hashTokenConsole(token))
     .maybeSingle();
   if (erroSessao) {
@@ -282,7 +299,37 @@ async function autenticarCookieOpaco(
   }
   const row = sessaoData as ConsoleSessaoRow | null;
   if (!row || row.revogado_em !== null || new Date(row.expira_em).getTime() <= Date.now()) {
-    return null;
+    // Cookie opaco presente e inválido NÃO cai no fallback Supabase (senão o
+    // logout/revogação seria contornável pelo cookie do app).
+    return { ok: false, response: sessaoInvalidaConsole(requestId) };
+  }
+
+  const mfa = await verificarUsuarioMfa(admin, row.user_id);
+  if (!mfa.ok) {
+    if (mfa.kind === "indisponivel") {
+      return {
+        ok: false,
+        response: fail("unavailable", "Sessão indisponível.", 503, {
+          requestId,
+          headers: NO_STORE,
+        }),
+      };
+    }
+    await revogarSessaoPorMfa(admin, row.id);
+    return { ok: false, response: sessaoInvalidaConsole(requestId) };
+  }
+  if (temFatorPendente(mfa.fatores)) {
+    await revogarSessaoPorMfa(admin, row.id);
+    return { ok: false, response: sessaoInvalidaConsole(requestId) };
+  }
+  if (row.mfa_hash == null) {
+    if (mfa.fatores.length > 0) {
+      await revogarSessaoPorMfa(admin, row.id);
+      return { ok: false, response: sessaoInvalidaConsole(requestId) };
+    }
+  } else if (!iguaisSeguro(row.mfa_hash, mfa.fingerprint)) {
+    await revogarSessaoPorMfa(admin, row.id);
+    return { ok: false, response: sessaoInvalidaConsole(requestId) };
   }
 
   const { data: membroData, error: erroMembro } = await admin
@@ -398,8 +445,18 @@ export async function autenticarConsole(
 ): Promise<ResultadoAuthConsole> {
   const { requestId, escopo } = opts;
 
-  const csrf = csrfConsoleNegado(req, requestId);
-  if (csrf) return { ok: false, response: csrf };
+  const cookieName = (process.env.G2_COOKIE_SESSAO ?? "").trim() || "nexus_session";
+  const tokenCookie = req.cookies.get(cookieName)?.value ?? "";
+  if (METODOS_MUTANTES.has(req.method.toUpperCase()) && tokenConsoleFormatoValido(tokenCookie)) {
+    // A2: CSRF por sessão ligado ao cookie opaco + Origin exato obrigatório.
+    const origem = origemExataConsole(req, requestId);
+    if (!origem.ok) return { ok: false, response: origem.response };
+    const csrfSessao = validarCsrfSessao(req, tokenCookie, requestId);
+    if (!csrfSessao.ok) return { ok: false, response: csrfSessao.response };
+  } else {
+    const csrf = csrfConsoleNegado(req, requestId);
+    if (csrf) return { ok: false, response: csrf };
+  }
 
   const tentativa = requestTentaTenant(req, opts.permitirQuery ?? []);
   if (tentativa) {
