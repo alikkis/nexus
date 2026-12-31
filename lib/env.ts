@@ -269,6 +269,12 @@ const schema = z.object({
   EXPEDICAO_BFF_ORIGEM: z.string().optional().default(""),
   EXPEDICAO_BFF_CSRF_TOKEN: z.string().optional().default(""),
   /**
+   * Segredo HMAC (>=32 chars) do CSRF por sessão do console P3.1
+   * (`X-CSRF-Token` derivado do cookie `nexus_session`). Vazio/curto =
+   * bootstrap/context/mutações do console fecham (503 fail-closed).
+   */
+  EXPEDICAO_CONSOLE_CSRF_SECRET: z.string().optional().default(""),
+  /**
    * Prévia F2 — montagem e despacho em `/app/expedicao/preview/montagem`
    * (e `/[id]`). 1 liga; ausente/0/inválido = 404 (fail-closed). Lida só no
    * servidor; a UI antiga de `/app/expedicao` continua sendo a de produção.

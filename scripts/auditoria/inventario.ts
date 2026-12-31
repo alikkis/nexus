@@ -400,6 +400,12 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
       "Ingress de webhook da zona AGPL (C-05): rota opaca por endpoint/org, HMAC X-Fleetbase-Signature sobre corpo bruto, janela de 300 s, inbox idempotente (org, event_id) e rejeição/auditoria de company_uuid divergente.",
   },
   {
+    prefixo: "app/api/v1/expedicao/console/",
+    area: "Expedição — console BFF P3.1a",
+    razao:
+      "Sessão de console do BFF da Expedição (P3.1a, staging sintético): bootstrap/context/logout com cookie opaco nexus_session (256 bits, só SHA-256 em expedicao_console_sessoes, 20 min absolutos, HttpOnly/Secure/SameSite=Strict), revalidação ao vivo de MFA/usuário/membership/org/cobrança/conexão, fingerprint de MFA em migration 0406, CSRF por sessão (HMAC-SHA256) + Origin exato obrigatório, contexto mínimo no-store e logout idempotente.",
+  },
+  {
     prefixo: "app/api/v1/expedicao/motorista-app/",
     area: "Expedição — BFF do motorista (D-24/P5)",
     razao:
