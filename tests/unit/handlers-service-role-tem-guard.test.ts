@@ -53,6 +53,10 @@ const GUARDAS: ReadonlyArray<readonly [string, RegExp]> = [
     "sessão de console/admin do BFF da Expedição",
     /autenticarConsole(OuServico)?\s*\(|executarPublicacaoConsole\s*\(|autenticarAdminConsole\s*\(/,
   ],
+  [
+    "sessão de console P3.1a (validarSessaoOpaca/Origem exata)",
+    /validarSessaoOpaca\s*\(|origemExataConsole\s*\(/,
+  ],
 ];
 
 /**
