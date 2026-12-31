@@ -380,6 +380,7 @@ jobs:
         expedicao-live-ops-preview.spec.ts
         expedicao-acao-do-cabecalho.spec.ts expedicao-adicionar-por-item.spec.ts
         expedicao-editar-carga.spec.ts
+        expedicao-f2-preview.spec.ts
         expedicao-painel-busca-servidor.spec.ts
         expedicao-nova-barra-mobile.spec.ts
         expedicao-separar-todos.spec.ts
@@ -980,6 +981,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .superpowers/evidence/expedicao-f2/
             .superpowers/evidence/expedicao-live-ops/
           retention-days: 7
 
