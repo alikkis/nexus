@@ -1,0 +1,366 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- fake em memória do Supabase (teste) */
+import { createHash, createHmac } from "node:crypto";
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * P3.1a — sessão de console Nexus→BFF (A1 MFA/fingerprint, A2 CSRF por sessão
+ * + Origin exato, A4 logout idempotente, A8 contexto mínimo).
+ */
+const ORIGEM = "https://bff.staging.invalid";
+const CSRF_SECRET = "segredo-csrf-console-sintetico-1234567890";
+const ORG_A = "0a000000-0000-4000-8000-000000000001";
+const COMPANY_A = "aa000000-0000-4000-8000-0000000000aa";
+const USER_A = "e0000000-0000-4000-8000-0000000000a1";
+const TOKEN_A = "A".repeat(43);
+const TOKEN_B = "B".repeat(43);
+
+const estado = vi.hoisted(() => ({
+  tables: {} as Record<string, Array<Record<string, unknown>>>,
+  erros: {} as Record<string, { message?: string } | undefined>,
+  env: {
+    EXPEDICAO_BFF_ORIGEM: "https://bff.staging.invalid",
+    EXPEDICAO_BFF_CSRF_TOKEN: "csrf-legado-sintetico-123456",
+    EXPEDICAO_CONSOLE_CSRF_SECRET: "segredo-csrf-console-sintetico-1234567890",
+  },
+  authUser: null as null | Record<string, unknown>,
+  mfaDivida: false,
+  cobrancaBloqueada: false,
+  conexaoErro: false,
+  rateLimited: false,
+  fatores: [] as Array<Record<string, unknown>>,
+  audits: [] as Array<Record<string, unknown>>,
+}));
+
+vi.mock("@/lib/env", () => ({ env: estado.env }));
+vi.mock("@/lib/audit", () => ({
+  audit: async (e: Record<string, unknown>) => {
+    estado.audits.push(e);
+  },
+}));
+vi.mock("@/lib/auth/server", () => ({
+  loadAuthUser: async () => estado.authUser,
+  mfaEmDivida: async () => estado.mfaDivida,
+  resolveActiveOrg: async () =>
+    estado.authUser
+      ? { orgId: ORG_A, name: "Org Sintética A", role: "manager" }
+      : null,
+}));
+vi.mock("@/lib/auth/rate-limit", () => ({
+  authRateLimited: async () => estado.rateLimited,
+}));
+vi.mock("@/lib/billing/gate-servidor", () => ({
+  bloqueioPorCobranca: async () => estado.cobrancaBloqueada,
+}));
+vi.mock("@/lib/expedicao-bff/cliente-zona", () => ({
+  ClienteZonaIndisponivelError: class extends Error {},
+  ClienteZonaRespostaInvalidaError: class extends Error {},
+  carregarConexaoOrg: async (organizationId: string) => {
+    if (estado.conexaoErro) throw new Error("sem conexao");
+    return { organizationId, companyUuid: COMPANY_A, origemUrl: null, credencial: null };
+  },
+}));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: (): any => {
+    const linhas = (t: string): any[] => {
+      estado.tables[t] ??= [];
+      return estado.tables[t]!;
+    };
+    const passa = (row: any, filtros: any[]): boolean =>
+      filtros.every((f) => {
+        const valor = row[f.col];
+        return f.tipo === "is" && f.val === null ? valor == null : valor === f.val;
+      });
+    const executar = (q: any, single: boolean): any => {
+      const erro = estado.erros[q.table];
+      if (erro) return { data: null, error: erro };
+      const rows = linhas(q.table);
+      if (q.op === "select") {
+        let out = rows.filter((r) => passa(r, q.filtros));
+        if (q.limite !== null) out = out.slice(0, q.limite);
+        return { data: single ? (out[0] ?? null) : out, error: null };
+      }
+      if (q.op === "insert") {
+        const row = { ...(q.payload ?? {}) };
+        rows.push(row);
+        return { data: row, error: null };
+      }
+      for (const row of rows) {
+        if (passa(row, q.filtros)) Object.assign(row, q.payload ?? {});
+      }
+      return { data: null, error: null };
+    };
+    const from = (table: string): any => {
+      const q: any = { table, op: "select", payload: null, filtros: [], limite: null };
+      const builder: any = {
+        select: () => builder,
+        insert: (row: any) => {
+          q.op = "insert";
+          q.payload = row;
+          return builder;
+        },
+        update: (patch: any) => {
+          q.op = "update";
+          q.payload = patch;
+          return builder;
+        },
+        eq: (col: string, val: any) => {
+          q.filtros.push({ tipo: "eq", col, val });
+          return builder;
+        },
+        is: (col: string, val: any) => {
+          q.filtros.push({ tipo: "is", col, val });
+          return builder;
+        },
+        limit: (n: number) => {
+          q.limite = n;
+          return builder;
+        },
+        maybeSingle: async () => executar(q, true),
+        then: (resolve: any, reject?: any) => Promise.resolve(executar(q, false)).then(resolve, reject),
+      };
+      return builder;
+    };
+    return {
+      from,
+      auth: {
+        admin: {
+          getUserById: async (id: string) => ({
+            data: { user: { id, user_metadata: { full_name: "Usuário Sintético" } } },
+            error: null,
+          }),
+          mfa: {
+            listFactors: async () => ({ data: { factors: estado.fatores }, error: null }),
+          },
+        },
+      },
+    };
+  },
+}));
+
+import { GET as contextGet } from "@/app/api/v1/expedicao/console/context/route";
+import { POST as bootstrapPost } from "@/app/api/v1/expedicao/console/bootstrap/route";
+import { POST as logoutPost } from "@/app/api/v1/expedicao/console/logout/route";
+import { fingerprintMfa, hashTokenSessao } from "@/lib/expedicao-bff/console-p3";
+
+function req(
+  path: string,
+  opts: { method?: string; headers?: Record<string, string>; body?: unknown } = {},
+): NextRequest {
+  const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+  let body: string | undefined;
+  if (opts.body !== undefined) {
+    headers["content-type"] = "application/json";
+    body = JSON.stringify(opts.body);
+  }
+  return new NextRequest(`https://bff.staging.invalid${path}`, {
+    method: opts.method ?? "GET",
+    headers,
+    body,
+  });
+}
+
+function csrfSessao(token: string): string {
+  return createHmac("sha256", CSRF_SECRET).update(`nexus-console-csrf:${token}`, "utf8").digest("base64url");
+}
+
+function usuarioAuth(): Record<string, unknown> {
+  return {
+    id: USER_A,
+    email: "sintetico-a@example.invalid",
+    is_platform_admin: false,
+    organizations: [
+      {
+        organization_id: ORG_A,
+        organization_name: "Org Sintética A",
+        role: "manager",
+        status: "active",
+        suspended_reason: null,
+      },
+    ],
+  };
+}
+
+function seedSessao(token: string, mfaHash: string | null, extra: Record<string, unknown> = {}): void {
+  (estado.tables.expedicao_console_sessoes ??= []).push({
+    id: `cs-${token.slice(0, 2)}`,
+    organization_id: ORG_A,
+    user_id: USER_A,
+    token_hash: hashTokenSessao(token),
+    expira_em: "2099-01-01T00:00:00.000Z",
+    revogado_em: null,
+    mfa_hash: mfaHash,
+    ...extra,
+  });
+}
+
+beforeEach(() => {
+  estado.tables = {};
+  estado.erros = {};
+  estado.env.EXPEDICAO_BFF_ORIGEM = ORIGEM;
+  estado.env.EXPEDICAO_CONSOLE_CSRF_SECRET = CSRF_SECRET;
+  estado.authUser = usuarioAuth();
+  estado.mfaDivida = false;
+  estado.cobrancaBloqueada = false;
+  estado.conexaoErro = false;
+  estado.rateLimited = false;
+  estado.fatores = [];
+  estado.audits = [];
+});
+
+describe("P3.1a bootstrap", () => {
+  it("Origin obrigatório (503 sem env, 403 hostil) e tenant no request → 400", async () => {
+    estado.env.EXPEDICAO_BFF_ORIGEM = "";
+    expect((await bootstrapPost(req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } }))).status).toBe(503);
+    estado.env.EXPEDICAO_BFF_ORIGEM = ORIGEM;
+    expect((await bootstrapPost(req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: "https://hostil.invalid" } }))).status).toBe(403);
+    const tenant = await bootstrapPost(
+      req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM, "x-org": ORG_A } }),
+    );
+    expect(tenant.status).toBe(400);
+  });
+
+  it("MFA pendente/em dívida → 403 sem criar linha", async () => {
+    estado.mfaDivida = true;
+    const r1 = await bootstrapPost(req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } }));
+    expect(r1.status).toBe(403);
+    estado.mfaDivida = false;
+    estado.fatores = [{ id: "f-pend", factor_type: "totp", status: "unverified", created_at: "2026-12-30T00:00:00Z" }];
+    const r2 = await bootstrapPost(req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } }));
+    expect(r2.status).toBe(403);
+    expect(estado.tables.expedicao_console_sessoes ?? []).toHaveLength(0);
+  });
+
+  it("sucesso cria cookie HttpOnly/Secure/SameSite=Strict com hash e contexto mínimo sem tenant/token", async () => {
+    const res = await bootstrapPost(
+      req("/api/v1/expedicao/console/bootstrap", { method: "POST", headers: { origin: ORIGEM } }),
+    );
+    expect(res.status).toBe(200);
+    const setCookie = res.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("nexus_session=");
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie.toLowerCase()).toContain("samesite=strict");
+    expect(setCookie).toContain("Path=/");
+    expect(setCookie).toContain("Max-Age=1200");
+    expect(setCookie).not.toContain("Domain=");
+    const token = /nexus_session=([^;]+)/.exec(setCookie)?.[1] ?? "";
+    expect(token.length).toBeGreaterThanOrEqual(43);
+    const linhas = estado.tables.expedicao_console_sessoes ?? [];
+    expect(linhas).toHaveLength(1);
+    expect(linhas[0]!.token_hash).toBe(hashTokenSessao(token));
+    expect(linhas[0]!.token_hash).not.toBe(token);
+    expect(linhas[0]!.mfa_hash).toBe(fingerprintMfa([]));
+    const texto = await res.text();
+    expect(texto).not.toContain(ORG_A);
+    expect(texto).not.toContain(COMPANY_A);
+    expect(texto).not.toContain(token);
+    expect(texto).not.toContain("session_id");
+    const body = JSON.parse(texto) as { data: Record<string, any> };
+    expect(body.data.usuario).toEqual({ id: USER_A, nome: "Usuário Sintético" });
+    expect(body.data.papel).toBe("manager");
+    expect(body.data.locale).toBe("pt-BR");
+    expect(body.data.csrf_token).toBe(csrfSessao(token));
+    expect(body.data.organizacao.id_publico).not.toBe(ORG_A);
+    expect(body.data).not.toHaveProperty("session_id");
+    expect(body.data).not.toHaveProperty("company_uuid");
+  });
+});
+
+describe("P3.1a context/CSRF por sessão e MFA ao vivo", () => {
+  it("sem cookie → 401; sessão válida devolve contexto mínimo com CSRF e no-store", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    expect((await contextGet(req("/api/v1/expedicao/console/context"))).status).toBe(401);
+    const res = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const texto = await res.text();
+    expect(texto).not.toContain(ORG_A);
+    expect(texto).not.toContain(COMPANY_A);
+    expect(texto).not.toContain("session_id");
+    const body = JSON.parse(texto) as { data: Record<string, any> };
+    expect(body.data.csrf_token).toBe(csrfSessao(TOKEN_A));
+  });
+
+  it("MFA removido/alterado depois do bootstrap invalida a sessão (401) e revoga a linha", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    estado.fatores = [{ id: "f-novo", factor_type: "totp", status: "verified", created_at: "2026-12-30T00:00:00Z" }];
+    const res = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    expect(res.status).toBe(401);
+    const row = (estado.tables.expedicao_console_sessoes ?? [])[0]!;
+    expect(row.revogado_em).toBeTruthy();
+    expect(row.revogado_motivo).toBe("mfa_alterado");
+    expect(await res.text()).not.toContain(ORG_A);
+  });
+
+  it("sessão expirada/revogada/desconhecida → 401 uniforme", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]), { expira_em: "2000-01-01T00:00:00.000Z" });
+    const exp = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    expect(exp.status).toBe(401);
+    seedSessao(TOKEN_B, fingerprintMfa([]), { revogado_em: "2026-01-01T00:00:00Z" });
+    const rev = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_B}` } }),
+    );
+    expect(rev.status).toBe(401);
+  });
+
+  it("logout exige Origin + CSRF da própria sessão e não revoga em rejeição", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    seedSessao(TOKEN_B, fingerprintMfa([]));
+    const sem = await logoutPost(
+      req("/api/v1/expedicao/console/logout", {
+        method: "POST",
+        headers: { origin: ORIGEM, cookie: `nexus_session=${TOKEN_A}` },
+      }),
+    );
+    expect(sem.status).toBe(403);
+    expect((estado.tables.expedicao_console_sessoes ?? [])[0]!.revogado_em).toBeNull();
+    const csrfOutra = await logoutPost(
+      req("/api/v1/expedicao/console/logout", {
+        method: "POST",
+        headers: {
+          origin: ORIGEM,
+          cookie: `nexus_session=${TOKEN_A}`,
+          "x-csrf-token": csrfSessao(TOKEN_B),
+        },
+      }),
+    );
+    expect(csrfOutra.status).toBe(403);
+    expect((estado.tables.expedicao_console_sessoes ?? [])[0]!.revogado_em).toBeNull();
+    const okLogout = await logoutPost(
+      req("/api/v1/expedicao/console/logout", {
+        method: "POST",
+        headers: {
+          origin: ORIGEM,
+          cookie: `nexus_session=${TOKEN_A}`,
+          "x-csrf-token": csrfSessao(TOKEN_A),
+        },
+      }),
+    );
+    expect(okLogout.status).toBe(200);
+    expect((estado.tables.expedicao_console_sessoes ?? [])[0]!.revogado_em).toBeTruthy();
+    expect(okLogout.headers.get("set-cookie") ?? "").toContain("Max-Age=0");
+    const idem = await logoutPost(
+      req("/api/v1/expedicao/console/logout", { method: "POST", headers: { origin: ORIGEM } }),
+    );
+    expect(idem.status).toBe(200);
+  });
+
+  it("contexto não expõe organização/company nem e-mail e nunca usa cache", async () => {
+    seedSessao(TOKEN_A, fingerprintMfa([]));
+    const res = await contextGet(
+      req("/api/v1/expedicao/console/context", { headers: { cookie: `nexus_session=${TOKEN_A}` } }),
+    );
+    const texto = await res.text();
+    expect(texto).not.toContain("sintetico-a@example.invalid");
+    expect(texto).not.toContain(ORG_A);
+    expect(texto).not.toContain(`${TOKEN_A}`);
+    expect(res.headers.get("etag")).toBeNull();
+  });
+});

@@ -47,6 +47,10 @@ const GUARDAS: readonly RegExp[] = [
   // BFF P2+ da Expedição (0401): sessão de console `nexus_session` + Origin/
   // CSRF + bloqueioPorCobranca no helper `requireConsoleSession` (notificações).
   /requireConsoleSession\s*\(/,
+  // Sessão de console P3.1a: cookie opaco com MFA/membership/org/cobrança/
+  // conexão ao vivo (validarSessaoOpaca) ou Origin/CSRF da sessão.
+  /validarSessaoOpaca\s*\(/,
+  /origemExataConsole\s*\(/,
   // BFF P2+ do motorista (0401): dispositivo `ndm_` hash-only/expiração/
   // revogação + bloqueioPorCobranca no helper; token Fleetbase é escopado pela
   // zona e repassado só no header.

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- fake em memória do Supabase (teste) */
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -38,6 +38,7 @@ const INSPECTION_TOKEN_B = "inspection-token-b1-sintetico-forte-1234567890";
 const INSPECTION_WEAK = "inspection-token-fraco-g2";
 const ORIGEM = "https://bff.staging.invalid";
 const CSRF = "csrf-sintetico-1234567890";
+const CSRF_SECRET = "segredo-csrf-console-sintetico-1234567890";
 
 function sha(v: string): string {
   return createHash("sha256").update(v, "utf8").digest("hex");
@@ -55,6 +56,7 @@ const estado = vi.hoisted(() => ({
   env: {
     EXPEDICAO_BFF_ORIGEM: "https://bff.staging.invalid",
     EXPEDICAO_BFF_CSRF_TOKEN: "csrf-sintetico-1234567890",
+    EXPEDICAO_CONSOLE_CSRF_SECRET: "segredo-csrf-console-sintetico-1234567890",
     EXPEDICAO_ZONA_ORIGEM_PADRAO: "https://zona.example.invalid",
   },
 }));
@@ -178,7 +180,20 @@ vi.mock("@/lib/supabase/admin", () => ({
       };
       return builder;
     };
-    return { from };
+    return {
+      from,
+      auth: {
+        admin: {
+          getUserById: async (id: string) => ({
+            data: { user: { id, user_metadata: { full_name: "Usuário Sintético" } } },
+            error: null,
+          }),
+          mfa: {
+            listFactors: async () => ({ data: { factors: [] }, error: null }),
+          },
+        },
+      },
+    };
   },
 }));
 
@@ -211,11 +226,15 @@ function req(
   });
 }
 
+function csrfSessao(token: string): string {
+  return createHmac("sha256", CSRF_SECRET).update(`nexus-console-csrf:${token}`, "utf8").digest("base64url");
+}
+
 function consoleHeaders(extra: Record<string, string> = {}): Record<string, string> {
   return {
     cookie: `nexus_session=${TOKEN_CONSOLE_A}`,
     origin: ORIGEM,
-    "x-csrf-token": CSRF,
+    "x-csrf-token": csrfSessao(TOKEN_CONSOLE_A),
     ...extra,
   };
 }
@@ -229,6 +248,7 @@ function limpar() {
   estado.zona.ultima = null;
   estado.env.EXPEDICAO_BFF_ORIGEM = ORIGEM;
   estado.env.EXPEDICAO_BFF_CSRF_TOKEN = CSRF;
+  estado.env.EXPEDICAO_CONSOLE_CSRF_SECRET = CSRF_SECRET;
   estado.env.EXPEDICAO_ZONA_ORIGEM_PADRAO = "https://zona.example.invalid";
 }
 
@@ -300,7 +320,7 @@ describe("notificações (console nexus_session + Origin/CSRF)", () => {
       }),
     );
     expect(semCsrf.status).toBe(403);
-    estado.env.EXPEDICAO_BFF_CSRF_TOKEN = "";
+    estado.env.EXPEDICAO_CONSOLE_CSRF_SECRET = "";
     const semEnv = await notifPost(
       req("/api/v1/expedicao/notifications", {
         method: "POST",

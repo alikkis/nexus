@@ -46,6 +46,9 @@ const GUARDA = {
     /executarPublicacaoConsole\s*\(/,
   ] as Guarda,
   sessao0401: ["sessão de console 0401 (requireConsoleSession)", /requireConsoleSession\s*\(/] as Guarda,
+  sessaoP3: ["sessão de console P3.1a (validarSessaoOpaca)", /validarSessaoOpaca\s*\(/] as Guarda,
+  bootstrapP3: ["bootstrap P3.1a (loadAuthUser + MFA/org)", /loadAuthUser\s*\(/] as Guarda,
+  origemP3: ["Origin/CSRF P3.1a (origemExataConsole)", /origemExataConsole\s*\(/] as Guarda,
   motorista: ["Bearer do motorista (autenticarMotoristaBff)", /autenticarMotoristaBff\s*\(/] as Guarda,
   motoristaApp: ["Bearer do motorista N1 (requireMotoristaApp)", /requireMotoristaApp\s*\(/] as Guarda,
   fachadaMotorista: [
@@ -151,6 +154,21 @@ const ROTAS: readonly RotaLiberada[] = [
     arquivo: "app/api/v1/expedicao/motorista-app/organizations/current/route.ts",
     url: "/api/v1/expedicao/motorista-app/organizations/current",
     guarda: GUARDA.fachadaMotorista,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/console/bootstrap/route.ts",
+    url: "/api/v1/expedicao/console/bootstrap",
+    guarda: GUARDA.bootstrapP3,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/console/context/route.ts",
+    url: "/api/v1/expedicao/console/context",
+    guarda: GUARDA.sessaoP3,
+  },
+  {
+    arquivo: "app/api/v1/expedicao/console/logout/route.ts",
+    url: "/api/v1/expedicao/console/logout",
+    guarda: GUARDA.origemP3,
   },
   {
     arquivo: "app/api/v1/expedicao/driver/logout/route.ts",
@@ -302,6 +320,8 @@ describe("allowlist das rotas de console e P2+ da Expedição", () => {
       "/api/v1/expedicao/reports/a/b",
       "/api/v1/expedicao/exports/a/download/extra",
       "/api/v1/expedicao/socket/auth/extra",
+      "/api/v1/expedicao/console/bootstrap/extra",
+      "/api/v1/expedicao/console/context/extra",
       "/api/v1/expedicao/webhooks/fleetbase/a/extra",
     ];
     for (const caminho of subpaths) expect(isPublicPath(caminho), caminho).toBe(false);

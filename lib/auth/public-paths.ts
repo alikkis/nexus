@@ -73,6 +73,9 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/expedicao\/reports\/[^/]+$/,
   /^\/api\/v1\/expedicao\/exports\/[^/]+\/download$/,
   /^\/api\/v1\/expedicao\/socket\/auth$/,
+  // P3.1a: bootstrap/context/logout do console (cookie opaco nexus_session,
+  // Origin exato + CSRF por sessão; guard P3 dentro de cada handler).
+  /^\/api\/v1\/expedicao\/console\/(bootstrap|context|logout)$/,
   // LOGIN HTTP DO CONSOLE (ADV-AUTH-11): o contrato de erros do login precisa
   // ser medível sem sessão; a rota responde 401 uniforme (sem eco de e-mail,
   // no-store, piso de tempo) e, no sucesso, mantém o cookie de sessão do login

@@ -41139,6 +41139,27 @@ create policy shipment_orders_delete on public.shipment_orders
   );
 
 
+-- ---- Apêndice 0406 (P3.1a/A1): fingerprint de MFA na sessão de console ----
+alter table public.expedicao_console_sessoes
+  add column if not exists mfa_hash text;
+
+do $$
+begin
+  if not exists (
+    select 1
+      from pg_constraint
+     where conname = 'expedicao_console_sessoes_mfa_hash_formato'
+       and conrelid = 'public.expedicao_console_sessoes'::regclass
+  ) then
+    alter table public.expedicao_console_sessoes
+      add constraint expedicao_console_sessoes_mfa_hash_formato
+      check (mfa_hash is null or mfa_hash ~ '^[0-9a-f]{64}$');
+  end if;
+end $$;
+
+comment on column public.expedicao_console_sessoes.mfa_hash is
+  'SHA-256 canônico dos fatores MFA no bootstrap (P3.1a/A1); divergência/pendência revoga a sessão. NULL = linha legada (só vale sem fatores MFA).';
+
 -- ---- VARREDURA anon: função nova nasce exposta em quem ATUALIZA (migration 0116) ----
 --
 -- ⚠️ ESTE BLOCO É, DE PROPÓSITO, O ÚLTIMO DO ARQUIVO. Apêndice novo entra ANTES
