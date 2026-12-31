@@ -22,6 +22,7 @@ import {
 import { MagnifyingGlass } from "@/lib/ui/icons";
 import { NAV_GROUPS, searchable, type NavDestination } from "@/lib/navigation/registry";
 import { cn } from "@/lib/utils";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Os resultados da busca global, com o termo que veio na URL já no campo.
@@ -47,13 +48,13 @@ const STATUS_POR_ENTIDADE: Partial<
     { valor: "pending", rotulo: "Pendente" },
     { valor: "resolved", rotulo: "Resolvida" },
     { valor: "claimed", rotulo: "Atendida" },
-    { valor: "ai_handling", rotulo: "Com a IA" },
+    { valor: "ai_handling", rotulo: marcar("Com a IA") },
     { valor: "closed", rotulo: "Fechada" },
     { valor: "archived", rotulo: "Arquivada" },
   ],
   pedidos: [
-    { valor: "rascunho", rotulo: "Em orçamento" },
-    { valor: "em_analise", rotulo: "Em análise" },
+    { valor: "rascunho", rotulo: marcar("Em orçamento") },
+    { valor: "em_analise", rotulo: marcar("Em análise") },
     { valor: "aprovado", rotulo: "Aprovado" },
     { valor: "faturado", rotulo: "Faturado" },
     { valor: "concluido", rotulo: "Em aberto" },
@@ -301,9 +302,9 @@ export function BuscaClient({ q }: { q: string }) {
 
       <div className="flex flex-col gap-4">
         {blocos.map((bloco) => (
-          <section key={bloco.rotulo} aria-label={bloco.rotulo}>
+          <section key={t(bloco.rotulo)} aria-label={t(bloco.rotulo)}>
             <p className="pb-1 text-[12px] tracking-wider text-muted-foreground uppercase">
-              {bloco.rotulo}
+              {t(bloco.rotulo)}
             </p>
             <ul>
               {bloco.itens.map((item) => (

@@ -1,10 +1,13 @@
 import Link from "next/link";
 
 import { LoginForm } from "@/components/auth/LoginForm";
+import { RodapeLogin } from "@/components/auth/RodapeLogin";
 import { branding } from "@/lib/branding";
+import { resolverFontePublica } from "@/lib/expedicao-bff/fonte-publica";
 import { createClient } from "@/lib/supabase/server";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { fraseComTrechos } from "@/lib/i18n/frase";
 
 export const metadata = { title: "Entrar" };
 
@@ -26,6 +29,7 @@ export default async function LoginPage({
     (user?.user_metadata?.locale as string | undefined) ?? null,
   );
   const t = (texto: string) => traduzir(texto, idioma);
+  const fonte = resolverFontePublica(process.env);
 
   return (
     <div className="space-y-6">
@@ -69,11 +73,12 @@ export default async function LoginPage({
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
-          {t(
-            "Este link veio do modelo de e-mail padrão do Supabase, que não fecha o acesso nesta instalação — pedir outro link não resolve. Quem administra o sistema precisa configurar os e-mails de acesso (",
+          {fraseComTrechos(
+            t(
+              "Este link veio do modelo de e-mail padrão do Supabase, que não fecha o acesso nesta instalação — pedir outro link não resolve. Quem administra o sistema precisa configurar os e-mails de acesso ({script}, no kit de instalação).",
+            ),
+            { script: <code>marca-emails.sh</code> },
           )}
-          <code>marca-emails.sh</code>
-          {t(", no kit de instalação).")}
         </div>
       )}
       {error === "provisionamento" && (
@@ -105,6 +110,7 @@ export default async function LoginPage({
             {t("Criar conta")}
           </Link>
         </p>
+        <RodapeLogin fonte={fonte} t={t} />
       </div>
     </div>
   );

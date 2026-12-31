@@ -1,3 +1,5 @@
+import { moedaEfetiva } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { cabeNoCredito, situacaoDeCredito } from "@/lib/comercial/credito";
@@ -407,6 +409,8 @@ export async function criarPedidoComercial(
     await contextoDoVendedor(supabase, ctx.orgId, ctx.userId, admin),
   );
 
+  const moeda = moedaEfetiva(entrada.moeda, await moedaDaOrganizacao(admin, ctx.orgId));
+
   if (estoqueAtomicoHabilitado()) {
     const { data, error } = await admin.rpc("fn_criar_pedido_com_estoque", {
       p_org: ctx.orgId,
@@ -418,7 +422,7 @@ export async function criarPedidoComercial(
         vendedor_user_id: vendedorDoPedidoFinal,
         status: statusFinal,
         origem: entrada.origem,
-        moeda: entrada.moeda,
+        moeda,
         subtotal_cents: subtotal,
         desconto_cents: descontoGeralCents,
         desconto_pct: descontoPctGeral > 0 ? descontoPctGeral : null,
@@ -484,7 +488,7 @@ export async function criarPedidoComercial(
       vendedor_user_id: vendedorDoPedidoFinal,
       status: statusFinal,
       origem: entrada.origem,
-      moeda: entrada.moeda,
+      moeda,
       subtotal_cents: subtotal,
       desconto_cents: descontoGeralCents,
       desconto_pct: descontoPctGeral > 0 ? descontoPctGeral : null,

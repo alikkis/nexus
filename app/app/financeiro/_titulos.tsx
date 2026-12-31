@@ -42,7 +42,8 @@ import { useT } from "@/hooks/i18n/useT";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import { Receipt } from "@/lib/ui/icons";
 import type { Titulo } from "@/app/api/v1/titulos/route";
@@ -100,6 +101,7 @@ export function AbaTitulos({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [situacao, setSituacao] = React.useState("");
   const [busca, setBusca] = React.useState(buscaInicial ?? "");
   const [linhas, setLinhas] = React.useState<Titulo[]>([]);
@@ -160,14 +162,14 @@ export function AbaTitulos({
       [
         "﻿" +
           paraCSV(
-            ["Vencimento", "Cliente", "Pedido", "Parcela", "Valor (R$)", "Situação"],
+            ["Vencimento", "Cliente", "Pedido", "Parcela", t("Valor (R$)"), t("Situação")],
             linhas.map((l) => [
               new Date(`${l.vencimento}T12:00:00Z`).toLocaleDateString(tagIdioma),
               l.cliente_nome,
               numeroDoPedido(l.numero),
               `${l.parcela}/${l.de}`,
               (l.valor_cents / 100).toLocaleString(tagIdioma, { minimumFractionDigits: 2 }),
-              l.baixado_em ? "Recebido" : l.situacao === "vencido" ? "Vencido" : "A vencer",
+              l.baixado_em ? "Recebido" : l.situacao === "vencido" ? "Vencido" : t("A vencer"),
             ]),
           ),
       ],
@@ -268,16 +270,14 @@ export function AbaTitulos({
         </div>
         {linhas.length > 0 ? (
           <Button size="sm" variant="outline" className="ml-auto" onClick={exportar}>
-            Excel
+            {t("Excel")}
           </Button>
         ) : undefined}
       </div>
 
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground" data-testid="titulos-escopo">
-          {t(
-            "Escopo: todos os títulos da organização (pedidos faturados, expedidos e entregues).",
-          )}
+          {t("Escopo: todos os títulos da organização (pedidos faturados, expedidos e entregues).")}
         </p>
         <p className="text-xs text-muted-foreground" data-testid="titulos-apoio">
           {t("A busca e a situação filtram só a lista abaixo; não alteram estes cartões.")}
@@ -321,6 +321,7 @@ export function AbaTitulos({
           mostrados={meta.pedidos_carregados}
           total={meta.total_pedidos}
           descricao={t("pedidos")}
+          t={t}
         />
       ) : null}
 
@@ -456,14 +457,10 @@ export function AbaTitulos({
 
       <div className="space-y-1">
         <p className="text-xs text-muted-foreground" data-testid="titulos-nota-fonte">
-          {t(
-            "Considera apenas as baixas registradas nesta aba (parcelas). Os Indicadores usam outra fonte (recebimentos do Financeiro).",
-          )}
+          {t("Considera apenas as baixas registradas nesta aba (parcelas). Os Indicadores usam outra fonte (recebimentos do Financeiro).")}
         </p>
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Títulos derivados das parcelas do pedido; sem condição parcelada, o vencimento é a emissão.",
-          )}
+          {t("Títulos derivados das parcelas do pedido; sem condição parcelada, o vencimento é a emissão.")}
         </p>
       </div>
 
@@ -483,9 +480,7 @@ export function AbaTitulos({
                 <DialogDescription>
                   {acao.tipo === "baixa"
                     ? t("Confira os dados antes de registrar o recebimento.")
-                    : t(
-                        "Esta ação desfaz o recebimento registrado e o título volta a ficar em aberto.",
-                      )}
+                    : t("Esta ação desfaz o recebimento registrado e o título volta a ficar em aberto.")}
                 </DialogDescription>
               </DialogHeader>
 

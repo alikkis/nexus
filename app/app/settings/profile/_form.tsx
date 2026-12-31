@@ -2,7 +2,10 @@
 import { useState, useTransition } from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
-import { RodapeDeSalvamento, useAvisoDeSaida } from "@/components/nexus-ui/forms/rodape-de-salvamento";
+import {
+  RodapeDeSalvamento,
+  useAvisoDeSaida,
+} from "@/components/nexus-ui/forms/rodape-de-salvamento";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/nexus-ui/forms/form-field";
@@ -58,11 +61,15 @@ export function ProfileForm({
   const [timezone, setTimezone] = useState(initialTimezone);
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl ?? "");
   const [salvo, setSalvo] = useState(() =>
-    instantaneo({ fullName: initialFullName ?? "", locale: initialLocale, timezone: initialTimezone, avatarUrl: initialAvatarUrl ?? "" }),
+    instantaneo({
+      fullName: initialFullName ?? "",
+      locale: initialLocale,
+      timezone: initialTimezone,
+      avatarUrl: initialAvatarUrl ?? "",
+    }),
   );
   const [isPending, startTransition] = useTransition();
-  const sujo =
-    instantaneo({ fullName, locale, timezone, avatarUrl }) !== salvo;
+  const sujo = instantaneo({ fullName, locale, timezone, avatarUrl }) !== salvo;
   useAvisoDeSaida(sujo && !isPending);
   const rotulos: Record<string, string> = {
     full_name: t("Nome completo"),
@@ -95,14 +102,9 @@ export function ProfileForm({
           }),
         );
         toast.success(t("Perfil atualizado."));
-      }
-      else {
+      } else {
         const padrao = `${t("Erro")}: ${r.error}`;
-        toast.error(
-          r.details
-            ? primeiraMensagemDeCampo(r.details, rotulos, padrao)
-            : padrao,
-        );
+        toast.error(r.details ? primeiraMensagemDeCampo(r.details, rotulos, padrao) : padrao);
       }
     });
   }
@@ -110,7 +112,11 @@ export function ProfileForm({
   return (
     <form onSubmit={handleSubmit} className="max-w-xl">
       <Card className="hover-raise space-y-4 p-6">
-        <FormField label={t("Email")} id="email" hint={t("O email não pode ser alterado por aqui.")}>
+        <FormField
+          label={t("Email")}
+          id="email"
+          hint={t("O email não pode ser alterado por aqui.")}
+        >
           <Input value={email} disabled />
         </FormField>
         <FormField label={t("Nome completo")} id="full_name">
@@ -126,7 +132,8 @@ export function ProfileForm({
                 <SelectItem value={SEM_PREFERENCIA_DE_IDIOMA}>
                   {t("Seguir o idioma da empresa")}
                 </SelectItem>
-                <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                <SelectItem value="pt-BR">{t("Português (BR)")}</SelectItem>
+                <SelectItem value="uk">Українська</SelectItem>
               </SelectContent>
             </Select>
           </FormField>
@@ -146,7 +153,7 @@ export function ProfileForm({
           </FormField>
         </div>
         <FormField
-          label="Avatar URL"
+          label={t("Avatar URL")}
           id="avatar_url"
           hint={t("O upload ainda não está disponível: cole a URL pública de uma imagem.")}
         >

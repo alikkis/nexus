@@ -47,15 +47,13 @@ export function DeleteFollowupFlowButton({
         }}
       >
         <Trash size={14} aria-hidden className="mr-1" />
-        Excluir
+        {t("Excluir")}
       </Button>
       <NexusConfirmDialog
         aberto={open}
         aoFechar={setOpen}
         title={`Excluir “${flowName}”?`}
-        description={t(
-          "Inscrições e versões deste fluxo são apagadas junto. Não é possível desfazer.",
-        )}
+        description={t("Inscrições e versões deste fluxo são apagadas junto. Não é possível desfazer.")}
         cancelLabel="Cancelar"
         confirmLabel="Excluir"
         busyLabel="Excluindo…"

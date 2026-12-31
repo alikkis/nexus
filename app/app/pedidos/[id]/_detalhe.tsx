@@ -1,5 +1,7 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
+import { marcar } from "@/lib/i18n/dicionario";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,7 +45,8 @@ import { legendaDoEnvio } from "@/lib/comercial/legenda-orcamento";
 import { cnpjFormatadoDoCadastro } from "@/lib/contacts/documento-do-cadastro";
 import { municipioDoContato } from "@/lib/contacts/endereco-em-linha";
 import { nomeDeExibicao } from "@/lib/contacts/nome-de-exibicao";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   numeroMercosEhReferencia,
   rotuloNumeroDoPedido,
@@ -83,18 +86,18 @@ const PROXIMO_STATUS: Partial<Record<StatusDoPedido, StatusDoPedido>> = {
 const PODE_CONCLUIR: StatusDoPedido[] = ["rascunho", "em_analise", "aprovado"];
 
 const ROTULO_ACAO_AVANCAR: Partial<Record<StatusDoPedido, string>> = {
-  rascunho: "Aprovar pedido",
-  em_analise: "Aprovar pedido",
-  aprovado: "Faturar pedido",
-  faturado: "Expedir pedido",
-  expedido: "Marcar entregue",
+  rascunho: marcar("Aprovar pedido"),
+  em_analise: marcar("Aprovar pedido"),
+  aprovado: marcar("Faturar pedido"),
+  faturado: marcar("Expedir pedido"),
+  expedido: marcar("Marcar entregue"),
 };
 
 /** 0297: como cada campo da revisão do Mercos aparece para quem lê a ficha. */
 const ROTULO_DA_MUDANCA: Record<string, string> = {
   cliente_nome: "Cliente",
   cliente_documento: "Documento",
-  condicao_pagamento: "Condição de pagamento",
+  condicao_pagamento: marcar("Condição de pagamento"),
   frete_cents: "Frete",
   subtotal_cents: "Subtotal",
   total_cents: "Total",
@@ -167,9 +170,13 @@ async function esperarExecucaoDoMercos(id: string): Promise<ExecucaoMercosNaTela
 }
 
 /** Um valor da revisão como a ficha mostra: dinheiro formatado, resto literal. */
-function valorDaMudanca(campo: string, valor: string | number | null, moeda: string): string {
+function valorDaMudanca(
+  campo: string,
+  valor: string | number | null,
+  comoMoeda: (cents: number) => string,
+): string {
   if (valor === null || valor === undefined || valor === "") return "—";
-  if (MUDANCA_EM_DINHEIRO.has(campo)) return comoMoeda(Number(valor), moeda);
+  if (MUDANCA_EM_DINHEIRO.has(campo)) return comoMoeda(Number(valor));
   return String(valor);
 }
 
@@ -179,6 +186,7 @@ function valorDaMudanca(campo: string, valor: string | number | null, moeda: str
  */
 function FinanceiroDoPedido({ pedidoId, status }: { pedidoId: string; status: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const [linhas, setLinhas] = React.useState<
     | {
@@ -421,7 +429,7 @@ function FiscalDoPedido({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    XML
+                    {t("XML")}
                   </a>
                 </Button>
                 <Button size="sm" variant="ghost" asChild>
@@ -430,7 +438,7 @@ function FiscalDoPedido({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    DANFE
+                    {t("DANFE")}
                   </a>
                 </Button>
               </span>
@@ -521,6 +529,7 @@ export function DetalheDoPedido({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const router = useRouter();
   const [pedido, setPedido] = React.useState(inicial);
@@ -679,7 +688,7 @@ export function DetalheDoPedido({
         };
       }>(`/api/v1/commercial-orders/${pedido.id}/mercos`, {});
       if (enfileirado.data.pausado) {
-        toast.info(t(enfileirado.data.motivo ?? "Mercos pausado por decisão do dono"));
+        toast.info(t(enfileirado.data.motivo ?? t("Mercos pausado por decisão do dono")));
         return;
       }
 
@@ -746,9 +755,7 @@ export function DetalheDoPedido({
     // sem o operador ler o que estava fechando.
     const ok = await confirmar({
       title: t("Concluir no ERP?"),
-      description: t(
-        "A venda é fechada no ERP e o pedido fica Em aberto, aguardando entrar numa carga. Depois disso ele só avança para faturamento, expedição ou cancelamento — não volta para orçamento ou aprovação.",
-      ),
+      description: t("A venda é fechada no ERP e o pedido fica Em aberto, aguardando entrar numa carga. Depois disso ele só avança para faturamento, expedição ou cancelamento — não volta para orçamento ou aprovação."),
       confirmLabel: t("Concluir no ERP"),
       cancelLabel: t("Voltar"),
     });
@@ -788,17 +795,13 @@ export function DetalheDoPedido({
       proximo === "faturado"
         ? {
             title: t("Faturar este pedido?"),
-            description: t(
-              "O status passa a Faturado e não volta para Aprovado — daqui só segue para expedição, entrega ou cancelamento. A nota fiscal é emitida em Notas, não aqui.",
-            ),
+            description: t("O status passa a Faturado e não volta para Aprovado — daqui só segue para expedição, entrega ou cancelamento. A nota fiscal é emitida em Notas, não aqui."),
             confirmLabel: t("Faturar"),
           }
         : proximo === "entregue"
           ? {
               title: t("Marcar este pedido como entregue?"),
-              description: t(
-                "Entregue é o último estado do pedido — não há etapa seguinte. Devolução é um fluxo da Expedição, não uma mudança de status.",
-              ),
+              description: t("Entregue é o último estado do pedido — não há etapa seguinte. Devolução é um fluxo da Expedição, não uma mudança de status."),
               confirmLabel: t("Marcar entregue"),
             }
           : null;
@@ -808,7 +811,7 @@ export function DetalheDoPedido({
     }
     try {
       await apiClient.patch(`/api/v1/commercial-orders/${pedido.id}`, { status: proximo });
-      toast.success("Status atualizado");
+      toast.success(t("Status atualizado"));
       await recarregar();
     } catch (e) {
       showApiError(e);
@@ -823,7 +826,7 @@ export function DetalheDoPedido({
       );
       const novo = corpo?.data;
       if (!novo) throw new Error(t("O servidor não devolveu o pedido duplicado."));
-      toast.success(t(`Duplicado como ${numeroDoPedido(novo.numero)}`));
+      toast.success(preencher(t("Duplicado como {va}"), { va: numeroDoPedido(novo.numero) }));
     } catch (e) {
       showApiError(e);
     }
@@ -831,9 +834,7 @@ export function DetalheDoPedido({
 
   async function excluir() {
     const ok = await confirmar({
-      title: t(
-        "Excluir este pedido? Estoque baixado volta. Com NF ou em carga, é barrado com aviso.",
-      ),
+      title: t("Excluir este pedido? Estoque baixado volta. Com NF ou em carga, é barrado com aviso."),
       confirmLabel: t("Excluir"),
     });
     if (!ok) {
@@ -859,7 +860,7 @@ export function DetalheDoPedido({
         informacoes_fiscais: informacoesFiscais.trim() || null,
         observacoes: obs.trim() || null,
       });
-      toast.success("Detalhes salvos");
+      toast.success(t("Detalhes salvos"));
       setEditando(false);
       await recarregar();
     } catch (e) {
@@ -885,7 +886,7 @@ export function DetalheDoPedido({
   async function trocarCliente(contactId: string) {
     try {
       await apiClient.patch(`/api/v1/commercial-orders/${pedido.id}`, { contact_id: contactId });
-      toast.success("Cliente trocado");
+      toast.success(t("Cliente trocado"));
       setTrocando(false);
       setBuscaCliente("");
       setCandidatos([]);
@@ -1161,19 +1162,13 @@ export function DetalheDoPedido({
 
   function textoDoMotivoSessao(motivo: string | null): string | null {
     if (motivo === "sem_numero_configurado") {
-      return t(
-        "Nenhum número configurado para enviar o PDF em um clique. Configure em Ajustes ou use o envio manual.",
-      );
+      return t("Nenhum número configurado para enviar o PDF em um clique. Configure em Ajustes ou use o envio manual.");
     }
     if (motivo === "sem_sessao") {
-      return t(
-        "O número configurado não existe mais. Use o envio manual ou configure outro número.",
-      );
+      return t("O número configurado não existe mais. Use o envio manual ou configure outro número.");
     }
     if (motivo === "sessao_caida") {
-      return t(
-        "O número configurado está desconectado. Reconecte em Conexões ou use o envio manual.",
-      );
+      return t("O número configurado está desconectado. Reconecte em Conexões ou use o envio manual.");
     }
     if (motivo === "sem_cliente") {
       return t("O pedido não tem cliente vinculado — o PDF está disponível para baixar.");
@@ -1192,9 +1187,7 @@ export function DetalheDoPedido({
 
   function textoDoMotivoOrcamento(motivo: string | null): string | null {
     if (motivo === "sem_telefone") {
-      return t(
-        "Cliente sem telefone no cadastro — o PDF foi baixado e a mensagem pode ser copiada.",
-      );
+      return t("Cliente sem telefone no cadastro — o PDF foi baixado e a mensagem pode ser copiada.");
     }
     if (motivo === "sem_cliente") {
       return t("Pedido sem cliente vinculado — o PDF foi baixado e a mensagem pode ser copiada.");
@@ -1273,7 +1266,7 @@ export function DetalheDoPedido({
             )}
             {podeEditar && proximo && (
               <Button size="sm" onClick={() => void avancar()}>
-                {t(ROTULO_ACAO_AVANCAR[pedido.status as StatusDoPedido] ?? "Avançar")}
+                {t(ROTULO_ACAO_AVANCAR[pedido.status as StatusDoPedido] ?? t("Avançar"))}
               </Button>
             )}
             {podeEditar && PODE_CONCLUIR.includes(pedido.status as StatusDoPedido) && (
@@ -1296,7 +1289,7 @@ export function DetalheDoPedido({
                   POS_ORCAMENTO.includes(statusAtual)
                     ? t("Enviar o PDF do pedido pelo WhatsApp")
                     : contato?.fone
-                      ? t(`Gerar o PDF e abrir o WhatsApp ${contato.fone}`)
+                      ? preencher(t("Gerar o PDF e abrir o WhatsApp {va}"), { va: contato.fone })
                       : t("Cliente sem telefone no cadastro — o PDF e o link continuam na tela")
                 }
               >
@@ -1424,16 +1417,14 @@ export function DetalheDoPedido({
               <li key={`${m.campo}-${i}`} className="text-xs">
                 <span className="font-medium">{t(ROTULO_DA_MUDANCA[m.campo] ?? m.campo)}</span>
                 {": "}
-                {valorDaMudanca(m.campo, m.de, pedido.moeda)}
+                {valorDaMudanca(m.campo, m.de, (c) => comoMoeda(c, pedido.moeda))}
                 {" → "}
-                <span className="font-medium">{valorDaMudanca(m.campo, m.para, pedido.moeda)}</span>
+                <span className="font-medium">{valorDaMudanca(m.campo, m.para, (c) => comoMoeda(c, pedido.moeda))}</span>
               </li>
             ))}
           </ul>
           <p className="mt-2 text-xs text-muted-foreground">
-            {t(
-              "Se este pedido já estava numa carga, a expedição foi marcada para reconferir — nada saiu da carga sozinho.",
-            )}
+            {t("Se este pedido já estava numa carga, a expedição foi marcada para reconferir — nada saiu da carga sozinho.")}
           </p>
         </div>
       )}
@@ -1443,9 +1434,7 @@ export function DetalheDoPedido({
           <DialogHeader>
             <DialogTitle>{t("Enviar por WhatsApp")}</DialogTitle>
             <DialogDescription>
-              {t(
-                "O PDF sai pelo número configurado da organização, como documento, e a conversa aparece no inbox. Se o envio não estiver disponível, use o compartilhamento manual.",
-              )}
+              {t("O PDF sai pelo número configurado da organização, como documento, e a conversa aparece no inbox. Se o envio não estiver disponível, use o compartilhamento manual.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
@@ -1563,9 +1552,7 @@ export function DetalheDoPedido({
               >
                 <p className="text-xs font-medium text-warning-fg">{t("Envio manual")}</p>
                 <p className="text-xs text-warning-fg">
-                  {t(
-                    "O envio pela sessão não aconteceu. No celular, o PDF vai pelo compartilhamento; no computador, ele é baixado e a conversa abre para você arrastar o arquivo.",
-                  )}
+                  {t("O envio pela sessão não aconteceu. No celular, o PDF vai pelo compartilhamento; no computador, ele é baixado e a conversa abre para você arrastar o arquivo.")}
                 </p>
                 <Button
                   size="sm"
@@ -1923,9 +1910,7 @@ export function DetalheDoPedido({
             role="alert"
             className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-xs text-warning-fg"
           >
-            {t(
-              "Endereço de entrega incompleto: o pedido pode ser faturado, mas não embarcado até completar o cadastro do cliente.",
-            )}
+            {t("Endereço de entrega incompleto: o pedido pode ser faturado, mas não embarcado até completar o cadastro do cliente.")}
           </p>
         )}
         {(pedido.informacoes_fiscais || pedido.observacoes || pedido.obs_interna) && (

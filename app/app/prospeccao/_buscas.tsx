@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   CheckCircle,
   Clock,
@@ -230,9 +230,7 @@ export function BuscasTab({
         <NexusEmptyState
           icon={MagnifyingGlass}
           headline={t("Nenhuma busca ainda.")}
-          subcopy={t(
-            "Escolha cidade e categorias em Encontrar empresas; o progresso por termo aparece aqui.",
-          )}
+          subcopy={t("Escolha cidade e categorias em Encontrar empresas; o progresso por termo aparece aqui.")}
           primary={{ label: t("Encontrar empresas"), onClick: aoIrParaBuscar }}
         />
       ) : (
@@ -385,6 +383,7 @@ function CartaoDaBusca({
   ) => Promise<void>;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const pct = percentualDaBusca(busca);
   const progresso = rotuloDoProgresso(busca);
   const termos = termosDaBusca(busca);
@@ -408,7 +407,7 @@ function CartaoDaBusca({
             <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
               <MapPin size={13} aria-hidden className="shrink-0" />
               {local ? `${local} · ` : ""}
-              {busca.raio_km} km
+              {busca.raio_km} {t("km")}
               {busca.max_empresas ? ` · ${t("máximo")} ${busca.max_empresas}` : ""}
             </p>
           </div>
@@ -430,9 +429,7 @@ function CartaoDaBusca({
             <Clock size={15} aria-hidden className="mt-0.5 shrink-0" />
             <p>
               <strong className="font-semibold">{t("Parando…")}</strong>{" "}
-              {t(
-                "A busca conclui o termo em curso antes de parar — no máximo {s} s. O que já foi encontrado continua disponível.",
-              ).replace("{s}", String(busca.parada_maxima_s ?? 125))}
+              {t("A busca conclui o termo em curso antes de parar — no máximo {s} s. O que já foi encontrado continua disponível.").replace("{s}", String(busca.parada_maxima_s ?? 125))}
             </p>
           </div>
         )}

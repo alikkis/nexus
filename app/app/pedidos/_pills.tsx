@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/hooks/i18n/useT";
 import { Globe } from "@/lib/ui/icons";
 import { ROTULO_DO_STATUS, type StatusDoPedido } from "@/lib/schemas/pedidos";
 
@@ -38,11 +39,12 @@ export function PillDoStatus({ status }: { status: StatusDoPedido }) {
  * selo de ERP. Ícone é decorativo; "(Mercos)" carrega o significado.
  */
 export function SeloMercos({ numeroMercos }: { numeroMercos?: number | null }) {
+  const t = useT();
   if (numeroMercos == null) return null;
   return (
     <span className="inline-flex min-w-0 shrink-0 items-center gap-1 whitespace-nowrap text-[12px] text-muted-foreground">
       <Globe size={12} aria-hidden />
-      (Mercos)
+      {t("(Mercos)")}
     </span>
   );
 }

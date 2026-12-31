@@ -4,6 +4,8 @@
  * REST cobre: createLeadHandler (POST), updateLeadHandler (PATCH).
  * MCP usa: listLeadsHandler, getLeadHandler além dos acima (S-13.04).
  */
+import { moedaEfetiva } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ApiError } from "@/lib/api/types";
@@ -282,7 +284,10 @@ export async function createLeadHandler(
       description: input.description ?? null,
       contact_id: input.contact_id ?? null,
       value_cents: input.value_cents ?? null,
-      currency: input.currency ?? "BRL",
+      currency: moedaEfetiva(
+        input.currency,
+        await moedaDaOrganizacao(supabase, ctx.organization_id),
+      ),
       ...ownerPatch,
       assigned_at:
         ownerPatch.owner_kind === null ? null : new Date().toISOString(),

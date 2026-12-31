@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signUp } from "@/app/actions/auth/signUp";
+import { fraseComTrechos } from "@/lib/i18n/frase";
 
 /**
  * Convite em curso: a conta está sendo criada para ACEITAR um convite, não para
@@ -84,7 +85,9 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
       >
         <p className="text-sm font-medium">{t("Confirme seu e-mail")}</p>
         <p className="text-sm text-muted-foreground">
-          {t("Enviamos um link de confirmação para")} <strong>{sentTo}</strong>.{" "}
+          {fraseComTrechos(t("Enviamos um link de confirmação para {email}."), {
+            email: <strong>{sentTo}</strong>,
+          })}{" "}
           {t("Abra o e-mail e clique no link para ativar sua conta.")}
         </p>
       </div>
@@ -110,7 +113,7 @@ export function SignupForm({ convite }: { convite?: ConviteDoSignup }) {
       </div>
       )}
       <div className="space-y-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("Email")}</Label>
         <Input
           id="email"
           type="email"

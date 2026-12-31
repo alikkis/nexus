@@ -20,6 +20,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useUpdateTriggerConfig } from "@/hooks/followup/useFollowupFlow";
 import { useEtapasDeGatilho } from "@/hooks/followup/useEtapasDeGatilho";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Controle de `trigger_config` do pointer (Task 8.5) — como o fluxo começa.
@@ -67,7 +68,7 @@ const MIN_THRESHOLD_MINUTES = 5;
 
 const KIND_LABEL: Record<TriggerKind, string> = {
   manual: "Manual",
-  silence: "Silêncio",
+  silence: marcar("Silêncio"),
   stage_change: "Etapa do funil",
   // "Agente pediu ajuda", e não "Pedido de ajuda": numa lista ao lado de
   // "Manual", "Silêncio" e "Etapa do funil", o rótulo sem sujeito não diz
@@ -76,7 +77,7 @@ const KIND_LABEL: Record<TriggerKind, string> = {
   // esta era a única das três grafias sem sujeito, e as duas specs que
   // cercam o gatilho procuram por ela com `exact: true`.
   case_opened: "Agente pediu ajuda",
-  webhook: "Automação (Webhooks)",
+  webhook: marcar("Automação (Webhooks)"),
 };
 
 function parseTriggerConfig(raw: Record<string, unknown>): TriggerFormState {
@@ -148,7 +149,7 @@ function summaryLabel(
     // TIPO em vez de vazar o uuid — que é justamente o que esta tela não faz.
     // Com o funil junto, este rótulo passa a distinguir as homônimas: é a única
     // superfície que o dono lê uma semana depois, sem abrir nada.
-    return etapa ? `Gatilho: entrou em «${etapa.stageName}» em ${etapa.pipelineName}` : "Gatilho: Etapa do funil";
+    return etapa ? `Gatilho: entrou em «${etapa.stageName}» em ${etapa.pipelineName}` : t("Gatilho: Etapa do funil");
   }
   if (cfg.kind === "case_opened") return `${t("Gatilho")}: ${t("quando o agente pede ajuda")}`;
   if (cfg.kind === "webhook") return t("Disparado por uma automação em Webhooks");
@@ -245,14 +246,14 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
 
           {form.kind === "stage_change" && (
             <div className="space-y-2">
-              <Label htmlFor="trigger-stage">Etapa que dispara o fluxo</Label>
+              <Label htmlFor="trigger-stage">{t("Etapa que dispara o fluxo")}</Label>
               <Select
                 value={form.stageId}
                 onValueChange={(v) => setForm((f) => ({ ...f, stageId: v }))}
                 disabled={etapasCarregando || etapas.length === 0}
               >
                 <SelectTrigger id="trigger-stage" data-testid="trigger-stage-select" aria-invalid={stageInvalid}>
-                  <SelectValue placeholder={etapasCarregando ? "Carregando etapas…" : "Escolha a etapa"} />
+                  <SelectValue placeholder={etapasCarregando ? t("Carregando etapas…") : t("Escolha a etapa")} />
                 </SelectTrigger>
                 <SelectContent>
                   {funis.map((funil) => (
@@ -303,9 +304,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
 
           {form.kind === "webhook" && (
             <p className="text-xs text-muted-foreground">
-              {t(
-                "O fluxo começa quando uma regra em Webhooks usa a ação «Iniciar fluxo de mensagem» apontando para este fluxo publicado.",
-              )}
+              {t("O fluxo começa quando uma regra em Webhooks usa a ação «Iniciar fluxo de mensagem» apontando para este fluxo publicado.")}
             </p>
           )}
 
@@ -326,7 +325,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trigger-segments">Segmentos (tags, opcional)</Label>
+                <Label htmlFor="trigger-segments">{t("Segmentos (tags, opcional)")}</Label>
                 <Input
                   id="trigger-segments"
                   placeholder={t("ex: vip, carrinho-abandonado")}
@@ -338,7 +337,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
           )}
 
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="trigger-cancel-on-reply">Cancelar se o lead responder</Label>
+            <Label htmlFor="trigger-cancel-on-reply">{t("Cancelar se o lead responder")}</Label>
             <Switch
               id="trigger-cancel-on-reply"
               checked={form.cancelOnReply}

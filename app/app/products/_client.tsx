@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ import { apiClient } from "@/lib/api/client";
 import type { CandidatoDeNcm } from "@/lib/catalogo/sugerir-ncm";
 import { janelaDePaginas, totalDePaginas, urlDoCatalogo } from "@/lib/catalogo/paginacao";
 import { eanValido, normalizarEan } from "@/lib/catalogo/ean";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { Categoria, TabelaDePreco } from "@/lib/schemas/precos";
 import {
   numeroDecimal,
@@ -269,9 +270,7 @@ export function validarRascunho(
     erros.rtcCclassTrib = t("cClassTrib do IBS/CBS tem 6 dígitos.");
   }
   if (rtcCst !== "" && rtcCclass !== "" && rtcCclass.slice(0, 3) !== rtcCst) {
-    erros.rtcCclassTrib = t(
-      "O cClassTrib precisa começar com o CST (ex.: CST 200 e cClassTrib 200035).",
-    );
+    erros.rtcCclassTrib = t("O cClassTrib precisa começar com o CST (ex.: CST 200 e cClassTrib 200035).");
   }
   const rtcCativsn = r.rtcCativsn.trim();
   if (
@@ -294,7 +293,7 @@ export function validarRascunho(
     if (limpo === "") return null;
     const n = pctParaNumero(limpo);
     if (n === null || n < 0 || n > 99.99) {
-      erros[campo] = t(`${rotulo} deve ficar entre 0 e 99,99%.`);
+      erros[campo] = preencher(t("{va} deve ficar entre 0 e 99,99%."), { va: rotulo });
       return null;
     }
     return n;
@@ -320,7 +319,7 @@ export function validarRascunho(
     }
     const n = numeroDecimal(texto);
     if (n === null || n < 0) {
-      erros[campo] = t(`${rotulo} inválido.`);
+      erros[campo] = preencher(t("{va} inválido."), { va: rotulo });
     } else {
       pesos[chave] = n;
     }
@@ -543,7 +542,7 @@ function AcoesDoProduto({
           variant="outline"
           size="sm"
           data-testid={testId}
-          aria-label={t(`Ações de ${produto.nome}`)}
+          aria-label={preencher(t("Ações de {va}"), { va: produto.nome })}
         >
           <MoreHorizontal aria-hidden="true" />
           {t("Ações")}
@@ -562,14 +561,14 @@ function AcoesDoProduto({
           className="min-h-11 lg:min-h-6"
           onSelect={() => void onAlternarAtivo(produto)}
         >
-          {t(produto.ativo ? "Inativar produto" : "Reativar produto")}
+          {t(produto.ativo ? t("Inativar produto") : t("Reativar produto"))}
         </DropdownMenuItem>
         <DropdownMenuItem
           data-testid={`acao-destaque-${produto.codigo}`}
           className="min-h-11 lg:min-h-6"
           onSelect={() => void onAlternarDestaque(produto)}
         >
-          {t(produto.destaque ? "Remover destaque" : "Destacar")}
+          {t(produto.destaque ? t("Remover destaque") : "Destacar")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("Adicionar à tabela de preço")}</DropdownMenuLabel>
@@ -725,6 +724,7 @@ export function ProdutosClient({
   catalogoVazio?: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const [busca, setBusca] = React.useState(buscaInicial ?? "");
 
@@ -1110,7 +1110,7 @@ export function ProdutosClient({
       const codigoGerado = resposta?.data?.codigo;
       toast.success(
         codigoGerado
-          ? t(`Produto cadastrado com o código ${codigoGerado}.`)
+          ? preencher(t("Produto cadastrado com o código {va}."), { va: codigoGerado })
           : t("Produto cadastrado"),
       );
       void carregarRtc();
@@ -1228,7 +1228,7 @@ export function ProdutosClient({
   async function alternarAtivo(p: Produto) {
     try {
       await apiClient.patch(`/api/v1/products/${p.id}`, { ativo: !p.ativo });
-      toast.success(t(p.ativo ? "Produto inativado." : "Produto reativado."));
+      toast.success(t(p.ativo ? t("Produto inativado.") : t("Produto reativado.")));
       router.refresh();
     } catch (e) {
       showApiError(e);
@@ -1238,7 +1238,7 @@ export function ProdutosClient({
   async function alternarDestaque(p: Produto) {
     try {
       await apiClient.patch(`/api/v1/products/${p.id}`, { destaque: !p.destaque });
-      toast.success(t(p.destaque ? "Destaque removido." : "Produto em destaque."));
+      toast.success(t(p.destaque ? t("Destaque removido.") : t("Produto em destaque.")));
       router.refresh();
     } catch (e) {
       showApiError(e);
@@ -1252,7 +1252,7 @@ export function ProdutosClient({
       }>(`/api/v1/price-tables/${tabela.id}`);
       const itens = atual?.data?.itens ?? [];
       if (itens.some((i) => i.product_id === produto.id)) {
-        toast.success(t(`Já está em ${tabela.nome}`));
+        toast.success(preencher(t("Já está em {va}"), { va: tabela.nome }));
         return;
       }
       await apiClient.put(`/api/v1/price-tables/${tabela.id}/items`, {
@@ -1261,7 +1261,7 @@ export function ProdutosClient({
           { product_id: produto.id, preco_cents: null },
         ],
       });
-      toast.success(t(`Adicionado em ${tabela.nome}`));
+      toast.success(preencher(t("Adicionado em {va}"), { va: tabela.nome }));
     } catch (e) {
       showApiError(e);
     }
@@ -1341,7 +1341,7 @@ export function ProdutosClient({
               onClick={() => arquivoRef.current?.click()}
               data-testid="importar-planilha"
             >
-              {t(importando ? "Importando…" : "Importar produtos")}
+              {t(importando ? "Importando…" : t("Importar produtos"))}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -1361,11 +1361,9 @@ export function ProdutosClient({
                   data-testid="completar-ncm"
                 >
                   <span className="flex flex-col items-start gap-0.5 whitespace-normal">
-                    <span>{t(completandoNcm ? "Completando…" : "Completar NCM")}</span>
+                    <span>{t(completandoNcm ? "Completando…" : t("Completar NCM"))}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t(
-                        "Preenche o NCM dos produtos sem NCM: casamento certo pela regra e, na dúvida, a IA desempata. O resto volta para revisar",
-                      )}
+                      {t("Preenche o NCM dos produtos sem NCM: casamento certo pela regra e, na dúvida, a IA desempata. O resto volta para revisar")}
                     </span>
                   </span>
                 </DropdownMenuItem>
@@ -1869,7 +1867,7 @@ export function ProdutosClient({
               loading={salvando}
               data-testid="salvar-produto"
             >
-              {t(salvando ? "Salvando…" : "Salvar produto")}
+              {t(salvando ? "Salvando…" : t("Salvar produto"))}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -1979,7 +1977,7 @@ export function ProdutosClient({
                 loading={salvandoEdicao}
                 data-testid="salvar-edicao"
               >
-                {t(salvandoEdicao ? "Salvando…" : "Salvar alterações")}
+                {t(salvandoEdicao ? "Salvando…" : t("Salvar alterações"))}
               </Button>
             </div>
           </SheetFooter>
@@ -2027,7 +2025,7 @@ export function ProdutosClient({
             <AlertDialogTitle>{t("Excluir este produto?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {editando
-                ? t(`${editando.nome} sai do catálogo. Isso não pode ser desfeito.`)
+                ? preencher(t("{va} sai do catálogo. Isso não pode ser desfeito."), { va: editando.nome })
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -2041,7 +2039,7 @@ export function ProdutosClient({
                 void excluirProduto();
               }}
             >
-              {t(excluindo ? "Excluindo…" : "Excluir produto")}
+              {t(excluindo ? "Excluindo…" : t("Excluir produto"))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

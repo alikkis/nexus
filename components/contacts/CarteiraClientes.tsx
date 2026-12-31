@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/table";
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import type { CidadeCanonica } from "@/lib/contacts/cidades";
 import {
   CARTEIRA_STATUS,
@@ -194,13 +195,14 @@ function BotaoIconeAcao({
   aoClicar: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
       className="h-10 w-10"
-      aria-label={desabilitado ? `${rotulo} — indisponível: ${motivo ?? "sem permissão"}` : rotulo}
+      aria-label={desabilitado ? `${rotulo} — ${t("indisponível")}: ${motivo ?? t("sem permissão")}` : rotulo}
       title={motivo ?? rotulo}
       disabled={desabilitado}
       onClick={aoClicar}
@@ -239,7 +241,7 @@ function CaixaSelecao({
   );
 }
 
-const MOTIVO_ANONIMIZADO = "Contato anonimizado (LGPD)";
+const MOTIVO_ANONIMIZADO = marcar("Contato anonimizado (LGPD)");
 
 /**
  * Tabela desktop. `compacta` esconde Cidade/UF, Telefone e Próxima ação como
@@ -365,7 +367,7 @@ function TabelaDeContatos({
                     size="sm"
                     className="mt-1 h-8 px-1 text-xs text-accent-ink underline underline-offset-2"
                     aria-label={`${t("Alterar status de")} ${nome}`}
-                    title={anonimizado ? `${MOTIVO_ANONIMIZADO}: status não pode ser alterado` : undefined}
+                    title={anonimizado ? `${t(MOTIVO_ANONIMIZADO)}: ${t("status não pode ser alterado")}` : undefined}
                     disabled={anonimizado || false}
                     onClick={() => h.abrirStatus(contato, nome)}
                   >
@@ -397,7 +399,7 @@ function TabelaDeContatos({
                     />
                     <BotaoIconeAcao
                       rotulo={`${t("Registrar tentativa para")} ${nome}`}
-                      motivo={anonimizado ? MOTIVO_ANONIMIZADO : undefined}
+                      motivo={anonimizado ? t(MOTIVO_ANONIMIZADO) : undefined}
                       desabilitado={anonimizado}
                       aoClicar={() => h.abrirTentativa(contato, nome)}
                     >
@@ -405,7 +407,7 @@ function TabelaDeContatos({
                     </BotaoIconeAcao>
                     <BotaoIconeAcao
                       rotulo={`${t("Editar próxima ação de")} ${nome}`}
-                      motivo={anonimizado ? MOTIVO_ANONIMIZADO : undefined}
+                      motivo={anonimizado ? t(MOTIVO_ANONIMIZADO) : undefined}
                       desabilitado={anonimizado}
                       aoClicar={() => h.abrirProxima(contato, nome)}
                     >
@@ -502,7 +504,7 @@ function CartoesDeContatos({
                   className="min-h-11 w-full"
                   disabled={anonimizado}
                   aria-label={`${t("Registrar tentativa para")} ${nome}`}
-                  title={anonimizado ? MOTIVO_ANONIMIZADO : undefined}
+                  title={anonimizado ? t(MOTIVO_ANONIMIZADO) : undefined}
                   onClick={() => h.abrirTentativa(contato, nome)}
                 >
                   <Note size={16} aria-hidden />
@@ -514,7 +516,7 @@ function CartoesDeContatos({
                   className="min-h-11 w-full"
                   disabled={anonimizado}
                   aria-label={`${t("Editar próxima ação de")} ${nome}`}
-                  title={anonimizado ? MOTIVO_ANONIMIZADO : undefined}
+                  title={anonimizado ? t(MOTIVO_ANONIMIZADO) : undefined}
                   onClick={() => h.abrirProxima(contato, nome)}
                 >
                   <CalendarDots size={16} aria-hidden />
@@ -526,7 +528,7 @@ function CartoesDeContatos({
                   className="min-h-11 w-full"
                   disabled={anonimizado}
                   aria-label={`${t("Alterar status de")} ${nome}`}
-                  title={anonimizado ? MOTIVO_ANONIMIZADO : undefined}
+                  title={anonimizado ? t(MOTIVO_ANONIMIZADO) : undefined}
                   onClick={() => h.abrirStatus(contato, nome)}
                 >
                   <span>{t("Alterar status")}</span>
@@ -1241,18 +1243,14 @@ export function CarteiraClientes({
             <NexusEmptyState
               icon={MagnifyingGlass}
               headline={t("Nenhum cliente encontrado")}
-              subcopy={t(
-                "Nenhum cliente atende aos filtros aplicados. Ajuste a busca ou limpe os filtros.",
-              )}
+              subcopy={t("Nenhum cliente atende aos filtros aplicados. Ajuste a busca ou limpe os filtros.")}
               primary={{ label: t("Limpar filtros"), onClick: limparTudo }}
             />
           ) : (
             <NexusEmptyState
               icon={UsersThree}
               headline={t("Sua carteira está vazia")}
-              subcopy={t(
-                "Clientes aparecem aqui quando são cadastrados ou importados. Cadastre um cliente para começar.",
-              )}
+              subcopy={t("Clientes aparecem aqui quando são cadastrados ou importados. Cadastre um cliente para começar.")}
               primary={{ label: t("Ir para Clientes"), href: "/app/contacts" }}
             />
           )}
@@ -1378,9 +1376,7 @@ export function CarteiraClientes({
             <DialogDescription>
               {jaContatadoAoAbrirWhats
                 ? t("Este cliente já está marcado como contatado na carteira.")
-                : t(
-                    "Abrir o WhatsApp não altera o status. Quer marcar este cliente como contatado agora?",
-                  )}
+                : t("Abrir o WhatsApp não altera o status. Quer marcar este cliente como contatado agora?")}
             </DialogDescription>
           </DialogHeader>
           {erroAcao ? (

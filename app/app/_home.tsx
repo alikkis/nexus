@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { NAV_DESTINATIONS } from "@/lib/navigation/registry";
 import { deslocarMes } from "@/lib/comercial/visao-do-mes";
@@ -53,16 +53,14 @@ export interface DadosDashboard {
  */
 export type DadosDoMes = Omit<DadosDashboard, "nome" | "hora">;
 
-function brl(cents: number): string {
-  return comoMoeda(cents, "BRL");
-}
-
 // Acesso rápido: o uso diário, na ordem que o dia acontece. Ícones, rótulos e
 // descrições vêm do `NAV_DESTINATIONS` — a fonte única —, não duplicados aqui.
 const ATALHOS = ["/app/inbox", "/app/radar", "/app/indicadores", "/app/financeiro", "/app/pedidos", "/app/contacts"];
 
 export function DashboardHome(inicial: DadosDashboard) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
+  const brl = (cents: number) => comoMoeda(cents, "BRL");
 
   /**
    * O MÊS vive AQUI, em estado local — a página entrega o primeiro render

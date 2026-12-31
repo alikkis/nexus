@@ -4,16 +4,19 @@ import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  not_configured: "Integração não configurada — configure as credenciais em .env.local.",
-  invalid_state: "Sessão de autorização expirou. Tente novamente.",
-  missing_code: "Resposta da Nuvemshop incompleta — code ausente.",
-  token_exchange_failed: "Não foi possível trocar o code pelo access token.",
-  invalid_token_response: "Resposta inesperada da Nuvemshop.",
-  network_error: "Falha de rede ao contatar a Nuvemshop.",
-  encrypt_failed: "Falha ao criptografar o token. Verifique NUVEMSHOP_OAUTH_ENCRYPTION_KEY.",
-  db_upsert_failed: "Falha ao gravar a integração no banco.",
+  not_configured: marcar("Integração não configurada — configure as credenciais em .env.local."),
+  invalid_state: marcar("Sessão de autorização expirou. Tente novamente."),
+  missing_code: marcar("Resposta da Nuvemshop incompleta — code ausente."),
+  token_exchange_failed: marcar("Não foi possível trocar o code pelo access token."),
+  invalid_token_response: marcar("Resposta inesperada da Nuvemshop."),
+  network_error: marcar("Falha de rede ao contatar a Nuvemshop."),
+  encrypt_failed: marcar(
+    "Falha ao criptografar o token. Verifique NUVEMSHOP_OAUTH_ENCRYPTION_KEY.",
+  ),
+  db_upsert_failed: marcar("Falha ao gravar a integração no banco."),
 };
 
 export function StatusToast() {

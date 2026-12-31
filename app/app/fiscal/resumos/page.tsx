@@ -4,6 +4,7 @@ import { COLUNAS_DA_ENTRADA, type EntradaFiscal } from "@/lib/schemas/fiscal-ent
 import { createClient } from "@/lib/supabase/server";
 
 import { TabelaDeEntradas } from "../_components/TabelaDeEntradas";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
  * enxerga o que está nesse limbo.
  */
 export default async function ResumosPage() {
-  const { org } = await contextoFiscal();
+  const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const supabase = await createClient();
   const { data } = await supabase
     .from("fiscal_entradas")
@@ -29,8 +31,8 @@ export default async function ResumosPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Resumos de notas"
-        subtitle="Notas conhecidas pela chave, mas ainda sem XML completo. Manifeste para liberar os itens."
+        title={t("Resumos de notas")}
+        subtitle={t("Notas conhecidas pela chave, mas ainda sem XML completo. Manifeste para liberar os itens.")}
       />
       <TabelaDeEntradas inicial={(data ?? []) as unknown as EntradaFiscal[]} modo="resumos" />
     </div>

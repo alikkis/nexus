@@ -9,6 +9,8 @@
  * Service role bypassa RLS: TODA query filtra `organization_id` manualmente, e a
  * fonte é sempre `ctx.organizationId` (token/cookie), NUNCA o input.
  */
+import { moedaEfetiva } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { z } from "zod";
 
 import { logger } from "@/lib/logger";
@@ -574,14 +576,18 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
       }
     }
 
-    const data = linhas;
+    const moedaOrg = await moedaDaOrganizacao(ctx.supabase, ctx.organizationId);
+    const data = (linhas as LinhaDoCatalogo[]).map((l) => ({
+      ...l,
+      moeda: moedaEfetiva(l.moeda, moedaOrg),
+    }));
     // A varredura foi parcial? Isso é o que separa "não achei no que varri" de
     // "a loja não tem" — e só a segunda pode ser dita ao cliente.
     const varreduraParcial = !alcancouOFim;
 
     type Linha = LinhaDoCatalogo;
 
-    const { achados, ignorados } = buscarComRelaxamento((data ?? []) as Linha[], input.termo);
+    const { achados, ignorados } = buscarComRelaxamento(data as Linha[], input.termo);
 
     // `controla_estoque` é o conserto de uma armadilha da versão anterior, que
     // filtrava por quantidade sempre: numa loja que não conta estoque (decant de
@@ -930,11 +936,13 @@ export const commercialCreateOrder: McpToolDefinition<typeof montarPedidoShape> 
     }
 
     const pedido = resultado.pedido as { numero: number; total_cents: number; id: string };
-    const total = (pedido.total_cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
     return {
       rascunho: true,
       numero: `PED-${String(pedido.numero).padStart(4, "0")}`,
-      total: `R$ ${total}`,
+      total: precoLegivel(
+        pedido.total_cents,
+        await moedaDaOrganizacao(ctx.supabase, ctx.organizationId),
+      ),
       itens: resultado.itens,
       mensagem:
         "Rascunho montado — mostre número e total ao cliente e peça a confirmação. " +

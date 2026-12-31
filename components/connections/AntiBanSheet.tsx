@@ -132,9 +132,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
             {t("Proteção de envio —")} {label}
           </SheetTitle>
           <SheetDescription>
-            {t(
-              "Estes limites protegem o número contra bloqueio do WhatsApp. Campo vazio usa o padrão seguro do sistema (mostrado no campo).",
-            )}
+            {t("Estes limites protegem o número contra bloqueio do WhatsApp. Campo vazio usa o padrão seguro do sistema (mostrado no campo).")}
           </SheetDescription>
         </SheetHeader>
 
@@ -151,9 +149,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
               className="w-48"
             />
             <p className="text-xs text-muted-foreground">
-              {t(
-                "A conexão pode ser nova sem que o número seja. O aquecimento conta a idade do NÚMERO — em branco, ele é tratado como recém-criado e começa liberando pouco por dia. Uma data já salva não some se você limpar o campo: para mudá-la, informe outra.",
-              )}
+              {t("A conexão pode ser nova sem que o número seja. O aquecimento conta a idade do NÚMERO — em branco, ele é tratado como recém-criado e começa liberando pouco por dia. Uma data já salva não some se você limpar o campo: para mudá-la, informe outra.")}
             </p>
 
             <div className="mt-1 flex items-center gap-2">
@@ -169,9 +165,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
             </div>
             <p className="text-xs text-muted-foreground">
               {form.pular_aquecimento
-                ? t(
-                    "Vale só o teto diário abaixo. Use apenas se o número já envia há semanas: pular o aquecimento num número novo é o caminho mais rápido para o bloqueio.",
-                  )
+                ? t("Vale só o teto diário abaixo. Use apenas se o número já envia há semanas: pular o aquecimento num número novo é o caminho mais rápido para o bloqueio.")
                 : item.warmup.cap_today === null
                   ? `${t("Número com")} ${item.warmup.age_days} ${t("dia(s) de uso — já formado. Vale só o teto diário abaixo.")}`
                   : `${t("Hoje o aquecimento libera")} ${item.warmup.cap_today} ${t("envio(s) — o número tem")} ${item.warmup.age_days} ${t("dia(s) de uso. Enquanto esse número for menor que o teto diário, é ELE que limita, e mexer no teto diário não muda nada.")}`}
@@ -206,12 +200,10 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
                 aria-label={t("Hora de fim da janela")}
                 className="w-20"
               />
-              <span className="text-sm text-muted-foreground">h</span>
+              <span className="text-sm text-muted-foreground">{t("h")}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "O assistente só envia mensagens dentro desta janela. Fora dela, a resposta fica agendada para a próxima abertura — você vê o motivo na conversa.",
-              )}
+              {t("O assistente só envia mensagens dentro desta janela. Fora dela, a resposta fica agendada para a próxima abertura — você vê o motivo na conversa.")}
             </p>
           </fieldset>
 
@@ -219,9 +211,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
             <div>
               <Label htmlFor="allow-sunday">{t("Enviar aos domingos")}</Label>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Ligado por padrão: quem escreve no domingo espera resposta no domingo. Desligue se você faz prospecção ativa e prefere não incomodar no fim de semana.",
-                )}
+                {t("Ligado por padrão: quem escreve no domingo espera resposta no domingo. Desligue se você faz prospecção ativa e prefere não incomodar no fim de semana.")}
               </p>
             </div>
             <Switch
@@ -260,12 +250,10 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
                 aria-label={t("Variação aleatória máxima em segundos")}
                 className="w-24"
               />
-              <span className="text-sm text-muted-foreground">s</span>
+              <span className="text-sm text-muted-foreground">{t("s")}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Intervalo mínimo entre mensagens do mesmo número, mais uma variação aleatória — ritmo cravado parece robô para o WhatsApp.",
-              )}
+              {t("Intervalo mínimo entre mensagens do mesmo número, mais uma variação aleatória — ritmo cravado parece robô para o WhatsApp.")}
             </p>
           </fieldset>
 
@@ -284,9 +272,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
               className="w-32"
             />
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Máximo de mensagens que este número envia por dia. Números novos também respeitam o aquecimento automático abaixo, o que for menor.",
-              )}
+              {t("Máximo de mensagens que este número envia por dia. Números novos também respeitam o aquecimento automático abaixo, o que for menor.")}
             </p>
           </fieldset>
 
@@ -329,9 +315,7 @@ export function AntiBanSheet({ item, canWrite, onClose }: Props) {
                 .join(" · ")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t(
-                "Número recém-conectado envia pouco e sobe aos poucos — enviar demais no início é a causa nº 1 de bloqueio.",
-              )}
+              {t("Número recém-conectado envia pouco e sobe aos poucos — enviar demais no início é a causa nº 1 de bloqueio.")}
             </p>
           </div>
         </div>

@@ -81,9 +81,7 @@ export function CarteiraProximaAcaoDialog({
             {t("Próxima ação de")} {nome}
           </DialogTitle>
           <DialogDescription>
-            {t(
-              "Define quando e com qual anotação este cliente deve ser retomado. A data e a nota aparecem na lista e na ficha.",
-            )}
+            {t("Define quando e com qual anotação este cliente deve ser retomado. A data e a nota aparecem na lista e na ficha.")}
           </DialogDescription>
         </DialogHeader>
 

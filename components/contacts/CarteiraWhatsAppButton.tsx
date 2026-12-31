@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { whatsappDoContato } from "@/lib/contacts/carteira-acoes";
+import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import { ChatCircle } from "@/lib/ui/icons";
 
 export interface CarteiraWhatsAppButtonProps {
@@ -14,9 +16,9 @@ export interface CarteiraWhatsAppButtonProps {
 }
 
 const ROTULO_CURTO: Record<string, string> = {
-  anonimizado: "WhatsApp indisponível",
-  sem_telefone: "Sem telefone",
-  invalido: "Telefone inválido",
+  anonimizado: marcar("WhatsApp indisponível"),
+  sem_telefone: marcar("Sem telefone"),
+  invalido: marcar("Telefone inválido"),
 };
 
 /**
@@ -38,10 +40,11 @@ export function CarteiraWhatsAppButton({
   variante = "icone",
   className,
 }: CarteiraWhatsAppButtonProps) {
+  const t = useT();
   const alvo = whatsappDoContato(contato);
 
   if (!alvo.ok) {
-    const rotuloIndisponivel = `WhatsApp indisponível: ${alvo.explicacao}`;
+    const rotuloIndisponivel = `${t("WhatsApp indisponível")}: ${t(alvo.explicacao)}`;
     if (variante === "botao") {
       return (
         <Button
@@ -50,10 +53,10 @@ export function CarteiraWhatsAppButton({
           disabled
           className={className ?? "min-h-11 w-full"}
           aria-label={rotuloIndisponivel}
-          title={alvo.explicacao}
+          title={t(alvo.explicacao)}
         >
           <ChatCircle size={16} aria-hidden />
-          <span>{ROTULO_CURTO[alvo.motivo] ?? "WhatsApp indisponível"}</span>
+          <span>{t(ROTULO_CURTO[alvo.motivo] ?? t("WhatsApp indisponível"))}</span>
         </Button>
       );
     }
@@ -65,7 +68,7 @@ export function CarteiraWhatsAppButton({
         disabled
         className={className ?? "h-10 w-10"}
         aria-label={rotuloIndisponivel}
-        title={alvo.explicacao}
+        title={t(alvo.explicacao)}
       >
         <ChatCircle size={18} aria-hidden />
       </Button>
@@ -79,11 +82,11 @@ export function CarteiraWhatsAppButton({
           href={alvo.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Abrir WhatsApp de ${nome}`}
+          aria-label={`${t("Abrir WhatsApp de")} ${nome}`}
           onClick={() => aoClicar?.()}
         >
           <ChatCircle size={16} aria-hidden />
-          <span>WhatsApp</span>
+          <span>{t("WhatsApp")}</span>
         </a>
       </Button>
     );
@@ -95,8 +98,8 @@ export function CarteiraWhatsAppButton({
         href={alvo.href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Abrir WhatsApp de ${nome}`}
-        title="Abrir WhatsApp em nova aba"
+        aria-label={`${t("Abrir WhatsApp de")} ${nome}`}
+        title={t("Abrir WhatsApp em nova aba")}
         onClick={() => aoClicar?.()}
       >
         <ChatCircle size={18} aria-hidden />

@@ -86,7 +86,7 @@ export function FiltrosDoRadar({
             id="radar-cidade"
             value={filtros.cidade}
             onChange={(e) => mudar({ cidade: e.target.value })}
-            placeholder="Joinville"
+            placeholder={t("Joinville")}
             list="radar-cidades"
           />
           <datalist id="radar-cidades">

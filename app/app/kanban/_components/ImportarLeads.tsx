@@ -100,9 +100,7 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
 
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              {t(
-                "Um arquivo CSV com uma linha por lead. Os leads entram na primeira etapa do funil escolhido.",
-              )}
+              {t("Um arquivo CSV com uma linha por lead. Os leads entram na primeira etapa do funil escolhido.")}
             </p>
 
             <div className="space-y-1.5">

@@ -5,6 +5,10 @@ import { env } from "@/lib/env";
 import { isPublicPath } from "@/lib/auth/public-paths";
 import { limitarOrcamentoPublico } from "@/lib/comercial/orcamento-limite";
 import {
+  limitarPublicoGet,
+  type RotaPublicaGet,
+} from "@/lib/http/limite-publico-expedicao";
+import {
   ehTokenV1,
   pepperDoOrcamentoInvalido,
   segredoInternoCurto,
@@ -18,17 +22,36 @@ import {
 
 const COOKIE_NAME = "sb-nexus-auth";
 
+const ROTAS_PUBLICAS_GET: ReadonlyArray<{ readonly padrao: RegExp; readonly rota: RotaPublicaGet }> = [
+  { padrao: /^\/public\/tracking\/[^/]+$/, rota: "tracking_get" },
+  { padrao: /^\/public\/inspection\/[^/]+$/, rota: "inspection_get" },
+];
+
+function rotaPublicaGetDaPagina(pathname: string): RotaPublicaGet | null {
+  return ROTAS_PUBLICAS_GET.find(({ padrao }) => padrao.test(pathname))?.rota ?? null;
+}
+
+function credencialDaRotaPublica(pathname: string): string {
+  const bruto = pathname.split("/")[3] ?? "";
+  try {
+    return decodeURIComponent(bruto);
+  } catch {
+    return bruto;
+  }
+}
+
 export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  // G2 (uniformidade/marcadores): `x-pathname` é só de REQUISIÇÃO, para os
+  // Server Components (onboarding, `/app`, `/admin`, gate de cobrança). Não vai
+  // para a resposta: ecoaria número/token/id em 200/403/404 e quebraria a
+  // uniformidade entre recurso existente e inexistente de outra company.
+  request.headers.set("x-pathname", pathname);
   const response = NextResponse.next({ request: { headers: request.headers } });
 
   // Inject X-Request-Id for downstream correlation (audit log, error wrappers).
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   response.headers.set("x-request-id", requestId);
-
-  const { pathname, search } = request.nextUrl;
-  // Expose pathname to Server Components via header (used by onboarding layout).
-  response.headers.set("x-pathname", pathname);
-  request.headers.set("x-pathname", pathname);
 
   // EPIC-11: in dev we route by path (`/admin/*`); in prod the
   // `admin.nexus.com` sub-domain is mapped via Vercel rewrites to the same
@@ -83,7 +106,80 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // APP MOTORISTA: same-origin é o padrão (zero CORS, zero OPTIONS permissivo).
+  // Origem separada é opt-in por MOTORISTA_APP_ORIGIN (igualdade exata, sem
+  // wildcard, sem credenciais, Vary: Origin); qualquer outra origem não recebe
+  // cabeçalho CORS.
+  if (
+    pathname.startsWith("/api/v1/motorista-app/") ||
+    pathname.startsWith("/api/v1/expedicao/motorista-app/")
+  ) {
+    const origem = request.headers.get("origin");
+    const permitida = env.MOTORISTA_APP_ORIGIN.trim();
+    if (origem && permitida && origem === permitida) {
+      response.headers.set("Access-Control-Allow-Origin", origem);
+      response.headers.set("Vary", "Origin");
+      if (request.method === "OPTIONS") {
+        const preflight = new NextResponse(null, {
+          status: 204,
+          headers: {
+            "Access-Control-Allow-Origin": origem,
+            "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+            "Access-Control-Allow-Headers":
+              "Authorization, Content-Type, Idempotency-Key, X-Request-Id",
+            "Access-Control-Max-Age": "600",
+            "Cache-Control": "no-store",
+            Vary: "Origin",
+            "X-Request-Id": requestId,
+          },
+        });
+        return preflight;
+      }
+    } else if (request.method === "OPTIONS") {
+      return new NextResponse(null, {
+        status: 405,
+        headers: { "Cache-Control": "no-store", "X-Request-Id": requestId },
+      });
+    }
+  }
+
   if (isPublicPath(pathname)) {
+    // PÁGINAS PÚBLICAS DA EXPEDIÇÃO (ADV-PUB-01..08, ADV-PUB-P01): tracking e
+    // inspeção carregam token/PIN na URL. Nada de cache intermediário e nenhum
+    // Referer vaza o token para terceiros. Os cabeçalhos valem também para o
+    // 404 uniforme (token errado e número inexistente respondem igual).
+    if (pathname.startsWith("/public/")) {
+      response.headers.set("referrer-policy", "no-referrer");
+      response.headers.set("cache-control", "private, no-store");
+
+      // SEG-1401-01: os GETs públicos consultam o banco a cada tentativa, então
+      // passam por rate limit (global + por número/token + por IP via
+      // ipDoCliente) ANTES de renderizar. 429 mantém os mesmos headers e
+      // Retry-After; os POSTs (verify/resposta) têm o limitador da própria rota.
+      const metodo = request.method.toUpperCase();
+      if (metodo === "GET" || metodo === "HEAD") {
+        const rotaPublica = rotaPublicaGetDaPagina(pathname);
+        if (rotaPublica) {
+          const credencial = credencialDaRotaPublica(pathname);
+          const retryAfter = await limitarPublicoGet(request.headers, {
+            rota: rotaPublica,
+            credencial,
+          });
+          if (retryAfter !== null) {
+            return new NextResponse("Muitas tentativas. Tente novamente em instantes.", {
+              status: 429,
+              headers: {
+                "content-type": "text/plain; charset=utf-8",
+                "cache-control": "private, no-store",
+                "referrer-policy": "no-referrer",
+                "retry-after": String(retryAfter),
+                "x-request-id": requestId,
+              },
+            });
+          }
+        }
+      }
+    }
     return response;
   }
 

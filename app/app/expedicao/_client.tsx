@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,7 +25,7 @@ import {
   type ExcecaoDoDespacho,
 } from "@/lib/expedicao/excecoes-do-despacho";
 import type { SituacaoDaExpedicao } from "@/lib/expedicao/situacao-da-expedicao";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   numeroDaCarga,
   ROTULO_DA_CARGA,
@@ -218,6 +219,7 @@ export function ExpedicaoClient({
   textos: Textos;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const router = useRouter();
   const confirmar = useConfirmar();
   const online = React.useSyncExternalStore(assinarRede, lerRede, () => true);
@@ -665,9 +667,7 @@ export function ExpedicaoClient({
         >
           <Warning size={16} className="shrink-0 text-warning-fg" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-warning-fg">
-            {t(
-              "Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar.",
-            )}
+            {t("Sem conexão. A lista pode estar desatualizada; as cargas voltam quando a rede voltar.")}
           </p>
           <Button size="sm" variant="outline" onClick={() => router.refresh()}>
             {t("Tentar novamente")}
@@ -1278,7 +1278,7 @@ function LinhaDaCarga({
               <span className="tabular-nums">
                 {diasParada === 1
                   ? t("Montagem parada há 1 dia")
-                  : t(`Montagem parada há ${diasParada} dias`)}
+                  : preencher(t("Montagem parada há {va} dias"), { va: diasParada })}
               </span>
             )}
           </p>

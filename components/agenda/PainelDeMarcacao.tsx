@@ -362,7 +362,7 @@ export function PainelDeMarcacao({
         <dl className="mt-3 space-y-2 text-xs text-text-muted">
           <div className="flex items-center gap-1.5">
             <Clock size={14} aria-hidden />
-            <dd className="tabular-nums">{duracaoMin} minutos</dd>
+            <dd className="tabular-nums">{duracaoMin} {t("minutos")}</dd>
           </div>
           {local ? (
             <div className="flex items-center gap-1.5">
@@ -491,9 +491,7 @@ export function PainelDeMarcacao({
               {t("Nenhum horário livre em")} {format(mes, "MMMM", { locale: localeDaData })}
             </p>
             <p className="mt-1 text-xs leading-4 text-text-muted">
-              {t(
-                "Os próximos 30 dias são o que está publicado hoje — meses adiante aparecem conforme a data se aproxima.",
-              )}
+              {t("Os próximos 30 dias são o que está publicado hoje — meses adiante aparecem conforme a data se aproxima.")}
             </p>
           </div>
         )}

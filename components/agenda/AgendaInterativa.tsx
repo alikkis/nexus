@@ -201,7 +201,7 @@ export function AgendaInterativa({
       setRecusa(
         `A remarcação não foi aceita — o compromisso voltou para ${format(
           new Date(antes.comeca),
-          "EEEE, d 'de' MMMM 'às' HH:mm",
+          t("EEEE, d 'de' MMMM 'às' HH:mm"),
           { locale: localeDaData },
         )}.`,
       );
@@ -269,9 +269,7 @@ export function AgendaInterativa({
               <span className="font-semibold text-text">
                 {t("Não consegui carregar os horários.")}
               </span>{" "}
-              {t(
-                "Os blocos ficam bloqueados até eu conseguir — é mais seguro que oferecer um horário que talvez não exista.",
-              )}
+              {t("Os blocos ficam bloqueados até eu conseguir — é mais seguro que oferecer um horário que talvez não exista.")}
             </>
           ) : (
             <>
@@ -296,7 +294,7 @@ export function AgendaInterativa({
           <p className="text-xs leading-4 text-text">
             {t("Remarcar")} <span className="font-semibold">{nomeDoPendente}</span> {t("para")}{" "}
             <span className="font-semibold">
-              {format(new Date(pendente.instante), "EEEE, d 'de' MMMM 'às' HH:mm", {
+              {format(new Date(pendente.instante), t("EEEE, d 'de' MMMM 'às' HH:mm"), {
                 locale: localeDaData,
               })}
             </span>
@@ -304,10 +302,10 @@ export function AgendaInterativa({
           </p>
           <div className="flex shrink-0 gap-2">
             <Button variant="ghost" size="sm" onClick={() => setPendente(null)}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button size="sm" data-testid="confirmar-remarcacao-botao" onClick={confirmar}>
-              Remarcar
+              {t("Remarcar")}
             </Button>
           </div>
         </div>
@@ -325,7 +323,7 @@ export function AgendaInterativa({
             onClick={() => setRecusa(null)}
             className="shrink-0 text-xs font-medium text-text-muted underline underline-offset-2 hover:text-text"
           >
-            Entendi
+            {t("Entendi")}
           </button>
         </div>
       )}

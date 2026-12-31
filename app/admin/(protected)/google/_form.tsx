@@ -77,7 +77,7 @@ export function FormularioDoGoogle({
           <Input readOnly value={enderecoDeRetorno} data-testid="google-redirect" />
         </FormField>
 
-        <FormField label="ID do cliente" id="client-id">
+        <FormField label={t("ID do cliente")} id="client-id">
           <Input
             data-testid="google-client-id"
             value={clientId}
@@ -87,7 +87,7 @@ export function FormularioDoGoogle({
         </FormField>
 
         <FormField
-          label="Chave secreta do cliente"
+          label={t("Chave secreta do cliente")}
           id="client-secret"
           hint={
             temSegredoSalvo

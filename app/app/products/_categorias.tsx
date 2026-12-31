@@ -101,7 +101,7 @@ export function CategoriasClient({
             </select>
           </div>
           <Button onClick={salvar} disabled={salvando}>
-            {t(salvando ? "Salvando…" : "Criar categoria")}
+            {t(salvando ? "Salvando…" : t("Criar categoria"))}
           </Button>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextoCarregandoExpedicao } from "./_texto-carregando";
 
 /**
  * PRIMEIRO PAINT DA EXPEDIÇÃO (D1-05).
@@ -15,7 +16,7 @@ export default function ExpedicaoLoading() {
       data-testid="expedicao-loading"
       aria-busy="true"
     >
-      <span className="sr-only">Carregando expedição…</span>
+      <TextoCarregandoExpedicao />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2">
           <Skeleton className="h-8 w-44" />

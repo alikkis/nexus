@@ -28,6 +28,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { AcoesDaEntrada } from "../../_components/AcoesDaEntrada";
 import { AssociarProduto } from "../../_components/AssociarProduto";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,7 @@ interface PagavelDaLinha {
 export default async function NotaDeEntradaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { org, podeGerir, podeOperar, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
 
@@ -208,7 +210,7 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
 
   const temXml =
     !!entrada.xml && Array.isArray(entrada.itens_json) && entrada.itens_json.length > 0;
-  const t = entrada.totais_json ?? {};
+  const totais = entrada.totais_json ?? {};
   const data = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(tagIdioma) : "—");
   const dataHora = (iso: string | null) => (iso ? new Date(iso).toLocaleString(tagIdioma) : "—");
 
@@ -222,53 +224,53 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
             href="/app/fiscal/notas"
             className="text-sm text-accent-ink underline-offset-4 hover:underline"
           >
-            ← Todas as notas
+            {t("← Todas as notas")}
           </Link>
         }
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={VARIANTE_STATUS[entrada.status]}>{ROTULO_DA_ENTRADA[entrada.status]}</Badge>
+        <Badge variant={VARIANTE_STATUS[entrada.status]}>{t(ROTULO_DA_ENTRADA[entrada.status])}</Badge>
         <Badge variant={VARIANTE_CONFERENCIA[entrada.conferencia_status]}>
-          {ROTULO_DA_CONFERENCIA[entrada.conferencia_status]}
+          {t(ROTULO_DA_CONFERENCIA[entrada.conferencia_status])}
         </Badge>
-        <Badge variant="outline">{ROTULO_DA_SITUACAO[entrada.situacao_fiscal]}</Badge>
+        <Badge variant="outline">{t(ROTULO_DA_SITUACAO[entrada.situacao_fiscal])}</Badge>
         {entrada.tipo_documento === "resumo" && (
-          <Badge variant="neutral">Resumo — sem XML completo</Badge>
+          <Badge variant="neutral">{t("Resumo — sem XML completo")}</Badge>
         )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-sm font-medium">Dados da nota</h2>
+            <h2 className="mb-3 text-sm font-medium">{t("Dados da nota")}</h2>
             <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-muted-foreground">Chave de acesso</dt>
+                <dt className="text-muted-foreground">{t("Chave de acesso")}</dt>
                 <dd className="font-mono text-xs break-all">{entrada.chave}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Protocolo</dt>
+                <dt className="text-muted-foreground">{t("Protocolo")}</dt>
                 <dd>{entrada.protocolo ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Emissão</dt>
+                <dt className="text-muted-foreground">{t("Emissão")}</dt>
                 <dd>{data(entrada.dh_emi)}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Entrada</dt>
+                <dt className="text-muted-foreground">{t("Entrada")}</dt>
                 <dd>{data(entrada.dh_entrada)}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Natureza da operação</dt>
+                <dt className="text-muted-foreground">{t("Natureza da operação")}</dt>
                 <dd>{entrada.natureza_operacao ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">NSU</dt>
+                <dt className="text-muted-foreground">{t("NSU")}</dt>
                 <dd className="tabular-nums">{entrada.nsu}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Fornecedor</dt>
+                <dt className="text-muted-foreground">{t("Fornecedor")}</dt>
                 <dd>
                   {fornecedor ? (
                     <Link
@@ -283,21 +285,21 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">CNPJ</dt>
+                <dt className="text-muted-foreground">{t("CNPJ")}</dt>
                 <dd>{entrada.emitente_cnpj}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Manifestação</dt>
+                <dt className="text-muted-foreground">{t("Manifestação")}</dt>
                 <dd>
                   {entrada.manifestacao ?? "—"}
                   {entrada.manifestada_em ? ` · ${dataHora(entrada.manifestada_em)}` : ""}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Importação</dt>
+                <dt className="text-muted-foreground">{t("Importação")}</dt>
                 <dd>
-                  {entrada.estoque_processado_em ? "Estoque ok" : "Estoque pendente"} ·{" "}
-                  {entrada.financeiro_processado_em ? "Financeiro ok" : "Financeiro pendente"}
+                  {entrada.estoque_processado_em ? t("Estoque ok") : t("Estoque pendente")} ·{" "}
+                  {entrada.financeiro_processado_em ? t("Financeiro ok") : t("Financeiro pendente")}
                 </dd>
               </div>
             </dl>
@@ -305,21 +307,21 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
 
           <div className="rounded-lg border border-border bg-surface p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-medium">Itens ({itens.length})</h2>
+              <h2 className="text-sm font-medium">{t("Itens (")}{itens.length})</h2>
               {entrada.xml && (
                 <a
                   href={`/api/v1/fiscal-entradas/${entrada.id}/xml`}
                   className="text-sm text-accent-ink underline-offset-4 hover:underline"
                 >
-                  Baixar XML
+                  {t("Baixar XML")}
                 </a>
               )}
             </div>
             {itens.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {temXml
-                  ? "Itens ainda não normalizados — sincronize de novo para gravá-los."
-                  : "Sem XML completo: manifeste a nota e sincronize para liberar os itens."}
+                  ? t("Itens ainda não normalizados — sincronize de novo para gravá-los.")
+                  : t("Sem XML completo: manifeste a nota e sincronize para liberar os itens.")}
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -327,13 +329,13 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
                       <TableHead>#</TableHead>
-                      <TableHead>Produto</TableHead>
-                      <TableHead>NCM/CFOP</TableHead>
-                      <TableHead>Catálogo</TableHead>
-                      <TableHead className="text-right">Qtd</TableHead>
-                      <TableHead className="text-right">Unitário</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="text-right">Impostos</TableHead>
+                      <TableHead>{t("Produto")}</TableHead>
+                      <TableHead>{t("NCM/CFOP")}</TableHead>
+                      <TableHead>{t("Catálogo")}</TableHead>
+                      <TableHead className="text-right">{t("Qtd")}</TableHead>
+                      <TableHead className="text-right">{t("Unitário")}</TableHead>
+                      <TableHead className="text-right">{t("Total")}</TableHead>
+                      <TableHead className="text-right">{t("Impostos")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -387,10 +389,10 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-sm font-medium">Eventos da nota</h2>
+            <h2 className="mb-3 text-sm font-medium">{t("Eventos da nota")}</h2>
             {eventos.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Nenhum cancelamento ou carta de correção recebido para esta chave.
+                {t("Nenhum cancelamento ou carta de correção recebido para esta chave.")}
               </p>
             ) : (
               <ul className="space-y-3 text-sm">
@@ -400,9 +402,9 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
                       {ev.tipo === "cancelamento"
                         ? "Cancelamento"
                         : ev.tipo === "carta_correcao"
-                          ? "Carta de correção"
+                          ? t("Carta de correção")
                           : ev.tipo === "manifestacao"
-                            ? "Manifestação"
+                            ? t("Manifestação")
                             : "Evento"}{" "}
                       <span className="text-xs text-muted-foreground">({ev.tp_evento})</span>
                     </p>
@@ -420,18 +422,18 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-sm font-medium">Totais</h2>
+            <h2 className="mb-3 text-sm font-medium">{t("Totais")}</h2>
             <dl className="space-y-2 text-sm">
               {[
-                ["Produtos", t.produtos_cents],
-                ["Frete", t.frete_cents],
-                ["Seguro", t.seguro_cents],
-                ["Desconto", t.desconto_cents],
-                ["Outras despesas", t.outras_despesas_cents],
-                ["ICMS", t.icms_cents],
-                ["IPI", t.ipi_cents],
-                ["PIS", t.pis_cents],
-                ["COFINS", t.cofins_cents],
+                ["Produtos", totais.produtos_cents],
+                ["Frete", totais.frete_cents],
+                ["Seguro", totais.seguro_cents],
+                ["Desconto", totais.desconto_cents],
+                [t("Outras despesas"), totais.outras_despesas_cents],
+                ["ICMS", totais.icms_cents],
+                ["IPI", totais.ipi_cents],
+                ["PIS", totais.pis_cents],
+                ["COFINS", totais.cofins_cents],
               ].map(([rotulo, valor]) => (
                 <div key={rotulo as string} className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">{rotulo}</dt>
@@ -439,7 +441,7 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
                 </div>
               ))}
               <div className="flex justify-between gap-2 border-t border-border pt-2 font-medium">
-                <dt>Total da nota</dt>
+                <dt>{t("Total da nota")}</dt>
                 <dd className="tabular-nums">{comoMoeda(entrada.valor_total_cents, "BRL")}</dd>
               </div>
             </dl>
@@ -456,7 +458,7 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
 
           {pagaveis.length > 0 && (
             <div className="rounded-lg border border-border bg-surface p-4">
-              <h2 className="mb-3 text-sm font-medium">Contas a pagar</h2>
+              <h2 className="mb-3 text-sm font-medium">{t("Contas a pagar")}</h2>
               <ul className="space-y-2 text-sm">
                 {pagaveis.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2">
@@ -481,9 +483,9 @@ export default async function NotaDeEntradaPage({ params }: { params: Promise<{ 
           )}
 
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-3 text-sm font-medium">Manifestações</h2>
+            <h2 className="mb-3 text-sm font-medium">{t("Manifestações")}</h2>
             {manifestacoes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma manifestação enviada.</p>
+              <p className="text-sm text-muted-foreground">{t("Nenhuma manifestação enviada.")}</p>
             ) : (
               <ul className="space-y-3 text-sm">
                 {manifestacoes.map((m) => (

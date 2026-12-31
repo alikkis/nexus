@@ -43,12 +43,8 @@ export function AvisoMotorIndisponivel({
       </p>
       <p className="mt-1 text-xs text-warning-fg">
         {contexto === "radar"
-          ? t(
-              "A ação sugerida em cada demanda não está sendo gerada enquanto o serviço estiver fora. Isto não quer dizer que não há nada a fazer — verifique LAYA_URL e se o serviço do motor está rodando.",
-            )
-          : t(
-              "A triagem automática dos prospects não está sendo gerada enquanto o serviço estiver fora. A lista continua completa; só a nota de qualificação está parada. Verifique LAYA_URL e se o serviço do motor está rodando.",
-            )}
+          ? t("A ação sugerida em cada demanda não está sendo gerada enquanto o serviço estiver fora. Isto não quer dizer que não há nada a fazer — verifique LAYA_URL e se o serviço do motor está rodando.")
+          : t("A triagem automática dos prospects não está sendo gerada enquanto o serviço estiver fora. A lista continua completa; só a nota de qualificação está parada. Verifique LAYA_URL e se o serviço do motor está rodando.")}
       </p>
       {quando ? (
         // Sem `/80`: no Tailwind 4 o alpha PINTA e derrubava o par para

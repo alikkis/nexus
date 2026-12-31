@@ -219,9 +219,7 @@ export function DuplicadosClient() {
                 ).replace("{fichas}", numero(meta.total_fichas))}
               </span>
               {" — "}
-              {t(
-                "mesmo nome e cidade, sem CNPJ, com histórico. Duas pessoas podem ter o mesmo nome: quem decide se é a mesma pessoa é você.",
-              )}
+              {t("mesmo nome e cidade, sem CNPJ, com histórico. Duas pessoas podem ter o mesmo nome: quem decide se é a mesma pessoa é você.")}
             </>
           ) : (
             t("Carregando a fila de revisão…")
@@ -244,18 +242,14 @@ export function DuplicadosClient() {
       ) : erro ? (
         <NexusErrorState
           title={t("Não foi possível carregar os duplicados")}
-          description={t(
-            "A fila não pôde ser lida agora. Isto não significa que ela esteja vazia — tente de novo.",
-          )}
+          description={t("A fila não pôde ser lida agora. Isto não significa que ela esteja vazia — tente de novo.")}
           onRetry={() => void carregar()}
         />
       ) : grupos.length === 0 ? (
         <NexusEmptyState
           icon={CheckCircle}
           headline={t("Nada exige decisão agora")}
-          subcopy={t(
-            "Nenhum grupo de mesmo nome e cidade, sem CNPJ e com histórico, espera revisão. Quando aparecer, ele entra aqui.",
-          )}
+          subcopy={t("Nenhum grupo de mesmo nome e cidade, sem CNPJ e com histórico, espera revisão. Quando aparecer, ele entra aqui.")}
         />
       ) : (
         <div className="space-y-5">
@@ -445,9 +439,7 @@ export function DuplicadosClient() {
                     .replace("{nome}", confirmacao?.vencedor.nome ?? "")}
             </DialogTitle>
             <DialogDescription>
-              {t(
-                "Isto não desfaz sozinho. As fichas perdedoras ficam marcadas como mescladas e saem desta lista.",
-              )}
+              {t("Isto não desfaz sozinho. As fichas perdedoras ficam marcadas como mescladas e saem desta lista.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -462,9 +454,7 @@ export function DuplicadosClient() {
                 <li>{t("{n} leads").replace("{n}", String(totais.leads))}</li>
               </ul>
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Pedidos e conversas repontados não voltam sozinhos; a marca de mesclagem é reversível, o vínculo não.",
-                )}
+                {t("Pedidos e conversas repontados não voltam sozinhos; a marca de mesclagem é reversível, o vínculo não.")}
               </p>
             </div>
           ) : null}
@@ -507,9 +497,7 @@ export function DuplicadosClient() {
               {t("Não é a mesma pessoa?")}
             </DialogTitle>
             <DialogDescription>
-              {t(
-                "O grupo sai da fila e não volta na próxima varredura. Escreva o porquê — é o que permite reconstruir a decisão depois.",
-              )}
+              {t("O grupo sai da fila e não volta na próxima varredura. Escreva o porquê — é o que permite reconstruir a decisão depois.")}
             </DialogDescription>
           </DialogHeader>
 

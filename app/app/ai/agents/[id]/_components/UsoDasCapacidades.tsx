@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
 import type { CapacidadeComUso, SinalDeUso } from "@/lib/ai/agents/uso-de-capacidades";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   agentId: string;
@@ -37,39 +38,39 @@ interface Resposta {
 
 const SINAL: Record<SinalDeUso, { rotulo: string; classe: string }> = {
   so_falha: {
-    rotulo: "falhando sempre",
+    rotulo: marcar("falhando sempre"),
     classe: "border-destructive/50 bg-destructive/10 text-destructive",
   },
   falhando: {
-    rotulo: "falhas",
+    rotulo: marcar("falhas"),
     classe: "border-destructive/40 text-destructive",
   },
   fora_da_configuracao: {
-    rotulo: "usada sem estar ligada",
+    rotulo: marcar("usada sem estar ligada"),
     classe: "border-warning/40 text-warning-fg",
   },
   nunca_usada: {
-    rotulo: "nunca usada",
+    rotulo: marcar("nunca usada"),
     classe: "border-warning/40 text-warning-fg",
   },
   recem_ligada: {
-    rotulo: "ligada agora",
+    rotulo: marcar("ligada agora"),
     classe: "border-border/60 text-muted-foreground",
   },
   so_em_teste: {
-    rotulo: "só em teste",
+    rotulo: marcar("só em teste"),
     classe: "border-border/60 text-muted-foreground",
   },
   saudavel: {
-    rotulo: "funcionando",
+    rotulo: marcar("funcionando"),
     classe: "border-success/40 text-success-fg",
   },
 };
 
 /** `draft`/`published` são palavras do banco, não do dono da clínica. */
 const NOME_DA_VERSAO: Record<string, string> = {
-  draft: "que você está editando",
-  published: "que está no ar",
+  draft: marcar("que você está editando"),
+  published: marcar("que está no ar"),
   superseded: "antiga",
 };
 
@@ -132,13 +133,13 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
             {resumo.precisam_de_atencao > 0
               ? `${resumo.precisam_de_atencao} ${t(
                   resumo.precisam_de_atencao === 1
-                    ? "capacidade pede uma decisão sua"
-                    : "capacidades pedem uma decisão sua",
+                    ? t("capacidade pede uma decisão sua")
+                    : t("capacidades pedem uma decisão sua"),
                 )}.`
               : t("Nada pedindo decisão no momento.")}
             {versao_lida
               ? `${t(" O que está ligado vem da versão")} ${t(
-                  NOME_DA_VERSAO[versao_lida.status] ?? versao_lida.status,
+                  t(NOME_DA_VERSAO[versao_lida.status] ?? versao_lida.status),
                 )}.`
               : null}
           </p>
@@ -158,9 +159,7 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
           data-testid="uso-vazio"
           className="rounded-2xl border border-border/60 p-4 text-sm text-muted-foreground"
         >
-          {t(
-            "Este agente ainda não tem nenhuma capacidade ligada, e nenhuma foi usada. Ligue o que ele pode fazer na aba Configuração.",
-          )}
+          {t("Este agente ainda não tem nenhuma capacidade ligada, e nenhuma foi usada. Ligue o que ele pode fazer na aba Configuração.")}
         </p>
       ) : (
         <ul className="grid gap-2">
@@ -172,7 +171,7 @@ export function UsoDasCapacidades({ agentId, active }: Props) {
               className="rounded-2xl border border-border/60 p-3"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">{c.rotulo}</span>
+                <span className="text-sm font-medium">{t(c.rotulo)}</span>
                 <Badge variant="outline" className={`text-[12px] ${SINAL[c.sinal].classe}`}>
                   {t(SINAL[c.sinal].rotulo)}
                 </Badge>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Warning, X } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * O LEITOR que faltava.
@@ -53,7 +54,7 @@ const DESFECHOS: Record<string, Desfecho> = {
   agenda_conectada: {
     formato: "nota",
     titulo: "Agenda do Google conectada.",
-    corpo: "Os compromissos que já estão lá aparecem aqui, e o que você marcar vai para lá.",
+    corpo: marcar("Os compromissos que já estão lá aparecem aqui, e o que você marcar vai para lá."),
   },
 
   // ---- NÃO É ERRO: a pessoa clicou "Cancelar" na tela do Google ----
@@ -62,50 +63,50 @@ const DESFECHOS: Record<string, Desfecho> = {
   // avisos que, nas outras vezes, são verdadeiros.
   conexao_cancelada: {
     formato: "nota",
-    titulo: "Você cancelou a conexão.",
-    corpo: "Nada mudou. Quando quiser, é só conectar de novo.",
+    titulo: marcar("Você cancelou a conexão."),
+    corpo: marcar("Nada mudou. Quando quiser, é só conectar de novo."),
   },
 
   // ---- da INSTALAÇÃO, não da pessoa: ela não tem o que fazer sozinha ----
   google_nao_configurado: {
     formato: "aviso",
-    titulo: "Esta instalação ainda não tem a conexão com o Google configurada",
+    titulo: marcar("Esta instalação ainda não tem a conexão com o Google configurada"),
     corpo:
-      "Não é nada que você tenha feito. Quem instalou o sistema precisa cadastrar as credenciais do Google — até lá, a agenda funciona normalmente, só não sincroniza.",
+      marcar("Não é nada que você tenha feito. Quem instalou o sistema precisa cadastrar as credenciais do Google — até lá, a agenda funciona normalmente, só não sincroniza."),
     acao: "falar_com_quem_instalou",
   },
   cifra_indisponivel: {
     formato: "aviso",
-    titulo: "Não consegui guardar a conexão com segurança",
+    titulo: marcar("Não consegui guardar a conexão com segurança"),
     corpo:
-      "Falta uma chave de segurança nesta instalação, e sem ela eu prefiro não guardar seus dados de acesso. Quem instalou o sistema resolve isso.",
+      marcar("Falta uma chave de segurança nesta instalação, e sem ela eu prefiro não guardar seus dados de acesso. Quem instalou o sistema resolve isso."),
     acao: "falar_com_quem_instalou",
   },
 
   // ---- transitórios: tentar de novo costuma resolver ----
   retorno_nao_verificavel: {
     formato: "aviso",
-    titulo: "A conexão demorou demais e expirou",
-    corpo: "Isso acontece quando a página fica aberta muito tempo. Conectar de novo resolve.",
+    titulo: marcar("A conexão demorou demais e expirou"),
+    corpo: marcar("Isso acontece quando a página fica aberta muito tempo. Conectar de novo resolve."),
     acao: "reconectar",
   },
   retorno_incompleto: {
     formato: "aviso",
-    titulo: "O Google devolveu uma resposta incompleta",
-    corpo: "Não deu para concluir a conexão. Tentar de novo costuma resolver.",
+    titulo: marcar("O Google devolveu uma resposta incompleta"),
+    corpo: marcar("Não deu para concluir a conexão. Tentar de novo costuma resolver."),
     acao: "reconectar",
   },
   troca_de_codigo_falhou: {
     formato: "aviso",
-    titulo: "O Google não confirmou a conexão",
+    titulo: marcar("O Google não confirmou a conexão"),
     corpo:
-      "A autorização foi dada, mas o Google não devolveu o acesso. Tente de novo; se repetir, pode ser instabilidade do lado deles.",
+      marcar("A autorização foi dada, mas o Google não devolveu o acesso. Tente de novo; se repetir, pode ser instabilidade do lado deles."),
     acao: "reconectar",
   },
   conta_indisponivel: {
     formato: "aviso",
-    titulo: "Não consegui ler os dados da conta do Google",
-    corpo: "A conexão foi autorizada, mas o Google não respondeu quem é a conta. Tente de novo.",
+    titulo: marcar("Não consegui ler os dados da conta do Google"),
+    corpo: marcar("A conexão foi autorizada, mas o Google não respondeu quem é a conta. Tente de novo."),
     acao: "reconectar",
   },
   /**
@@ -123,25 +124,25 @@ const DESFECHOS: Record<string, Desfecho> = {
    */
   google_recusou_o_acesso: {
     formato: "aviso",
-    titulo: "O Google recusou o acesso à agenda",
+    titulo: marcar("O Google recusou o acesso à agenda"),
     corpo:
-      "A autorização funcionou, mas o Google negou a leitura do calendário. Quase sempre é a API do Google Agenda desligada no projeto do Google Cloud desta instalação — ligue em APIs e serviços › Biblioteca › Google Calendar API e conecte de novo. O motivo exato que o Google devolveu ficou registrado no Audit Log, na falha de conexão da agenda.",
+      marcar("A autorização funcionou, mas o Google negou a leitura do calendário. Quase sempre é a API do Google Agenda desligada no projeto do Google Cloud desta instalação — ligue em APIs e serviços › Biblioteca › Google Calendar API e conecte de novo. O motivo exato que o Google devolveu ficou registrado no Audit Log, na falha de conexão da agenda."),
     acao: "reconectar",
   },
   nao_consegui_guardar: {
     formato: "aviso",
-    titulo: "A conexão funcionou, mas não consegui salvar",
+    titulo: marcar("A conexão funcionou, mas não consegui salvar"),
     corpo:
-      "O Google autorizou, e o problema foi ao gravar aqui. Tente de novo — se repetir, avise quem cuida do sistema.",
+      marcar("O Google autorizou, e o problema foi ao gravar aqui. Tente de novo — se repetir, avise quem cuida do sistema."),
     acao: "reconectar",
   },
 
   // ---- a pessoa precisa refazer marcando as caixas ----
   permissao_incompleta: {
     formato: "aviso",
-    titulo: "Faltou permissão para ler e escrever na sua agenda",
+    titulo: marcar("Faltou permissão para ler e escrever na sua agenda"),
     corpo:
-      "Na tela do Google, algumas permissões ficaram desmarcadas. Sem elas eu não consigo ver seus horários ocupados nem enviar os agendamentos. Conecte de novo e mantenha as caixas marcadas.",
+      marcar("Na tela do Google, algumas permissões ficaram desmarcadas. Sem elas eu não consigo ver seus horários ocupados nem enviar os agendamentos. Conecte de novo e mantenha as caixas marcadas."),
     acao: "reconectar",
   },
 };
@@ -155,8 +156,8 @@ const DESFECHOS: Record<string, Desfecho> = {
  */
 const DESCONHECIDO: Desfecho = {
   formato: "aviso",
-  titulo: "Não consegui conectar sua agenda do Google",
-  corpo: "O resto da agenda continua funcionando normalmente. Tentar de novo costuma resolver.",
+  titulo: marcar("Não consegui conectar sua agenda do Google"),
+  corpo: marcar("O resto da agenda continua funcionando normalmente. Tentar de novo costuma resolver."),
   acao: "reconectar",
 };
 

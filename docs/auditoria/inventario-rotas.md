@@ -10,7 +10,7 @@ Gerado em 2026-11-24T04:46:09.524Z.
 |---|---|
 | Telas (`page.tsx` com JSX) | **149** |
 | Resolvers/redirects (sem JSX) | 13 |
-| Handlers de API (`app/api/**/route.ts`) | **455** |
+| Handlers de API (`app/api/**/route.ts`) | **536** |
 | Layouts | 13 |
 | Páginas de erro (`error.tsx`) | 8 |
 | Estados de rota (`loading`/`not-found`/`template`/`default`) | 9 |
@@ -45,7 +45,8 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/ai` | 69 |
 | `/api/v1/prospecting` | 35 |
 | `/api/v1/cron` | 32 |
-| `/api/v1/shipments` | 26 |
+| `/api/v1/shipments` | 28 |
+| `/api/v1/expedicao` | 1 |
 | `/api/v1/admin` | 22 |
 | `/api/v1/conversations` | 21 |
 | `/api/v1/leads` | 13 |
@@ -93,6 +94,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/titulos` | 2 |
 | `/api/auth/signout` | 1 |
 | `/api/internal/agents` | 1 |
+| `/api/internal/expedicao` | 2 |
 | `/api/internal/observabilidade` | 1 |
 | `/api/mcp` | 1 |
 | `/api/v1/atividades` | 1 |
@@ -334,12 +336,14 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/app/titulos` | redirect | 14 | `app/app/titulos/page.tsx` |
 | `/onboarding` | redirect, force-dynamic | 26 | `app/onboarding/page.tsx` |
 
-## APIs (455)
+## APIs (515)
 
 | Rota | Métodos | Flags | Linhas | Arquivo |
 |---|---|---|---|---|
 | `/api/auth/signout` | POST | redirect | 48 | `app/api/auth/signout/route.ts` |
 | `/api/internal/agents/run` | POST | force-dynamic | 115 | `app/api/internal/agents/run/route.ts` |
+| `/api/internal/expedicao/gate/publicacao` | POST | force-dynamic | 362 | `app/api/internal/expedicao/gate/publicacao/route.ts` |
+| `/api/internal/expedicao/sso/exchange` | POST | force-dynamic | 312 | `app/api/internal/expedicao/sso/exchange/route.ts` |
 | `/api/internal/observabilidade/sonda` | POST | force-dynamic | 65 | `app/api/internal/observabilidade/sonda/route.ts` |
 | `/api/mcp` | GET/POST/DELETE | force-dynamic | 75 | `app/api/mcp/route.ts` |
 | `/api/v1/admin/audit` | GET | platform-admin, service-role | 177 | `app/api/v1/admin/audit/route.ts` |
@@ -558,6 +562,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/device/catalog` | GET | service-role, force-dynamic | 189 | `app/api/v1/device/catalog/route.ts` |
 | `/api/v1/device/me` | GET | service-role, force-dynamic | 61 | `app/api/v1/device/me/route.ts` |
 | `/api/v1/device/orders` | POST | service-role, force-dynamic | 132 | `app/api/v1/device/orders/route.ts` |
+| `/api/v1/expedicao/webhooks/fleetbase/:rota` | POST | service-role, force-dynamic | 231 | `app/api/v1/expedicao/webhooks/fleetbase/[rota]/route.ts` |
 | `/api/v1/faturamento` | GET | requireRole, force-dynamic | 110 | `app/api/v1/faturamento/route.ts` |
 | `/api/v1/financeiro/conciliacao` | GET | requireRole, force-dynamic | 124 | `app/api/v1/financeiro/conciliacao/route.ts` |
 | `/api/v1/financeiro/dashboard` | — | requireRole, force-dynamic | 126 | `app/api/v1/financeiro/dashboard/route.ts` |
@@ -754,6 +759,8 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/shipments/:id/rota/otimizar` | POST | requireRole, force-dynamic | 196 | `app/api/v1/shipments/[id]/rota/otimizar/route.ts` |
 | `/api/v1/shipments/:id/rota/otimizar/veiculos` | POST | requireRole, force-dynamic | 370 | `app/api/v1/shipments/[id]/rota/otimizar/veiculos/route.ts` |
 | `/api/v1/shipments/:id/rota/posicao` | GET/POST | requireRole, force-dynamic | 101 | `app/api/v1/shipments/[id]/rota/posicao/route.ts` |
+| `/api/v1/shipments/:id/timeline` | GET | requireRole, force-dynamic | 232 | `app/api/v1/shipments/[id]/timeline/route.ts` |
+| `/api/v1/shipments/mapa` | GET | requireRole, force-dynamic | 63 | `app/api/v1/shipments/mapa/route.ts` |
 | `/api/v1/sped/arquivo` | GET | requireRole, force-dynamic | 282 | `app/api/v1/sped/arquivo/route.ts` |
 | `/api/v1/suppliers` | GET/POST | requireRole, force-dynamic | 86 | `app/api/v1/suppliers/route.ts` |
 | `/api/v1/system/agent` | POST | service-role, force-dynamic | 210 | `app/api/v1/system/agent/route.ts` |
@@ -790,19 +797,32 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/auth/confirm` | GET | redirect | 154 | `app/auth/confirm/route.ts` |
 | `/icone-512` | GET | force-dynamic | 53 | `app/icone-512/route.ts` |
 
-## Delta de handlers desde o baseline de 17/11 (419 → 495)
+## Delta de handlers desde o baseline de 17/11 (419 → 576)
 
 Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-1711.txt`), não um número decorado. O total do gerador acima inclui dois `route.ts` fora de `app/api` (`/auth/confirm`, `/icone-512`); esta seção compara só `app/api/**`.
 
 | Área | Novas | Por que entraram | Rotas |
 |---|---:|---|---|
 | Observabilidade | 1 | Sonda sem cookie para o instrumento de métricas. | `/api/internal/observabilidade/sonda` |
+| Expedição — ponte MIT (P1) | 1 | Troca interna da asserção SSO curta Nexus→Expedição por sessão curta do BFF (A-03/C-01/C-03): segredo de serviço, JWT assimétrico EdDSA/ES256 com `exp` ≤60 s, anti-replay one-time do `jti` e claims conferidos contra o banco; serviço-a-serviço, sem cookie. | `/api/internal/expedicao/sso/exchange` |
+| Expedição — gate de publicação (P1) | 1 | Complemento interno do gate de publicação do BFF (C-08/ADV-GATE-04): `x-internal-secret` em tempo constante, organização resolvida em `expedicao_conexoes` (nunca do corpo), pendências de corpo (`avaliarGateConsole`) e de estado Google em default-deny (`carregarGateGoogleDaCarga`/`avaliarGateGoogle`; erro de leitura → 503), retorno `{ versao_atual, pendencias[] }`; sem duplicar regra nem relaxar. | `/api/internal/expedicao/gate/publicacao` |
+| Expedição — login HTTP do console (ADV-AUTH-11) | 1 | Login público do console (`POST /api/v1/auth/login`): corpo JSON estrito `{email,password}`, 401 uniforme `invalid_credentials` com `no-store` (sem eco de e-mail/senha/token), piso de 250 ms contra enumeração por tempo, rate limit/lockout compartilhados e MFA preservado. | `/api/v1/auth/login` |
+| Expedição — BFF do console (P2+) | 15 | Rotas do console da Expedição (21 caminhos, inclui os 3 de `admin/*`): pedidos (lista/busca escopada, leitura com auditoria, criação idempotente por `Idempotency-Key`, edição estrita e exclusão via zona com token curto só no servidor), tracker (Bearer de cliente/motorista), publicação/despacho com gate C-08 em memória + outbox idempotente e pendências estruturadas, exportações CSV/JSON privadas e efêmeras com download `no-store` e `reports/:id` fechado 404, arquivos em bucket privado com MIME/magic/EXIF e 404 uniforme, membros com guarda de admin/último admin, socket/auth (JWT HS256 curto) e admin fail-closed (audit 200 no-store só para admin de sistema/token; login/impersonate 403). Sessão de console (cookie `nexus_session` opaco ou Supabase) com Origin/CSRF e escopos. | `/api/v1/expedicao/orders`<br>`/api/v1/expedicao/orders/:id`<br>`/api/v1/expedicao/orders/:id/tracker`<br>`/api/v1/expedicao/orders/:id/publish`<br>`/api/v1/expedicao/orders/:id/dispatch`<br>`/api/v1/expedicao/reports/export`<br>`/api/v1/expedicao/reports/:id`<br>`/api/v1/expedicao/exports/:id/download`<br>`/api/v1/expedicao/files`<br>`/api/v1/expedicao/files/:id`<br>`/api/v1/expedicao/members/:id`<br>`/api/v1/expedicao/socket/auth`<br>`/api/v1/expedicao/admin/audit`<br>`/api/v1/expedicao/admin/login`<br>`/api/v1/expedicao/admin/impersonate` |
+| Expedição — console BFF P3.1a | 3 | Sessão de console do BFF da Expedição (P3.1a, staging sintético): bootstrap/context/logout com cookie opaco nexus_session (256 bits, só SHA-256 em expedicao_console_sessoes, 20 min absolutos, HttpOnly/Secure/SameSite=Strict), revalidação ao vivo de MFA/usuário/membership/org/cobrança/conexão, fingerprint de MFA em migration 0406, CSRF por sessão (HMAC-SHA256) + Origin exato obrigatório, contexto mínimo no-store e logout idempotente. | `/api/v1/expedicao/console/bootstrap`<br>`/api/v1/expedicao/console/context`<br>`/api/v1/expedicao/console/logout` |
+| Expedição — BFF de domínio (P1) | 7 | BFF `/api/v1/expedicao-bff/**` (A-03a/A-03b/C-04/C-08): sessão `exs_` revalidada e logout/revogação, PATCH de membro por manager, leitura de pedido e publicação com gate fail-closed/idempotência usando token curto Fleetbase só no servidor, upload/download de provas em bucket privado com MIME/magic/EXIF e 404 uniforme cross-org. | `/api/v1/expedicao-bff/session`<br>`/api/v1/expedicao-bff/session/logout`<br>`/api/v1/expedicao-bff/members/:id`<br>`/api/v1/expedicao-bff/orders/:id`<br>`/api/v1/expedicao-bff/orders/:id/publish`<br>`/api/v1/expedicao-bff/files`<br>`/api/v1/expedicao-bff/files/:id` |
+| Expedição — complementos P4.1 F1 | 2 | BFF console P4.1 (AD-P4.1-02/03): contador de seleção com limite 200 e painel/ações de separação e reconferência de doca (`separar`, `separar_todos`, `reconferir`) com papéis, `Idempotency-Key`, 409 de estado, 404 uniforme, `no-store` e auditoria; sem migration e sem gate Google. | `/api/v1/expedicao-bff/cargas/:id/selecao`<br>`/api/v1/expedicao-bff/cargas/:id/separacao` |
+| Expedição — BFF P2+ driver/notificações (0401) | 5 | Rotas BFF P2+ do contrato G2 v1.16: cargas do motorista (Bearer `ndm_` hash-only ou token Fleetbase repassado à zona), troca de organização sempre negada, logout de dispositivo, evento de notificação com dedupe/opt-out e leitura/busca escopada à org da sessão de console (`nexus_session` + Origin/CSRF). | `/api/v1/expedicao/driver/orders`<br>`/api/v1/expedicao/driver/switch-organization`<br>`/api/v1/expedicao/driver/logout`<br>`/api/v1/expedicao/notifications`<br>`/api/v1/expedicao/notifications/:id` |
+| Expedição — BFF do motorista (D-24/P5) | 15 | Fachada fina sob `/api/v1/expedicao/motorista-app/**` que reexporta o contrato N1 do app motorista (guard `ndm_`, envelope, idempotência e audit) e acrescenta `POST avisos/ciencia` (versão + hash + data/hora auditados); o app refeito fala só o BFF. | `/api/v1/expedicao/motorista-app/:naoHabilitado*`<br>`/api/v1/expedicao/motorista-app/avisos/ciencia`<br>`/api/v1/expedicao/motorista-app/config`<br>`/api/v1/expedicao/motorista-app/context`<br>`/api/v1/expedicao/motorista-app/drivers/:driverId/manifests`<br>`/api/v1/expedicao/motorista-app/drivers/:driverId/track`<br>`/api/v1/expedicao/motorista-app/drivers/login`<br>`/api/v1/expedicao/motorista-app/drivers/logout`<br>`/api/v1/expedicao/motorista-app/drivers/me`<br>`/api/v1/expedicao/motorista-app/manifest-stops/:stopId`<br>`/api/v1/expedicao/motorista-app/manifests/:id/:recurso*`<br>`/api/v1/expedicao/motorista-app/navigator/settings`<br>`/api/v1/expedicao/motorista-app/orders`<br>`/api/v1/expedicao/motorista-app/orders/:orderId/:recurso*`<br>`/api/v1/expedicao/motorista-app/organizations/current` |
+| Expedição — BFF de frota e cadastros (P4.2-01) | 10 | Cadastros do console da Expedição (drivers, vehicles, fleets, places, contacts) sob `autenticarConsole` (viewer lê; agent escreve; manager remove): espelho Nexus com RLS por organização e FK para `expedicao_conexoes` (migration 0407), aliases de grafia determinísticos, vínculo `find_or_create` por org, 404 uniforme cross-tenant, 409 em conflito, auditoria de escrita e zona AGPL fail-closed (503 sem credencial válida). | `/api/v1/expedicao/drivers`<br>`/api/v1/expedicao/drivers/:id`<br>`/api/v1/expedicao/vehicles`<br>`/api/v1/expedicao/vehicles/:id`<br>`/api/v1/expedicao/fleets`<br>`/api/v1/expedicao/fleets/:id`<br>`/api/v1/expedicao/places`<br>`/api/v1/expedicao/places/:id`<br>`/api/v1/expedicao/contacts`<br>`/api/v1/expedicao/contacts/:id` |
 | Observabilidade — painel | 1 | Painel de SLOs lido por platform_admin, alimentado pela série 0330–0332. | `/api/v1/admin/observabilidade` |
 | Outros | 1 | Sem razão declarada. | `/api/v1/commercial-orders/orcamentos-parados` |
 | Contatos | 2 | Crédito do cliente e busca de cidades — apoio à venda. | `/api/v1/contacts/:id/credito`<br>`/api/v1/contacts/cidades` |
 | Carteira de Clientes — tentativa em lote | 1 | Até 50 contatos por lote recebem a mesma tentativa (tipo, resultado, observação e data) com posse por tenant, guarda LGPD e audit por item. | `/api/v1/atividades/bulk` |
 | Carteira de Clientes — status em lote | 1 | Até 50 contatos por lote com status rápido da Carteira; reaproveita o PATCH (tenant, LGPD e audit) e devolve o resultado por item. | `/api/v1/contacts/carteira/bulk` |
 | Carteira de Clientes — resumo | 1 | Leitura da Carteira por cidade/UF canônica do IBGE, com total e contagem por status rápido e o mesmo recorte de filtros da lista. | `/api/v1/contacts/carteira/resumo` |
+| App motorista — N1 (0397) | 14 | Superfície bearer do app motorista: login/logout/me, config público com controlador, manifests derivados das cargas atribuídas, rota/confirmar CAS, chegada/entrega/devolução, foto opcional e posição; demais rotas respondem 501 nomeado. | `/api/v1/motorista-app/:naoHabilitado*`<br>`/api/v1/motorista-app/config`<br>`/api/v1/motorista-app/context`<br>`/api/v1/motorista-app/drivers/:driverId/manifests`<br>`/api/v1/motorista-app/drivers/:driverId/track`<br>`/api/v1/motorista-app/drivers/login`<br>`/api/v1/motorista-app/drivers/logout`<br>`/api/v1/motorista-app/drivers/me`<br>`/api/v1/motorista-app/manifest-stops/:stopId`<br>`/api/v1/motorista-app/manifests/:id/:recurso*`<br>`/api/v1/motorista-app/navigator/settings`<br>`/api/v1/motorista-app/orders`<br>`/api/v1/motorista-app/orders/:orderId/:recurso*`<br>`/api/v1/motorista-app/organizations/current` |
+| App motorista — aparelhos | 2 | Gestão manager+ dos aparelhos ndm_ do motorista: lista com projeção segura (sem hash) e revogação administrativa auditada. | `/api/v1/fleet/drivers/:id/credentials`<br>`/api/v1/fleet/drivers/:id/credentials/:credentialId` |
+| App motorista — retenção LGPD | 1 | Cron diário do expurgo técnico: idempotência 7 dias, credencial expirada/revogada 30 dias, posição 90 dias após a conclusão da carga e IP 90 dias. | `/api/v1/cron/motorista-app-retencao` |
 | Sentinel — correção de UF | 9 | Frente (c): o cron antigo de escrita sai e entra o fluxo do gerente com ensaio a seco, aplicação com hash, confirmação humana e reversão por contato, lote e legado. | `/api/v1/contacts/uf/ensaio`<br>`/api/v1/contacts/uf/correcao`<br>`/api/v1/contacts/uf/correcao/:id/reverter`<br>`/api/v1/contacts/uf/correcao/lote/:lote/reverter`<br>`/api/v1/contacts/uf/confirmacao`<br>`/api/v1/contacts/uf/confirmacao/:id/revogar`<br>`/api/v1/contacts/uf/historico`<br>`/api/v1/contacts/uf/legado`<br>`/api/v1/contacts/uf/legado/:id/reverter` |
 | Cobrança SaaS — tela e webhook | 4 | Assinatura lida do Stripe, checkout e portal com tenant da sessão, e webhook com assinatura sobre o corpo bruto e `stripe_event_id` único. | `/api/v1/billing/subscription`<br>`/api/v1/billing/checkout`<br>`/api/v1/billing/portal`<br>`/api/v1/webhooks/stripe` |
 | Cobrança SaaS — crons | 2 | Avisos D-3/D-2/D-1 persistidos e reconciliação local × Stripe. | `/api/v1/cron/billing-notices`<br>`/api/v1/cron/billing-reconcile` |
@@ -822,6 +842,8 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 | Sentinel — conversa | 3 | Nível 2 para claim parado: simular/aplicar/reverter com CAS e motivo (0328). | `/api/v1/sentinel/occurrences/:id/correcao/conversa`<br>`/api/v1/sentinel/occurrences/:id/correcao/conversa/reverter`<br>`/api/v1/sentinel/occurrences/:id/correcao/conversa/simular` |
 | Expedição — aceite do motorista | 1 | 0336 grava a versão da rota aplicada no aparelho, com CAS na versão atual; sem isto o escritório não sabia se o motorista estava na nova sequência. | `/api/v1/shipments/:id/rota/confirmar` |
 | Expedição — checagem Google Maps | 1 | 0388: lê e registra por destino da carga a checagem Google Maps (status, evidência e justificativa) com CAS em versão e audit; o gate bloqueia montando→em_rota sem confirmado/sem_ficha_google justificado. | `/api/v1/shipments/:id/google-checks` |
+| Expedição — ponte MIT (P1) | 1 | Ingress de webhook da zona AGPL (C-05): rota opaca por endpoint/org, HMAC X-Fleetbase-Signature sobre corpo bruto, janela de 300 s, inbox idempotente (org, event_id) e rejeição/auditoria de company_uuid divergente. | `/api/v1/expedicao/webhooks/fleetbase/:rota` |
+| Expedição — mapa e timeline (F1) | 2 | B1-1/B1-2 (F1, contrato B1/C4/C7): mapa agregado das cargas ativas (viewer, RLS+org em toda tabela, sem service role; paradas/gate/contagens/exceções, filtros cidade/equipe/período e corte explícito) e timeline da carga com função definer estreita 0396 (auditoria whitelist + event_log + estado). | `/api/v1/shipments/:id/timeline`<br>`/api/v1/shipments/mapa` |
 | Expedição — separação em lote | 1 | Marca em um UPDATE todos os itens pendentes de uma carga em montagem, com contagem e um evento de auditoria. | `/api/v1/shipments/:id/orders/separacao` |
 | Comercial — número do orçamento | 1 | Escolhe a sessão de WhatsApp que envia o PDF do orçamento (`settings.orcamento_pdf`), com validação de organização/arquivamento e merge não destrutivo; leitura e escrita manager+. | `/api/v1/settings/orcamento-pdf` |
 | Contatos — duplicados | 3 | 0355: a fila de revisão humana — listar grupos candidatos, fundir o vencedor confirmado e descartar "não é a mesma pessoa". Nenhuma fusão automática. | `/api/v1/contacts/duplicados`<br>`/api/v1/contacts/duplicados/fundir`<br>`/api/v1/contacts/duplicados/descartar` |
@@ -840,6 +862,7 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 
 | Vínculo — telefone | 4 | Emissão do código (ato 1) e a decisão do dono (ato 3): lista só os próprios vínculos, aprova, recusa e revoga com MFA fresca da sessão; organização e usuário vêm do cookie, nunca do corpo. | `/api/v1/me/phone-links`<br>`/api/v1/me/phone-links/:id/approve`<br>`/api/v1/me/phone-links/:id/reject`<br>`/api/v1/me/phone-links/:id/revoke` |
 | Agentes — aprovações | 3 | B-7/T4-8: fila de aprovação humana por passo para capability crítico; lista pendentes e aprova/rejeita cada passo com CAS, sem execução em lote. | `/api/v1/ai/approvals`<br>`/api/v1/ai/approvals/:id/approve`<br>`/api/v1/ai/approvals/:id/reject` |
+| Gerência — dono da organização (Fase 1) | 1 | 0402: `GET /api/v1/gerencia/acesso` confirma o dono do CNPJ via `fn_is_org_owner` no client de sessão (200 só dono; 403 admin não-dono/outra org/platform_admin; 401 sem sessão; MFA em dívida bloqueia; audit de negado e permitido). | `/api/v1/gerencia/acesso` |
 
 Nenhuma rota removida no período — o delta é só acréscimo.
 

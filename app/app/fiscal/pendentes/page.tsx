@@ -6,6 +6,7 @@ import { COLUNAS_DA_ENTRADA, type EntradaFiscal } from "@/lib/schemas/fiscal-ent
 import { createClient } from "@/lib/supabase/server";
 
 import { TabelaDeEntradas } from "../_components/TabelaDeEntradas";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export const dynamic = "force-dynamic";
  * vista — decidir sem ver o que chegou seria carimbo, não conferência.
  */
 export default async function PendentesPage() {
-  const { org, podeGerir } = await contextoFiscal();
+  const { org, podeGerir, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const supabase = await createClient();
   const { data } = await supabase
     .from("fiscal_entradas")
@@ -31,15 +33,15 @@ export default async function PendentesPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Pendentes de conferência"
-        subtitle="Notas que chegaram e ainda não foram aprovadas. Estoque e contas a pagar só se movem depois do aceite."
+        title={t("Pendentes de conferência")}
+        subtitle={t("Notas que chegaram e ainda não foram aprovadas. Estoque e contas a pagar só se movem depois do aceite.")}
         actions={
           podeGerir ? (
             <Link
               href="/app/fiscal/relatorios?tipo=pendentes"
               className="text-sm text-accent-ink underline-offset-4 hover:underline"
             >
-              Ver relatório de pendências
+              {t("Ver relatório de pendências")}
             </Link>
           ) : undefined
         }

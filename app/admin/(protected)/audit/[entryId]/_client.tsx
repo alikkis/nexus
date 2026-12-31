@@ -123,7 +123,7 @@ export function AuditDetailClient({ entryId }: AuditDetailClientProps) {
         )}
         {entry.acting_as_platform_admin && (
           <Badge variant="warning" className="text-xs">
-            Platform Admin
+            {t("Platform Admin")}
           </Badge>
         )}
       </div>
@@ -140,12 +140,12 @@ export function AuditDetailClient({ entryId }: AuditDetailClientProps) {
           {/* Extra entry fields */}
           <div className="rounded-2xl border p-4 space-y-2 text-sm">
             <Row label="Request ID" value={entry.request_id ?? "—"} mono />
-            <Row label="Resource Type" value={entry.resource_type ?? "—"} />
-            <Row label="Resource ID" value={entry.resource_id ?? "—"} mono />
-            <Row label="Bypassed RLS" value={entry.bypassed_rls ? t("Sim") : t("Não")} />
-            <Row label="Actor IP" value={entry.actor_ip ?? "—"} mono />
+            <Row label={t("Resource Type")} value={entry.resource_type ?? "—"} />
+            <Row label={t("Resource ID")} value={entry.resource_id ?? "—"} mono />
+            <Row label={t("Bypassed RLS")} value={entry.bypassed_rls ? t("Sim") : t("Não")} />
+            <Row label={t("Actor IP")} value={entry.actor_ip ?? "—"} mono />
             <Row
-              label="User Agent"
+              label={t("User Agent")}
               value={entry.actor_user_agent ?? "—"}
               truncate
             />
@@ -156,10 +156,10 @@ export function AuditDetailClient({ entryId }: AuditDetailClientProps) {
         <div className="space-y-4">
           {/* Actor card */}
           <div className="rounded-2xl border p-4 space-y-2">
-            <h2 className="text-sm font-medium">Actor</h2>
+            <h2 className="text-sm font-medium">{t("Actor")}</h2>
             {actor ? (
               <div className="space-y-1 text-sm">
-                <Row label="User ID" value={actor.id} mono />
+                <Row label={t("User ID")} value={actor.id} mono />
                 <Row label="Email" value={maskEmail(actor.email)} />
               </div>
             ) : (

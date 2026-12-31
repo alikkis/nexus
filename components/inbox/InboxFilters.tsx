@@ -17,21 +17,22 @@ import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useConversationTagVocabulary } from "@/hooks/inbox/useConversationTags";
 import { useConversationCounts } from "@/hooks/inbox/useConversationCounts";
 import type { Role, VisibilityMode } from "@/lib/auth/types";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export type InboxTab = "unassigned" | "mine" | "all" | "closed" | "ai";
 
 const INBOX_TABS: { value: InboxTab; label: string }[] = [
-  { value: "unassigned", label: "Fila" },
-  { value: "mine", label: "Minhas" },
-  { value: "all", label: "Todas" },
-  { value: "closed", label: "Fechadas" },
+  { value: "unassigned", label: marcar("Fila") },
+  { value: "mine", label: marcar("Minhas") },
+  { value: "all", label: marcar("Todas") },
+  { value: "closed", label: marcar("Fechadas") },
   // "Automático", não "IA": a palavra deste ator já é contrato em quatro arquivos
   // e no dicionário, e `handoff-por-orcamento.test.ts` usa literalmente "Voltar
   // para a IA" como a sabotagem que deve reprovar. A aba era a última fora do
   // padrão — e ela mudou de significado junto (deixou de filtrar `ai_handling` e
   // passou a perguntar a régua do motor), então o rótulo velho descreveria outra
   // coisa.
-  { value: "ai", label: "Automático" },
+  { value: "ai", label: marcar("Automático") },
 ];
 
 /**
@@ -64,11 +65,11 @@ export interface InboxFiltersValue {
  * curadas.
  */
 const ASSUNTOS_CURADOS: readonly { tag: string; label: string }[] = [
-  { tag: "venda-automatica", label: "Venda Automática" },
-  { tag: "radar", label: "Radar" },
-  { tag: "va-interessado", label: "Interessados" },
-  { tag: "va-sem-resposta", label: "Sem resposta" },
-  { tag: "va-oportunidade", label: "Oportunidades" },
+  { tag: "venda-automatica", label: marcar("Venda Automática") },
+  { tag: "radar", label: marcar("Radar") },
+  { tag: "va-interessado", label: marcar("Interessados") },
+  { tag: "va-sem-resposta", label: marcar("Sem resposta") },
+  { tag: "va-oportunidade", label: marcar("Oportunidades") },
 ];
 
 interface Props {

@@ -11,7 +11,7 @@ import { apiClient } from "@/lib/api/client";
 import { filtrosParaUrl, lerFiltrosDaUrl } from "@/lib/comercial/radar-filtros-url";
 import { FILTRO_RADAR_VAZIO, type FiltroRadar, type LinhaRadar } from "@/lib/comercial/radar-score";
 import type { ClienteInativo } from "@/lib/comercial/inatividade";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 import type { LinhaRadarLista } from "./_components/RecompraRadarList";
 
@@ -158,6 +158,7 @@ export function useInativosDoRadar() {
 /** `Criar tarefa` aparece no board e no ranking; a regra é uma só. */
 export function useCriarTarefaDoRadar() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [tarefaEmCurso, setTarefaEmCurso] = React.useState<string | null>(null);
 
   async function criarTarefa(l: LinhaRadar) {

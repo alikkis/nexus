@@ -17,6 +17,7 @@ import {
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useConfirmar } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { copyToClipboard } from "@/lib/clipboard";
 import { montarCodigoDePareamento } from "@/lib/offline/credencial";
@@ -64,6 +65,7 @@ interface Criado {
  * quem criou o código.
  */
 export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
+  const t = useT();
   const tag = useTagDeIdioma();
   const router = useRouter();
   const confirmar = useConfirmar();
@@ -95,7 +97,7 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
   const criar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (nome.trim().length < 2) {
-      toast.error("Dê um nome ao aparelho.");
+      toast.error(t("Dê um nome ao aparelho."));
       return;
     }
     setCriando(true);
@@ -110,7 +112,7 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
       setPessoa("");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível criar a credencial.");
+      toast.error(err instanceof Error ? err.message : t("Não foi possível criar a credencial."));
     } finally {
       setCriando(false);
     }
@@ -129,10 +131,10 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
       setAparelhos((lista) =>
         lista.map((a) => (a.id === aparelho.id ? { ...a, revoked_at: new Date().toISOString() } : a)),
       );
-      toast.success("Aparelho desconectado.");
+      toast.success(t("Aparelho desconectado."));
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível desconectar.");
+      toast.error(err instanceof Error ? err.message : t("Não foi possível desconectar."));
     }
   };
 
@@ -142,15 +144,14 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
     <div className="flex flex-col gap-6">
       {criado ? (
         <section className="rounded-xl border border-success/40 bg-success-bg p-4 text-sm text-success-fg">
-          <h2 className="mb-1 font-medium">Aparelho “{criado.nome}” criado</h2>
+          <h2 className="mb-1 font-medium">{t("Aparelho “")}{criado.nome}{t("” criado")}</h2>
           <p className="mb-2">
-            Copie o código abaixo e cole no app (tela inicial → “Código de pareamento”).
-            Ele <strong>não é mostrado de novo</strong>; perdido, gere outro.
+            {t("Copie o código abaixo e cole no app (tela inicial → “Código de pareamento”). Ele")} <strong>{t("não é mostrado de novo")}</strong>{t("; perdido, gere outro.")}
           </p>
           <textarea
             readOnly
             value={codigo}
-            aria-label="Código de pareamento"
+            aria-label={t("Código de pareamento")}
             className="mb-2 h-24 w-full rounded-md border border-border bg-surface p-2 font-mono text-xs"
             onFocus={(e) => e.currentTarget.select()}
           />
@@ -159,40 +160,40 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
               type="button"
               onClick={() => {
                 void copyToClipboard(codigo).then((ok) => {
-                  toast[ok ? "success" : "error"](ok ? "Código copiado." : "Não deu para copiar.");
+                  toast[ok ? "success" : "error"](ok ? t("Código copiado.") : t("Não deu para copiar."));
                 });
               }}
             >
-              Copiar código
+              {t("Copiar código")}
             </Button>
             <Button type="button" variant="outline" onClick={() => setCriado(null)}>
-              Já copiei
+              {t("Já copiei")}
             </Button>
-            <span className="text-xs opacity-80">Expira em {new Date(criado.expires_at).toLocaleDateString(tag)}</span>
+            <span className="text-xs opacity-80">{t("Expira em")} {new Date(criado.expires_at).toLocaleDateString(tag)}</span>
           </div>
         </section>
       ) : null}
 
       <form onSubmit={criar} className="flex flex-col gap-3 rounded-xl border border-border p-4">
-        <h2 className="font-medium">Novo aparelho</h2>
+        <h2 className="font-medium">{t("Novo aparelho")}</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="flex flex-col gap-1 text-sm">
-            Nome do aparelho
+            {t("Nome do aparelho")}
             <Input
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              placeholder="Ex.: Celular do Daniel"
+              placeholder={t("Ex.: Celular do Daniel")}
               maxLength={100}
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            Vendedor que assina os pedidos
+            {t("Vendedor que assina os pedidos")}
             <select
               value={pessoa}
               onChange={(e) => setPessoa(e.target.value)}
               className="h-9 rounded-md border border-border bg-surface px-2 text-sm"
             >
-              <option value="">Eu mesmo</option>
+              <option value="">{t("Eu mesmo")}</option>
               {membros.map((m) => (
                 <option key={m.user_id} value={m.user_id}>
                   {m.full_name ?? m.user_id}
@@ -201,22 +202,22 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            Validade
+            {t("Validade")}
             <select
               value={dias}
               onChange={(e) => setDias(Number(e.target.value))}
               className="h-9 rounded-md border border-border bg-surface px-2 text-sm"
             >
-              <option value={30}>30 dias</option>
-              <option value={90}>90 dias</option>
-              <option value={180}>180 dias</option>
-              <option value={365}>365 dias</option>
+              <option value={30}>{t("30 dias")}</option>
+              <option value={90}>{t("90 dias")}</option>
+              <option value={180}>{t("180 dias")}</option>
+              <option value={365}>{t("365 dias")}</option>
             </select>
           </label>
         </div>
         <div>
           <Button type="submit" disabled={criando}>
-            {criando ? "Criando…" : "Gerar código de pareamento"}
+            {criando ? "Criando…" : t("Gerar código de pareamento")}
           </Button>
         </div>
       </form>
@@ -225,11 +226,11 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Aparelho</TableHead>
-              <TableHead>Prefixo</TableHead>
-              <TableHead>Visto por último</TableHead>
-              <TableHead>Expira</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead>{t("Aparelho")}</TableHead>
+              <TableHead>{t("Prefixo")}</TableHead>
+              <TableHead>{t("Visto por último")}</TableHead>
+              <TableHead>{t("Expira")}</TableHead>
+              <TableHead>{t("Estado")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -237,7 +238,7 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
             {aparelhos.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
-                  Nenhum aparelho pareado. Gere um código acima.
+                  {t("Nenhum aparelho pareado. Gere um código acima.")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -256,17 +257,17 @@ export function DevicesClient({ inicial }: { inicial: AparelhoOffline[] }) {
                     </TableCell>
                     <TableCell>
                       {revogado ? (
-                        <Badge variant="secondary">desconectado</Badge>
+                        <Badge variant="secondary">{t("desconectado")}</Badge>
                       ) : expirado ? (
-                        <Badge variant="secondary">expirado</Badge>
+                        <Badge variant="secondary">{t("expirado")}</Badge>
                       ) : (
-                        <Badge>ativo</Badge>
+                        <Badge>{t("ativo")}</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
                       {!revogado ? (
                         <Button type="button" variant="outline" onClick={() => void revogar(a)}>
-                          Desconectar
+                          {t("Desconectar")}
                         </Button>
                       ) : null}
                     </TableCell>

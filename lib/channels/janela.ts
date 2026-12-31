@@ -87,12 +87,15 @@ export function estadoDaJanela(
  * Abaixo de um minuto vira "menos de 1m" e não "0m", que se lê como fechada —
  * e ainda dá para escrever.
  */
-export function formatarRestante(ms: number): string {
+export function formatarRestante(
+  ms: number,
+  unidades: UnidadesDeDecorrido = UNIDADES_PADRAO,
+): string {
   const totalMin = Math.floor(ms / 60_000);
-  if (totalMin < 1) return "menos de 1m";
+  if (totalMin < 1) return unidades.menosDeUm;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  return h > 0 ? `${h}${unidades.horas} ${m}${unidades.minutos}` : `${m}${unidades.minutos}`;
 }
 
 /**
@@ -103,13 +106,44 @@ export function formatarRestante(ms: number): string {
  * para responder o que "2d" já responde. No restante os minutos importam porque
  * decidem entre escrever agora e montar um modelo.
  */
-export function formatarDecorrido(ms: number): string {
+/** Palavras de `formatarDecorrido`, para quem chama passar a tradução. */
+export interface UnidadesDeDecorrido {
+  agora: string;
+  minutos: string;
+  horas: string;
+  dias: string;
+  menosDeUm: string;
+}
+
+const UNIDADES_PADRAO: UnidadesDeDecorrido = {
+  agora: "agora mesmo",
+  minutos: "m",
+  horas: "h",
+  dias: "d",
+  menosDeUm: "menos de 1m",
+};
+
+/** As unidades traduzidas: a tela passa `t` e recebe as palavras do idioma em vigor. */
+export function unidadesDeDecorrido(t: (texto: string) => string): UnidadesDeDecorrido {
+  return {
+    agora: t("agora mesmo"),
+    minutos: t("m"),
+    horas: t("h"),
+    dias: t("d"),
+    menosDeUm: t("menos de 1m"),
+  };
+}
+
+export function formatarDecorrido(
+  ms: number,
+  unidades: UnidadesDeDecorrido = UNIDADES_PADRAO,
+): string {
   const min = Math.floor(ms / 60_000);
-  if (min < 1) return "agora mesmo";
-  if (min < 60) return `${min}m`;
+  if (min < 1) return unidades.agora;
+  if (min < 60) return `${min}${unidades.minutos}`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `${h}h`;
-  return `${Math.floor(h / 24)}d`;
+  if (h < 24) return `${h}${unidades.horas}`;
+  return `${Math.floor(h / 24)}${unidades.dias}`;
 }
 
 /**

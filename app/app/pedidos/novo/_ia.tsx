@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
 import { normalizar } from "@/lib/catalogo/busca";
 import { imagemDoClipboard } from "@/lib/inbox/clipboard-image";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { precoEfetivo } from "@/lib/schemas/precos";
 import type { Produto } from "@/lib/schemas/produtos";
 import { cn } from "@/lib/utils";
@@ -115,6 +115,7 @@ function SeletorDeProduto({
   aoEscolher: (produto: Produto | null) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [trocando, setTrocando] = React.useState(item.produto === null);
   const [busca, setBusca] = React.useState("");
 

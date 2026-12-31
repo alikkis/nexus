@@ -90,7 +90,7 @@ export function ImpersonateButton({
             <span className="font-semibold text-foreground">{displayName}</span>.{" "}
             {t("Toda ação será registrada com a flag")}{" "}
             <code className="rounded-lg bg-muted px-1 py-0.5 text-xs">
-              acting_as_platform_admin
+              {t("acting_as_platform_admin")}
             </code>
             . {t("A sessão expira em 1 hora. Confirma?")}
           </>

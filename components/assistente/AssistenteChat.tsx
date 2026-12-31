@@ -17,6 +17,7 @@ import {
 import { resumoEmTexto } from "@/lib/contatos/resumo-historico";
 import { buscarFlagsIaFase1 } from "@/lib/ia-fase1/flags-cliente";
 import type { FlagsIaFase1 } from "@/lib/ia-fase1/flags";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface PropostaUI {
   id: string;
@@ -60,7 +61,7 @@ async function lerEnvelope(
     if (!res.ok) return { code: corpo.error?.code, message: corpo.error?.message };
     return { data: corpo.data };
   } catch {
-    return { code: "rede", message: "sem resposta do servidor" };
+    return { code: "rede", message: marcar("sem resposta do servidor") };
   }
 }
 
@@ -102,7 +103,7 @@ export function AssistenteChat({
       id: novaId(),
       de: "bot",
       texto:
-        "Olá! Posso buscar clientes, produtos e pedidos, montar pedidos e tarefas, diagnosticar notas — ou tirar dúvidas de uso. O que precisa?",
+        marcar("Olá! Posso buscar clientes, produtos e pedidos, montar pedidos e tarefas, diagnosticar notas — ou tirar dúvidas de uso. O que precisa?"),
       links: [],
     },
   ]);
@@ -138,7 +139,7 @@ export function AssistenteChat({
 
   const historicoParaIA = (lista: Mensagem[]) =>
     lista
-      .filter((m) => m.texto && !m.texto.startsWith("IA desligada"))
+      .filter((m) => m.texto && !m.texto.startsWith(t("IA desligada")))
       .slice(-12)
       .map((m) => ({ papel: m.de === "user" ? "user" : "assistente", texto: m.texto }));
 
@@ -181,7 +182,7 @@ export function AssistenteChat({
         {
           id: novaId(),
           de: "bot",
-          texto: dados.resposta || "Pronto — veja abaixo.",
+          texto: dados.resposta || t("Pronto — veja abaixo."),
           links: [],
           atividade: dados.atividade ?? [],
           propostas: (dados.propostas ?? []).map((p) => ({ ...p, estado: "pendente" as const })),
@@ -311,7 +312,7 @@ export function AssistenteChat({
   return (
     <div
       role="dialog"
-      aria-label="Assistente"
+      aria-label={t("Assistente")}
       id="assistente-painel"
       className="flex h-full w-full flex-col overflow-hidden bg-background"
     >
@@ -321,7 +322,7 @@ export function AssistenteChat({
             `bg-accent`; sem badge atrás, senão vira círculo dentro de círculo. */}
         <IconeAssistente tamanho={22} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">Assistente</p>
+          <p className="truncate text-sm font-semibold">{t("Assistente")}</p>
           <p className="flex items-center gap-1.5 text-xs opacity-80">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />{" "}
             {ocupado ? t("pensando…") : t("online agora")}
@@ -330,7 +331,7 @@ export function AssistenteChat({
         <button
           type="button"
           onClick={onFechar}
-          aria-label="Fechar painel do assistente"
+          aria-label={t("Fechar painel do assistente")}
           className="rounded-md p-1.5 opacity-80 transition hover:bg-background/15 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1"
         >
           <X className="h-4 w-4" />
@@ -369,7 +370,7 @@ export function AssistenteChat({
                       key={p.id}
                       className="mt-2 rounded-xl border border-accent/40 bg-accent/5 p-2.5"
                     >
-                      <p className="text-xs font-semibold">{p.titulo}</p>
+                      <p className="text-xs font-semibold">{t(p.titulo)}</p>
                       <p className="mt-1 text-xs whitespace-pre-line text-text-muted">{p.resumo}</p>
                       {p.estado === "pendente" && (
                         <div className="mt-2 flex gap-1.5">
@@ -378,25 +379,25 @@ export function AssistenteChat({
                             onClick={() => confirmar(m.id, p)}
                             className="flex-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:opacity-90"
                           >
-                            Confirmar
+                            {t("Confirmar")}
                           </button>
                           <button
                             type="button"
                             onClick={() => marcarProposta(m.id, p.id, "descartada")}
                             className="rounded-full border border-border px-3 py-1.5 text-xs transition hover:bg-muted"
                           >
-                            Descartar
+                            {t("Descartar")}
                           </button>
                         </div>
                       )}
                       {p.estado === "executando" && (
                         <p className="mt-2 flex items-center gap-1.5 text-xs text-text-muted">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Executando…
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Executando…")}
                         </p>
                       )}
                       {p.estado === "ok" && (
                         <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-                          <Check className="h-3.5 w-3.5" /> Executado
+                          <Check className="h-3.5 w-3.5" /> {t("Executado")}
                         </p>
                       )}
                       {p.estado === "erro" && (
@@ -415,7 +416,7 @@ export function AssistenteChat({
                       href={l.href}
                       className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-foreground transition hover:bg-accent/20"
                     >
-                      {l.rotulo} →
+                      {t(l.rotulo)} →
                     </Link>
                   ))}
                 </div>
@@ -469,7 +470,7 @@ export function AssistenteChat({
         {ocupado && (
           <div className="flex justify-start">
             <p className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-border bg-background px-3 py-2 text-xs text-text-muted">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Consultando o sistema…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Consultando o sistema…")}
             </p>
           </div>
         )}
@@ -527,7 +528,7 @@ export function AssistenteChat({
         />
         <button
           type="submit"
-          aria-label="Enviar pergunta"
+          aria-label={t("Enviar pergunta")}
           disabled={!texto.trim() || ocupado}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >

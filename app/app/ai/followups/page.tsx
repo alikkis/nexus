@@ -46,7 +46,7 @@ export default async function FollowupFlowsPage() {
           {/* Editar fluxo é manager+; a Fila é leitura de qualquer member. Para
               quem não pode gerir, a aba "Fluxos" só oferecia um caminho que
               terminava em 403 no detalhe — a aba some em vez de mentir. */}
-          {canWrite ? <TabsTrigger value="fluxos">Fluxos</TabsTrigger> : null}
+          {canWrite ? <TabsTrigger value="fluxos">{t("Fluxos")}</TabsTrigger> : null}
           <TabsTrigger value="fila">Fila</TabsTrigger>
         </TabsList>
         {canWrite ? (

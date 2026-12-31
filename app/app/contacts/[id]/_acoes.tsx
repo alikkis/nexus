@@ -31,8 +31,8 @@ export function ProximasAcoes({
     setBusy(true);
     try {
       await apiClient.post<{ data: { id: string } }>("/api/v1/tarefas", {
-        titulo: `Retomar ${nome}`,
-        descricao: "Tarefa criada a partir da ficha 360° do cliente.",
+        titulo: `${t("Retomar")} ${nome}`,
+        descricao: t("Tarefa criada a partir da ficha 360° do cliente."),
         tipo: "retorno",
         contact_id: contactId,
       });

@@ -29,6 +29,7 @@ import {
   type TarefaDoDia,
 } from "@/lib/meu-dia/dia";
 import { LinhaDoTempo, type AcoesDaLinha } from "./LinhaDoTempo";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface TarefaDaApi {
   id: string;
@@ -164,7 +165,7 @@ interface AlertaDaApi {
 const GRUPOS_DE_ALERTA: { origem: AlertaDaApi["alertas"][number]["origem"]; rotulo: string }[] = [
   { origem: "vencimento_vencido", rotulo: "Vencidos" },
   { origem: "nf_pendente", rotulo: "Nota fiscal pendente" },
-  { origem: "fora_da_carga", rotulo: "Pedidos fora da carga" },
+  { origem: "fora_da_carga", rotulo: marcar("Pedidos fora da carga") },
   { origem: "vencimento_proximo", rotulo: "Vencendo em breve" },
 ];
 
@@ -365,9 +366,7 @@ export function MeuDiaClient({ nome, userId }: { nome: string | null; userId: st
           <NexusEmptyState
             icon={Sun}
             headline={t("Dia limpo")}
-            subcopy={t(
-              "Nada pendente, nenhuma mensagem, nenhum follow-up e nenhuma recomendação à vista.",
-            )}
+            subcopy={t("Nada pendente, nenhuma mensagem, nenhum follow-up e nenhuma recomendação à vista.")}
           />
         </Card>
       ) : (

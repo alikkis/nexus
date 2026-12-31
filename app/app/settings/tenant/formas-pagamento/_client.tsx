@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { FORMAS_DE_PAGAMENTO, ROTULO_DA_FORMA_DE_PAGAMENTO } from "@/lib/schemas/fiscal";
 
@@ -38,15 +39,15 @@ const VAZIO: NovoMetodo = { tipo: "forma", codigo: "", nome: "", tpag: "", dias_
  * já versionada em `lib/schemas/fiscal.ts` — não é palpite redigitado aqui.
  * Linha sem código confirmado fica com `tpag` vazio e é sinalizada.
  */
-function secao(tipo: "forma" | "prazo", metodos: MetodoRow[], podeEditar: boolean, aoAlternar: (m: MetodoRow) => void) {
+function secao(tipo: "forma" | "prazo", metodos: MetodoRow[], podeEditar: boolean, aoAlternar: (m: MetodoRow) => void, t: (texto: string) => string) {
   const daSecao = metodos.filter((m) => m.tipo === tipo);
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium text-text">
-        {tipo === "forma" ? "Formas de pagamento" : "Prazos de vencimento"}
+        {tipo === "forma" ? t("Formas de pagamento") : t("Prazos de vencimento")}
       </h3>
       {daSecao.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nenhum cadastrado.</p>
+        <p className="text-sm text-muted-foreground">{t("Nenhum cadastrado.")}</p>
       ) : (
         <ul className="space-y-2">
           {daSecao.map((m) => (
@@ -59,14 +60,14 @@ function secao(tipo: "forma" | "prazo", metodos: MetodoRow[], podeEditar: boolea
                 <span className="text-xs text-muted-foreground">({m.codigo})</span>
                 {tipo === "forma" ? (
                   m.tpag ? (
-                    <Badge variant="outline">tPag {m.tpag}</Badge>
+                    <Badge variant="outline">{t("tPag")} {m.tpag}</Badge>
                   ) : (
-                    <Badge variant="destructive">tPag pendente</Badge>
+                    <Badge variant="destructive">{t("tPag pendente")}</Badge>
                   )
                 ) : (
-                  <Badge variant="outline">{m.dias_prazo === 0 ? "à vista" : `${m.dias_prazo} dias`}</Badge>
+                  <Badge variant="outline">{m.dias_prazo === 0 ? t("à vista") : `${m.dias_prazo} dias`}</Badge>
                 )}
-                {!m.ativo ? <Badge variant="secondary">inativo</Badge> : null}
+                {!m.ativo ? <Badge variant="secondary">{t("inativo")}</Badge> : null}
               </div>
               {podeEditar ? (
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => aoAlternar(m)}>
@@ -89,6 +90,7 @@ export function FormasDePagamentoClient({
   podeEditar: boolean;
 }) {
   const router = useRouter();
+  const t = useT();
   const [metodos, setMetodos] = React.useState(metodosIniciais);
   const [novo, setNovo] = React.useState<NovoMetodo>(VAZIO);
   const [salvando, setSalvando] = React.useState(false);
@@ -108,7 +110,7 @@ export function FormasDePagamentoClient({
           : { tpag: null, dias_prazo: Number(novo.dias_prazo) }),
       };
       await apiClient.post("/api/v1/payment-methods", corpo);
-      toast.success("Forma de pagamento adicionada");
+      toast.success(t("Forma de pagamento adicionada"));
       setNovo(VAZIO);
       router.refresh();
     } catch (erro) {
@@ -133,59 +135,57 @@ export function FormasDePagamentoClient({
   return (
     <div className="space-y-5">
       <Card className="space-y-4 p-4 sm:p-5">
-        {secao("forma", metodos, podeEditar, alternar)}
-        {secao("prazo", metodos, podeEditar, alternar)}
+        {secao("forma", metodos, podeEditar, alternar, t)}
+        {secao("prazo", metodos, podeEditar, alternar, t)}
         <p className="text-xs text-muted-foreground">
-          Códigos tPag: tabela oficial do leiaute da NF-e (NT 2020.006, XSD
-          PL_009_V4). Sem código confirmado, o campo fica vazio e sinalizado —
-          nada é inventado.
+          {t("Códigos tPag: tabela oficial do leiaute da NF-e (NT 2020.006, XSD PL_009_V4). Sem código confirmado, o campo fica vazio e sinalizado — nada é inventado.")}
         </p>
       </Card>
 
       {podeEditar ? (
         <Card className="space-y-4 p-4 sm:p-5">
-          <h3 className="text-sm font-medium text-text">Adicionar</h3>
+          <h3 className="text-sm font-medium text-text">{t("Adicionar")}</h3>
           <form onSubmit={(e) => void criar(e)} className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="pm-tipo">Tipo</Label>
+              <Label htmlFor="pm-tipo">{t("Tipo")}</Label>
               <select
                 id="pm-tipo"
                 className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
                 value={novo.tipo}
                 onChange={(e) => setNovo({ ...novo, tipo: e.target.value as "forma" | "prazo", tpag: "", dias_prazo: "" })}
               >
-                <option value="forma">Forma de pagamento</option>
-                <option value="prazo">Prazo de vencimento</option>
+                <option value="forma">{t("Forma de pagamento")}</option>
+                <option value="prazo">{t("Prazo de vencimento")}</option>
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="pm-nome">Nome</Label>
+              <Label htmlFor="pm-nome">{t("Nome")}</Label>
               <Input id="pm-nome" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="pm-codigo">Código interno</Label>
+              <Label htmlFor="pm-codigo">{t("Código interno")}</Label>
               <Input id="pm-codigo" value={novo.codigo} onChange={(e) => setNovo({ ...novo, codigo: e.target.value })} />
             </div>
             {novo.tipo === "forma" ? (
               <div className="space-y-1.5">
-                <Label htmlFor="pm-tpag">Código fiscal (tPag)</Label>
+                <Label htmlFor="pm-tpag">{t("Código fiscal (tPag)")}</Label>
                 <select
                   id="pm-tpag"
                   className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
                   value={novo.tpag}
                   onChange={(e) => setNovo({ ...novo, tpag: e.target.value })}
                 >
-                  <option value="">Não confirmado — pendência</option>
+                  <option value="">{t("Não confirmado — pendência")}</option>
                   {FORMAS_DE_PAGAMENTO.map((codigo) => (
                     <option key={codigo} value={codigo}>
-                      {codigo} — {ROTULO_DA_FORMA_DE_PAGAMENTO[codigo]}
+                      {codigo} — {t(ROTULO_DA_FORMA_DE_PAGAMENTO[codigo])}
                     </option>
                   ))}
                 </select>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <Label htmlFor="pm-dias">Dias até o vencimento</Label>
+                <Label htmlFor="pm-dias">{t("Dias até o vencimento")}</Label>
                 <Input
                   id="pm-dias"
                   type="number"

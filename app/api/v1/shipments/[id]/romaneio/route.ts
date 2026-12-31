@@ -11,6 +11,7 @@
  * com o componente que a desenhava — código que ninguém chama apodrece, e
  * apodrecer justo na conta do caixa é o pior lugar.
  */
+import { lerRegiao } from "@/lib/regiao/regiao";
 import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -48,7 +49,7 @@ export async function GET(
       .single(),
     supabase
       .from("organizations")
-      .select("display_name, legal_name")
+      .select("display_name, legal_name, settings")
       .eq("id", authz.org.orgId)
       .single(),
   ]);
@@ -147,10 +148,14 @@ export async function GET(
     veiculo_tipo: string | null;
     motorista_nome: string | null;
   };
-  const o = (org ?? {}) as unknown as { display_name: string | null; legal_name: string | null };
+  const o = (org ?? {}) as unknown as {
+    display_name: string | null;
+    legal_name: string | null;
+    settings: unknown;
+  };
 
   const buf = await renderRomaneioPdf(
-    { nome: o.legal_name ?? o.display_name ?? "Empresa" },
+    { nome: o.legal_name ?? o.display_name ?? "Empresa", moeda: lerRegiao(o.settings).moeda },
     {
       numero: c.numero,
       placa: c.placa,
@@ -177,6 +182,7 @@ export async function GET(
         };
       }),
     },
+    authz.user.idioma,
   );
 
   const nome = `romaneio-${numeroDaCarga(c.numero).replace(/\s+/g, "-").toLowerCase()}.pdf`;

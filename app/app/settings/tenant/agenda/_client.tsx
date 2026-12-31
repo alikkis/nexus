@@ -10,6 +10,7 @@ import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { Button } from "@/components/ui/button";
 import { LOCAIS_DE_ATENDIMENTO } from "@/lib/agenda/locais";
 import { apiClient } from "@/lib/api/client";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export interface TipoRow {
   id: string;
@@ -39,10 +40,10 @@ const CATEGORIAS: Array<{ valor: string; rotulo: string }> = [
   { valor: "retorno", rotulo: "Retorno" },
   { valor: "visita", rotulo: "Visita" },
   { valor: "vistoria", rotulo: "Vistoria" },
-  { valor: "reuniao", rotulo: "Reunião" },
+  { valor: "reuniao", rotulo: marcar("Reunião") },
   { valor: "call", rotulo: "Call" },
-  { valor: "orcamento", rotulo: "Orçamento" },
-  { valor: "demonstracao", rotulo: "Demonstração" },
+  { valor: "orcamento", rotulo: marcar("Orçamento") },
+  { valor: "demonstracao", rotulo: marcar("Demonstração") },
   { valor: "outro", rotulo: "Outro" },
 ];
 
@@ -234,7 +235,7 @@ export function TiposDeAgendamentoClient({
               </label>
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <Button type="button" variant="ghost" size="sm" onClick={() => setCriando(false)}>
-                  Cancelar
+                  {t("Cancelar")}
                 </Button>
                 <Button type="submit" size="sm" data-testid="salvar-novo-tipo" disabled={salvando}>
                   {salvando ? t("Criando…") : t("Criar tipo")}
@@ -243,7 +244,7 @@ export function TiposDeAgendamentoClient({
             </form>
           ) : (
             <Button size="sm" data-testid="abrir-novo-tipo" onClick={() => setCriando(true)}>
-              Novo tipo de agendamento
+              {t("Novo tipo de agendamento")}
             </Button>
           )}
         </div>
@@ -255,9 +256,7 @@ export function TiposDeAgendamentoClient({
             data-testid="sem-tipos"
             className="rounded-lg border border-border bg-surface p-4 text-sm text-text-muted"
           >
-            {t(
-              "Nenhum tipo de agendamento ainda. Crie o primeiro para que a Agenda tenha o que oferecer.",
-            )}
+            {t("Nenhum tipo de agendamento ainda. Crie o primeiro para que a Agenda tenha o que oferecer.")}
           </li>
         ) : null}
         {tiposIniciais.map((tipo) => (
@@ -269,10 +268,10 @@ export function TiposDeAgendamentoClient({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium text-text">{t(tipo.name)}</span>
               <span className="rounded-full border border-border px-2 py-0.5 text-[12px] text-text-muted">
-                {rotuloDe(CATEGORIAS, tipo.category)}
+                {t(rotuloDe(CATEGORIAS, tipo.category))}
               </span>
               <span className="text-xs text-text-muted tabular-nums">
-                {tipo.duration_minutes} min
+                {tipo.duration_minutes} {t("min")}
               </span>
               <span className="text-xs text-text-muted">
                 {rotuloDe(LOCAIS, tipo.location_kind)}
@@ -327,11 +326,11 @@ export function TiposDeAgendamentoClient({
                       onClick={() =>
                         void comErro(
                           () => apiClient.delete("/api/v1/agenda/tipos", { id: tipo.id }),
-                          "Tipo desativado.",
+                          t("Tipo desativado."),
                         )
                       }
                     >
-                      Desativar
+                      {t("Desativar")}
                     </Button>
                   ) : (
                     <Button
@@ -346,11 +345,11 @@ export function TiposDeAgendamentoClient({
                               id: tipo.id,
                               is_active: true,
                             } as never),
-                          "Tipo reativado.",
+                          t("Tipo reativado."),
                         )
                       }
                     >
-                      Reativar
+                      {t("Reativar")}
                     </Button>
                   )}
                 </span>
@@ -389,13 +388,13 @@ export function TiposDeAgendamentoClient({
                         default_owner_user_id:
                           String(dados.get("default_owner_user_id") ?? "") || null,
                       }),
-                    "Tipo alterado.",
+                    t("Tipo alterado."),
                   );
                   if (feito) setEditandoId(null);
                 }}
               >
                 <label className="flex flex-col gap-1 text-xs text-text-muted">
-                  Nome
+                  {t("Nome")}
                   <input
                     name="name"
                     defaultValue={tipo.name}

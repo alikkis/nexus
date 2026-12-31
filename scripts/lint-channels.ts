@@ -184,6 +184,13 @@ const KNOWN_DEBT: { reason: string; files: string[] }[] = [
       "workers/ai-response-worker.ts",
     ],
   },
+  {
+    reason:
+      "Fixture de teste: `uk-em-tela.test.tsx` renderiza `JanelaSelo`, que recebe " +
+      "`provider` por prop, e precisa passar um provider real para o selo aparecer. " +
+      "Sai quando o componente receber a capacidade em vez do nome.",
+    files: ["lib/i18n/uk-em-tela.test.tsx"],
+  },
 ];
 
 const DEBT = new Set(KNOWN_DEBT.flatMap((g) => g.files));

@@ -19,7 +19,7 @@ import {
   type ClienteInativo,
   type FaixaDeInatividade,
 } from "@/lib/comercial/inatividade";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 import { CampanhaDeRecuperacao } from "./CampanhaDeRecuperacao";
 
@@ -39,6 +39,7 @@ const FAIXA_VARIANT: Record<FaixaDeInatividade, "info" | "warning" | "error"> = 
  */
 export function RecuperacaoLista({ temBase }: { temBase: boolean }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [dias, setDias] = React.useState("60");
   const [lista, setLista] = React.useState<ClienteInativo[] | null>(null);
   const [falhou, setFalhou] = React.useState(false);

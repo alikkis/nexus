@@ -283,7 +283,7 @@ jobs:
         relogio-http-cron-externo.spec.ts
         compras-do-rascunho-ao-estoque.spec.ts estoque-entrada-saida-e-saldo.spec.ts
         meu-dia.spec.ts
-        navegacao.spec.ts olhar-telas-do-epico.spec.ts pipelines-gestao.spec.ts
+        navegacao.spec.ts medir-dobra.spec.ts olhar-telas-do-epico.spec.ts pipelines-gestao.spec.ts
         qa-agente-usa-as-maos.spec.ts qa-selo-no-funil-usado.spec.ts
         qa-telas-descobertas-w4.spec.ts responsividade-nas-rotas.spec.ts
         imprimir-pedidos-mesma-aba.spec.ts
@@ -377,13 +377,16 @@ jobs:
         multi-campanha-retomada.spec.ts
         gps-sem-sinal.spec.ts fila-offline-retry-conflito.spec.ts cabine-mobile-workbench.spec.ts
         expedicao-lacunas-qa.spec.ts
+        expedicao-live-ops-preview.spec.ts
         expedicao-acao-do-cabecalho.spec.ts expedicao-adicionar-por-item.spec.ts
         expedicao-editar-carga.spec.ts
+        expedicao-f2-preview.spec.ts
         expedicao-painel-busca-servidor.spec.ts
         expedicao-nova-barra-mobile.spec.ts
         expedicao-separar-todos.spec.ts
         expedicao-fila-205-elegiveis.spec.ts
         expedicao-rotas-390.spec.ts
+        expedicao-fase0.spec.ts
         expedicao-mapa-sem-sobreposicao.spec.ts
         expedicao-clique-para-pino.spec.ts
         expedicao-clique-para-pino-28.spec.ts
@@ -978,6 +981,8 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .superpowers/evidence/expedicao-f2/
+            .superpowers/evidence/expedicao-live-ops/
           retention-days: 7
 
       # Diagnóstico sem secrets: chaves locais vazariam `.env.e2e` se o

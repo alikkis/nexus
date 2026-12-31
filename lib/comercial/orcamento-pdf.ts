@@ -1,5 +1,6 @@
 import { emitenteDoPdf } from "./emitente-pdf";
 import { montarPedidosPdf } from "./montar-pedidos";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { renderPedidoPdf } from "./pedido-pdf";
 
 type ClienteServidor = Parameters<typeof montarPedidosPdf>[0];
@@ -31,6 +32,7 @@ export async function gerarOrcamentoPdf(
   supabase: ClienteServidor,
   organizationId: string,
   orderId: string,
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<OrcamentoPdfGerado | null> {
   const [emitente, pedidos] = await Promise.all([
     emitenteDoPdf(supabase, organizationId),
@@ -39,7 +41,7 @@ export async function gerarOrcamentoPdf(
   const pedido = pedidos[0];
   if (!pedido) return null;
   return {
-    pdf: await renderPedidoPdf(emitente, pedido),
+    pdf: await renderPedidoPdf(emitente, pedido, idioma),
     numero: pedido.numero,
     nomeEmpresa: emitente.nome,
   };

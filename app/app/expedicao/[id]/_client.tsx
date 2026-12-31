@@ -32,7 +32,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   MOTIVOS_DEVOLUCAO,
   numeroDaCarga,
@@ -229,6 +230,7 @@ export function CargaClient({
   textos: Textos;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const router = useRouter();
   const [detalhe, setDetalhe] = React.useState<Detalhe | null>(null);
@@ -1203,7 +1205,7 @@ export function CargaClient({
                   {naoSeparados.length}
                 </span>
                 <span className="truncate text-[12px] text-muted-foreground">
-                  {separados.length} de {itens.length} {t("conferidos")}
+                  {separados.length} {t("de")} {itens.length} {t("conferidos")}
                 </span>
               </div>
               <p className="mt-2 text-[12px] text-text-subtle">
@@ -1474,9 +1476,7 @@ export function CargaClient({
                                 <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning bg-warning-bg px-2 py-1.5 text-xs text-warning-fg">
                                   <span>
                                     {i.reconferir_motivo ??
-                                      t(
-                                        "Este pedido mudou no Mercos depois de entrar na carga.",
-                                      )}{" "}
+                                      t("Este pedido mudou no Mercos depois de entrar na carga.")}{" "}
                                     <span className="text-muted-foreground">
                                       {t("Confira a mercadoria e o destino antes da entrega.")}
                                     </span>
@@ -1731,7 +1731,7 @@ export function CargaClient({
                 maxLength={10}
                 value={placa}
                 onChange={(e) => setPlaca(mascaraPlaca(e.target.value))}
-                placeholder="ABC1D23"
+                placeholder={t("ABC1D23")}
               />
             </div>
             <div className="space-y-1.5">

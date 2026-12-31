@@ -17,7 +17,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Campanha {
   id: string;
@@ -48,14 +50,15 @@ interface Delta {
 
 const NOMES_PERSONA: Record<string, string> = {
   decidido: "O decidido",
-  pregao_preco: "O preguntão de preço",
+  pregao_preco: marcar("O preguntão de preço"),
   irritado: "O irritado",
-  pergunta_dificil: "O que pergunta o que não sabemos",
-  exige_humano: "O que exige humano",
-  escreve_errado: "O que escreve errado",
+  pergunta_dificil: marcar("O que pergunta o que não sabemos"),
+  exige_humano: marcar("O que exige humano"),
+  escreve_errado: marcar("O que escreve errado"),
 };
 
 export function LaboratorioClient(): React.JSX.Element {
+  const t = useT();
   const tagDoIdioma = useTagDeIdioma();
   const [campanhas, setCampanhas] = useState<Campanha[]>([]);
   const [campanhaId, setCampanhaId] = useState("");
@@ -102,7 +105,7 @@ export function LaboratorioClient(): React.JSX.Element {
       setCampanhas(lista);
       if (lista.length > 0) trocarCampanha(lista[0]!.id);
     } catch {
-      setErro("Não consegui listar as campanhas.");
+      setErro(t("Não consegui listar as campanhas."));
     }
   }, [trocarCampanha]);
 
@@ -130,7 +133,7 @@ export function LaboratorioClient(): React.JSX.Element {
       });
       await carregarHistorico(campanhaId);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "A rodada falhou.");
+      setErro(e instanceof Error ? e.message : t("A rodada falhou."));
     } finally {
       setRodando(false);
     }
@@ -140,7 +143,7 @@ export function LaboratorioClient(): React.JSX.Element {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-sm">
-          Campanha
+          {t("Campanha")}
           <select
             className="rounded-md border border-border bg-surface px-3 py-2"
             value={campanhaId}
@@ -159,7 +162,7 @@ export function LaboratorioClient(): React.JSX.Element {
           disabled={!campanhaId || rodando}
           className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50"
         >
-          {rodando ? "Rodando as 6 personas…" : "Rodar laboratório"}
+          {rodando ? t("Rodando as 6 personas…") : t("Rodar laboratório")}
         </button>
       </div>
 
@@ -171,19 +174,19 @@ export function LaboratorioClient(): React.JSX.Element {
 
       {resultado && (
         <section
-          aria-label="Resultado da rodada"
+          aria-label={t("Resultado da rodada")}
           className="rounded-md border border-border bg-surface p-4"
         >
           <h2 className="text-base font-semibold">
-            Nota da rodada: {resultado.media ?? "—"}
+            {t("Nota da rodada:")} {resultado.media ?? "—"}
             <span className="ml-2 text-sm font-normal text-muted-foreground">
-              ({resultado.geracoes} gerações de IA)
+              ({resultado.geracoes} {t("gerações de IA)")}
             </span>
           </h2>
           <ul className="mt-2 space-y-1">
             {resultado.linhas.map((l) => (
               <li key={l.persona} className="text-sm">
-                <strong>{NOMES_PERSONA[l.persona] ?? l.persona}:</strong> {l.nota ?? "—"} —{" "}
+                <strong>{t(NOMES_PERSONA[l.persona] ?? l.persona)}:</strong> {l.nota ?? "—"} —{" "}
                 {l.resumo}
               </li>
             ))}
@@ -192,24 +195,24 @@ export function LaboratorioClient(): React.JSX.Element {
       )}
 
       {rodadas.length > 0 && (
-        <section aria-label="Histórico" className="rounded-md border border-border bg-surface p-4">
-          <h2 className="text-base font-semibold">Histórico</h2>
+        <section aria-label={t("Histórico")} className="rounded-md border border-border bg-surface p-4">
+          <h2 className="text-base font-semibold">{t("Histórico")}</h2>
           <ul className="mt-2 space-y-1">
             {rodadas.map((r) => (
               <li key={r.rodada_em} className="text-sm">
-                {new Date(r.rodada_em).toLocaleString(tagDoIdioma)} — média {r.media ?? "—"} (
-                {r.personas} personas)
+                {new Date(r.rodada_em).toLocaleString(tagDoIdioma)} {t("— média")} {r.media ?? "—"} (
+                {r.personas} {t("personas)")}
               </li>
             ))}
           </ul>
           {deltas.length > 0 && (
             <>
-              <h3 className="mt-3 text-sm font-semibold">Delta</h3>
+              <h3 className="mt-3 text-sm font-semibold">{t("Delta")}</h3>
               <ul className="mt-1 space-y-1">
                 {deltas.map((d) => (
                   <li key={`${d.de}-${d.para}`} className="text-sm">
                     {d.delta === null
-                      ? "sem comparação possível"
+                      ? t("sem comparação possível")
                       : `${d.delta >= 0 ? "+" : ""}${d.delta} pontos`}
                     {d.config_mudou && " (a campanha mudou no meio — comparar com cuidado)"}
                   </li>

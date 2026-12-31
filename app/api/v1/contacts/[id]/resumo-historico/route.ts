@@ -8,6 +8,7 @@
  * sem PII no logger (motivo fechado + hash do contato); não cria linha em
  * banco nem chama provedor de IA (P-4 continua bloqueando o envio a provedor).
  */
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -18,6 +19,7 @@ import { diaNoFuso } from "@/lib/comercial/inteligencia";
 import { fusoDaOrganizacaoNoBanco } from "@/lib/comercial/fuso-da-organizacao";
 import {
   montarResumoHistorico,
+  resumoNaMoeda,
   type ResumoHistorico,
 } from "@/lib/contatos/resumo-historico";
 import { hashDaConsulta, registrarConsultaIA } from "@/lib/ai/log-de-consulta";
@@ -166,7 +168,8 @@ export async function GET(
     feature: "o02",
     resultCount: resumo.blocos.length,
   });
-  return ok(resumo, { requestId });
+  const moeda = await moedaDaOrganizacao(supabase, authz.org.orgId);
+  return ok(resumoNaMoeda(resumo, moeda), { requestId });
 }
 
 export async function POST(

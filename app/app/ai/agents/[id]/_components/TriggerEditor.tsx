@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export interface BusinessHoursValue {
   timezone: string;
@@ -38,13 +39,13 @@ interface Props {
 }
 
 const WEEKDAYS = [
-  { id: 0, label: "Dom" },
-  { id: 1, label: "Seg" },
-  { id: 2, label: "Ter" },
-  { id: 3, label: "Qua" },
-  { id: 4, label: "Qui" },
-  { id: 5, label: "Sex" },
-  { id: 6, label: "Sáb" },
+  { id: 0, label: marcar("Dom") },
+  { id: 1, label: marcar("Seg") },
+  { id: 2, label: marcar("Ter") },
+  { id: 3, label: marcar("Qua") },
+  { id: 4, label: marcar("Qui") },
+  { id: 5, label: marcar("Sex") },
+  { id: 6, label: marcar("Sáb") },
 ];
 
 export function TriggerEditor({ value, onChange, disabled }: Props) {
@@ -154,9 +155,7 @@ export function TriggerEditor({ value, onChange, disabled }: Props) {
           spellCheck={false}
         />
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Deixe em branco para o agente responder a tudo. Se preencher, ele só entra quando a mensagem contiver uma dessas palavras — separe por barra vertical (|). Aceita expressão regular, para quem já conhece.",
-          )}
+          {t("Deixe em branco para o agente responder a tudo. Se preencher, ele só entra quando a mensagem contiver uma dessas palavras — separe por barra vertical (|). Aceita expressão regular, para quem já conhece.")}
         </p>
       </div>
 

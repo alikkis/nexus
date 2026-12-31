@@ -6,9 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import {
   estadoDaJanela,
   formatarDecorrido,
+  unidadesDeDecorrido,
   formatarRestante,
   LIMIAR_URGENTE_MS,
 } from "@/lib/channels/janela";
+import { preencher } from "@/lib/i18n/frase";
 
 /**
  * Quanto tempo resta para escrever livremente nesta conversa.
@@ -60,14 +62,14 @@ export function JanelaSelo({
     const quanto =
       estado.fechadaHaMs === null
         ? t("O cliente nunca escreveu")
-        : `${t("Janela fechada há")} ${formatarDecorrido(estado.fechadaHaMs)}`;
+        : preencher(t("Janela fechada há {tempo}"), {
+            tempo: formatarDecorrido(estado.fechadaHaMs, unidadesDeDecorrido(t)),
+          });
     return (
       <Badge
         variant="amber"
         className="h-4 px-1.5 text-[12px]"
-        title={t(
-          "Passaram 24h desde a última mensagem do cliente. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.",
-        )}
+        title={t("Passaram 24h desde a última mensagem do cliente. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.")}
       >
         {quanto} · {t("só modelo")}
       </Badge>
@@ -81,7 +83,7 @@ export function JanelaSelo({
       className="h-4 px-1.5 text-[12px]"
       title={t("Tempo restante para escrever texto livre. Depois disso, só modelo aprovado.")}
     >
-      {t("Janela")} {formatarRestante(estado.restanteMs)}
+      {t("Janela")} {formatarRestante(estado.restanteMs, unidadesDeDecorrido(t))}
     </Badge>
   );
 }

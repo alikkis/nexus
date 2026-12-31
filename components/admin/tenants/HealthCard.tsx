@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { HealthStatus } from "@/app/api/v1/admin/tenants/[id]/health/route";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -40,8 +41,8 @@ const STATUS_BADGE_BG: Record<HealthStatus, string> = {
 
 const STATUS_LABEL: Record<HealthStatus, string> = {
   ok: "OK",
-  warning: "Atenção",
-  critical: "Crítico",
+  warning: marcar("Atenção"),
+  critical: marcar("Crítico"),
 };
 
 const STATUS_DOT: Record<HealthStatus, string> = {

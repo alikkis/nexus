@@ -43,9 +43,7 @@ export function AgentsList({ initialData, canWrite }: Props) {
         <Robot size={36} aria-hidden className="text-muted-foreground" />
         <h2 className="font-medium">{t("Nenhum agent configurado")}</h2>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {t(
-            "Crie um agent para responder a conversas no WhatsApp com IA. Você configura prompt, tools, gatilhos e janela de contexto.",
-          )}
+          {t("Crie um agent para responder a conversas no WhatsApp com IA. Você configura prompt, tools, gatilhos e janela de contexto.")}
         </p>
         {canWrite && (
           <Link href="/app/ai/agents/new">

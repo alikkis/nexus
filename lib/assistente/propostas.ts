@@ -158,7 +158,7 @@ async function executarPedido(
     requestId: ctx.requestId,
   });
   return {
-    mensagem: `Pedido ${numeroPed(ped.numero)} criado como rascunho — ${reais(ped.total_cents)}. Um vendedor confere e aprova na tela de pedidos.`,
+    mensagem: `Pedido ${numeroPed(ped.numero)} criado como rascunho — ${reais(ped.total_cents, ctx.moeda)}. Um vendedor confere e aprova na tela de pedidos.`,
     link: { rotulo: "Abrir pedidos", href: "/app/pedidos" },
   };
 }
@@ -186,7 +186,7 @@ async function executarNota(
     requestId: ctx.requestId,
   });
   return {
-    mensagem: `Nota em emissão (série ${nota.serie}, ${reais(nota.total_cents)}). A SEFAZ responde na fila — acompanhe em Notas.`,
+    mensagem: `Nota em emissão (série ${nota.serie}, ${reais(nota.total_cents, ctx.moeda)}). A SEFAZ responde na fila — acompanhe em Notas.`,
     link: { rotulo: "Abrir notas", href: "/app/notas" },
   };
 }

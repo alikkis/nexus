@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   CARTEIRA_STATUS,
   CARTEIRA_STATUS_LABEL,
@@ -28,11 +29,11 @@ import type {
 } from "@/lib/contacts/carteira-acoes";
 
 const ROTULO_DO_TIPO: Record<TipoDeTentativa, string> = {
-  visita: "Visita",
-  ligacao: "Ligação",
-  whatsapp: "WhatsApp",
-  email: "E-mail",
-  outro: "Outro",
+  visita: marcar("Visita"),
+  ligacao: marcar("Ligação"),
+  whatsapp: marcar("WhatsApp"),
+  email: marcar("E-mail"),
+  outro: marcar("Outro"),
 };
 
 export interface EnvioDeTentativa {

@@ -35,7 +35,7 @@ vi.mock("@/components/nexus-ui/feedback/nexus-toast", () => ({
 }));
 
 vi.mock("@/lib/i18n/IdiomaProvider", () => ({ idiomaAtual: () => "pt-BR" }));
-vi.mock("@/lib/i18n/dicionario", () => ({ traduzir: (texto: string) => texto }));
+vi.mock("@/lib/i18n/dicionario", () => ({ traduzir: (texto: string) => texto, marcar: (texto: string) => texto }));
 
 import { showApiError, showApiErrorSemToast } from "@/components/feedback/ApiErrorToast";
 import { ApiError } from "@/lib/api/types";

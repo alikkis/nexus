@@ -1,4 +1,5 @@
 import { branding } from "@/lib/branding";
+import { tCliente as t } from "@/lib/i18n/idioma-do-cliente";
 
 /**
  * A TELA DO LINK QUE NÃO VALE — agora com status 404 de verdade.
@@ -21,10 +22,9 @@ export default function OrcamentoNaoEncontrado() {
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {branding().name}
         </p>
-        <h1 className="mt-2 text-xl font-semibold">Link inválido ou vencido</h1>
+        <h1 className="mt-2 text-xl font-semibold">{t("Link inválido ou vencido")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Peça um novo link para quem enviou o orçamento. Links antigos param de funcionar por
-          segurança.
+          {t("Peça um novo link para quem enviou o orçamento. Links antigos param de funcionar por segurança.")}
         </p>
       </div>
     </main>

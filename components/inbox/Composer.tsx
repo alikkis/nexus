@@ -174,9 +174,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
     const semRede = typeof navigator !== "undefined" && navigator.onLine === false;
     if (semRede) {
       nexusToast.warning(
-        t(
-          "Sem conexão: a mensagem não saiu. Ela continua aqui para você enviar quando a rede voltar.",
-        ),
+        t("Sem conexão: a mensagem não saiu. Ela continua aqui para você enviar quando a rede voltar."),
       );
       return;
     }

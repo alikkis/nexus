@@ -46,14 +46,15 @@
  */
 
 /**
- * Produto em português (BR) apenas — decisão de produto, não falta.
+ * Idiomas que o produto serve. `pt-BR` é o padrão e a chave de `t()`.
  *
- * O espanhol foi removido: dicionário, seletor, opções nos formulários e os
- * guardas de cobertura saíram junto. `t()` continua existindo como identidade
- * (a CHAVE é o texto pt-BR), então nenhuma tela precisa ser reescrita e uma
- * futura tradução volta sem migração.
+ * `uk` (українська) entra como segundo idioma. O espanhol saiu antes por decisão
+ * de produto e voltar a um idioma exige acrescentá-lo AQUI, em `datas.ts`
+ * (LOCALE_DE_DATA e TAG_BCP47, tipados como `Record<Idioma, …>` — o compilador
+ * obriga) e no dicionário. Sem a entrada no dicionário, `t()` devolve o
+ * português, então a adição é segura antes da tradução estar pronta.
  */
-export const IDIOMAS = ["pt-BR"] as const;
+export const IDIOMAS = ["pt-BR", "uk"] as const;
 export type Idioma = (typeof IDIOMAS)[number];
 
 export const IDIOMA_PADRAO: Idioma = "pt-BR";
@@ -61,10 +62,17 @@ export const IDIOMA_PADRAO: Idioma = "pt-BR";
 /**
  * O que veio do perfil é um idioma que sabemos servir?
  *
+ * Sem preferência, vale o idioma da instalação (`NEXT_PUBLIC_APP_LOCALE`), lido
+ * por inteiro para o Next embutir o mesmo valor no servidor e no navegador.
+ *
  * Fecha para o padrão em vez de confiar: o campo aceita qualquer string desde
  * antes desta feature (o seletor já ofereceu `en-US`, que nunca teve tradução),
  * e um valor desconhecido chegando ao dicionário devolveria a CHAVE na tela.
  */
 export function normalizarIdioma(bruto: string | null | undefined): Idioma {
-  return (IDIOMAS as readonly string[]).includes(bruto ?? "") ? (bruto as Idioma) : IDIOMA_PADRAO;
+  return servido(bruto) ?? servido(process.env.NEXT_PUBLIC_APP_LOCALE) ?? IDIOMA_PADRAO;
+}
+
+function servido(valor: string | null | undefined): Idioma | null {
+  return (IDIOMAS as readonly string[]).includes(valor ?? "") ? (valor as Idioma) : null;
 }

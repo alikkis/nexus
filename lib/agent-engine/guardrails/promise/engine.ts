@@ -32,7 +32,11 @@ export interface PromiseDecision {
 // Número monetário BR: "1", "500", "1,00", "1.497,00" (milhar '.', decimal ','). O
 // grupo aceita com ou sem centavos e com ou sem separador de milhar.
 const MONEY = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{2})?|\\d+(?:,\\d{2})?)';
-const RE_PRICE_RS = new RegExp(`R\\$\\s*${MONEY}`, 'gi');
+const RE_PRICE_RS = new RegExp(`(?:R\\$|₴|UAH)\\s*${MONEY}`, 'gi');
+// Hryvnia à ucraniana: "1 497,00 ₴", "1497 грн", "1497.50 UAH". Sem isto o piso de
+// preço não veria valor nenhum numa organização que vende em UAH.
+const RE_PRICE_UAH =
+  /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:[.,]\d{1,2})?)\s*(?:₴|грн|гривень|гривні|UAH\b)/gi;
 const RE_PRICE_REAIS = new RegExp(`${MONEY}\\s*(?:reais|real)\\b`, 'gi');
 // Desconto: exige a palavra "desconto"/"off" adjacente ao percentual (conservador —
 // "100% satisfação" não é desconto).
@@ -54,6 +58,13 @@ function moneyToCents(raw: string): number {
   return Math.round(parseFloat(normalized) * 100);
 }
 
+/** "1 497,00" / "1497.50" / "1.497,00" → centavos. Ponto com 3 dígitos depois é milhar. */
+function uahToCents(raw: string): number {
+  const semEspaco = raw.replace(/[ \u00a0\u202f]/g, '');
+  const normalized = semEspaco.replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+  return Math.round(parseFloat(normalized) * 100);
+}
+
 function collect(re: RegExp, text: string, map: (m: RegExpExecArray) => number): number[] {
   const out: number[] = [];
   re.lastIndex = 0;
@@ -68,6 +79,8 @@ export function extractPromises(body: string): DetectedPromise[] {
   for (const cents of collect(RE_PRICE_RS, body, (m) => moneyToCents(m[1] ?? '0')))
     out.push({ kind: 'price', value: cents });
   for (const cents of collect(RE_PRICE_REAIS, body, (m) => moneyToCents(m[1] ?? '0')))
+    out.push({ kind: 'price', value: cents });
+  for (const cents of collect(RE_PRICE_UAH, body, (m) => uahToCents(m[1] ?? '0')))
     out.push({ kind: 'price', value: cents });
   for (const pct of collect(RE_DISCOUNT_PREFIX, body, (m) => Number(m[1])))
     out.push({ kind: 'discount', value: pct });

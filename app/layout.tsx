@@ -287,6 +287,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="pt-BR"
+      // O app troca de idioma sozinho; a traducao do navegador quebra o DOM do React.
+      translate="no"
       data-theme="dark"
       suppressHydrationWarning
       className={`${inter.variable} ${plexMono.variable}`}

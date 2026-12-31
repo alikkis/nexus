@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 
 export interface ResumoDaUltimaCompra {
@@ -21,6 +21,7 @@ export interface ResumoDaUltimaCompra {
  */
 export function UltimaCompraCard({ ultima }: { ultima: ResumoDaUltimaCompra | null }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   if (!ultima) return null;
 
   const data = ultima.criadoEm.slice(0, 10).split("-").reverse().join("/");
@@ -45,7 +46,7 @@ export function UltimaCompraCard({ ultima }: { ultima: ResumoDaUltimaCompra | nu
             <li key={`${item.nome}-${i}`} className="flex items-start justify-between gap-3 py-2">
               <span className="min-w-0 flex-1 truncate text-text">{item.nome}</span>
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {item.quantidade} un.
+                {item.quantidade} {t("un.")}
               </span>
               <span className="shrink-0 font-medium tabular-nums">
                 {comoMoeda(item.subtotalCents, "BRL")}

@@ -23,6 +23,7 @@ import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import type { AgentVersionRow } from "@/hooks/ai/useAgentVersions";
 import { revertToVersionAction } from "../_actions";
 import { VersionDiff } from "./VersionDiff";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   agentId: string;
@@ -41,7 +42,7 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
 const STATUS_LABEL_PT: Record<string, string> = {
   draft: "Rascunho",
   published: "Publicado",
-  superseded: "Substituída",
+  superseded: marcar("Substituída"),
   archived: "Arquivado",
 };
 
@@ -134,7 +135,7 @@ export function VersionHistory({ agentId, versions, readOnly }: Props) {
               <Badge variant={STATUS_VARIANT[v.status] ?? "outline"} className="text-xs">
                 {t(STATUS_LABEL_PT[v.status] ?? v.status)}
               </Badge>
-              <span className="font-mono">v{v.version_number}</span>
+              <span className="font-mono">{t("v")}{v.version_number}</span>
               <span className="text-xs text-muted-foreground">
                 {new Date(v.created_at).toLocaleString(tagDoIdioma)}
               </span>
@@ -188,9 +189,7 @@ export function VersionHistory({ agentId, versions, readOnly }: Props) {
             <>
               {t("Uma nova versão idêntica a v")}
               {revertTarget.version_number}
-              {t(
-                " será criada e publicada imediatamente. A versão atualmente publicada vira superseded.",
-              )}
+              {t(" será criada e publicada imediatamente. A versão atualmente publicada vira superseded.")}
             </>
           }
           confirmLabel={t("Confirmar revert")}

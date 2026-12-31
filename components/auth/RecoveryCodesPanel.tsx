@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
 import { copyToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
+import { fraseComTrechos } from "@/lib/i18n/frase";
 
 interface RecoveryCodesPanelProps {
   codes: string[];
@@ -77,9 +78,13 @@ export function RecoveryCodesPanel({ codes, onAcknowledge }: RecoveryCodesPanelP
     <div className="space-y-4">
       <div className="rounded-2xl border border-border bg-muted/40 p-4">
         <p className="mb-3 text-sm text-muted-foreground">
-          {t("Salve esses 10 códigos em um local seguro. Cada um pode ser usado")}{" "}
-          <strong>{t("uma única vez")}</strong> {t("para entrar caso você perca acesso ao autenticador.")}{" "}
-          {t("Eles")} <strong>{t("não serão mostrados novamente")}</strong>.
+          {fraseComTrechos(
+            t("Salve esses 10 códigos em um local seguro. Cada um pode ser usado {unica} para entrar caso você perca acesso ao autenticador. Eles {nao}."),
+            {
+              unica: <strong>{t("uma única vez")}</strong>,
+              nao: <strong>{t("não serão mostrados novamente")}</strong>,
+            },
+          )}
         </p>
         <div className="grid grid-cols-2 gap-2">
           {codes.map((c, i) => (

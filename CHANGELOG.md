@@ -15,6 +15,96 @@ O cruzamento das 332 tags `v*` remotas com as 294 GitHub Releases do repositóri
 
 ## [Não lançado]
 
+## [5.8.0] — 2026-12-31
+
+### Adicionado
+
+- **Primeiro slice de P6 (mapa Nexus→Fleetbase e dry-run sintético)** O repositório MIT ganha `scripts/expedicao-p6/` com o mapa legível por máquina das entidades Nexus→base Fleetbase (incluindo correspondência `expedicao_correspondencia` da 0398, autoridade, PII e rotas/deep links R-20), uma fixture 100% sintética (ids `syn-`) e uma CLI de dry-run idempotente que roda somente em cópia temporária descartável, valida reconciliação em duas passagens, remove a cópia e imprime apenas contagens/checksums. Fail-closed contra flags de aplicação real e contra fixture não sintética/chave sensível. Teste unitário cobre mapa, URLs, determinismo, idempotência e CLI. Nenhuma tela, rota, schema ou regra de negócio muda; sem dado real, sem staging e sem produção (`v5.6.0` intocada).
+
+- **Prévia F1 Live Ops** `/app/expedicao/preview` lê mapa/timeline reais via GET com `EXPEDICAO_F1_PREVIEW=1` (ausente=404).
+
+- **Prévia F2 (montagem e despacho)** `/app/expedicao/preview/montagem` com `EXPEDICAO_F2_PREVIEW=1` (ausente=404).
+
+### Corrigido
+
+- **Título de fragmento com asterisco não quebra mais o negrito na tela do changelog** O gerador da seção do `CHANGELOG.md` embrulha o título de cada fragmento em negrito, e o renderizador da tela não converte negrito com asterisco dentro. Um título que trazia um glob de rota fechava o negrito antes da hora e deixava sobra literal na tela do dono da VPS. O parser de fragmento passa a recusar asterisco no título, o montador neutraliza asteriscos de títulos que não passaram pelo parser e a linha da 5.7.0 voltou a mostrar o título inteiro em negrito.
+
+## [5.7.0] — 2026-12-30
+
+### Adicionado
+
+- **Login HTTP do console (ADV-AUTH-11) e página pública Sobre e licenças** O console ganha a rota pública `POST /api/v1/auth/login` (ADV-AUTH-11): corpo JSON estrito `{ email, password }`, 401 uniforme `invalid_credentials` com `Cache-Control: no-store` para e-mail existente ou inexistente, sem eco de credenciais, piso de 250 ms contra enumeração por tempo e o mesmo rate limit/lockout do login do console; no sucesso mantém cookie Supabase Auth e MFA. Entra também o alias público `/sobre-e-licencas`, que reutiliza o componente de `/ajuda/sobre`. Ambos no allowlist público ancorado, sem liberar sub-paths.
+
+- **BFF do console da Expedição (P2+) — pedidos, tracker, publicação, relatórios, arquivos, membros, socket e admin** Rotas novas em `/api/v1/expedicao/...` com sessão de console (cookie Supabase + Origin/CSRF): CRUD de pedidos (`Idempotency-Key`, 404 uniforme cross-company, auditoria de leitura), `GET /orders/:id/tracker` (Bearer de cliente/motorista ou sessão), `POST /orders/:id/publish` e `/dispatch` (gate C-08 com pendências estruturadas e outbox idempotente), relatórios/exportações (CSV/JSON privado e efêmero), arquivos no bucket privado `expedicao-provas` (allowlist MIME, 8 MiB, remoção de EXIF, proxy `attachment`/`nosniff`), `PATCH /members/:id`, `GET /socket/auth` (JWT HS256 curto) e admin/audit fail-closed. Autenticação em `lib/expedicao-bff/console-auth.ts`; envs novas `EXPEDICAO_CONSOLE_CSRF_TOKEN`, `EXPEDICAO_SOCKET_AUTH_KEY`, `EXPEDICAO_CONSOLE_ORIGENS` e `EXPEDICAO_ADMIN_CONSOLE_TOKEN`. Sem migration: usa `expedicao_outbox`, `expedicao_bff_arquivos` e `api_audit_log`.
+
+- **BFF do motorista no app** Fachada `/api/v1/expedicao/motorista-app/*` + `avisos/ciencia`; sem migration.
+
+- **Expedição P2+: rotas BFF de motorista, notificações e público com migration 0401** Rotas BFF P2+ do contrato G2 v1.16: `GET /api/v1/expedicao/driver/orders` (Bearer `ndm_` em hash ou token Fleetbase repassado à zona; resposta sanitizada), `driver/switch-organization` (sempre 403 após autenticar), `driver/logout` (revoga sessão) e `POST/GET /notifications` (dedupe por `event_id`, sem eco cross-org). Públicas: `POST /public/tracking/:numero/verify` (404 uniforme, 429 com `Retry-After`) e `POST /public/inspection/:token/resposta` (token forte só em hash). Inclui helpers em `lib/expedicao-bff/`, migration 0401 (+ baseline/MANIFEST) e envs opcionais `EXPEDICAO_BFF_ORIGEM`/`EXPEDICAO_BFF_CSRF_TOKEN`.
+
+- **Expedição F1: mapa agregado das cargas e timeline da carga (0396)** Duas leituras aditivas para o console de Live Ops, com sessão e RLS da organização: `GET /api/v1/shipments/mapa` devolve cargas ativas (`montando`/`em_rota`), paradas agrupadas por destino, última posição, rotas salvas, gate Google Maps, contagens e exceções, com filtros e corte explícito (`tem_mais`/`truncada`); `GET /api/v1/shipments/[id]/timeline` monta a linha do tempo com auditoria, `event_log` e marcos do estado, sem inventar histórico. A migration 0396 cria a função read-only `fn_expedicao_carga_timeline` (projeção sem IP, agente de usuário, request id ou dados pessoais), mantendo a RLS admin-only de `api_audit_log`. Sem escrita nova.
+
+- **CI do Nexus bloqueia rota nova da Expedição sem caso adversarial G2** O `verify` passa a rodar o gate G2 rota→caso adversarial (C-07): `scripts/ci/g2-rota-caso.mjs` lê o manifesto real das rotas da Expedição (`app/api` de `expedicao` e `expedicao-bff`, `/sobre-e-licencas`), filtra o catálogo QA v1.8 e roda o validador oficial. Rota real sem caso adversarial reprova o CI; o passo também roda os autotestes do validador e do gate. Nenhum comportamento do produto muda.
+
+- **Fixture T2 versionado no repo MIT do Nexus para o staging sintético** O repo MIT ganha `scripts/expedicao-g2/t2-fixture.ts` (D-31): seed idempotente e fail-closed do T2-READY-01 no Postgres, com credencial sintética cifrada (AES-256-GCM, AAD=organization_id) nas orgs A e B, token curto Fleetbase cifrado em B preservando o de A e gatilhos de falha só na conexão A. Recusa rodar sem `G2_T2_CONFIRM=synthetic-staging`, chave AES válida, slugs sintéticos e sessão manager ativa; nunca imprime segredos. Coberto por teste unitário. Nada muda no produto.
+
+- **Gate de CI bloqueia arquivo ou pacote AGPL/@fleetbase no repositório MIT** O CI ganha o job `licenca-agpl`: `scripts/ci/gate-licenca-agpl.mjs` varre a árvore versionada e reprova cabeçalho/texto de licença AGPL ou GPL restritiva, dependência `@fleetbase/*`/`fleetbase/*` em manifesto/lockfile/código e campo `license` restritivo em `package.json`. O modo `--self-test` cria fixtures deliberadamente vermelhas e uma limpa para provar o gate. Nenhum comportamento do produto muda; a zona AGPL segue em `spiesdan/nexus-expedicao`.
+
+- **Expedição P1: BFF de domínio /api/v1/expedicao-bff (sessão/logout, A-03b, gate C-08 e arquivos privados C-04)** O BFF de domínio em `/api/v1/expedicao-bff` consome a sessão SSO `exs_` com revalidação ao vivo e logout/revogação imediata, restringe o PATCH de membro a admin ativo (409 para o último admin, 404 uniforme cross-org) e lê/publica pedidos com token curto Fleetbase (15–30 min) guardado cifrado (AES-256-GCM, AAD `organization_id:session_id`), nunca exposto ao browser. Inclui gate C-08 fail-closed com pendências estruturadas, outbox idempotente, provas no bucket privado `expedicao-provas` (8 MiB, allowlist JPEG/PNG/WebP/PDF, sem EXIF/GPS/XMP, download por proxy) e expurgo LGPD no cron `data-retention`. Migration 0400 + baseline/MANIFEST, RLS sem policy (service role) e testes.
+
+- **Expedição P1: base da ponte MIT com RLS e credencial por organização cifrada (0398)** O Postgres ganha as tabelas da ponte MIT da Expedição: `expedicao_conexoes` (uma company Fleetbase por org, credencial cifrada com AES-256-GCM e AAD=`organization_id`), `expedicao_correspondencia` (mapa `nexus_id <-> fleetbase_id`), `expedicao_webhook_endpoints` (token só em SHA-256, segredo HMAC cifrado), `expedicao_webhook_inbox` (idempotência por `(organization_id, event_id)`) e `expedicao_outbox` (idempotência por chave). Todas com RLS ligada; anon/authenticated não acessam conexão, segredo, inbox ou outbox. A cifra lê `EXPEDICAO_CRED_AES_KEYS`/`KID` (opcional, fail-closed) com rotação por `kid`.
+
+- **Expedição P1: SSO JWT assimétrico curto com anti-replay e sessão curta do BFF (A-03)** A ponte MIT ganha a identidade SSO como IdP: asserção JWT assimétrica curta (EdDSA/Ed25519 ou ES256/P-256, `exp` ≤ 60 s, chave privada só no servidor via `EXPEDICAO_SSO_JWT_KEYS`/`KID`, fail-closed) e `POST /api/internal/expedicao/sso/exchange` (segredo dedicado `EXPEDICAO_SSO_SERVICE_SECRET`, mínimo 32 caracteres), que rejeita `alg=none`, kid desconhecido, adulteração, expiração, `nbf` futuro e replay do `jti` (`expedicao_sso_replay`). Emite token opaco de 20 min só como SHA-256 em `expedicao_sso_sessoes`, com anti-flood, rotação de segredo (`_PREVIOUS` ≤ 24 h), logout/revogação (`revogado_em`) e expurgo no `data-retention`. Migration 0399 + baseline/MANIFEST e testes.
+
+- **Expedição P1: ingress de webhook da zona com HMAC e inbox idempotente (C-05)** Ingress servidor-a-servidor `POST /api/v1/expedicao/webhooks/fleetbase/[rota]`, sem cookie/sessão e na allowlist pública: resolve o endpoint pelo SHA-256 do token, decifra o segredo HMAC (AAD=`organization_id`) e confere `X-Fleetbase-Signature` em tempo constante sobre o corpo bruto (janela ±300 s). `Signature` legado é ignorado; `company_uuid` divergente é rejeitado e auditado; a inbox `(organization_id, event_id)` guarda só id/event/hash, com retry idempotente e conflito auditado para o mesmo id com corpo diferente. Usa `EXPEDICAO_CRED_AES_KEYS`/`KID` (fail-closed) e documenta os eventos no ADR-002.
+
+- **Prévia interna da nova Expedição e página pública Sobre e licenças** Adiciona a rota interna `/app/expedicao/fase0` (fora do menu, sem substituir a aba atual) com dados sintéticos determinísticos, faixa de amostra, lista, mapa simplificado, drawer, timeline com rótulos humanos e estados honestos S-01/S-02/S-03/S-04/S-07/S-10/S-11/S-13. Cria o cliente tipado/adaptador de fixture em `lib/expedicao-bff/` sem chamadas reais e publica `/ajuda/sobre` na allowlist exata, com "Não configurado" e links no login. A rota será removida na virada P7.
+
+- **Links de Ajuda e Código-fonte (AGPL) no rodapé do menu** O rodapé do menu (desktop expandido, gaveta mobile e rail recolhido com ícones, aria-label e tooltip) ganha "Código-fonte (AGPL)" e "Sobre e licenças", abaixo de Configurações e acima da versão. "Sobre e licenças" leva a `/ajuda/sobre`; "Código-fonte (AGPL)" resolve o href C-06 em runtime (`lerFontePublica`) e, sem configuração válida, mostra "Não configurado" sem link falso. Alvos ≥44 px e foco/teclado preservados; a sidebar não bifurca.
+
+- **Tokens de mapa da nova Expedição (18 papéis e 18 pontes, claro/escuro)** `app/globals.css` declara os 18 papéis de mapa `--map-*`/`--map-state-*` nos dois temas e as 18 pontes `--color-map-*` em `@theme inline`, com teste de contraste (`tests/unit/map-tokens-contraste.test.ts`: texto ≥4,5:1, fills/rotas ≥3:1 contra `--map-bg` e superfícies). Ainda não há tela nova usando os papéis; os tokens vieram adaptados da referência congelada `#1373`, sem mergear `#1373/#1374/#1375`.
+
+- **CNH na ficha do motorista** CNH do motorista: número, categoria e validade, opcionais.
+
+- **Gerência · Fase 1: dono da organização e proteção do responsável** A organização ganha um **dono do CNPJ** (`organizations.owner_user_id`), distinto do papel `admin`: o backfill escolhe `created_by` se for admin ativo e não platform admin, senão o admin ativo mais antigo, e deixa sem dono se não houver elegível. `requireOrgOwner` responde `GET /api/v1/gerencia/acesso` com 200 só para o dono (403 para admin não-dono, outra org e platform admin; 401 sem sessão; MFA em dívida bloqueia) e `/app/gerencia` não renderiza dado para não-dono. O responsável não pode ser rebaixado nem revogado (409), com gatilho no banco; mudar `owner_user_id` direto é bloqueado inclusive para platform admin/service role e a FK usa `on delete restrict`.
+
+- **Banco da Fase 2 da Gerência (histórico de carteira, índices e RPCs do dono)** Migration 0403 e apêndice no baseline: histórico de `contacts.carteira_status` (trigger, leitura do dono, sem backfill), índices e RPCs owner-only (`security definer`, `search_path` fixo, `fn_is_org_owner`): resumo, login/dia, recompra, atendimento, financeiro, crédito, estoque, orçamentos, itens e auditoria. MANIFEST e invariante atualizados.
+
+- **Regras puras da Fase 2 da Gerência (base interna)** Regras puras da Fase 2 da Gerência em `lib/gerencia/`: compra válida, dia no fuso, filtros 7/30/90/personalizado, recompra, atendimento após a última compra, comparativo de vendas, agregações do dia e login/dia e extras (inadimplência, crédito, estoque crítico). Sem schema, RPC, rota ou UI; tela e persistência ficam para depois.
+
+- **SBOM, avisos de terceiros e secret scan bloqueante no CI** O repositório versiona `SBOM.cdx.json` (CycloneDX 1.5) e `THIRD_PARTY_NOTICES.md`, gerados do `pnpm-lock.yaml` por `scripts/ci/gerar-sbom-notices.mjs` (`verify` roda `--check` e `--self-test`). O CI ganha o job `secret-scan`, com gitleaks pinado por SHA e `scripts/ci/secret-scan-history.sh` (gitleaks 8.30.1) sobre HEAD e o histórico completo, reprovando achados conforme `.gitleaks.toml`. Nenhum comportamento do produto muda.
+
+- **Links legais e Código-fonte (AGPL) no login** O rodapé do `/login` exibe **Política de Privacidade** (`/legal/privacy`), **Termos de Uso** (`/legal/terms`) e **Sobre e licenças** (`/ajuda/sobre`). **Código-fonte (AGPL)** usa a URL absoluta da fonte C-06 (`EXPEDICAO_CODIGO_FONTE_URL` via `resolverFontePublica`) com `target="_blank"` e `rel="noopener noreferrer"`; sem configuração válida, mostra "Código-fonte (AGPL): Não configurado", sem link falso. Funciona sem JS e mantém alvos de 44 px.
+
+- **Backend do app motorista (N1): credencial ndm_, papel motorista e rotas /api/v1/motorista-app** O backend ganha a superfície bearer `/api/v1/motorista-app/*`: login e-mail+senha sem cookie, credencial `ndm_` só em SHA-256 (TTL 12h, teto 24h, sem refresh), papel `motorista` (fora do console e de `fn_user_org_ids()`) e vínculo ativo `fleet_drivers.user_id`. Inclui leitura de manifests das cargas atribuídas, chegada/entrega/devolução (foto opcional; 6 motivos), foto única em bucket privado, posição com teto de 500 pontos/carga e confirmação de versão por CAS; idempotência de 7 dias e revogação por logout, admin ou troca de senha/vínculo. A migration 0397 adiciona tabelas, colunas e índices, com expurgo LGPD (posição e IP em 90 dias). `GET config` é público; rotas fora do N1 respondem 501.
+
+- **Acompanhamento e inspeção públicos da carga** `/public/tracking/:numero` exibe o acompanhamento público da carga (status, atualização e eventos) só quando o token confere com o número; qualquer falha cai no mesmo 404 neutro. `/public/inspection/:token` abre o formulário público só para token forte válido, sem expor URL de storage privado. As duas trazem rodapé legal (Controlador ou "Não configurado", políticas, Sobre e licenças e Código-fonte AGPL), `Cache-Control: no-store`, `Referrer-Policy: no-referrer` e rate limit nos GETs (429 com `Retry-After`).
+
+### Alterado
+
+- **Menu lateral no shadcn com rail de 56 px, atalho ⌘B/Ctrl+B e gaveta até 320 px** O menu lateral passa a usar o Sidebar do shadcn/ui (8 grupos, 18 portas, Configurações no rodapé): 248 px expandido, rail de 56 px com ícones Phosphor e tooltip, busca por teclado, alternância por ⌘B/Ctrl+B e cookie de recolhimento como antes. Em <1024 px vira gaveta de até 320 px com linhas de 44 px, foco preso, Esc e retorno do foco; o MobileDock continua igual. Títulos de grupo viram `h2` e os tokens `--sidebar-*` seguem a paleta aprovada. Nenhuma porta, papel ou agrupamento novo.
+
+### Corrigido
+
+- **Condição de pagamento cadastrada permanece selecionada no novo pedido** No editor de novo pedido, uma condição de pagamento cadastrada pela organização (código próprio, ex.: boleto em 14 dias ou PIX a prazo) permanece selecionada em vez de voltar para "Selecione a condição"; o código fica visível, o pedido recebe o nome e o rascunho restaura a escolha. A prévia só mostra a forma de pagamento legada quando ela existe.
+
+- **Testes do full passam por B-7, login MFA comum e a nova UI de Produtos/Decisões** Na suíte completa, a spec do agente cria a entrada automática de contatos pelo B-7 (aprovação humana, rota real e `path_token` para o egress barrado). As specs da parte 2 que faziam login TOTP próprio passam a usar `loginComoAdmin`, que espera a janela quando o teto de verificações (`mfa_locked`) é atingido; `rtc-configuracao` escopa o selo na linha da tabela e `jornada-ia` usa o botão "Já decididas". Nenhuma regra, tela ou comportamento do produto mudou.
+
+- **Trilha de auditoria dos pedidos da Expedição gravada corretamente** As ações de criar, ler, alterar, excluir e publicar pedidos da Expedição voltam a gravar em `api_audit_log`: o id público (`order_…`) vai em `metadata.recurso` em vez de `resource_id` (uuid). Respostas e schema não mudam.
+
+- **Expedição: teto de 200 pedidos por carga e remoção bloqueada após a rota** O `POST /api/v1/shipments/[id]/orders` agora conta os pedidos da carga e recusa (422) ao passar de 200, em vez de limitar só a requisição. O `DELETE .../orders/[orderId]` e a RPC `fn_remover_pedido_da_carga` (migration 0405 + baseline) só removem item `na_carga` de carga `montando`; após `em_rota` o servidor também recusa. Sem rota nova.
+
+- **Publicação pelo BFF recebe o complemento interno do gate em vez de 503** O `POST /api/internal/expedicao/gate/publicacao` autentica `x-internal-secret` em tempo constante contra `EXPEDICAO_GATE_COMPLEMENTO_SECRET`, resolve a organização em `expedicao_conexoes` (nunca pelo corpo) e avalia as pendências com o mesmo avaliador do publish do console (`avaliarGateConsole`). Pendências de estado Google ficam em default-deny (`google_check` estruturado, erro de leitura = 503). Devolve `{ versao_atual, pendencias[] }`; o BFF responde 422 quando há pendência. Sem schema nem migração, timeout de 5 s mantido.
+
+- **Inspeção pública iguala o custo dos 404 com e sem contexto de organização** O `GET /public/inspection/:token` agora embute `organizations!inner(slug)` pelo FK e filtra o `slug` na mesma consulta, eliminando o round trip extra que diferençava o tempo dos 404 com e sem `?org=` divergente (ADV-PUB-03). O 404/HTML é o mesmo, sem logar token; o teste de regressão confirma uma consulta nos dois 404 e no 200.
+
+- **Rotas do console e do motorista da Expedição chegam ao próprio guard em vez do 401 do proxy** As rotas do BFF de console e do P2+ (pedidos, tracker, arquivos, membros, relatórios, exportações, admin, socket, motorista e notificações) atravessam o proxy e chegam ao handler, onde cada uma aplica sua credencial fail-closed (cookie de console com Origin/CSRF, Bearer `ndm_`/Fleetbase, token admin ou sessão `exs_` de platform admin). Antes o proxy respondia 401. A liberação é ancorada por namespace, no conjunto exato de segmentos e com `$`; sub-path novo, prefixo vizinho ou `/../` não ficam públicos. Cada rota tem guard próprio coberto por teste.
+
+- **Ingress de webhook da Expedição mantém recebido=true no replay/conflito** O `POST /api/v1/expedicao/webhooks/fleetbase/[rota]` devolve `recebido: true` também no replay idêntico ou no conflito (mesmo `event_id` com payload diferente), mantendo `duplicado` e `conflito`; o envelope fica coerente entre primeira entrega, replay e concorrência (ADV-WH-04/P01/10).
+
+- **Respostas sem X-Pathname e anon key fora do HTML de Sobre e licenças** O `X-Pathname` deixa de ser publicado nas respostas do Nexus (páginas públicas, BFF e APIs): o caminho fica só na requisição para Server Components e nenhum 200/403/404/429 ecoa id, número ou token em cabeçalho. `/sobre-e-licencas` e `/ajuda/sobre` não recebem mais o `PublicEnvScript`, retirando a anon key do Supabase do HTML; as demais rotas, inclusive `/login` e o app, seguem com o env público em runtime.
+
+- **Token fora do HTML/RSC nas páginas públicas de tracking e inspeção** Os GETs públicos `/public/tracking/:numero?token=...` e `/public/inspection/:token` respondem HTML estático de route handler, sem o payload RSC/flight que refletia a URL canônica e repetia o token. O token só entra na consulta ao banco; número, token, `?org=` e motivo de falha não aparecem no corpo 200 nem no 404 uniforme. Permanecem o escopo mínimo, o formulário de inspeção, o rodapé legal, `no-store`/`nosniff`/`no-referrer`, o rate limit e os POSTs `verify`/`resposta`.
+
 ## [5.6.0] — 2026-12-24
 
 ### Adicionado
@@ -11486,7 +11576,9 @@ Primeira versão marcada do DeskcommCRM. O projeto vinha sendo desenvolvido publ
 
 - **Node 22 é obrigatório para desenvolvimento.** A suíte de invariantes instancia o cliente do Supabase, que exige o `WebSocket` global — nativo apenas a partir do Node 22. Isso não afeta quem apenas hospeda: a VPS roda a imagem pronta.
 
-[Não lançado]: https://github.com/spiesdan/nexus/compare/v5.6.0...HEAD
+[Não lançado]: https://github.com/spiesdan/nexus/compare/v5.8.0...HEAD
+[5.8.0]: https://github.com/spiesdan/nexus/compare/v5.7.0...v5.8.0
+[5.7.0]: https://github.com/spiesdan/nexus/compare/v5.6.0...v5.7.0
 [5.6.0]: https://github.com/spiesdan/nexus/compare/v5.5.3...v5.6.0
 [5.5.3]: https://github.com/spiesdan/nexus/compare/v5.5.2...v5.5.3
 [5.5.2]: https://github.com/spiesdan/nexus/compare/v5.5.1...v5.5.2

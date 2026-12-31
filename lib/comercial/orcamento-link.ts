@@ -36,6 +36,8 @@ export interface CargaDoLink {
   orgId: string;
   /** Expiração, epoch em SEGUNDOS. */
   expiraEm: number;
+  /** Quem criou o código ativo (só o código curto tem); define o idioma do PDF. */
+  criadoPor?: string | null;
 }
 
 interface CargaAssinada {

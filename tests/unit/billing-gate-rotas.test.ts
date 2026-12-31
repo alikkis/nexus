@@ -33,6 +33,31 @@ const GUARDAS: readonly RegExp[] = [
   /autenticarDispositivo\s*\(/,
   /auth\.getUser\s*\(/,
   /verificarTokenRealtime|realtime.*token/i,
+  // Superfície do app motorista: o guard único confere bearer ndm_, papel
+  // motorista, vínculo fleet_drivers, status da org e gate de cobrança ao vivo.
+  /requireMotoristaApp\s*\(/,
+  // BFF da Expedição (P1): sessão SSO `exs_` revalidada ao vivo + gate de
+  // cobrança (`bloqueioPorCobranca`), sem cookie Supabase clássico.
+  /autenticarSessaoBff\s*\(/,
+  // BFF de console da Expedição (P2+): sessão de console (cookie opaco ou
+  // Supabase) encapsulada em console-auth/console-publicacao.
+  /autenticarConsole(OuServico)?\s*\(/,
+  /executarPublicacaoConsole\s*\(/,
+  /autenticarAdminConsole\s*\(/,
+  // BFF P2+ da Expedição (0401): sessão de console `nexus_session` + Origin/
+  // CSRF + bloqueioPorCobranca no helper `requireConsoleSession` (notificações).
+  /requireConsoleSession\s*\(/,
+  // Sessão de console P3.1a: cookie opaco com MFA/membership/org/cobrança/
+  // conexão ao vivo (validarSessaoOpaca) ou Origin/CSRF da sessão.
+  /validarSessaoOpaca\s*\(/,
+  /origemExataConsole\s*\(/,
+  // BFF P2+ do motorista (0401): dispositivo `ndm_` hash-only/expiração/
+  // revogação + bloqueioPorCobranca no helper; token Fleetbase é escopado pela
+  // zona e repassado só no header.
+  /autenticarMotoristaBff\s*\(/,
+  // Gerência Fase 1 (0402): gate do dono da organização (resolveActiveOrg +
+  // RPC fn_is_org_owner no client de sessão, sem bypass de platform_admin).
+  /requireOrgOwner\s*\(/,
 ];
 
 /** Exceções PREEXISTENTES com autenticação própria — não é a allowlist do gate. */
@@ -40,6 +65,16 @@ const AUTORIZACAO_PROPRIA: Readonly<Record<string, string>> = {
   "/v1/auth/realtime-token/route.ts": "token de Realtime assinado, verificado na própria rota",
   "/v1/public/orcamento/[token]/route.ts": "token opaco do orçamento público resolve um pedido",
   "/v1/webhooks/in/[token]/route.ts": "path_token + HMAC resolvem uma fonte",
+  "/v1/motorista-app/drivers/login/route.ts":
+    "login público do app motorista: rate limit + lockout compartilhado e Supabase Auth sem cookie emitem ndm_ só para papel motorista + vínculo ativo",
+  "/v1/motorista-app/config/route.ts":
+    "config pública por allowlist fechada (maps/branding/controller/source), rate limit por IP e nenhum dado de tenant ou segredo",
+  "/v1/auth/login/route.ts":
+    "login público do console (ADV-AUTH-11): corpo JSON estrito, 401 uniforme com piso de tempo, rate limit/lockout compartilhados e cookie Supabase só no sucesso/MFA",
+  "/v1/expedicao/motorista-app/drivers/login/route.ts":
+    "fachada BFF do login público do app motorista (reexporta o handler ndm_ já allowlistado em /v1/motorista-app/drivers/login)",
+  "/v1/expedicao/motorista-app/config/route.ts":
+    "fachada BFF do config público do app motorista (reexporta o handler allowlistado em /v1/motorista-app/config)",
 };
 
 function arquivos(dir: string): string[] {

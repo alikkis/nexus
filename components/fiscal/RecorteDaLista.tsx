@@ -13,18 +13,28 @@ import { cn } from "@/lib/utils";
  * do item 301 refina o período/busca em vez de rolar uma lista que termina sem
  * dizer por quê.
  */
+// Sem hooks: componente usado por páginas de servidor. Quem o chama passa `t`
+// (o tradutor da sessão); o padrão devolve o texto em português, como antes.
 export function RecorteDaLista({
   mostrados,
   total,
   descricao,
   className,
+  t = (texto: string) => texto,
 }: {
   mostrados: number;
   total: number | null;
   descricao: string;
   className?: string;
+  t?: (texto: string) => string;
 }) {
   if (total === null || total <= mostrados) return null;
+  const frase = t(
+    "Mostrando {mostrados} de {total} {descricao}. Refine o período ou a busca para ver os demais — esta lista tem teto para caber na tela.",
+  )
+    .replace("{mostrados}", String(mostrados))
+    .replace("{total}", String(total))
+    .replace("{descricao}", descricao);
   return (
     <p
       role="status"
@@ -33,8 +43,7 @@ export function RecorteDaLista({
         className,
       )}
     >
-      Mostrando {mostrados} de {total} {descricao}. Refine o período ou a busca para ver os
-      demais — esta lista tem teto para caber na tela.
+      {frase}
     </p>
   );
 }

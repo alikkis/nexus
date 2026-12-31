@@ -2,7 +2,10 @@
 import { useState, useTransition } from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
-import { RodapeDeSalvamento, useAvisoDeSaida } from "@/components/nexus-ui/forms/rodape-de-salvamento";
+import {
+  RodapeDeSalvamento,
+  useAvisoDeSaida,
+} from "@/components/nexus-ui/forms/rodape-de-salvamento";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/nexus-ui/forms/form-field";
@@ -17,6 +20,8 @@ import { updateTenant } from "@/app/actions/settings/updateTenant";
 import { useT } from "@/hooks/i18n/useT";
 import { primeiraMensagemDeCampo } from "@/lib/forms/mensagem-de-validacao";
 import { tenantSchema, type Locale, type TenantInput } from "@/lib/schemas/settings";
+import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { MOEDAS, PAISES, rotuloDoRegistro, simboloDaMoeda } from "@/lib/regiao/regiao";
 
 interface Props {
   initial: TenantInput;
@@ -29,6 +34,7 @@ const TIMEZONES = [
   "America/Recife",
   "America/Fortaleza",
   "UTC",
+  ...PAISES.map((p) => p.fuso).filter((f) => f !== "America/Sao_Paulo"),
 ];
 
 /** A string de "motivos de perda" vira o MESMO array que vai no payload. */
@@ -46,6 +52,9 @@ function instantaneo(form: TenantInput, motivos: string[]): string {
 
 export function TenantForm({ initial }: Props) {
   const t = useT();
+  const idioma = useIdioma();
+  const nomeDoPais = new Intl.DisplayNames([idioma], { type: "region" });
+  const nomeDaMoeda = new Intl.DisplayNames([idioma], { type: "currency" });
   const [form, setForm] = useState<TenantInput>(initial);
   const [reasonsText, setReasonsText] = useState((initial.lost_reasons_extra ?? []).join(", "));
   /**
@@ -56,16 +65,20 @@ export function TenantForm({ initial }: Props) {
    * texto sem um sinal. O instantâneo é a MESMA serialização do payload, para
    * "motivos de perda" (que moram numa string separada) não mentirem.
    */
-  const [salvo, setSalvo] = useState(() => instantaneo(initial, instantaneoDosMotivos(reasonsText)));
+  const [salvo, setSalvo] = useState(() =>
+    instantaneo(initial, instantaneoDosMotivos(reasonsText)),
+  );
   const [isPending, startTransition] = useTransition();
   const rotulos: Record<string, string> = {
     display_name: t("Nome de exibição"),
     legal_name: t("Razão social"),
-    cnpj: "CNPJ",
+    cnpj: rotuloDoRegistro(form.pais, t),
     phone: t("Telefone"),
     dpo_email: "DPO email",
     timezone: t("Fuso horário"),
     locale: t("Idioma"),
+    pais: t("País"),
+    moeda: t("Moeda"),
     lost_reasons_extra: t("Motivos de perda"),
   };
 
@@ -74,6 +87,12 @@ export function TenantForm({ initial }: Props) {
 
   function set<K extends keyof TenantInput>(key: K, value: TenantInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  /** O país sugere moeda e fuso; os dois continuam editáveis antes de salvar. */
+  function escolherPais(codigo: string) {
+    const p = PAISES.find((x) => x.codigo === codigo);
+    if (p) setForm((f) => ({ ...f, pais: p.codigo, moeda: p.moeda, timezone: p.fuso }));
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -94,14 +113,9 @@ export function TenantForm({ initial }: Props) {
         setForm(parsed.data);
         setSalvo(instantaneo(parsed.data, instantaneoDosMotivos(reasonsText)));
         toast.success(t("Organização atualizada."));
-      }
-      else {
+      } else {
         const padrao = `${t("Erro")}: ${r.error}`;
-        toast.error(
-          r.details
-            ? primeiraMensagemDeCampo(r.details, rotulos, padrao)
-            : padrao,
-        );
+        toast.error(r.details ? primeiraMensagemDeCampo(r.details, rotulos, padrao) : padrao);
       }
     });
   }
@@ -124,11 +138,8 @@ export function TenantForm({ initial }: Props) {
               required
             />
           </FormField>
-          <FormField label="CNPJ" id="cnpj">
-            <Input
-              value={form.cnpj ?? ""}
-              onChange={(e) => set("cnpj", e.target.value || null)}
-            />
+          <FormField label={rotuloDoRegistro(form.pais, t)} id="cnpj">
+            <Input value={form.cnpj ?? ""} onChange={(e) => set("cnpj", e.target.value || null)} />
           </FormField>
           <FormField label={t("Telefone")} id="phone">
             <Input
@@ -138,12 +149,44 @@ export function TenantForm({ initial }: Props) {
               placeholder="(47) 98496-0797"
             />
           </FormField>
-          <FormField label="DPO email" id="dpo_email">
+          <FormField label={t("DPO email")} id="dpo_email">
             <Input
               type="email"
               value={form.dpo_email ?? ""}
               onChange={(e) => set("dpo_email", e.target.value || null)}
             />
+          </FormField>
+          <FormField label={t("País")} id="pais">
+            <Select value={form.pais} onValueChange={escolherPais}>
+              <SelectTrigger id="pais">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAISES.map((p) => (
+                  <SelectItem key={p.codigo} value={p.codigo}>
+                    {nomeDoPais.of(p.codigo)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField
+            label={t("Moeda")}
+            id="moeda"
+            hint={t("Os valores já gravados não são convertidos: muda só a moeda mostrada.")}
+          >
+            <Select value={form.moeda} onValueChange={(v) => set("moeda", v)}>
+              <SelectTrigger id="moeda">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOEDAS.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {`${nomeDaMoeda.of(m)} (${simboloDaMoeda(m)})`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </FormField>
           <FormField label={t("Fuso horário")} id="timezone">
             <Select value={form.timezone} onValueChange={(v) => set("timezone", v)}>
@@ -165,7 +208,8 @@ export function TenantForm({ initial }: Props) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pt-BR">Português (BR)</SelectItem>
+                <SelectItem value="pt-BR">{t("Português (BR)")}</SelectItem>
+                <SelectItem value="uk">Українська</SelectItem>
               </SelectContent>
             </Select>
           </FormField>
@@ -233,7 +277,7 @@ export function TenantForm({ initial }: Props) {
                 onChange={(e) => set("cidade", e.target.value || null)}
               />
             </FormField>
-            <FormField label="UF" id="uf">
+            <FormField label={t("UF")} id="uf">
               <Input
                 maxLength={2}
                 value={form.uf ?? ""}

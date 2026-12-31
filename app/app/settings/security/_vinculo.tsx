@@ -261,9 +261,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
   async function recusarPedido(vinculo: Vinculo) {
     const ok = await confirmar({
       title: t("Recusar o vínculo deste número?"),
-      description: t(
-        "O pedido é apagado. Se foi você quem enviou o código, vai precisar gerar outro. A confirmação pede o código do autenticador.",
-      ),
+      description: t("O pedido é apagado. Se foi você quem enviou o código, vai precisar gerar outro. A confirmação pede o código do autenticador."),
       confirmLabel: t("Continuar"),
       cancelLabel: t("Voltar"),
       danger: true,
@@ -276,9 +274,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
   async function revogarVinculo(vinculo: Vinculo) {
     const ok = await confirmar({
       title: t("Revogar o vínculo deste número?"),
-      description: t(
-        "Você deixa de conseguir confirmar ações pelo WhatsApp com este número. O histórico de vínculos anteriores não é apagado. A confirmação pede o código do autenticador.",
-      ),
+      description: t("Você deixa de conseguir confirmar ações pelo WhatsApp com este número. O histórico de vínculos anteriores não é apagado. A confirmação pede o código do autenticador."),
       confirmLabel: t("Continuar"),
       cancelLabel: t("Voltar"),
       danger: true,
@@ -424,7 +420,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {t("Mensagem a enviar:")}{" "}
-            <span className="font-mono">vincular {codigoGerado.code}</span>
+            <span className="font-mono">{t("vincular")} {codigoGerado.code}</span>
           </p>
           <ValidadeDoCodigo expiraEm={codigoGerado.expires_at} />
           <p className="mt-1 text-xs text-muted-foreground">
@@ -472,9 +468,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
         <div>
           <h2 className="text-sm font-semibold">{t("Telefone do WhatsApp")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t(
-              "Liga este número à sua conta para confirmar ações pelo WhatsApp. Não serve para entrar no sistema: entrar continua sendo e-mail e senha.",
-            )}
+            {t("Liga este número à sua conta para confirmar ações pelo WhatsApp. Não serve para entrar no sistema: entrar continua sendo e-mail e senha.")}
           </p>
         </div>
       </div>
@@ -489,9 +483,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
         key={dialogoDeEmissao ? "emissao-aberta" : "emissao-fechada"}
         aberto={dialogoDeEmissao}
         titulo={t("Gerar código de vínculo")}
-        descricao={t(
-          "Confirme que é você. O código vale por 10 minutos e é mostrado uma única vez.",
-        )}
+        descricao={t("Confirme que é você. O código vale por 10 minutos e é mostrado uma única vez.")}
         rotuloConfirmar={t("Gerar código")}
         pendente={emitir.isPending}
         erro={erro}
@@ -506,9 +498,7 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
         key={aprovando?.id ?? "aprovacao-fechada"}
         aberto={Boolean(aprovando)}
         titulo={t("Aprovar vínculo do telefone")}
-        descricao={t(
-          "Confira o número abaixo. Ao aprovar, este telefone passa a poder confirmar ações da sua conta pelo WhatsApp.",
-        )}
+        descricao={t("Confira o número abaixo. Ao aprovar, este telefone passa a poder confirmar ações da sua conta pelo WhatsApp.")}
         numeroCompleto={aprovando?.phone_e164}
         rotuloConfirmar={t("Aprovar este número")}
         pendente={aprovar.isPending}
@@ -530,12 +520,8 @@ export function VinculoDeTelefone({ mfaEnrolled }: { mfaEnrolled: boolean }) {
         }
         descricao={
           pedindoProva?.acao === "revogar"
-            ? t(
-                "Você deixa de conseguir confirmar ações pelo WhatsApp com este número. O histórico não é apagado. Confirme com o código do autenticador.",
-              )
-            : t(
-                "O pedido será apagado. Se foi você quem enviou o código, vai precisar gerar outro. Confirme com o código do autenticador.",
-              )
+            ? t("Você deixa de conseguir confirmar ações pelo WhatsApp com este número. O histórico não é apagado. Confirme com o código do autenticador.")
+            : t("O pedido será apagado. Se foi você quem enviou o código, vai precisar gerar outro. Confirme com o código do autenticador.")
         }
         rotuloConfirmar={
           pedindoProva?.acao === "revogar" ? t("Revogar vínculo") : t("Recusar pedido")

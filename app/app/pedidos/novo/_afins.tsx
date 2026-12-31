@@ -78,7 +78,7 @@ export function AfinsNoPedido({
       <div className="flex flex-wrap gap-2">
         {comCatalogo.map(({ a, p }) => (
           <Button key={a.product_id} size="sm" variant="outline" onClick={() => aoAdicionar(p, 1)}>
-            + {a.nome} ({a.vezes_junto}x)
+            + {a.nome} ({a.vezes_junto}{t("x)")}
           </Button>
         ))}
       </div>

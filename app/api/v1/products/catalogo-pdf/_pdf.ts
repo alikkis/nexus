@@ -5,10 +5,15 @@ import { randomUUID } from "node:crypto";
 import { fail } from "@/lib/api/wrappers";
 import { montarCatalogo } from "@/lib/catalogo/dados";
 import { renderCatalogoPdf } from "@/lib/catalogo/pdf/CatalogoPdf";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Preview e download chamam exatamente esta função — o mesmo buffer. */
-export async function gerarPdfDaOrganizacao(organizationId: string, requestId?: string) {
+export async function gerarPdfDaOrganizacao(
+  organizationId: string,
+  requestId?: string,
+  idioma: Idioma = IDIOMA_PADRAO,
+) {
   const admin = createAdminClient();
   const montagem = await montarCatalogo(admin, organizationId);
   if (!montagem.podeGerar) {
@@ -25,7 +30,7 @@ export async function gerarPdfDaOrganizacao(organizationId: string, requestId?: 
       },
     );
   }
-  const buf = await renderCatalogoPdf(montagem.dados);
+  const buf = await renderCatalogoPdf(montagem.dados, idioma);
   return { buffer: buf, nome: `catalogo-${new Date().getFullYear()}.pdf` };
 }
 

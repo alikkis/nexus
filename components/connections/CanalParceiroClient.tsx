@@ -131,9 +131,7 @@ export function CanalParceiroClient() {
               {t("Conectar por")} {rotulo}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Um número oficial (WhatsApp Business) conectado através do seu provedor. As mensagens entram e saem pelo CRM, e os modelos aprovados são os mesmos da sua conta.",
-              )}
+              {t("Um número oficial (WhatsApp Business) conectado através do seu provedor. As mensagens entram e saem pelo CRM, e os modelos aprovados são os mesmos da sua conta.")}
             </p>
           </div>
           {conectado ? (
@@ -180,9 +178,7 @@ export function CanalParceiroClient() {
               autoComplete="off"
             />
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Guardada cifrada. Depois de gravar ela não é mostrada de novo — para trocar, cole a nova.",
-              )}
+              {t("Guardada cifrada. Depois de gravar ela não é mostrada de novo — para trocar, cole a nova.")}
             </p>
           </div>
 
@@ -206,9 +202,7 @@ export function CanalParceiroClient() {
             <p className="text-xs text-muted-foreground">
               {t("Cole os dois valores abaixo no webhook do seu provedor. Sem isso o CRM")}{" "}
               <strong>{t("envia mas não recebe")}</strong>
-              {t(
-                ": a resposta do cliente não chega, e nada na tela avisa. O segredo aparece",
-              )}{" "}
+              {t(": a resposta do cliente não chega, e nada na tela avisa. O segredo aparece")}{" "}
               <strong>{t("uma única vez")}</strong>
               {t(" — se sair desta tela sem copiá-lo, reconecte para gerar outro.")}
             </p>
@@ -226,11 +220,9 @@ export function CanalParceiroClient() {
       {conectado && !recemConectado && estado?.webhook_url && (
         <Card className="hover-raise flex flex-col gap-3 p-4">
           <div>
-            <h3 className="text-sm font-semibold">Webhook</h3>
+            <h3 className="text-sm font-semibold">{t("Webhook")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "O endereço que o provedor usa para entregar as mensagens. O segredo não é mostrado de novo — para obter um novo, reconecte.",
-              )}
+              {t("O endereço que o provedor usa para entregar as mensagens. O segredo não é mostrado de novo — para obter um novo, reconecte.")}
             </p>
           </div>
           <ParaColar rotulo={t("URL do webhook")} valor={estado.webhook_url} />

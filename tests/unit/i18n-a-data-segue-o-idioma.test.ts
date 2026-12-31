@@ -75,19 +75,7 @@ const FORA_DE_INTERFACE: Record<string, string> = {
   // que compara o HTML inteiro.
   "lib/email/templates/invite.ts":
     "e-mail: renderizado fora do React; quem recebe convite ainda não tem conta",
-  "lib/lgpd/email-delivery.ts": "e-mail de LGPD: mesma fronteira do convite",
   "lib/lgpd/sla-alarm.ts": "alarme por e-mail: mesma fronteira",
-
-  // ─── O PDF de LGPD é documento LEGAL, e fica em português por decisão ───
-  //
-  // Ele responde a um direito previsto na LGPD, lei brasileira, e nomeia o
-  // CONTROLADOR (`organizations.legal_name`) — o CLAUDE.md já trata este
-  // arquivo como caso especial pelo mesmo motivo. Emitir a data dele no idioma
-  // da interface faria um documento de conformidade mudar de forma conforme
-  // quem apertou o botão.
-  "lib/lgpd/pdf-renderer.tsx":
-    "documento legal brasileiro: a data acompanha a lei, não a interface",
-
 };
 
 function arquivos(dir: string, acc: string[] = []): string[] {

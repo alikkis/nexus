@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 
@@ -385,7 +386,7 @@ export function RtcFiscal({
     try {
       await apiClient.put("/api/v1/fiscal-rtc-aliquotas", resultado.payload);
       toast.success(
-        t(`Alíquota de ${rotuloDaCompetencia(resultado.payload.competencia)} salva`),
+        preencher(t("Alíquota de {va} salva"), { va: rotuloDaCompetencia(resultado.payload.competencia) }),
       );
       await Promise.all([carregarAliquotas(), carregarProntidao()]);
     } catch (e) {
@@ -412,7 +413,7 @@ export function RtcFiscal({
       const linha = resposta?.data?.linha;
       if (linha) preencherComLinha(linha);
       setOkRfb(
-        t(`Alíquota de ${rotuloDaCompetencia(competencia)} obtida da Receita.`),
+        preencher(t("Alíquota de {va} obtida da Receita."), { va: rotuloDaCompetencia(competencia) }),
       );
       toast.success(t("Alíquota obtida da Receita"));
       await Promise.all([carregarAliquotas(), carregarProntidao()]);
@@ -446,9 +447,7 @@ export function RtcFiscal({
         </div>
 
         <p className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-fg">
-          {t(
-            "Sem RTC configurado, a partir de 2027 a nota sai sem o destaque de IBS/CBS (grupo IBSCBS omitido) e com aviso na linha do tempo — o destinatário não toma o crédito. O sistema não liga o RTC sozinho.",
-          )}
+          {t("Sem RTC configurado, a partir de 2027 a nota sai sem o destaque de IBS/CBS (grupo IBSCBS omitido) e com aviso na linha do tempo — o destinatário não toma o crédito. O sistema não liga o RTC sozinho.")}
         </p>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -468,9 +467,7 @@ export function RtcFiscal({
               <option value="regular">{t("Regime regular")}</option>
             </select>
             <p className="text-[12px] text-text-subtle">
-              {t(
-                "Salvar com “Não configurado” guarda os campos para depois, sem ativar o RTC.",
-              )}
+              {t("Salvar com “Não configurado” guarda os campos para depois, sem ativar o RTC.")}
             </p>
           </div>
 
@@ -496,9 +493,7 @@ export function RtcFiscal({
               ))}
             </select>
             <p className="text-[12px] text-text-subtle">
-              {t(
-                "Códigos para NF-e de mercadoria (01 a 04) e operação não tributável (90). O produto pode sobrescrever este padrão.",
-              )}
+              {t("Códigos para NF-e de mercadoria (01 a 04) e operação não tributável (90). O produto pode sobrescrever este padrão.")}
             </p>
           </div>
 
@@ -584,14 +579,10 @@ export function RtcFiscal({
         <div className="space-y-2 rounded-lg border border-border bg-surface/60 p-3 text-xs text-muted-foreground">
           <p>
             <strong className="text-text">{t("Limites do modelo:")}</strong>{" "}
-            {t(
-              "cobre Simples Nacional puro (CRT 1) e regime regular. Não cobre CRT 2 / excesso de sublimite nem receitas segregadas por anexo no mesmo mês (há uma linha de alíquota por competência, com um único par de alíquotas).",
-            )}
+            {t("cobre Simples Nacional puro (CRT 1) e regime regular. Não cobre CRT 2 / excesso de sublimite nem receitas segregadas por anexo no mesmo mês (há uma linha de alíquota por competência, com um único par de alíquotas).")}
           </p>
           <p>
-            {t(
-              "No Simples puro, o item com CST 200 / cClassTrib 200035 usa o mesmo par cheio de alíquota do 000001 (alíquota efetiva do DAS × partilha), sem redução de 60% e sem gRed. O campo de redução só se aplica no regime regular.",
-            )}
+            {t("No Simples puro, o item com CST 200 / cClassTrib 200035 usa o mesmo par cheio de alíquota do 000001 (alíquota efetiva do DAS × partilha), sem redução de 60% e sem gRed. O campo de redução só se aplica no regime regular.")}
           </p>
         </div>
 
@@ -635,9 +626,7 @@ export function RtcFiscal({
           ) : prontidao ? (
             <div className="space-y-2 text-sm">
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "A prontidão considera o que já está salvo no servidor. Salve com “Não configurado” para guardar os campos e recalcular.",
-                )}
+                {t("A prontidão considera o que já está salvo no servidor. Salve com “Não configurado” para guardar os campos e recalcular.")}
               </p>
               {prontidao.rtc_configurado && prontidao.ok ? (
                 <p className="font-medium text-success-fg" data-testid="rtc-prontidao-ok">
@@ -668,24 +657,20 @@ export function RtcFiscal({
 
               {bloqueioAliquota ? (
                 <p data-testid="rtc-pendencia-aliquota" className="text-warning-fg">
-                  {t(
-                    `Alíquota efetiva do Simples de ${rotuloDaCompetencia(
+                  {preencher(t("Alíquota efetiva do Simples de {va} ainda não cadastrada."), { va: rotuloDaCompetencia(
                       prontidao.aliquota?.necessaria
                         ? (prontidao.aliquota?.competencia ?? prontidao.competencia_alvo)
                         : competenciaAlvo.length === 7
                           ? `${competenciaAlvo}-01`
                           : competenciaAlvo,
-                    )} ainda não cadastrada.`,
-                  )}
+                    ) })}
                 </p>
               ) : null}
 
               {bloqueios.produtos.length > 0 ? (
                 <div className="space-y-1">
                   <p className="font-medium text-warning-fg">
-                    {t(
-                      `Produtos ativos com pendência (${bloqueios.produtos.length} de ${prontidao.produtos_ativos} ativos):`,
-                    )}
+                    {preencher(t("Produtos ativos com pendência ({va} de {vb} ativos):"), { va: bloqueios.produtos.length, vb: prontidao.produtos_ativos })}
                   </p>
                   <ul className="space-y-1.5">
                     {bloqueios.produtos.map((produto) => (
@@ -707,8 +692,8 @@ export function RtcFiscal({
                           </span>
                         </div>
                         <p className="mt-0.5 text-muted-foreground">
-                          {t("Efetivo no item:")} CST {produto.cst_efetivo ?? "—"} · cClassTrib{" "}
-                          {produto.cclass_trib_efetivo ?? "—"} · cAtivSN{" "}
+                          {t("Efetivo no item:")} {t("CST")} {produto.cst_efetivo ?? "—"} {t("· cClassTrib")}{" "}
+                          {produto.cclass_trib_efetivo ?? "—"} {t("· cAtivSN")}{" "}
                           {produto.cativsn_efetivo ?? "—"}
                         </p>
                         <ul className="mt-1 list-disc space-y-0.5 pl-4 text-warning-fg">
@@ -722,9 +707,7 @@ export function RtcFiscal({
                 </div>
               ) : prontidao.produtos_ativos > 0 ? (
                 <p className="text-xs text-muted-foreground" data-testid="rtc-produtos-ok">
-                  {t(
-                    `Nenhum produto ativo com pendência (${prontidao.produtos_ativos} ativos verificados).`,
-                  )}
+                  {preencher(t("Nenhum produto ativo com pendência ({va} ativos verificados)."), { va: prontidao.produtos_ativos })}
                 </p>
               ) : null}
 
@@ -765,9 +748,7 @@ export function RtcFiscal({
             data-testid="rtc-aviso-crt"
             className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-fg"
           >
-            {t(
-              `O CRT da empresa está ${crt || "vazio"}; no modo Simples o RTC exige CRT 1. A ativação será recusada pelo servidor (422).`,
-            )}
+            {preencher(t("O CRT da empresa está {va}; no modo Simples o RTC exige CRT 1. A ativação será recusada pelo servidor (422)."), { va: crt || "vazio" })}
           </p>
         ) : null}
 
@@ -804,9 +785,7 @@ export function RtcFiscal({
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {t(
-                "A ativação valida de novo no servidor: com pendência ou dado inválido, nada é gravado.",
-              )}
+              {t("A ativação valida de novo no servidor: com pendência ou dado inválido, nada é gravado.")}
             </p>
           )}
         </div>
@@ -825,9 +804,7 @@ export function RtcFiscal({
         </legend>
 
         <p className="text-xs text-muted-foreground">
-          {t(
-            "No Simples puro o IBS/CBS vai dentro do DAS e a alíquota efetiva muda todo mês com o RBT12. A linha vale só para a competência dela: sem a linha do mês, a nota não herda a do mês anterior.",
-          )}
+          {t("No Simples puro o IBS/CBS vai dentro do DAS e a alíquota efetiva muda todo mês com o RBT12. A linha vale só para a competência dela: sem a linha do mês, a nota não herda a do mês anterior.")}
         </p>
 
         {avisoFaltaAliquota ? (
@@ -948,12 +925,10 @@ export function RtcFiscal({
               data-testid="rtc-aliquota-partilha-oficial"
               className="rounded-lg border border-success/30 bg-success-bg p-2.5 text-xs text-success-fg"
             >
-              {t(
-                `Partilha oficial do Anexo I (2027–2028): CBS ${formatarPct(
+              {preencher(t("Partilha oficial do Anexo I (2027–2028): CBS {va} · IBS {vb}."), { va: formatarPct(
                   partilhaOficial.pCbs,
                   2,
-                )} · IBS ${formatarPct(partilhaOficial.pIbs, 2)}.`,
-              )}
+                ), vb: formatarPct(partilhaOficial.pIbs, 2) })}
             </p>
           ) : null}
 
@@ -964,12 +939,10 @@ export function RtcFiscal({
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning-bg p-2.5 text-xs text-warning-fg"
             >
               <span>
-                {t(
-                  `A partilha informada difere da referência oficial do Anexo I 2027–2028 (CBS ${formatarPct(
+                {preencher(t("A partilha informada difere da referência oficial do Anexo I 2027–2028 (CBS {va} / IBS {vb}). Confira antes de salvar."), { va: formatarPct(
                     partilhaOficial.pCbs,
                     2,
-                  )} / IBS ${formatarPct(partilhaOficial.pIbs, 2)}). Confira antes de salvar.`,
-                )}
+                  ), vb: formatarPct(partilhaOficial.pIbs, 2) })}
               </span>
               <Button type="button" size="sm" variant="outline" onClick={aplicarPartilhaOficial}>
                 {t("Usar partilha oficial")}
@@ -982,9 +955,7 @@ export function RtcFiscal({
               data-testid="rtc-aliquota-partilha-nao-confirmada"
               className="rounded-lg border border-warning/40 bg-warning-bg p-2.5 text-xs text-warning-fg"
             >
-              {t(
-                "A partilha oficial dos Anexos II a V não está confirmada nesta tela. Informe os percentuais conforme a orientação da contadora.",
-              )}
+              {t("A partilha oficial dos Anexos II a V não está confirmada nesta tela. Informe os percentuais conforme a orientação da contadora.")}
             </p>
           ) : anexo === "1" && !partilhaOficial ? (
             <p className="text-xs text-muted-foreground">
@@ -1019,16 +990,14 @@ export function RtcFiscal({
             {preview ? (
               <>
                 <p className="tabular-nums" data-testid="rtc-aliquota-preview-valores">
-                  pIBS_SN {formatarPct(preview.pIbsSn, 4).replace("%", "")}% · pCBS_SN{" "}
+                  {t("pIBS_SN")} {formatarPct(preview.pIbsSn, 4).replace("%", "")}{t("% · pCBS_SN")}{" "}
                   {formatarPct(preview.pCbsSn, 4).replace("%", "")}%
                 </p>
                 <p className="text-xs text-muted-foreground">{preview.memorial}</p>
               </>
             ) : (
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Preencha a alíquota efetiva do DAS e as partilhas (0 a 100%) para ver p_ibs_sn, p_cbs_sn e a memória de cálculo.",
-                )}
+                {t("Preencha a alíquota efetiva do DAS e as partilhas (0 a 100%) para ver p_ibs_sn, p_cbs_sn e a memória de cálculo.")}
               </p>
             )}
           </div>
@@ -1061,9 +1030,7 @@ export function RtcFiscal({
               {buscandoRfb ? t("Consultando…") : t("Buscar na Receita")}
             </Button>
             <span className="text-[12px] text-text-subtle">
-              {t(
-                "A busca na Receita depende da API configurada no servidor. Sem ela, o cadastro manual com memória de cálculo é o caminho.",
-              )}
+              {t("A busca na Receita depende da API configurada no servidor. Sem ela, o cadastro manual com memória de cálculo é o caminho.")}
             </span>
           </div>
 
@@ -1116,9 +1083,7 @@ export function RtcFiscal({
                 data-testid="rtc-aliquota-vazia"
                 className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground"
               >
-                {t(
-                  "Nenhuma alíquota cadastrada ainda. Cadastre a linha da competência para o Simples conseguir destacar IBS/CBS.",
-                )}
+                {t("Nenhuma alíquota cadastrada ainda. Cadastre a linha da competência para o Simples conseguir destacar IBS/CBS.")}
               </p>
             ) : (
               <ul className="space-y-2" aria-label={t("Alíquotas mensais cadastradas")}>
@@ -1185,13 +1150,13 @@ export function RtcFiscal({
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">p_ibs_sn</dt>
+                          <dt className="text-muted-foreground">{t("p_ibs_sn")}</dt>
                           <dd className="tabular-nums">
                             {formatarPct(linha.p_ibs_sn, 4).replace("%", "")}%
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">p_cbs_sn</dt>
+                          <dt className="text-muted-foreground">{t("p_cbs_sn")}</dt>
                           <dd className="tabular-nums">
                             {formatarPct(linha.p_cbs_sn, 4).replace("%", "")}%
                           </dd>

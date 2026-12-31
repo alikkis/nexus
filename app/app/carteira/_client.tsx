@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import type { SituacaoDaCarteira } from "@/lib/comercial/carteira";
 
@@ -63,6 +63,7 @@ export function CarteiraClient({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [filtro, setFiltro] = React.useState<keyof typeof ROTULO | "">("");
   const [busca, setBusca] = React.useState("");
 
@@ -80,10 +81,10 @@ export function CarteiraClient({
             [
               "Cliente",
               "Telefone",
-              "Situação",
-              "Última compra",
-              "Dias parado",
-              "Total histórico (R$)",
+              t("Situação"),
+              t("Última compra"),
+              t("Dias parado"),
+              t("Total histórico (R$)"),
             ],
             visiveis.map((l) => [
               l.nome,
@@ -122,7 +123,7 @@ export function CarteiraClient({
         actions={
           visiveis.length > 0 ? (
             <Button size="sm" variant="outline" onClick={exportar}>
-              Excel
+              {t("Excel")}
             </Button>
           ) : undefined
         }
@@ -130,9 +131,7 @@ export function CarteiraClient({
 
       {amostraParcial && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning-fg">
-          {t(
-            "A carteira passou de 10.000 contatos: os totais abaixo são da amostra carregada, não da base inteira.",
-          )}
+          {t("A carteira passou de 10.000 contatos: os totais abaixo são da amostra carregada, não da base inteira.")}
         </p>
       )}
 

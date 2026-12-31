@@ -64,7 +64,7 @@ describe("os elos que somem sem barulho", () => {
     expect(readFileSync("lib/auth/types.ts", "utf8")).toMatch(/idioma: Idioma/);
     // E o provider de idioma é SEPARADO do de autenticação.
     const layout = readFileSync("app/app/layout.tsx", "utf8");
-    expect(layout).toMatch(/<IdiomaProvider locale=\{user\.idioma\}>/);
+    expect(layout).toMatch(/<IdiomaProvider locale=\{user\.idioma\}/);
     expect(
       readFileSync("lib/i18n/IdiomaProvider.tsx", "utf8"),
       "o provider de idioma voltou a depender da autenticação",

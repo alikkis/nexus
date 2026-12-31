@@ -65,9 +65,7 @@ export function TrechosDoMaterialDialog({ sourceId, nome, aberto, onFechar }: Pr
             {t("O que o agente aprendeu de")} “{nome}”
           </DialogTitle>
           <DialogDescription>
-            {t(
-              "São estes os trechos que ele procura antes de responder. Quando ele erra sobre este assunto, é aqui que se vê o porquê.",
-            )}
+            {t("São estes os trechos que ele procura antes de responder. Quando ele erra sobre este assunto, é aqui que se vê o porquê.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -78,9 +76,7 @@ export function TrechosDoMaterialDialog({ sourceId, nome, aberto, onFechar }: Pr
           ) : null}
           {data && data.trechos.length === 0 ? (
             <p className="text-sm text-text-muted">
-              {t(
-                "Este material ainda não foi preparado — não há trecho nenhum para o agente encontrar.",
-              )}
+              {t("Este material ainda não foi preparado — não há trecho nenhum para o agente encontrar.")}
             </p>
           ) : null}
           {/* `trecho`, e não `t`: o `t` do `useT()` já ocupa o nome neste escopo. */}
@@ -100,9 +96,7 @@ export function TrechosDoMaterialDialog({ sourceId, nome, aberto, onFechar }: Pr
           {data?.truncado ? (
             <p className="text-xs text-text-muted">
               {t("Mostrando os primeiros trechos de")} {data.total}.{" "}
-              {t(
-                "Uma tela não folheia mil pedaços — o restante está no acervo e o agente alcança todos.",
-              )}
+              {t("Uma tela não folheia mil pedaços — o restante está no acervo e o agente alcança todos.")}
             </p>
           ) : null}
         </div>

@@ -16,6 +16,7 @@ import { contextoFiscal } from "@/lib/fiscal/pagina";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import { ROTULO_DA_MANIFESTACAO, identificacaoDaEntrada } from "@/lib/schemas/fiscal-entrada";
 import { createClient } from "@/lib/supabase/server";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ interface Linha {
  */
 export default async function ManifestacoesPage() {
   const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
   const { data, count, error } = await supabase
@@ -66,26 +68,25 @@ export default async function ManifestacoesPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Manifestação do destinatário"
-        subtitle="Ciência, confirmação, desconhecimento e não realizada — com protocolo e retorno da SEFAZ."
+        title={t("Manifestação do destinatário")}
+        subtitle={t("Ciência, confirmação, desconhecimento e não realizada — com protocolo e retorno da SEFAZ.")}
       />
 
-      <RecorteDaLista mostrados={linhas.length} total={count ?? null} descricao="manifestações" />
+      <RecorteDaLista mostrados={linhas.length} total={count ?? null} descricao={t("manifestações")} t={t} />
       {linhas.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted-foreground">
-          Nenhuma manifestação enviada ainda. Abra uma nota em Pendentes de Conferência e declare a
-          ciência para liberar o XML completo.
+          {t("Nenhuma manifestação enviada ainda. Abra uma nota em Pendentes de Conferência e declare a ciência para liberar o XML completo.")}
         </p>
       ) : (
         <div className="hover-raise overflow-x-auto rounded-lg border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Nota</TableHead>
-                <TableHead>Evento</TableHead>
-                <TableHead>Resultado</TableHead>
-                <TableHead>Retorno</TableHead>
-                <TableHead>Quando</TableHead>
+                <TableHead>{t("Nota")}</TableHead>
+                <TableHead>{t("Evento")}</TableHead>
+                <TableHead>{t("Resultado")}</TableHead>
+                <TableHead>{t("Retorno")}</TableHead>
+                <TableHead>{t("Quando")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -104,7 +105,7 @@ export default async function ManifestacoesPage() {
                       "—"
                     )}
                   </TableCell>
-                  <TableCell>{ROTULO_DA_MANIFESTACAO[m.evento] ?? m.evento}</TableCell>
+                  <TableCell>{t(ROTULO_DA_MANIFESTACAO[m.evento] ?? m.evento)}</TableCell>
                   <TableCell>
                     <Badge variant={m.resultado === "sucesso" ? "success" : "error"}>
                       {m.resultado}

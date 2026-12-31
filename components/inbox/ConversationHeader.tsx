@@ -26,6 +26,7 @@ import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { useConfirmar } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
 import { BTN_REF, BTN_REF_LINK, BTN_REF_SEC } from "@/components/inbox/estilos-da-referencia";
 import { cn } from "@/lib/utils";
+import { preencher } from "@/lib/i18n/frase";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -244,10 +245,11 @@ export function ConversationHeader({ conversation }: Props) {
             className="mt-1 rounded-lg border border-border bg-muted px-2 py-1 text-xs"
           >
             <summary className="cursor-pointer text-text-muted">
-              {t("Handoff em")}{" "}
-              {new Date(handoff.quando).toLocaleString(tagDoIdioma, {
-                dateStyle: "short",
-                timeStyle: "short",
+              {preencher(t("Handoff em {quando}"), {
+                quando: new Date(handoff.quando).toLocaleString(tagDoIdioma, {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                }),
               })}
               {handoff.motivo ? ` · ${handoff.motivo}` : ""}
             </summary>
@@ -324,9 +326,7 @@ export function ConversationHeader({ conversation }: Props) {
             // que às vezes faz mais do que o nome promete precisa dizer quando.
             title={
               motivo === "contato_travado"
-                ? t(
-                    "Religa o atendimento automático para este cliente — vale para todas as conversas dele.",
-                  )
+                ? t("Religa o atendimento automático para este cliente — vale para todas as conversas dele.")
                 : t("Devolve esta conversa ao atendimento automático.")
             }
             onClick={() => retomar.mutate({ conversation_id: conversation.id })}
@@ -364,9 +364,7 @@ export function ConversationHeader({ conversation }: Props) {
             className={`${BTN_REF} ${BTN_REF_SEC}`}
             disabled={marcarSemEnvio.isPending}
             data-testid="marcar-sem-envio"
-            title={t(
-              "Marca o contato como sem envio — o sistema não envia mais nada a esta pessoa, mesmo no próximo turno.",
-            )}
+            title={t("Marca o contato como sem envio — o sistema não envia mais nada a esta pessoa, mesmo no próximo turno.")}
             onClick={async () => {
               if (
                 await confirmar({

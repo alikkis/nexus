@@ -30,21 +30,22 @@ import {
   type SlaBucket,
 } from "@/hooks/useLgpdRequests";
 import { SlaBanner } from "./SlaBanner";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ── Label helpers ─────────────────────────────────────────────────────────────
 
 const TYPE_LABELS: Record<LgpdRequestType, string> = {
-  redact: "Anonimização cliente",
-  data_request: "Solicitação dados",
-  store_redact: "Anonimização tenant",
+  redact: marcar("Anonimização cliente"),
+  data_request: marcar("Solicitação dados"),
+  store_redact: marcar("Anonimização tenant"),
 };
 
 const STATUS_LABELS: Record<LgpdRequestStatus, string> = {
   received: "Recebido",
   processing: "Processando",
-  completed: "Concluído",
+  completed: marcar("Concluído"),
   failed: "Falhou",
-  pending_review: "Revisão pendente",
+  pending_review: marcar("Revisão pendente"),
 };
 
 const STATUS_VARIANT: Record<
@@ -67,7 +68,7 @@ const SLA_VARIANT: Record<SlaBucket, "default" | "secondary" | "destructive" | "
 
 const SLA_LABELS: Record<SlaBucket, string> = {
   overdue: "Vencido",
-  critical: "Crítico",
+  critical: marcar("Crítico"),
   warning: "Alerta",
   ok: "OK",
 };
@@ -194,7 +195,7 @@ export function RequestsTable() {
             <SelectItem value="overdue">{t(SLA_LABELS.overdue)}</SelectItem>
             <SelectItem value="critical">{t(SLA_LABELS.critical)}</SelectItem>
             <SelectItem value="warning">{t(SLA_LABELS.warning)}</SelectItem>
-            <SelectItem value="ok">{SLA_LABELS.ok}</SelectItem>
+            <SelectItem value="ok">{t(SLA_LABELS.ok)}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -215,7 +216,7 @@ export function RequestsTable() {
 
         {meta && (
           <span className="ml-auto text-xs text-muted-foreground">
-            {meta.total} {t(meta.total === 1 ? "solicitação" : "solicitações")}
+            {meta.total} {t(meta.total === 1 ? t("solicitação") : t("solicitações"))}
           </span>
         )}
       </div>
@@ -226,12 +227,12 @@ export function RequestsTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[90px]">ID</TableHead>
+                <TableHead className="w-[90px]">{t("ID")}</TableHead>
                 <TableHead>{t("Tipo")}</TableHead>
                 <TableHead>{t("Sujeito")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t("Recebido")}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t("Vence")}</TableHead>
-                <TableHead className="hidden lg:table-cell">SLA</TableHead>
+                <TableHead className="hidden lg:table-cell">{t("SLA")}</TableHead>
                 <TableHead>{t("Status")}</TableHead>
                 <TableHead className="w-[60px]" />
               </TableRow>

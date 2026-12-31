@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,11 +33,11 @@ export interface AtividadeRegistrada {
 }
 
 const ROTULO_DO_TIPO: Record<TipoDeAtividade, string> = {
-  visita: "Visita",
-  ligacao: "Ligação",
-  whatsapp: "WhatsApp",
-  email: "E-mail",
-  outro: "Outro",
+  visita: marcar("Visita"),
+  ligacao: marcar("Ligação"),
+  whatsapp: marcar("WhatsApp"),
+  email: marcar("E-mail"),
+  outro: marcar("Outro"),
 };
 
 /**
@@ -102,7 +103,7 @@ export function AtividadesDoContato({ contactId }: { contactId: string }) {
           {lista.slice(0, 20).map((a) => (
             <li key={a.id} className="space-y-1 p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium">{ROTULO_DO_TIPO[a.tipo] ?? a.tipo}</span>
+                <span className="font-medium">{t(ROTULO_DO_TIPO[a.tipo] ?? a.tipo)}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {a.ocorrida_em.slice(0, 10).split("-").reverse().join("/")}
                 </span>

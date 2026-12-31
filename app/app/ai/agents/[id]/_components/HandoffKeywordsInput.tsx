@@ -45,7 +45,7 @@ export function HandoffKeywordsInput({ value, onChange, disabled }: Props) {
             aria-label={`${t("Remover")} ${kw}`}
           >
             {kw}
-            <span className="text-muted-foreground group-hover:text-destructive">×</span>
+            <span className="text-muted-foreground group-hover:text-destructive">{t("×")}</span>
           </button>
         ))}
         {value.length === 0 ? (

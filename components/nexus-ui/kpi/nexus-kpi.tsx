@@ -3,6 +3,7 @@
 import type { ElementType } from "react";
 import { CaretDownIcon, CaretUpIcon, MinusIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * Métrica no padrão §11 do prompt (label/value/variation/trend/comparison/period)
@@ -186,19 +187,20 @@ export function NexusKpiSkeleton({
   comRodape?: boolean;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className={cn(QUADRO_DO_KPI, "animate-pulse", className)} aria-hidden>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className={cn(TEXTO_DO_ROTULO, "text-muted-foreground")}>
-            <span className="rounded-md bg-primary/10 text-transparent">Rótulo</span>
+            <span className="rounded-md bg-primary/10 text-transparent">{t("Rótulo")}</span>
           </p>
           <p className={cn(TEXTO_DO_VALOR, "text-foreground")}>
-            <span className="rounded-md bg-primary/10 text-transparent">R$ 0,00</span>
+            <span className="rounded-md bg-primary/10 text-transparent">{t("R$ 0,00")}</span>
           </p>
           {comRodape ? (
             <div className={TEXTO_DO_RODAPE}>
-              <span className="rounded-md bg-primary/10 text-transparent">comparação</span>
+              <span className="rounded-md bg-primary/10 text-transparent">{t("comparação")}</span>
             </div>
           ) : null}
         </div>

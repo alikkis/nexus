@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * ChartCard + ChartTable — todo gráfico tem resumo textual e tabela numérica
@@ -105,6 +106,7 @@ export function ChartCard({
   defaultShowTable = false,
   className,
 }: ChartCardProps) {
+  const t = useT();
   const [mostrarTabela, setMostrarTabela] = React.useState(defaultShowTable);
   const idGrafico = React.useId();
   const idTabela = `${idGrafico}-tabela`;
@@ -128,7 +130,7 @@ export function ChartCard({
             onClick={() => setMostrarTabela((v) => !v)}
             className="inline-flex min-h-11 items-center rounded-md px-2 text-xs font-medium text-accent-ink underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8"
           >
-            {mostrarTabela ? "Ver gráfico" : "Ver tabela"}
+            {mostrarTabela ? t("Ver gráfico") : t("Ver tabela")}
           </button>
         </div>
       </div>

@@ -61,7 +61,7 @@ export function MercadoTab() {
       <div className="max-w-sm space-y-1.5">
         <Label htmlFor="m-cidade">{t("Filtrar cidade (opcional)")}</Label>
         <div className="flex gap-2">
-          <Input id="m-cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Joinville" />
+          <Input id="m-cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder={t("Joinville")} />
           <button
             type="button"
             className="rounded-full border px-3 py-2 text-sm"

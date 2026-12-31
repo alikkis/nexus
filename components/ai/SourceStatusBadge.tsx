@@ -2,6 +2,7 @@
 import { Badge } from "@/components/ui/badge";
 import type { SourceRow } from "@/hooks/ai/useKnowledgeSources";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 type Variant = "default" | "neutral" | "success" | "warning" | "error" | "info";
 
@@ -42,13 +43,13 @@ export function deriveBadgeStatus(
 }
 
 const MAP: Record<DerivedBadgeStatus, { label: string; variant: Variant }> = {
-  ready: { label: "O agente já sabe", variant: "success" },
-  failed: { label: "Não entrou", variant: "error" },
-  sem_credencial: { label: "Esperando a chave", variant: "warning" },
-  indexando: { label: "Preparando…", variant: "info" },
-  partial: { label: "Entrou pela metade", variant: "warning" },
-  archived: { label: "Arquivado", variant: "neutral" },
-  not_indexed: { label: "Ainda não preparado", variant: "neutral" },
+  ready: { label: marcar("O agente já sabe"), variant: "success" },
+  failed: { label: marcar("Não entrou"), variant: "error" },
+  sem_credencial: { label: marcar("Esperando a chave"), variant: "warning" },
+  indexando: { label: marcar("Preparando…"), variant: "info" },
+  partial: { label: marcar("Entrou pela metade"), variant: "warning" },
+  archived: { label: marcar("Arquivado"), variant: "neutral" },
+  not_indexed: { label: marcar("Ainda não preparado"), variant: "neutral" },
 };
 
 interface Props {

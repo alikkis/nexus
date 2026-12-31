@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/hooks/i18n/useT";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   open: boolean;
@@ -8,17 +9,17 @@ interface Props {
 }
 
 const BINDINGS: { keys: string; description: string }[] = [
-  { keys: "j", description: "Próxima conversa" },
-  { keys: "k", description: "Conversa anterior" },
-  { keys: "r", description: "Focar resposta" },
+  { keys: "j", description: marcar("Próxima conversa") },
+  { keys: "k", description: marcar("Conversa anterior") },
+  { keys: "r", description: marcar("Focar resposta") },
   // O atalho mais usado do inbox não estava aqui — vivia só no placeholder do
   // composer, que some no instante em que você começa a escrever, ou seja,
   // exatamente quando ia precisar dele para quebrar linha.
-  { keys: "Enter", description: "Enviar a mensagem" },
-  { keys: "Shift + Enter", description: "Quebrar linha sem enviar" },
-  { keys: "a", description: "Assumir conversa" },
-  { keys: "e", description: "Fechar conversa" },
-  { keys: "?", description: "Mostrar atalhos" },
+  { keys: "Enter", description: marcar("Enviar a mensagem") },
+  { keys: "Shift + Enter", description: marcar("Quebrar linha sem enviar") },
+  { keys: "a", description: marcar("Assumir conversa") },
+  { keys: "e", description: marcar("Fechar conversa") },
+  { keys: "?", description: marcar("Mostrar atalhos") },
 ];
 
 export function ShortcutsHelpDialog({ open, onOpenChange }: Props) {

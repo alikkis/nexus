@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { marcar } from "@/lib/i18n/dicionario";
+import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,22 +22,23 @@ import { cn } from "@/lib/utils";
 export const ABAS_DO_FISCAL = [
   // A emissão é a porta irmã: fica no começo porque é o uso diário, e o módulo
   // de entrada é o que se visita de vez em quando.
-  { href: "/app/notas", label: "Emitir NF-e" },
-  { href: "/app/fiscal", label: "Visão Geral" },
-  { href: "/app/fiscal/notas", label: "Todas as Notas" },
-  { href: "/app/fiscal/pendentes", label: "Pendentes de Conferência" },
-  { href: "/app/fiscal/xml", label: "XML Recebidos" },
-  { href: "/app/fiscal/resumos", label: "Resumos de Notas" },
-  { href: "/app/fiscal/manifestacoes", label: "Manifestação" },
-  { href: "/app/fiscal/fornecedores", label: "Fornecedores" },
-  { href: "/app/fiscal/produtos", label: "Produtos das Notas" },
-  { href: "/app/fiscal/eventos", label: "Cancelamentos e Eventos" },
-  { href: "/app/fiscal/relatorios", label: "Relatórios" },
-  { href: "/app/fiscal/sincronizacoes", label: "Histórico de Sincronização" },
-  { href: "/app/fiscal/configuracoes", label: "Configurações Fiscais" },
+  { href: "/app/notas", label: marcar("Emitir NF-e") },
+  { href: "/app/fiscal", label: marcar("Visão Geral") },
+  { href: "/app/fiscal/notas", label: marcar("Todas as Notas") },
+  { href: "/app/fiscal/pendentes", label: marcar("Pendentes de Conferência") },
+  { href: "/app/fiscal/xml", label: marcar("XML Recebidos") },
+  { href: "/app/fiscal/resumos", label: marcar("Resumos de Notas") },
+  { href: "/app/fiscal/manifestacoes", label: marcar("Manifestação") },
+  { href: "/app/fiscal/fornecedores", label: marcar("Fornecedores") },
+  { href: "/app/fiscal/produtos", label: marcar("Produtos das Notas") },
+  { href: "/app/fiscal/eventos", label: marcar("Cancelamentos e Eventos") },
+  { href: "/app/fiscal/relatorios", label: marcar("Relatórios") },
+  { href: "/app/fiscal/sincronizacoes", label: marcar("Histórico de Sincronização") },
+  { href: "/app/fiscal/configuracoes", label: marcar("Configurações Fiscais") },
 ] as const;
 
 export function NavFiscal() {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -57,7 +60,7 @@ export function NavFiscal() {
     <>
       <div className="md:hidden">
         <label className="sr-only" htmlFor="nav-fiscal-mobile">
-          Subtelas de notas fiscais
+          {t("Subtelas de notas fiscais")}
         </label>
         <select
           id="nav-fiscal-mobile"
@@ -67,14 +70,14 @@ export function NavFiscal() {
         >
           {ABAS_DO_FISCAL.map((aba) => (
             <option key={aba.href} value={aba.href}>
-              {aba.label}
+              {t(aba.label)}
             </option>
           ))}
         </select>
       </div>
 
       <nav
-        aria-label="Subtelas de notas fiscais"
+        aria-label={t("Subtelas de notas fiscais")}
         className="hidden gap-1 overflow-x-auto pb-1 md:flex"
       >
         {ABAS_DO_FISCAL.map((aba) => {
@@ -97,7 +100,7 @@ export function NavFiscal() {
                   : "border-border bg-surface text-text-muted hover:bg-surface-elevated",
               )}
             >
-              {aba.label}
+              {t(aba.label)}
             </Link>
           );
         })}

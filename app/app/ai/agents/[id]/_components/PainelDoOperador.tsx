@@ -99,9 +99,7 @@ function ComoOPapelEstaIndo() {
       {quisAgirENaoPode > 0 ? (
         <p className="text-xs text-muted-foreground" data-testid="operador-metrica-sem-mao">
           {t("Em")} <span className="font-medium text-foreground">{quisAgirENaoPode}</span>{" "}
-          {t(
-            "delas o assistente tinha algo a registrar e nenhuma capacidade marcada para isso — o que resolve é marcar abaixo o que ele pode fazer.",
-          )}
+          {t("delas o assistente tinha algo a registrar e nenhuma capacidade marcada para isso — o que resolve é marcar abaixo o que ele pode fazer.")}
         </p>
       ) : null}
     </Card>
@@ -145,9 +143,7 @@ export function PainelDoOperador(props: Props) {
               {t("Deixar o agente organizar o sistema depois de cada conversa")}
             </Label>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Quem conversa com o cliente é uma coisa; quem mantém o sistema em dia é outra. Separar os dois evita que o assistente comente com o cliente o que está fazendo por dentro — e é o que faz ele realmente registrar, em vez de só responder bem.",
-              )}
+              {t("Quem conversa com o cliente é uma coisa; quem mantém o sistema em dia é outra. Separar os dois evita que o assistente comente com o cliente o que está fazendo por dentro — e é o que faz ele realmente registrar, em vez de só responder bem.")}
             </p>
           </div>
         </div>
@@ -165,15 +161,11 @@ export function PainelDoOperador(props: Props) {
           >
             <p className="font-medium text-foreground">{t("Com isto desligado:")}</p>
             <p className="mt-1">
-              {t(
-                "o assistente continua atendendo e o básico continua sendo registrado sozinho — a etapa do cliente, o retorno que ele prometeu e o histórico da conversa.",
-              )}
+              {t("o assistente continua atendendo e o básico continua sendo registrado sozinho — a etapa do cliente, o retorno que ele prometeu e o histórico da conversa.")}
             </p>
             <p className="mt-1">
               {t("O que ele deixa de fazer é")} <strong>{t("decidir sobre a operação")}</strong>
-              {t(
-                ": abrir chamados, distribuir para a pessoa certa, organizar marcadores e etapas. Isso passa a ser trabalho de alguém do time.",
-              )}
+              {t(": abrir chamados, distribuir para a pessoa certa, organizar marcadores e etapas. Isso passa a ser trabalho de alguém do time.")}
             </p>
           </div>
         ) : null}
@@ -184,9 +176,7 @@ export function PainelDoOperador(props: Props) {
           <Card className="hover-raise space-y-2 p-4">
             <h3 className="text-sm font-medium">{t("A inteligência que ele usa para organizar")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Pode ser diferente da que conversa. Organizar o sistema é uma tarefa mais mecânica que atender uma pessoa — costuma sair bem com um modelo mais barato.",
-              )}
+              {t("Pode ser diferente da que conversa. Organizar o sistema é uma tarefa mais mecânica que atender uma pessoa — costuma sair bem com um modelo mais barato.")}
             </p>
             <ModelPicker
               provider={props.provider}
@@ -223,9 +213,7 @@ export function PainelDoOperador(props: Props) {
           <Card className="hover-raise space-y-2 p-4">
             <h3 className="text-sm font-medium">{t("O que ele pode mexer no sistema")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Esta lista é só deste papel — nada aqui é usado enquanto ele conversa com o cliente. Ligue por jornada de trabalho.",
-              )}
+              {t("Esta lista é só deste papel — nada aqui é usado enquanto ele conversa com o cliente. Ligue por jornada de trabalho.")}
             </p>
             <div data-testid="operador-capacidades">
               <ToolPicker
@@ -238,9 +226,7 @@ export function PainelDoOperador(props: Props) {
               // Estado legítimo, mas que precisa ser explicado: sem isto o
               // usuário liga o papel, não escolhe nada, e conclui que quebrou.
               <p data-testid="operador-sem-capacidade" className="text-xs text-muted-foreground">
-                {t(
-                  "Sem nada marcado, ele ainda avisa você quando o assistente prometer algo a um cliente e ninguém cumprir — mas não consegue resolver sozinho.",
-                )}
+                {t("Sem nada marcado, ele ainda avisa você quando o assistente prometer algo a um cliente e ninguém cumprir — mas não consegue resolver sozinho.")}
               </p>
             ) : null}
           </Card>

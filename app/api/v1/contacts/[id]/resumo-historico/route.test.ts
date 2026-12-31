@@ -17,6 +17,7 @@ vi.mock("@/lib/auth/require-role", () => ({ requireRole }));
 vi.mock("@/lib/supabase/server", () => ({ createClient }));
 vi.mock("@/lib/ia-fase1/flags", () => ({ carregarFlagsIaFase1: flags }));
 vi.mock("@/lib/comercial/fuso-da-organizacao", () => ({ fusoDaOrganizacaoNoBanco: fuso }));
+vi.mock("@/lib/regiao/servidor", () => ({ moedaDaOrganizacao: () => Promise.resolve("BRL") }));
 vi.mock("@/lib/logger", () => ({
   logger: { info: logInfo, warn: logWarn, error: vi.fn(), debug: vi.fn() },
 }));

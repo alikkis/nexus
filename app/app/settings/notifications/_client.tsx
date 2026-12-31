@@ -25,13 +25,14 @@ import {
   type NotifyChannelPref,
   type NotifyPrefs,
 } from "@/lib/notifications/prefs";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const LABELS: Record<NotifyCategory, string> = {
-  message: "Nova mensagem",
-  lead_assigned: "Lead atribuído a você",
+  message: marcar("Nova mensagem"),
+  lead_assigned: marcar("Lead atribuído a você"),
   lead_won: "Lead ganho",
   lead_lost: "Lead perdido",
-  mention: "Você foi mencionado",
+  mention: marcar("Você foi mencionado"),
 };
 
 export function NotificationPrefsClient() {
@@ -75,9 +76,9 @@ export function NotificationPrefsClient() {
               coluna que a pessoa usa; o aviso do topo continua dizendo que
               email não está disponível.
             */}
-            <TableHead className="hidden px-4 py-3 text-center sm:table-cell">Email</TableHead>
-            <TableHead className="px-4 py-3 text-center">In-app</TableHead>
-            <TableHead className="px-4 py-3 text-center">Push</TableHead>
+            <TableHead className="hidden px-4 py-3 text-center sm:table-cell">{t("Email")}</TableHead>
+            <TableHead className="px-4 py-3 text-center">{t("In-app")}</TableHead>
+            <TableHead className="px-4 py-3 text-center">{t("Push")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -87,9 +88,7 @@ export function NotificationPrefsClient() {
                 {t(LABELS[cat])}
                 {cat === "message" && denied ? (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t(
-                      "O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.",
-                    )}
+                    {t("O navegador bloqueou as notificações. Libere-as nas configurações do site e recarregue.")}
                   </p>
                 ) : null}
               </TableCell>

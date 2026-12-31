@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { BotaoSincronizar } from "./_components/BotaoSincronizar";
 import { TabelaDeEntradas } from "./_components/TabelaDeEntradas";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ function agoraMs(): number {
  */
 export default async function FiscalVisaoGeralPage() {
   const { org, podeOperar, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
   const desde = inicioDoMes();
@@ -133,32 +135,32 @@ export default async function FiscalVisaoGeralPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="NF-e recebidas"
-        subtitle="As NF-e que emitiram contra o CNPJ da empresa — recebidas pela SEFAZ, conferidas e importadas."
+        title={t("NF-e recebidas")}
+        subtitle={t("As NF-e que emitiram contra o CNPJ da empresa — recebidas pela SEFAZ, conferidas e importadas.")}
         actions={podeOperar ? <BotaoSincronizar /> : undefined}
       />
 
       <NexusKpiGrid>
         <NexusKpi
-          label="Notas no mês"
+          label={t("Notas no mês")}
           value={resumo.notas}
           hint={`${resumo.notas_validas} válida(s) · ${resumo.canceladas} cancelada(s)`}
         />
         <NexusKpi
-          label="Valor no mês"
+          label={t("Valor no mês")}
           value={comoMoeda(resumo.valor_cents, "BRL")}
-          hint="Sem canceladas"
+          hint={t("Sem canceladas")}
         />
         <NexusKpi
-          label="Impostos no mês"
+          label={t("Impostos no mês")}
           value={comoMoeda(resumo.impostos_cents, "BRL")}
           hint={`ICMS ${comoMoeda(resumo.icms_cents, "BRL")} · IPI ${comoMoeda(resumo.ipi_cents, "BRL")}`}
         />
         <NexusKpi
-          label="Pendentes de conferência"
+          label={t("Pendentes de conferência")}
           value={pendentes ?? 0}
           tone={(pendentes ?? 0) > 0 ? "warning" : "default"}
-          hint="Estoque só se move depois de aprovar"
+          hint={t("Estoque só se move depois de aprovar")}
         />
       </NexusKpiGrid>
 
@@ -166,47 +168,45 @@ export default async function FiscalVisaoGeralPage() {
         <div className="space-y-2">
           {!cfg && (
             <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm">
-              <strong>Fiscal não configurado.</strong> Preencha o CNPJ, a UF e o certificado A1 em{" "}
+              <strong>{t("Fiscal não configurado.")}</strong> {t("Preencha o CNPJ, a UF e o certificado A1 em")}{" "}
               <Link href="/app/fiscal/configuracoes" className="underline underline-offset-4">
-                Configurações Fiscais
+                {t("Configurações Fiscais")}
               </Link>
               .
             </p>
           )}
           {erroSefaz && (
             <p className="rounded-lg border border-error/40 bg-error-bg px-4 py-3 text-sm text-error-fg">
-              <strong>A SEFAZ recusou a última sincronização.</strong> {erroSefaz}. Veja{" "}
+              <strong>{t("A SEFAZ recusou a última sincronização.")}</strong> {erroSefaz}{t(". Veja")}{" "}
               <Link href="/app/fiscal/sincronizacoes" className="underline underline-offset-4">
-                Sincronizações
+                {t("Sincronizações")}
               </Link>
               .
             </p>
           )}
           {emBackoff && (
             <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm">
-              <strong>A SEFAZ pediu para aguardar.</strong> A próxima tentativa automática é depois
-              de{" "}
+              <strong>{t("A SEFAZ pediu para aguardar.")}</strong> {t("A próxima tentativa automática é depois de")}{" "}
               {cur?.proxima_tentativa
                 ? new Date(cur.proxima_tentativa).toLocaleString(tagIdioma)
                 : "1 hora"}
-              . Insistir agora pode bloquear o CNPJ por consumo indevido (656).
+              {t(". Insistir agora pode bloquear o CNPJ por consumo indevido (656).")}
             </p>
           )}
           {atrasado && !emBackoff && (
             <p className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
-              <strong>Há notas ainda não baixadas.</strong> A SEFAZ informou NSU máximo{" "}
-              {cur?.max_nsu} e o cursor está em {cur?.ult_nsu}. Sincronize para continuar de onde
-              parou.
+              <strong>{t("Há notas ainda não baixadas.")}</strong> {t("A SEFAZ informou NSU máximo")}{" "}
+              {cur?.max_nsu} {t("e o cursor está em")} {cur?.ult_nsu}{t(". Sincronize para continuar de onde parou.")}
             </p>
           )}
           {certificadoVencendo && (
             <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm">
-              <strong>Certificado A1 vencendo.</strong>{" "}
-              {cert?.titular ?? "Titular não identificado"} — validade{" "}
+              <strong>{t("Certificado A1 vencendo.")}</strong>{" "}
+              {cert?.titular ?? t("Titular não identificado")} {t("— validade")}{" "}
               {cert?.validade
                 ? new Date(cert.validade).toLocaleDateString(tagIdioma)
                 : "desconhecida"}
-              . Troque em Configurações Fiscais.
+              {t(". Troque em Configurações Fiscais.")}
             </p>
           )}
         </div>
@@ -215,12 +215,12 @@ export default async function FiscalVisaoGeralPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-lg border border-border bg-surface p-4 lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium">Últimas notas recebidas</h2>
+            <h2 className="text-sm font-medium">{t("Últimas notas recebidas")}</h2>
             <Link
               href="/app/fiscal/notas"
               className="text-sm text-accent-ink underline-offset-4 hover:underline"
             >
-              Ver todas
+              {t("Ver todas")}
             </Link>
           </div>
           <TabelaDeEntradas inicial={((ultimas ?? []) as never[]).slice(0, 8)} />
@@ -228,22 +228,22 @@ export default async function FiscalVisaoGeralPage() {
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-2 text-sm font-medium">Sincronização</h2>
+            <h2 className="mb-2 text-sm font-medium">{t("Sincronização")}</h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Automática</dt>
+                <dt className="text-muted-foreground">{t("Automática")}</dt>
                 <dd>{cfg?.entrada_ativa ? "Ligada" : "Desligada"}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Frequência</dt>
-                <dd>{cfg?.frequencia_minutos ?? 60} min</dd>
+                <dt className="text-muted-foreground">{t("Frequência")}</dt>
+                <dd>{cfg?.frequencia_minutos ?? 60} {t("min")}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Ambiente</dt>
-                <dd>{cfg?.ambiente === "producao" ? "Produção" : "Homologação"}</dd>
+                <dt className="text-muted-foreground">{t("Ambiente")}</dt>
+                <dd>{cfg?.ambiente === "producao" ? t("Produção") : t("Homologação")}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Última</dt>
+                <dt className="text-muted-foreground">{t("Última")}</dt>
                 <dd>
                   {cfg?.ultima_sincronizacao
                     ? new Date(cfg.ultima_sincronizacao).toLocaleString(tagIdioma)
@@ -251,7 +251,7 @@ export default async function FiscalVisaoGeralPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Cursor / máximo</dt>
+                <dt className="text-muted-foreground">{t("Cursor / máximo")}</dt>
                 <dd className="tabular-nums">
                   {cur?.ult_nsu ?? 0} / {cur?.max_nsu ?? 0}
                 </dd>
@@ -260,9 +260,9 @@ export default async function FiscalVisaoGeralPage() {
           </div>
 
           <div className="rounded-lg border border-border bg-surface p-4">
-            <h2 className="mb-2 text-sm font-medium">Últimas execuções</h2>
+            <h2 className="mb-2 text-sm font-medium">{t("Últimas execuções")}</h2>
             {(ultimosLogs ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma sincronização ainda.</p>
+              <p className="text-sm text-muted-foreground">{t("Nenhuma sincronização ainda.")}</p>
             ) : (
               <ul className="space-y-2 text-sm">
                 {(ultimosLogs ?? []).map((l) => {
@@ -279,8 +279,8 @@ export default async function FiscalVisaoGeralPage() {
                     <li key={log.id} className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate">
-                          {log.origem === "cron" ? "Automática" : "Manual"} · {log.docs_importados}{" "}
-                          importada(s)
+                          {log.origem === "cron" ? t("Automática") : "Manual"} · {log.docs_importados}{" "}
+                          {t("importada(s)")}
                           {log.docs_erro > 0 ? ` · ${log.docs_erro} erro(s)` : ""}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -310,7 +310,7 @@ export default async function FiscalVisaoGeralPage() {
               href="/app/fiscal/sincronizacoes"
               className="mt-3 inline-block text-sm text-accent-ink underline-offset-4 hover:underline"
             >
-              Histórico completo
+              {t("Histórico completo")}
             </Link>
           </div>
         </div>

@@ -53,9 +53,7 @@ export function CampanhasClient({
           não era o alias, era esta tela. */}
       <NexusPageHeader
         title={t("Campanha")}
-        subtitle={t(
-          "Fale com os clientes cadastrados na sua região e encontre empresas novas — o mesmo lugar, duas campanhas.",
-        )}
+        subtitle={t("Fale com os clientes cadastrados na sua região e encontre empresas novas — o mesmo lugar, duas campanhas.")}
       />
 
       <Tabs value={subtela} onValueChange={trocarSubtela}>

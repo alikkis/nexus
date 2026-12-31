@@ -35,10 +35,14 @@ export const ApiErrorCodes = {
    */
   forbidden_scope: "forbidden_scope",
   forbidden_tenant: "forbidden_tenant",
+  /** Organização/assinatura suspensa ou Expedição indisponível para a org (P3.1a). */
+  tenant_suspended: "tenant_suspended",
   lgpd_anonymization_irreversible: "lgpd_anonymization_irreversible",
 
   // 404
   not_found: "not_found",
+  /** 405 — método não permitido na rota (ex.: GET/DELETE no ingress de webhook). */
+  method_not_allowed: "method_not_allowed",
 
   // ⚠️ AGENDA — declarados AQUI, e não no `fail()`, porque `fail()` NÃO protege.
   //

@@ -65,7 +65,7 @@ export function RunDetailDrawer({ run, open, onOpenChange }: Props) {
             ) : null}
             {run?.is_dry_run ? (
               <Badge variant="outline" className="text-xs">
-                dry-run
+                {t("dry-run")}
               </Badge>
             ) : null}
           </SheetTitle>

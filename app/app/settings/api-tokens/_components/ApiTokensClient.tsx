@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useState } from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
@@ -34,6 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * `mcp:read`/`mcp:write` faltavam nesta lista, e sem eles NENHUMA ferramenta
@@ -43,20 +45,20 @@ import { useT } from "@/hooks/i18n/useT";
  * inalcançável — a API sempre aceitou os escopos; só o catálogo daqui os
  * escondia.
  */
-const SCOPES: { id: string; label: string }[] = [  { id: "mcp:read", label: "Agentes de IA podem LER o CRM (MCP)" },
-  { id: "mcp:write", label: "Agentes de IA podem AGIR no CRM (MCP)" },
+const SCOPES: { id: string; label: string }[] = [  { id: "mcp:read", label: marcar("Agentes de IA podem LER o CRM (MCP)") },
+  { id: "mcp:write", label: marcar("Agentes de IA podem AGIR no CRM (MCP)") },
   // Sem isto o token nasce como 'agent' e as ferramentas de nível gerente
   // (criar lead, atribuir conversa) respondem "Role 'agent' insufficient".
   // O papel viaja junto dos escopos (ver lib/mcp/auth.ts) e também não
   // aparecia em lugar nenhum da interface.
-  { id: "role:manager", label: "Tratar o token como gerente (necessário p/ criar e atribuir)" },
+  { id: "role:manager", label: marcar("Tratar o token como gerente (necessário p/ criar e atribuir)") },
   { id: "contacts:read", label: "Ler contatos" },
   { id: "contacts:write", label: "Criar e editar contatos" },
   { id: "leads:read", label: "Ler leads" },
   { id: "leads:write", label: "Criar e editar leads" },
   { id: "messages:read", label: "Ler mensagens" },
-  { id: "messages:write", label: "Enviar mensagens" },
-  { id: "audit:read", label: "Ler o log de auditoria" },
+  { id: "messages:write", label: marcar("Enviar mensagens") },
+  { id: "audit:read", label: marcar("Ler o log de auditoria") },
 ];
 
 /**
@@ -158,7 +160,7 @@ export function ApiTokensClient() {
                 <TableHead>{t("Nome")}</TableHead>
                 <TableHead>{t("Prefixo")}</TableHead>
                 <TableHead>{t("Escopos")}</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("Status")}</TableHead>
                 <TableHead>{t("Expira")}</TableHead>
                 <TableHead className="w-[120px]" />
               </TableRow>
@@ -209,10 +211,8 @@ export function ApiTokensClient() {
                         disabled={revoke.isPending}
                         onClick={async () => {
                           const ok = await confirmar({
-                            title: t(`Revogar o token "${tok.name}"?`),
-                            description: t(
-                              "Qualquer integração, worker ou agente de IA que use este token para de funcionar imediatamente. A revogação não tem como desfazer — será preciso criar outro token.",
-                            ),
+                            title: preencher(t("Revogar o token \"{va}\"?"), { va: tok.name }),
+                            description: t("Qualquer integração, worker ou agente de IA que use este token para de funcionar imediatamente. A revogação não tem como desfazer — será preciso criar outro token."),
                             confirmLabel: t("Revogar"),
                             cancelLabel: t("Voltar"),
                             danger: true,

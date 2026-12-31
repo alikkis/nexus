@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
+import { useMoedaDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SalesBrainItem } from "@/hooks/nexus/useSalesBrain";
@@ -61,6 +62,9 @@ function Cartao({
  */
 export function ControleList() {
   const t = useT();
+  const comoMoeda = useComoMoeda();
+  // `cost_cents` é dólar (ver `lib/money.ts`): nunca leva a moeda da organização.
+  const moedaDaOrg = useMoedaDaOrganizacao();
   const mes = new Date().toISOString().slice(0, 7);
 
   const decisoes = useQuery({
@@ -137,7 +141,7 @@ export function ControleList() {
       />
       <Cartao
         titulo={t("Custo de IA no mês")}
-        valor={comoMoeda(custo, "BRL")}
+        valor={comoMoeda(custo, moedaDaOrg === "BRL" ? "BRL" : "USD")}
         detalhe={`${uso.data?.totals.invocations ?? 0} ${t("chamadas")}`}
         href="/app/ai/usage"
         hrefLabel={t("Abrir uso")}

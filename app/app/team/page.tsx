@@ -62,7 +62,7 @@ export default async function TeamPage({
 
       <Tabs defaultValue={abaInicial} className="flex flex-1 flex-col">
         <TabsList>
-          <TabsTrigger value="members">Membros</TabsTrigger>
+          <TabsTrigger value="members">{t("Membros")}</TabsTrigger>
           <TabsTrigger value="attendants">Atendimento</TabsTrigger>
         </TabsList>
         <TabsContent value="members" className="mt-4">

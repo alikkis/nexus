@@ -171,7 +171,7 @@ export function buildIntelligenceGraph(input: NexusIntelligenceInput, t: NexusT)
       id: `situacao:${s}`,
       kind: "situacao",
       label: ROTULO_RECOMPRA[s],
-      detail: `${lista.length} ${t("cliente(s)")} · ${comoMoeda(soma, "BRL")} ${t("acumulado")}`,
+      detail: `${lista.length} ${t("cliente(s)")} · ${t(comoMoeda(soma, "BRL"))} ${t("acumulado")}`,
       inferred: false,
       meta: { qtd: lista.length, faturamento_cents: soma, situacao: s },
     });
@@ -269,7 +269,7 @@ export function buildIntelligenceGraph(input: NexusIntelligenceInput, t: NexusT)
       id: "insight:recompra",
       kind: "insight",
       label: t("Recompra provável"),
-      detail: `${atrasados.length} ${t("cliente(s)")} ${t("passaram do intervalo mediano")} · ${comoMoeda(soma, "BRL")} ${t("acumulado")}`,
+      detail: `${atrasados.length} ${t("cliente(s)")} ${t("passaram do intervalo mediano")} · ${t(comoMoeda(soma, "BRL"))} ${t("acumulado")}`,
       inferred: true,
       meta: { qtd: atrasados.length, faturamento_cents: soma },
     });
@@ -385,7 +385,7 @@ export function explainNode(n: NexusGraphNode, t: NexusT): string {
     const m = n.meta ?? {};
     const ultima = typeof m["ultima_compra"] === "string" ? m["ultima_compra"] : "—";
     const ticket =
-      typeof m["ticket_medio_cents"] === "number" ? comoMoeda(m["ticket_medio_cents"], "BRL") : "—";
+      typeof m["ticket_medio_cents"] === "number" ? t(comoMoeda(m["ticket_medio_cents"], "BRL")) : "—";
     const dias = typeof m["dias_sem_compra"] === "number" ? m["dias_sem_compra"] : "—";
     return `${n.label} ${t("está há")} ${dias} ${t("dias sem comprar")} (${t("última")} ${ultima}, ${t("ticket médio")} ${ticket}).`;
   }

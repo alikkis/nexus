@@ -11,6 +11,7 @@ import {
 } from "@/lib/ui/icons";
 import type { TenantHealthResponse } from "@/app/api/v1/admin/tenants/[id]/health/route";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -48,9 +49,9 @@ function formatCents(cents: number): string {
 
 /** O teto vincula esta organização? É o que separa "100%" de "100% e parou". */
 const MODO_LABEL: Record<TenantHealthResponse["ai"]["enforcement_mode"], string> = {
-  off: "Não aplicado",
-  avisar: "Só avisa",
-  bloquear: "Para a IA no limite",
+  off: marcar("Não aplicado"),
+  avisar: marcar("Só avisa"),
+  bloquear: marcar("Para a IA no limite"),
 };
 
 // ---------------------------------------------------------------------------
@@ -123,7 +124,7 @@ export function HealthGrid({ health }: HealthGridProps) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <HealthCard
-        title="WAHA"
+        title={"WAHA"}
         status={waha.overall_status}
         icon={<WifiHigh size={18} aria-hidden />}
         primaryValue={wahaPrimary}
@@ -131,7 +132,7 @@ export function HealthGrid({ health }: HealthGridProps) {
       />
 
       <HealthCard
-        title="Nuvemshop"
+        title={t("Nuvemshop")}
         status={nuvemshop.status}
         icon={<Storefront size={18} aria-hidden />}
         primaryValue={nuPrimary}
@@ -147,7 +148,7 @@ export function HealthGrid({ health }: HealthGridProps) {
       />
 
       <HealthCard
-        title="Audit Lag"
+        title={t("Audit Lag")}
         status={audit.status}
         icon={<ClipboardText size={18} aria-hidden />}
         primaryValue={auditPrimary}

@@ -165,7 +165,7 @@ export function SincronizadorOffline(): React.ReactElement | null {
           for (const rej of r.itens.filter((i) => i.resultado === "rejeitado")) {
             partes.push(`${rej.numero_provisorio}: ${rej.motivo ?? "recusado"}`);
           }
-          nexusToast.info("Pedidos offline", partes.join(" · "));
+          nexusToast.info(t("Pedidos offline"), partes.join(" · "));
         }
 
         const parouSemSessao = r.itens.some((i) => i.resultado === "parado_sem_sessao");

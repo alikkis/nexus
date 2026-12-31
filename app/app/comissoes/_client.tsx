@@ -32,7 +32,8 @@ import {
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import type { LinhaComissao } from "@/app/api/v1/commissions/route";
 
@@ -48,6 +49,7 @@ export function ComissoesClient({
   const router = useRouter();
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const confirmar = useConfirmar();
   const [mes, setMes] = React.useState(mesInicial);
   const [vendedor, setVendedor] = React.useState("");
@@ -169,7 +171,7 @@ export function ComissoesClient({
       [
         "﻿" +
           paraCSV(
-            ["Data", "Pedido", "Cliente", "Vendedor", "Total (R$)", "Comissão (R$)", "Situação"],
+            ["Data", "Pedido", "Cliente", "Vendedor", t("Total (R$)"), t("Comissão (R$)"), t("Situação")],
             linhas.map((l) => [
               new Date(l.data_emissao).toLocaleDateString(tagIdioma),
               numeroDoPedido(l.numero),
@@ -181,7 +183,7 @@ export function ComissoesClient({
                 ? l.baixado_cents >= l.comissao_cents
                   ? "Baixada"
                   : `Parcial (${(l.baixado_cents / 100).toFixed(2)})`
-                : "A pagar",
+                : t("A pagar"),
             ]),
           ),
       ],
@@ -203,7 +205,7 @@ export function ComissoesClient({
         actions={
           linhas.length > 0 ? (
             <Button size="sm" variant="outline" onClick={exportar}>
-              Excel
+              {t("Excel")}
             </Button>
           ) : undefined
         }

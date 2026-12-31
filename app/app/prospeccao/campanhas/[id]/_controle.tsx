@@ -22,6 +22,7 @@
  * sem comprovante ficam de fora para não duplicar mensagem; o aviso na tela
  * diz isso com todas as letras.
  */
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -211,23 +212,24 @@ function diaCurto(iso: string | null): string {
 function situacaoDaCampanha(
   campanha: CampanhaControle,
   resumo: ResumoDeEnvio,
+  t: (s: string) => string,
 ): { rotulo: string; variant: "success" | "warning" | "neutral" | "info" } {
   if (resumo.total > 0 && resumo.enviados >= resumo.total) {
-    return { rotulo: "Concluída", variant: "success" };
+    return { rotulo: t("Concluída"), variant: "success" };
   }
   switch (campanha.status) {
     case "ativa":
-      return { rotulo: "Ativa", variant: "success" };
+      return { rotulo: t("Ativa"), variant: "success" };
     case "pausada":
-      return { rotulo: "Pausada", variant: "warning" };
+      return { rotulo: t("Pausada"), variant: "warning" };
     case "concluida":
-      return { rotulo: "Concluída", variant: "success" };
+      return { rotulo: t("Concluída"), variant: "success" };
     case "cancelada":
-      return { rotulo: "Cancelada", variant: "neutral" };
+      return { rotulo: t("Cancelada"), variant: "neutral" };
     case "agendada":
-      return { rotulo: "Agendada", variant: "info" };
+      return { rotulo: t("Agendada"), variant: "info" };
     default:
-      return { rotulo: "Rascunho", variant: "neutral" };
+      return { rotulo: t("Rascunho"), variant: "neutral" };
   }
 }
 
@@ -263,9 +265,10 @@ function situacaoDaEmpresa(
 /** A confirmação mais adiantada que o canal já deu, com o instante dela. */
 function confirmacaoDaEmpresa(
   empresa: EmpresaControle,
+  t: (s: string) => string,
 ): { rotulo: string; em: string } | null {
-  if (empresa.lida_em) return { rotulo: "Lida em", em: empresa.lida_em };
-  if (empresa.entregue_em) return { rotulo: "Entregue em", em: empresa.entregue_em };
+  if (empresa.lida_em) return { rotulo: t("Lida em"), em: empresa.lida_em };
+  if (empresa.entregue_em) return { rotulo: t("Entregue em"), em: empresa.entregue_em };
   return null;
 }
 
@@ -277,14 +280,14 @@ function fonteRotulo(fonte: string | null, t: (s: string) => string): string {
 
 function agendamentoResumo(campanha: CampanhaControle, t: (s: string) => string): string {
   const partes: string[] = [];
-  if (campanha.agendada_em) partes.push(t(`Agendada em ${formatarData(campanha.agendada_em)}`));
+  if (campanha.agendada_em) partes.push(preencher(t("Agendada em {va}"), { va: formatarData(campanha.agendada_em) }));
   if (campanha.data_inicio || campanha.data_fim) {
     partes.push(
       campanha.data_inicio && campanha.data_fim
-        ? t(`de ${diaCurto(campanha.data_inicio)} a ${diaCurto(campanha.data_fim)}`)
+        ? preencher(t("de {va} a {vb}"), { va: diaCurto(campanha.data_inicio), vb: diaCurto(campanha.data_fim) })
         : campanha.data_inicio
-          ? t(`a partir de ${diaCurto(campanha.data_inicio)}`)
-          : t(`até ${diaCurto(campanha.data_fim)}`),
+          ? preencher(t("a partir de {va}"), { va: diaCurto(campanha.data_inicio) })
+          : preencher(t("até {va}"), { va: diaCurto(campanha.data_fim) }),
     );
   }
   const janelas = (campanha.janelas ?? []).filter(
@@ -295,7 +298,7 @@ function agendamentoResumo(campanha: CampanhaControle, t: (s: string) => string)
     const dias = janelas.find((j) => (j.dias?.length ?? 0) > 0)?.dias;
     if (dias && dias.length > 0) partes.push(t(resumoDosDias(dias)));
   }
-  if (campanha.limite_diario) partes.push(t(`até ${campanha.limite_diario}/dia`));
+  if (campanha.limite_diario) partes.push(preencher(t("até {va}/dia"), { va: campanha.limite_diario }));
   return partes.length > 0 ? partes.join(" · ") : t("Sem agendamento definido");
 }
 
@@ -376,7 +379,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
         if (filtro === "pendentes" && (e.enviado || e.sem_confirmacao)) return false;
         if (filtro === "sem_confirmacao" && !e.sem_confirmacao) return false;
         if (filtro === "falhas" && e.entrega !== "falhou") return false;
-        if (cidade !== "todas" && (e.cidade?.trim() || "Sem cidade") !== cidade) return false;
+        if (cidade !== "todas" && (e.cidade?.trim() || t("Sem cidade")) !== cidade) return false;
         if (!termo) return true;
         return [e.nome, e.telefone, e.cidade, e.categoria]
           .filter(Boolean)
@@ -401,7 +404,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
   // (só solta linha SEM `message_id`). A aceita sem ack tem comprovante e não
   // é liberável — por isso fica fora deste card e aparece no badge do resumo.
   const semConfirmacao = empresas.filter((e) => e.sem_confirmacao && !e.enviado);
-  const situacao = dados ? situacaoDaCampanha(dados.campanha, dados.resumo) : null;
+  const situacao = dados ? situacaoDaCampanha(dados.campanha, dados.resumo, t) : null;
   const podePausar = dados?.campanha.status === "ativa" && emAberto > 0;
   const podeRetomar = dados?.campanha.status === "pausada";
 
@@ -454,7 +457,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
         {},
       );
       const liberadas = resposta?.data?.liberadas ?? 0;
-      toast.success(t(`${liberadas} reservas liberadas. Agende o envio de novo.`));
+      toast.success(preencher(t("{va} reservas liberadas. Agende o envio de novo."), { va: liberadas }));
       setLiberarAberto(false);
       await carregar(true);
     } catch (e) {
@@ -474,9 +477,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
       const liberadas = resposta?.data?.liberadas ?? 0;
       if (liberadas > 0) {
         toast.success(
-          t(
-            `${liberadas} mensagens voltaram para a fila. O agendador reenvia no ritmo do número, dentro da janela e do limite diário.`,
-          ),
+          preencher(t("{va} mensagens voltaram para a fila. O agendador reenvia no ritmo do número, dentro da janela e do limite diário."), { va: liberadas }),
         );
       } else {
         // Nada a reenviar não é erro: ou as recusas por pagamento já foram
@@ -567,8 +568,8 @@ export function ControleDaCampanha({ id }: { id: string }) {
                   <CalendarBlank size={16} aria-hidden />
                 )}
                 {modoInicial === "agora"
-                  ? t(`Enviar agora (${semReserva.length})`)
-                  : t(`Agendar envio (${semReserva.length})`)}
+                  ? preencher(t("Enviar agora ({va})"), { va: semReserva.length })
+                  : preencher(t("Agendar envio ({va})"), { va: semReserva.length })}
               </Button>
             )}
             <Button
@@ -630,7 +631,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
             <p className="whitespace-pre-wrap">{dados.campanha.pausa_motivo}</p>
             {dados.campanha.pausa_em && (
               <p className="text-xs text-muted-foreground">
-                {t(`Pausada em ${formatarData(dados.campanha.pausa_em)}`)}
+                {preencher(t("Pausada em {va}"), { va: formatarData(dados.campanha.pausa_em) })}
               </p>
             )}
             <p className="text-xs text-muted-foreground">
@@ -651,7 +652,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
             <p className="whitespace-pre-wrap">{dados.campanha.ultimo_erro}</p>
             {dados.campanha.ultimo_erro_em && (
               <p className="text-xs text-muted-foreground">
-                {t(`Registrado em ${formatarData(dados.campanha.ultimo_erro_em)}`)}
+                {preencher(t("Registrado em {va}"), { va: formatarData(dados.campanha.ultimo_erro_em) })}
               </p>
             )}
           </div>
@@ -663,41 +664,41 @@ export function ControleDaCampanha({ id }: { id: string }) {
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="text-2xl font-semibold tabular-nums">{enviados}</span>
-              <span className="text-sm text-muted-foreground">{t(`de ${total} confirmadas`)}</span>
+              <span className="text-sm text-muted-foreground">{preencher(t("de {va} confirmadas"), { va: total })}</span>
               {faltam > 0 ? (
-                <Badge variant="neutral">{t(`${faltam} pendentes`)}</Badge>
+                <Badge variant="neutral">{preencher(t("{va} pendentes"), { va: faltam })}</Badge>
               ) : (
                 <Badge variant="success">{t("Nada pendente")}</Badge>
               )}
               {dados.resumo.aceitas > dados.resumo.enviados && (
                 <Badge variant="info">
-                  {t(`${dados.resumo.aceitas} aceitas pelo canal`)}
+                  {preencher(t("{va} aceitas pelo canal"), { va: dados.resumo.aceitas })}
                 </Badge>
               )}
               {dados.resumo.sem_confirmacao > 0 && (
                 <Badge variant="warning">
-                  {t(`${dados.resumo.sem_confirmacao} sem confirmação`)}
+                  {preencher(t("{va} sem confirmação"), { va: dados.resumo.sem_confirmacao })}
                 </Badge>
               )}
               {dados.resumo.sem_comprovante > 0 && (
                 <Badge variant="warning">
-                  {t(`${dados.resumo.sem_comprovante} sem comprovante`)}
+                  {preencher(t("{va} sem comprovante"), { va: dados.resumo.sem_comprovante })}
                 </Badge>
               )}
               {dados.resumo.entregues > 0 && (
-                <Badge variant="info">{t(`${dados.resumo.entregues} entregues`)}</Badge>
+                <Badge variant="info">{preencher(t("{va} entregues"), { va: dados.resumo.entregues })}</Badge>
               )}
               {dados.resumo.lidos > 0 && (
-                <Badge variant="success">{t(`${dados.resumo.lidos} lidas`)}</Badge>
+                <Badge variant="success">{preencher(t("{va} lidas"), { va: dados.resumo.lidos })}</Badge>
               )}
               {dados.resumo.falhas > 0 && (
                 <Badge variant="error">
-                  {t(`${dados.resumo.falhas} recusadas pelo WhatsApp`)}
+                  {preencher(t("{va} recusadas pelo WhatsApp"), { va: dados.resumo.falhas })}
                 </Badge>
               )}
               {dados.resumo.falhas_de_pagamento > 0 && (
                 <Badge variant="warning">
-                  {t(`${dados.resumo.falhas_de_pagamento} por pagamento`)}
+                  {preencher(t("{va} por pagamento"), { va: dados.resumo.falhas_de_pagamento })}
                 </Badge>
               )}
             </div>
@@ -706,30 +707,26 @@ export function ControleDaCampanha({ id }: { id: string }) {
                 ? dados.resumo.aceitas > 0
                   ? t("Público calculado agora + envios já realizados.")
                   : t("Público calculado agora, ainda sem reserva.")
-                : t(`${total} empresas na lista da campanha.`)}
+                : preencher(t("{va} empresas na lista da campanha."), { va: total })}
             </p>
             {dados.resumo.aceitas > dados.resumo.enviados && (
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "«Confirmadas» é o que o WhatsApp confirmou. «Aceitas» é só o que o transporte recebeu — pode não ter chegado ao celular.",
-                )}
+                {t("«Confirmadas» é o que o WhatsApp confirmou. «Aceitas» é só o que o transporte recebeu — pode não ter chegado ao celular.")}
               </p>
             )}
           </div>
           <div className="space-y-0.5 text-xs text-muted-foreground sm:text-right">
             <p>
               {dados.resumo.ultimo_envio_at
-                ? t(`Última confirmação em ${formatarData(dados.resumo.ultimo_envio_at)}`)
+                ? preencher(t("Última confirmação em {va}"), { va: formatarData(dados.resumo.ultimo_envio_at) })
                 : t("Nenhum envio confirmado ainda")}
             </p>
             {atualizadoEm && (
               <p>
-                {t(
-                  `Atualizado às ${atualizadoEm.toLocaleTimeString(tagIdioma, {
+                {preencher(t("Atualizado às {va}"), { va: atualizadoEm.toLocaleTimeString(tagIdioma, {
                     hour: "2-digit",
                     minute: "2-digit",
-                  })}`,
-                )}
+                  }) })}
               </p>
             )}
           </div>
@@ -753,9 +750,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
         </div>
         {!ehContatos && !podeDisparar && faltam > 0 && (
           <p className="rounded-lg border border-warning/40 bg-warning-bg p-2 text-xs text-warning-fg">
-            {t(
-              "Só há reservas sem comprovante. Confira o Inbox antes de liberar e agendar de novo.",
-            )}
+            {t("Só há reservas sem comprovante. Confira o Inbox antes de liberar e agendar de novo.")}
           </p>
         )}
       </Card>
@@ -772,14 +767,10 @@ export function ControleDaCampanha({ id }: { id: string }) {
           <WarningCircle size={18} className="mt-0.5 shrink-0" aria-hidden />
           <div className="min-w-0 space-y-1">
             <p className="font-medium">
-              {t(
-                `${dados.resumo.falhas_de_pagamento} mensagens não saíram porque a conta do WhatsApp estava com pagamento pendente na Meta.`,
-              )}
+              {preencher(t("{va} mensagens não saíram porque a conta do WhatsApp estava com pagamento pendente na Meta."), { va: dados.resumo.falhas_de_pagamento })}
             </p>
             <p className="text-xs opacity-90">
-              {t(
-                "Elas não entram no progresso porque nunca chegaram ao cliente, e não voltam sozinhas para a fila. Depois de regularizar o pagamento na Meta, reenvie: o agendador respeita a janela, o limite diário e o intervalo entre mensagens.",
-              )}
+              {t("Elas não entram no progresso porque nunca chegaram ao cliente, e não voltam sozinhas para a fila. Depois de regularizar o pagamento na Meta, reenvie: o agendador respeita a janela, o limite diário e o intervalo entre mensagens.")}
             </p>
             <Button
               type="button"
@@ -789,7 +780,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
               onClick={() => setReenviarPagamentoAberto(true)}
               disabled={acao === "reenviar-pagamento" || Boolean(dados.disparo_em_andamento)}
             >
-              {t(`Reenviar ${dados.resumo.falhas_de_pagamento} mensagens`)}
+              {preencher(t("Reenviar {va} mensagens"), { va: dados.resumo.falhas_de_pagamento })}
             </Button>
           </div>
         </Card>
@@ -803,7 +794,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
               <Badge variant="neutral">
                 {ehTemplate
                   ? binds.length > 1
-                    ? t(`${binds.length} modelos`)
+                    ? preencher(t("{va} modelos"), { va: binds.length })
                     : t("Modelo")
                   : (dados.campanha.mensagens ?? []).length}
               </Badge>
@@ -822,9 +813,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                 binds.length > 0 ? (
                   <div className="mt-2 space-y-2">
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        "Cada categoria usa o próprio modelo aprovado. O texto e os parâmetros são interpolados por empresa.",
-                      )}
+                      {t("Cada categoria usa o próprio modelo aprovado. O texto e os parâmetros são interpolados por empresa.")}
                     </p>
                     <ul className="space-y-1.5">
                       {binds.map((bind) => (
@@ -853,9 +842,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                         : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        "O texto e os parâmetros vêm do modelo aprovado no canal oficial; os valores abaixo são interpolados por empresa.",
-                      )}
+                      {t("O texto e os parâmetros vêm do modelo aprovado no canal oficial; os valores abaixo são interpolados por empresa.")}
                     </p>
                     {Object.entries(dados.campanha.template_values ?? {}).length > 0 && (
                       <dl className="space-y-1 rounded-lg border bg-muted/20 p-2.5 text-sm">
@@ -894,9 +881,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
             <Card className="border-info/40 bg-info-bg p-4 text-sm text-info-fg">
               <p className="font-medium">{t("Esta é uma campanha de recuperação de clientes.")}</p>
               <p className="mt-1 opacity-80">
-                {t(
-                  "O envio é feito pelo agendador da campanha, respeitando janelas, limite diário e intervalo anti-ban. Esta tela mostra o andamento do ledger; para mudar o público, crie outra campanha no assistente.",
-                )}
+                {t("O envio é feito pelo agendador da campanha, respeitando janelas, limite diário e intervalo anti-ban. Esta tela mostra o andamento do ledger; para mudar o público, crie outra campanha no assistente.")}
               </p>
             </Card>
           )}
@@ -914,22 +899,16 @@ export function ControleDaCampanha({ id }: { id: string }) {
                   <p className="opacity-90">{dados.publico?.resumo}</p>
                   {dados.resumo.enviados > 0 && (
                     <p className="opacity-90">
-                      {t(
-                        "A lista desta campanha ainda não foi fechada. Os envios confirmados aparecem abaixo; o restante ainda não foi reservado.",
-                      )}
+                      {t("A lista desta campanha ainda não foi fechada. Os envios confirmados aparecem abaixo; o restante ainda não foi reservado.")}
                     </p>
                   )}
                   {dados.publico?.truncado && (
                     <p className="opacity-90">
-                      {t(
-                        "A prévia mostra as primeiras 500 empresas. O agendamento usará esta lista.",
-                      )}
+                      {t("A prévia mostra as primeiras 500 empresas. O agendamento usará esta lista.")}
                     </p>
                   )}
                   <p className="opacity-90">
-                    {t(
-                      "Ao agendar, as empresas ainda pendentes ficam reservadas para esta campanha e saem do público das outras.",
-                    )}
+                    {t("Ao agendar, as empresas ainda pendentes ficam reservadas para esta campanha e saem do público das outras.")}
                   </p>
                   {(dados.publico?.ja_clientes ?? 0) +
                     (dados.publico?.duplicadas ?? 0) +
@@ -973,14 +952,10 @@ export function ControleDaCampanha({ id }: { id: string }) {
                           não um envio que morreu. O botão fica travado porque
                           liberar agora apagaria reservas que ainda vão sair. */}
                       <p className="font-medium">
-                        {t(
-                          `${semConfirmacao.length} empresas na fila do envio em andamento.`,
-                        )}
+                        {preencher(t("{va} empresas na fila do envio em andamento."), { va: semConfirmacao.length })}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {t(
-                          "O número está mandando uma mensagem por vez; cada reserva recebe o comprovante quando a mensagem sai. Não há nada a liberar agora.",
-                        )}
+                        {t("O número está mandando uma mensagem por vez; cada reserva recebe o comprovante quando a mensagem sai. Não há nada a liberar agora.")}
                         {dados.disparo_ate
                           ? ` ${t("O lote usa o número até")} ${new Date(
                               dados.disparo_ate,
@@ -1003,14 +978,10 @@ export function ControleDaCampanha({ id }: { id: string }) {
                   ) : (
                     <>
                       <p className="font-medium">
-                        {t(
-                          `${semConfirmacao.length} empresas com reserva, mas sem comprovante de envio.`,
-                        )}
+                        {preencher(t("{va} empresas com reserva, mas sem comprovante de envio."), { va: semConfirmacao.length })}
                       </p>
                       <p className="mt-1 text-xs opacity-90">
-                        {t(
-                          "Elas não entram no novo agendamento para não duplicar mensagem. Confira no Inbox se a mensagem saiu; se não saiu, libere as reservas e agende de novo.",
-                        )}
+                        {t("Elas não entram no novo agendamento para não duplicar mensagem. Confira no Inbox se a mensagem saiu; se não saiu, libere as reservas e agende de novo.")}
                       </p>
                       <Button
                         type="button"
@@ -1037,7 +1008,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                   {t("Por cidade")}
                 </h2>
                 <span className="text-xs text-muted-foreground">
-                  {cidades.length === 1 ? t("1 cidade") : t(`${cidades.length} cidades`)}
+                  {cidades.length === 1 ? t("1 cidade") : preencher(t("{va} cidades"), { va: cidades.length })}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1075,7 +1046,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                       }`}
                       title={
                         c.sem_confirmacao > 0
-                          ? t(`${c.sem_confirmacao} sem confirmação nesta cidade`)
+                          ? preencher(t("{va} sem confirmação nesta cidade"), { va: c.sem_confirmacao })
                           : undefined
                       }
                     >
@@ -1084,7 +1055,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                         {c.enviados}/{c.total}
                       </span>
                       {c.sem_confirmacao > 0 && (
-                        <span className="opacity-80">· {c.sem_confirmacao} sem confirmação</span>
+                        <span className="opacity-80">· {c.sem_confirmacao} {t("sem confirmação")}</span>
                       )}
                     </button>
                   );
@@ -1219,7 +1190,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                     <TableBody>
                       {visiveis.map((e) => {
                         const situacaoEmpresa = situacaoDaEmpresa(e, t);
-                        const confirmacao = confirmacaoDaEmpresa(e);
+                        const confirmacao = confirmacaoDaEmpresa(e, t);
                         return (
                           <TableRow key={e.id}>
                             <TableCell className="max-w-[320px] px-4 py-2">
@@ -1228,7 +1199,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                                 {[e.categoria, e.telefone].filter(Boolean).join(" · ") ||
                                   t("Sem detalhes")}
                                 {e.mensagem_indice !== null
-                                  ? ` · ${t(`Mensagem ${e.mensagem_indice + 1}`)}`
+                                  ? ` · ${preencher(t("Mensagem {va}"), { va: e.mensagem_indice + 1 })}`
                                   : ""}
                               </p>
                             </TableCell>
@@ -1252,7 +1223,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                               <span className="block">{formatarData(e.enviado_em)}</span>
                               {confirmacao && (
                                 <span className="block text-xs">
-                                  {t(`${confirmacao.rotulo} ${formatarData(confirmacao.em)}`)}
+                                  {preencher(t("{va} {vb}"), { va: confirmacao.rotulo, vb: formatarData(confirmacao.em) })}
                                 </span>
                               )}
                             </TableCell>
@@ -1278,7 +1249,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                 <ul className="divide-y md:hidden">
                   {visiveis.map((e) => {
                     const situacaoEmpresa = situacaoDaEmpresa(e, t);
-                    const confirmacao = confirmacaoDaEmpresa(e);
+                    const confirmacao = confirmacaoDaEmpresa(e, t);
                     return (
                       <li key={e.id} className="space-y-1.5 p-3">
                         <p className="truncate font-medium">{e.nome}</p>
@@ -1314,7 +1285,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
                 </ul>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t p-3 text-xs text-muted-foreground">
-                  <span>{t(`Mostrando ${visiveis.length} de ${filtradas.length}`)}</span>
+                  <span>{preencher(t("Mostrando {va} de {vb}"), { va: visiveis.length, vb: filtradas.length })}</span>
                   {visiveis.length < filtradas.length && (
                     <Button
                       type="button"
@@ -1363,9 +1334,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Excluir campanha?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t(
-                "O histórico de envios e as reservas desta campanha serão apagados. As empresas voltam a aparecer no público das outras campanhas.",
-              )}
+              {t("O histórico de envios e as reservas desta campanha serão apagados. As empresas voltam a aparecer no público das outras campanhas.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1388,9 +1357,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Liberar reservas sem comprovante?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t(
-                "Isto apaga apenas as reservas que não têm comprovante de envio. As mensagens confirmadas ficam intactas. Só faça isso depois de conferir no Inbox que a mensagem não saiu — liberar uma reserva cuja mensagem saiu manda de novo para a pessoa.",
-              )}
+              {t("Isto apaga apenas as reservas que não têm comprovante de envio. As mensagens confirmadas ficam intactas. Só faça isso depois de conferir no Inbox que a mensagem não saiu — liberar uma reserva cuja mensagem saiu manda de novo para a pessoa.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1412,9 +1379,7 @@ export function ControleDaCampanha({ id }: { id: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Reenviar as mensagens que a Meta recusou por pagamento?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t(
-                `Isto devolve ${dados.resumo.falhas_de_pagamento} empresas para a fila do agendador. Só as recusas por pagamento pendente (código 131042) são reenviadas — as outras recusas continuam de fora, porque repetir não faz a mensagem chegar. Confirme que o pagamento já foi regularizado na Meta.`,
-              )}
+              {preencher(t("Isto devolve {va} empresas para a fila do agendador. Só as recusas por pagamento pendente (código 131042) são reenviadas — as outras recusas continuam de fora, porque repetir não faz a mensagem chegar. Confirme que o pagamento já foi regularizado na Meta."), { va: dados.resumo.falhas_de_pagamento })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

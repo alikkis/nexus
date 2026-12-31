@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toArea } from "@/lib/series";
 import { useT } from "@/hooks/i18n/useT";
+import { useValorDoFunil } from "@/hooks/i18n/useMoeda";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { CaretLeft, CaretRight, ChartLineUp, Clock, Flag, Info, Wallet } from "@/lib/ui/icons";
 import { deslocarMes } from "@/lib/comercial/visao-do-mes";
@@ -122,11 +123,6 @@ function tetoEpassos(picoReais: number): { teto: number; passos: number[] } {
   return { teto, passos };
 }
 
-const fmtBRL = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-  maximumFractionDigits: 0,
-});
 const fmtNum = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 
 function rotuloDoMes(mes: string, tag: string): string {
@@ -157,6 +153,7 @@ interface PropsKpi {
 }
 
 function CartaoKpi({ label, valor, pct, cor, bgCor, Icone, info }: PropsKpi) {
+  const formatarValor = useValorDoFunil();
   const largura = pct == null ? 0 : Math.min(100, Math.max(0, pct));
   const sobe = (pct ?? 0) >= 100;
   return (
@@ -195,10 +192,10 @@ function CartaoKpi({ label, valor, pct, cor, bgCor, Icone, info }: PropsKpi) {
       ) : (
         <>
           <div
-            title={fmtBRL.format(valor / 100)}
+            title={formatarValor(valor, "BRL")}
             className="mt-2.5 truncate text-xl leading-none font-semibold text-fg tabular-nums sm:text-2xl xl:text-3xl"
           >
-            {fmtBRL.format(valor / 100)}
+            {formatarValor(valor, "BRL")}
           </div>
           <div className="mt-3 flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -332,6 +329,7 @@ export function CrmSalesChart({
   layout?: "split" | "wide";
 }) {
   const t = useT();
+  const formatarValor = useValorDoFunil();
   const tag = useTagDeIdioma();
   const router = useRouter();
   const pathname = usePathname();
@@ -963,7 +961,7 @@ export function CrmSalesChart({
                     <div key={linha.rotulo} className="flex items-center justify-between gap-4">
                       <span className="text-[12px] text-text-muted">{linha.rotulo}</span>
                       <span className="text-[12px] font-medium text-fg tabular-nums">
-                        {linha.valor == null ? "—" : fmtBRL.format(linha.valor / 100)}
+                        {linha.valor == null ? "—" : formatarValor(linha.valor, "BRL")}
                       </span>
                     </div>
                   ))}
@@ -1049,11 +1047,11 @@ export function CrmSalesChart({
               ) : null}
             </div>
             <p className="mt-1.5 text-xl font-semibold text-fg tabular-nums">
-              {fmtBRL.format(vendidoMes / 100)}
+              {formatarValor(vendidoMes, "BRL")}
             </p>
             {atual ? (
               <p className="mt-0.5 text-[12px] text-text-muted">
-                {t("Hoje")} {fmtBRL.format(vendidoHoje / 100)}
+                {t("Hoje")} {formatarValor(vendidoHoje, "BRL")}
               </p>
             ) : null}
           </div>
@@ -1080,7 +1078,7 @@ export function CrmSalesChart({
               ) : null}
             </div>
             <p className="mt-1.5 text-xl font-semibold text-fg tabular-nums">
-              {objetivo != null ? fmtBRL.format(objetivo / 100) : "—"}
+              {objetivo != null ? formatarValor(objetivo, "BRL") : "—"}
             </p>
             <div className="mt-2 flex items-center gap-2">
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -1115,7 +1113,7 @@ export function CrmSalesChart({
             </div>
             <p className="mt-1.5 text-lg font-semibold text-fg tabular-nums">
               {necessarioDia != null
-                ? `${fmtBRL.format(Math.round(necessarioDia) / 100)} ${t("por dia útil")}`
+                ? `${formatarValor(Math.round(necessarioDia), "BRL")} ${t("por dia útil")}`
                 : "—"}
             </p>
             <p className="mt-0.5 text-[12px] text-text-muted">

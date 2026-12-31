@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 
@@ -36,6 +37,7 @@ import {
 import { DownloadSimple, FileText, MagnifyingGlass, X } from "@/lib/ui/icons";
 
 import type { Textos } from "./textos";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const VARIANTE_STATUS: Record<
   StatusDaEntrada,
@@ -65,10 +67,10 @@ const ROTULO_PAGAVEL: Record<string, string> = {
 };
 
 const EVENTOS = [
-  { codigo: "210210", rotulo: "Ciência" },
-  { codigo: "210200", rotulo: "Confirmação" },
-  { codigo: "210220", rotulo: "Desconhecimento" },
-  { codigo: "210240", rotulo: "Não realizada" },
+  { codigo: "210210", rotulo: marcar("Ciência") },
+  { codigo: "210200", rotulo: marcar("Confirmação") },
+  { codigo: "210220", rotulo: marcar("Desconhecimento") },
+  { codigo: "210240", rotulo: marcar("Não realizada") },
 ];
 
 /**
@@ -157,7 +159,7 @@ export function EntradasFiscais({
         data: { novas: number; atualizadas: number; aviso: string | null; cstat: string | null };
       }>(`/api/v1/fiscal-entradas`, {});
       const d = corpo.data;
-      toast.success(t(`${d.novas} nova(s), ${d.atualizadas} atualizada(s)`));
+      toast.success(preencher(t("{va} nova(s), {vb} atualizada(s)"), { va: d.novas, vb: d.atualizadas }));
       if (d.aviso === "AGUARDAR_1H") {
         toast.warning(textos.aguardarSefaz);
       }
@@ -244,7 +246,7 @@ export function EntradasFiscais({
           <option value="">{textos.todos}</option>
           {STATUS_DA_ENTRADA.map((s) => (
             <option key={s} value={s}>
-              {ROTULO_DA_ENTRADA[s]}
+              {t(ROTULO_DA_ENTRADA[s])}
             </option>
           ))}
         </select>
@@ -334,17 +336,17 @@ export function EntradasFiscais({
                         <TableCell>
                           <div className="flex flex-wrap items-center gap-1">
                             <Badge variant={VARIANTE_STATUS[e.status]}>
-                              {ROTULO_DA_ENTRADA[e.status]}
+                              {t(ROTULO_DA_ENTRADA[e.status])}
                             </Badge>
                             <Badge
                               variant={VARIANTE_CONFERENCIA[e.conferencia_status]}
                               className="text-[12px]"
                             >
-                              {ROTULO_DA_CONFERENCIA[e.conferencia_status]}
+                              {t(ROTULO_DA_CONFERENCIA[e.conferencia_status])}
                             </Badge>
                             {e.situacao_fiscal !== "desconhecida" && (
                               <Badge variant="outline" className="text-[12px]">
-                                {ROTULO_DA_SITUACAO[e.situacao_fiscal]}
+                                {t(ROTULO_DA_SITUACAO[e.situacao_fiscal])}
                               </Badge>
                             )}
                           </div>
@@ -471,7 +473,7 @@ export function EntradasFiscais({
                                           (ev) => ev.codigo === "210210" || podeConferir,
                                         ).map((ev) => (
                                           <option key={ev.codigo} value={ev.codigo}>
-                                            {ev.rotulo}
+                                            {t(ev.rotulo)}
                                           </option>
                                         ))}
                                       </select>

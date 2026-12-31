@@ -21,6 +21,7 @@ import { channelLabel, useChannelSessions } from "@/hooks/channels/useChannelSes
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { apiClient } from "@/lib/api/client";
 import type { FollowupFlowPointerRow } from "@/hooks/followup/useFollowupFlows";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export type ActionItem =
   | { type: "create_or_move_lead"; config: { pipeline_id: string; stage_id: string } }
@@ -73,13 +74,13 @@ function CreateOrMoveLeadForm({
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="space-y-1">
-        <Label>Funil</Label>
+        <Label>{t("Funil")}</Label>
         <Select
           value={config.pipeline_id}
           onValueChange={(v) => onChange({ pipeline_id: v, stage_id: "" })}
           disabled={pipelinesLoading}
         >
-          <SelectTrigger aria-label="Funil">
+          <SelectTrigger aria-label={t("Funil")}>
             <SelectValue placeholder={t("Escolha o funil")} />
           </SelectTrigger>
           <SelectContent>
@@ -92,15 +93,15 @@ function CreateOrMoveLeadForm({
         </Select>
       </div>
       <div className="space-y-1">
-        <Label>Etapa</Label>
+        <Label>{t("Etapa")}</Label>
         <Select
           value={config.stage_id}
           onValueChange={(v) => onChange({ ...config, stage_id: v })}
           disabled={!config.pipeline_id || stagesLoading}
         >
-          <SelectTrigger aria-label="Etapa">
+          <SelectTrigger aria-label={t("Etapa")}>
             <SelectValue
-              placeholder={config.pipeline_id ? "Escolha a etapa" : "Escolha o funil primeiro"}
+              placeholder={config.pipeline_id ? t("Escolha a etapa") : t("Escolha o funil primeiro")}
             />
           </SelectTrigger>
           <SelectContent>
@@ -119,7 +120,7 @@ function CreateOrMoveLeadForm({
 const TEMPLATE_VARS = [
   { token: "{{nome}}", label: "Nome" },
   { token: "{{telefone}}", label: "Telefone" },
-  { token: "{{lead.title}}", label: "Título do lead" },
+  { token: "{{lead.title}}", label: marcar("Título do lead") },
 ];
 
 function SendWhatsappForm({
@@ -164,14 +165,12 @@ function SendWhatsappForm({
         </Select>
         {(sessions ?? []).some((s) => s.status !== "WORKING") ? (
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Números desconectados aparecem desabilitados — reconecte em Conexões antes de usar.",
-            )}
+            {t("Números desconectados aparecem desabilitados — reconecte em Conexões antes de usar.")}
           </p>
         ) : null}
       </div>
       <div className="space-y-1">
-        <Label>Mensagem</Label>
+        <Label>{t("Mensagem")}</Label>
         <div className="flex flex-wrap gap-1">
           {TEMPLATE_VARS.map((v) => (
             <Button
@@ -181,7 +180,7 @@ function SendWhatsappForm({
               size="sm"
               onClick={() => insertVar(v.token)}
             >
-              {v.label}
+              {t(v.label)}
             </Button>
           ))}
         </div>
@@ -190,15 +189,13 @@ function SendWhatsappForm({
           rows={4}
           value={config.template}
           onChange={(e) => onChange({ ...config, template: e.target.value })}
-          placeholder="Oi {{nome}}, tudo bem?"
+          placeholder={t("Oi {{nome}}, tudo bem?")}
         />
         <p className="text-xs text-muted-foreground">
           {/* NÃO cravar "7h e 22h": a janela passou a vir dos ajustes DO NÚMERO
               (Conexões), no fuso da sua organização, e quem a mudou lá veria a
               tela continuar prometendo outro horário. Rótulo visível é contrato. */}
-          {t(
-            "Respeitamos a janela de envio e o limite diário configurados para esse número em Conexões — fora da janela, a mensagem espera a próxima.",
-          )}
+          {t("Respeitamos a janela de envio e o limite diário configurados para esse número em Conexões — fora da janela, a mensagem espera a próxima.")}
         </p>
       </div>
     </div>
@@ -231,9 +228,9 @@ function SendAiMessageForm({
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <Label>Qual agente escreve</Label>
+        <Label>{t("Qual agente escreve")}</Label>
         <Select value={config.agent_id} onValueChange={(v) => onChange({ ...config, agent_id: v })}>
-          <SelectTrigger aria-label="Qual agente escreve">
+          <SelectTrigger aria-label={t("Qual agente escreve")}>
             <SelectValue placeholder={t("Escolha o agente")} />
           </SelectTrigger>
           <SelectContent>
@@ -246,9 +243,7 @@ function SendAiMessageForm({
         </Select>
         <p className="text-xs text-muted-foreground">
           {semPublicado
-            ? t(
-                "Nenhum agente está publicado. Publique um em Agentes de IA para poder usá-lo aqui.",
-              )
+            ? t("Nenhum agente está publicado. Publique um em Agentes de IA para poder usá-lo aqui.")
             : t("Ele escreve com o mesmo tom e o mesmo conhecimento que usa no atendimento.")}
         </p>
       </div>
@@ -281,14 +276,12 @@ function SendAiMessageForm({
           value={config.instruction}
           onChange={(e) => onChange({ ...config, instruction: e.target.value })}
           placeholder={
-            "Ex.: Agradeça o interesse citando o segmento que a pessoa informou, mostre em uma frase " +
-            "como a gente resolve a dificuldade que ela descreveu, e pergunte qual o melhor horário para conversar."
+            t("Ex.: Agradeça o interesse citando o segmento que a pessoa informou, mostre em uma frase ") +
+            t("como a gente resolve a dificuldade que ela descreveu, e pergunte qual o melhor horário para conversar.")
           }
         />
         <p className="text-xs text-muted-foreground">
-          {t(
-            "O agente já sabe que é a PRIMEIRA mensagem, logo depois de a pessoa preencher o formulário, e recebe todos os campos que ela respondeu. Aqui você diz o que fazer com eles — quanto mais concreto, melhor a mensagem.",
-          )}
+          {t("O agente já sabe que é a PRIMEIRA mensagem, logo depois de a pessoa preencher o formulário, e recebe todos os campos que ela respondeu. Aqui você diz o que fazer com eles — quanto mais concreto, melhor a mensagem.")}
         </p>
       </div>
     </div>
@@ -312,7 +305,7 @@ function AddTagForm({ config, onChange }: FormProps<{ tags: string[] }>) {
             .filter(Boolean);
           onChange({ tags });
         }}
-        placeholder="boas-vindas, novo-lead"
+        placeholder={t("boas-vindas, novo-lead")}
       />
     </div>
   );
@@ -323,9 +316,9 @@ function AssignOwnerForm({ config, onChange }: FormProps<{ user_id: string }>) {
   const { data: members } = useAssignableMembers(true);
   return (
     <div className="space-y-1">
-      <Label>Atendente</Label>
+      <Label>{t("Atendente")}</Label>
       <Select value={config.user_id} onValueChange={(v) => onChange({ user_id: v })}>
-        <SelectTrigger aria-label="Atendente">
+        <SelectTrigger aria-label={t("Atendente")}>
           <SelectValue placeholder={t("Escolha o atendente")} />
         </SelectTrigger>
         <SelectContent>
@@ -362,9 +355,9 @@ function CallWebhookForm({
         />
       </div>
       <div className="space-y-1">
-        <Label>Segredo (opcional)</Label>
+        <Label>{t("Segredo (opcional)")}</Label>
         <Input
-          aria-label="Segredo (opcional)"
+          aria-label={t("Segredo (opcional)")}
           type="password"
           value={config.secret ?? ""}
           onChange={(e) => {
@@ -374,17 +367,13 @@ function CallWebhookForm({
             onChange(next ? { ...rest, secret: next } : { ...rest, secret: undefined });
           }}
           placeholder={
-            hasStoredSecret ? "•••••••• (definido — digite para trocar)" : "uma senha só sua"
+            hasStoredSecret ? "•••••••• (definido — digite para trocar)" : t("uma senha só sua")
           }
         />
         <p className="text-xs text-muted-foreground">
           {hasStoredSecret
-            ? t(
-                "Já existe um segredo guardado com segurança. Digitar aqui substitui; limpar remove.",
-              )
-            : t(
-                "Se preencher, enviaremos uma assinatura para o outro sistema conferir que fomos nós.",
-              )}
+            ? t("Já existe um segredo guardado com segurança. Digitar aqui substitui; limpar remove.")
+            : t("Se preencher, enviaremos uma assinatura para o outro sistema conferir que fomos nós.")}
         </p>
       </div>
     </div>

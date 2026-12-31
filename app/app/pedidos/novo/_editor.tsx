@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { rotuloItensEUnidades } from "@/lib/pedidos/rotulo-itens";
 import { enderecoEmLinha } from "@/lib/contacts/endereco-em-linha";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
@@ -53,6 +53,7 @@ import { AdicionarComIa } from "./_ia";
 import { OrderItems, type LinhaDoPedido } from "./_itens";
 import { AfinsNoPedido } from "./_afins";
 import { FORMA_DE_PAGAMENTO_LABEL, type FormaDePagamento } from "@/lib/comercial/pedido-fiscal";
+import { normalizaCondicao } from "@/lib/comercial/condicao-de-pagamento";
 import { OrderSummary } from "./_resumo";
 import { UltimaCompraCard, type ResumoDaUltimaCompra } from "./_ultima-compra";
 import { useRecuoDaBarra } from "./_barra";
@@ -194,10 +195,14 @@ export function OrderEditor({
   prazos?: { codigo: string; nome: string }[];
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   // SÓ as condições cadastradas pela organização. Sem lista legada e sem
   // texto livre: o pedido nasce com uma condição que existe em Configurações,
   // para o financeiro e a nota não receberem um rótulo inventado na hora.
-  const opcoesDePrazo: { codigo: string; nome: string }[] = prazos ?? [];
+  const opcoesDePrazo = React.useMemo<{ codigo: string; nome: string }[]>(
+    () => prazos ?? [],
+    [prazos],
+  );
   const tagIdioma = useTagDeIdioma();
   const router = useRouter();
   const buscaRef = React.useRef<HTMLInputElement | null>(null);
@@ -230,6 +235,19 @@ export function OrderEditor({
   // porque respondem a perguntas diferentes — "quando vence" (que depende da
   // emissão da nota) e "precisa de nota" (que não depende de nada).
   const [formaPagamento, setFormaPagamento] = React.useState<FormaDePagamento | "">("");
+  // O valor exibido no seletor é DERIVADO das duas fontes canônicas: a
+  // condição cadastrada casa pelo nome normalizado (qualquer código ativo) e
+  // o legado só entra quando não há condição — rascunho antigo só com prazo.
+  // Com condição preenchida e sem match (renomeada/desativada), fica o
+  // placeholder: não remapear em silêncio para outro prazo.
+  const opcaoSelecionada = React.useMemo(() => {
+    const alvo = normalizaCondicao(condicao);
+    if (alvo) {
+      return opcoesDePrazo.find((p) => normalizaCondicao(p.nome) === alvo);
+    }
+    if (!formaPagamento) return undefined;
+    return opcoesDePrazo.find((p) => p.codigo === formaPagamento);
+  }, [condicao, formaPagamento, opcoesDePrazo]);
   const [exigeNf, setExigeNf] = React.useState(false);
   const [observacoes, setObservacoes] = React.useState("");
   const obsRef = React.useRef<HTMLTextAreaElement>(null);
@@ -882,7 +900,7 @@ export function OrderEditor({
         // aqui faria o schema recusar o pedido (422). O vínculo real é
         // `condicao_pagamento`, que vai pelo NOME.
         forma_pagamento:
-          formaPagamento !== "" && formaPagamento in FORMA_DE_PAGAMENTO_LABEL
+          formaPagamento !== "" && Object.hasOwn(FORMA_DE_PAGAMENTO_LABEL, formaPagamento)
             ? formaPagamento
             : null,
         ...(observacoes.trim() ? { observacoes: observacoes.trim() } : {}),
@@ -1027,9 +1045,7 @@ export function OrderEditor({
               data-testid="rascunho-nao-salvo"
               className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg"
             >
-              {t(
-                "Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso.",
-              )}
+              {t("Não foi possível salvar o rascunho neste navegador (modo privado ou armazenamento cheio). Você pode continuar e gerar o pedido, mas não feche a aba antes disso.")}
             </p>
           ) : null}
 
@@ -1216,7 +1232,7 @@ export function OrderEditor({
                 className="flex items-center justify-between gap-2 rounded-2xl border p-3 text-sm"
               >
                 <p>
-                  💡 {r.nome} · {r.qtd} un · {t("a cada")} ~{r.dias} {t("dias")}? ({t("há")}{" "}
+                  💡 {r.nome} · {r.qtd} {t("un ·")} {t("a cada")} ~{r.dias} {t("dias")}? ({t("há")}{" "}
                   {r.dias} {t("dias")})
                 </p>
                 <Button
@@ -1238,7 +1254,7 @@ export function OrderEditor({
                 <ul className="mt-2 space-y-1 text-muted-foreground">
                   {historicoItens.slice(0, 8).map((h, i) => (
                     <li key={i}>
-                      {h.produto_nome} · {h.quantidade} un
+                      {h.produto_nome} · {h.quantidade} {t("un")}
                     </li>
                   ))}
                 </ul>
@@ -1290,18 +1306,18 @@ export function OrderEditor({
                   <select
                     id="condicao"
                     className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-                    value={formaPagamento}
+                    value={opcaoSelecionada?.codigo ?? ""}
                     onChange={(e) => {
                       const codigo = e.target.value;
+                      const escolhida = opcoesDePrazo.find((p) => p.codigo === codigo);
+                      setCondicao(escolhida?.nome ?? "");
                       // Só o código legado alimenta o campo antigo; a condição
                       // nova vive no nome.
                       setFormaPagamento(
-                        codigo && codigo in FORMA_DE_PAGAMENTO_LABEL
+                        codigo && Object.hasOwn(FORMA_DE_PAGAMENTO_LABEL, codigo)
                           ? (codigo as FormaDePagamento)
                           : "",
                       );
-                      const escolhida = opcoesDePrazo.find((p) => p.codigo === codigo);
-                      setCondicao(escolhida?.nome ?? "");
                     }}
                   >
                     <option value="">{t("Selecione a condição")}</option>
@@ -1540,13 +1556,15 @@ export function OrderEditor({
               <dd className="font-medium">{clienteNome || "—"}</dd>
               <dt className="text-muted-foreground">{textos.condicao}</dt>
               <dd className="font-medium">{condicao.trim() || "—"}</dd>
-              <dt className="text-muted-foreground">{textos.formaPagamento}</dt>
-              <dd className="font-medium">
-                {formaPagamento
-                  ? (opcoesDePrazo.find((p) => p.codigo === formaPagamento)?.nome ??
-                    FORMA_DE_PAGAMENTO_LABEL[formaPagamento])
-                  : textos.prazoLivre}
-              </dd>
+              {formaPagamento ? (
+                <>
+                  <dt className="text-muted-foreground">{textos.formaPagamento}</dt>
+                  <dd className="font-medium">
+                    {opcoesDePrazo.find((p) => p.codigo === formaPagamento)?.nome ??
+                      FORMA_DE_PAGAMENTO_LABEL[formaPagamento]}
+                  </dd>
+                </>
+              ) : null}
               <dt className="text-muted-foreground">{textos.exigeNf}</dt>
               <dd className="font-medium">{exigeNf ? t("Sim") : t("Não")}</dd>
               {endereco.trim() ? (
@@ -1572,7 +1590,7 @@ export function OrderEditor({
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {l.quantidade}
-                        {l.unidade ? ` ${l.unidade}` : ""} × {comoMoeda(unit, "BRL")}
+                        {l.unidade ? ` ${l.unidade}` : ""} {t("×")} {comoMoeda(unit, "BRL")}
                         {l.descontoPct > 0 ? ` · ${t("desconto")} ${l.descontoPct}%` : ""}
                         {l.origemPreco === "tabela"
                           ? ` · ${t("preço da tabela")}`
@@ -1593,7 +1611,7 @@ export function OrderEditor({
               </div>
               {descontoCents > 0 ? (
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{textos.desconto} (R$)</dt>
+                  <dt className="text-muted-foreground">{textos.desconto} {t("(R$)")}</dt>
                   <dd className="tabular-nums">− {comoMoeda(descontoCents, "BRL")}</dd>
                 </div>
               ) : null}
@@ -1790,6 +1808,7 @@ function CartaoDeCredito({
   total: number;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const limite = resumo?.limite_cents ?? null;
   if (limite === null || total <= 0) return null;
   const emAberto = resumo?.emAberto_cents ?? 0;
@@ -1801,7 +1820,7 @@ function CartaoDeCredito({
       className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2 text-sm text-warning-fg"
     >
       {t("Este pedido passa do limite de crédito do cliente")}: {comoMoeda(emAberto, "BRL")}{" "}
-      {t("em aberto")} + {comoMoeda(total, "BRL")} {t("deste pedido")} &gt;{" "}
+      {t("em aberto")} + {comoMoeda(total, "BRL")} {t("deste pedido")} {">"}{" "}
       {comoMoeda(limite, "BRL")}. {t("Ao gerar, o sistema recusa — só um gerente pode liberar.")}
     </p>
   );

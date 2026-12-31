@@ -129,6 +129,34 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "que a unique (organization_id, dia) é a idempotência do envio. Fora de TABLES " +
       "porque é service-role-only, sem policy de leitura para o usuário semeado.",
   },
+  ...(
+    [
+      "expedicao_console_sessoes",
+      "expedicao_driver_dispositivos",
+      "expedicao_notificacoes",
+      "expedicao_notificacoes_contatos",
+      "expedicao_tracking_publico",
+      "expedicao_inspecoes_publicas",
+      "expedicao_inspecao_respostas",
+    ] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-bff-p2-rls.test.ts (0401) prova, em Postgres, " +
+      "RLS ligada sem policy, zero grants a anon/authenticated, leitura e escrita " +
+      "(update/delete) negadas aos dois papéis e leitura permitida ao service_role " +
+      "nas sete tabelas service-role-only do BFF P2+ da Expedição.",
+  })),
+  ...(
+    ["expedicao_cadastros", "expedicao_cadastros_aliases"] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-frota-cadastros.test.ts (0407/P4.2-01) prova, " +
+      "em Postgres, RLS ligada com SELECT só da própria org via fn_user_org_ids(), " +
+      "zero leitura cross-org, motorista sem linha, escrita negada a authenticated, " +
+      "anon sem leitura e service_role lendo/escrevendo as duas orgs.",
+  })),
   {
     tabela: "fiscal_action_proposals",
     razao:
@@ -334,6 +362,21 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "tests/invariants/rls-camadas-restantes-do-debito.test.ts — admin da org D " +
       "lê 0 linhas da org E e ≥1 da própria org, por tabela (F-17).",
   })),
+  {
+    tabela: "motorista_app_credentials",
+    razao:
+      "tests/invariants/motorista-app-n1.test.ts (0397) prova, com `set role " +
+      "authenticated`/`anon` e JWT simulado, que leitura e escrita são negadas " +
+      "(sem grants) e que apenas service_role lê as duas tabelas; fora de TABLES " +
+      "porque é service-role-only, sem policy de leitura para o usuário semeado.",
+  },
+  {
+    tabela: "motorista_app_idempotency",
+    razao:
+      "tests/invariants/motorista-app-n1.test.ts (0397) prova a recusa de " +
+      "authenticated/anon (permission denied) e o acesso só por service_role, " +
+      "além da unique por org+driver+endpoint+key e TTL mínimo de 7 dias.",
+  },
   {
     tabela: "agent_case_events",
     razao:
@@ -603,6 +646,62 @@ const PROVA_PROPRIA: readonly Excecao[] = [
       "lê e avança, e que fn_proximo_codigo_produto nega usuário de outra org. " +
       "Fora de TABLES porque não há policy nem grant de leitura/escrita para o " +
       "usuário semeado.",
+  },
+  ...(
+    [
+      "expedicao_conexoes",
+      "expedicao_correspondencia",
+      "expedicao_webhook_endpoints",
+      "expedicao_webhook_inbox",
+      "expedicao_outbox",
+    ] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-ponte-base.test.ts (0398/P1) prova, com `set role " +
+      "authenticated` + JWT simulado (viewer de A/B e motorista de A) e `anon`, que " +
+      "RLS está ligada nas 5 tabelas, que conexão/endpoint/inbox/outbox negam " +
+      "authenticated e anon por grant (permission denied, service-role-only), que a " +
+      "correspondência é lida só pelo membro da própria org (motorista fora) e negada " +
+      "a escrita, além das uniques por org e FKs compostas. Fora de TABLES porque a " +
+      "escrita é exclusiva do service role e só a correspondência tem SELECT para " +
+      "authenticated.",
+  })),
+  ...(
+    ["expedicao_sso_replay", "expedicao_sso_sessoes"] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-sso-jwt.test.ts (0399/P1) prova, com `set role " +
+      "authenticated`/`anon` e JWT simulado, que leitura e escrita são negadas por " +
+      "grant (permission denied — tabela service-role-only, RLS ligada e zero policy), " +
+      "que service_role lê e grava, que o jti é único global (replay em outra org " +
+      "colide), que token_hash é único/hex64, papel/scope/TTL são CHECK fechados e " +
+      "que revogação exige motivo. Fora de TABLES porque não há policy nem grant " +
+      "para o usuário semeado.",
+  })),
+  ...(
+    ["expedicao_bff_tokens_fleetbase", "expedicao_bff_arquivos"] as const
+  ).map((tabela) => ({
+    tabela,
+    razao:
+      "tests/invariants/expedicao-bff-0400.test.ts (0400/P1) prova, com `set role " +
+      "authenticated`/`anon`, que leitura e escrita são negadas por grant " +
+      "(permission denied — tabelas service-role-only, RLS ligada e zero policy), " +
+      "que service_role lê e grava, que o token Fleetbase é único por sessão, cifra " +
+      "com IV/tag/tamanho e expiração <=31 min são CHECK, revogação exige motivo, e " +
+      "que arquivo tem bucket privado fixo, MIME allowlist, limite 8 MiB, sha256 " +
+      "hex64, nome sanitizado e status fechado. Fora de TABLES porque não há policy " +
+      "nem grant para o usuário semeado.",
+  })),
+  {
+    tabela: "contact_carteira_status_events",
+    razao:
+      "tests/invariants/gerencia-fase2.test.ts (0403) prova, com `set role " +
+      "authenticated` + JWT simulado (`como`) e contagem, que o dono da org lê os " +
+      "eventos da própria org e admin não-dono, platform_admin e o dono da outra org " +
+      "leem 0; insert direto é negado. Fora de TABLES porque a policy de SELECT exige " +
+      "o papel de dono, não o `agent` semeado em rls-isolation.test.ts.",
   },
 ];
 

@@ -32,6 +32,7 @@ import type {
   ResumoPlanoCorrecaoUf,
 } from "@/lib/contacts/planejar-correcao-uf";
 import { ArrowsClockwise, CheckCircle, Flag, ListChecks, Warning } from "@/lib/ui/icons";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Tela do gerente para a correção de UF dos contatos.
@@ -147,24 +148,24 @@ const INFO_CATEGORIA: Record<
   CategoriaCorrecaoUf,
   { secao: string; rotulo: string; variante: "success" | "warning" | "error" | "neutral" }
 > = {
-  corrigivel: { secao: "Corrigíveis", rotulo: "Corrigível", variante: "success" },
+  corrigivel: { secao: marcar("Corrigíveis"), rotulo: marcar("Corrigível"), variante: "success" },
   revisar_homonimo: {
-    secao: "Homônimos para revisar",
-    rotulo: "Revisar homônimo",
+    secao: marcar("Homônimos para revisar"),
+    rotulo: marcar("Revisar homônimo"),
     variante: "warning",
   },
   revisar_sem_prova: {
-    secao: "Revisar sem prova",
-    rotulo: "Revisar sem prova",
+    secao: marcar("Revisar sem prova"),
+    rotulo: marcar("Revisar sem prova"),
     variante: "warning",
   },
-  barrado_nota: { secao: "Barrados por NF-e", rotulo: "Barrado por NF-e", variante: "error" },
+  barrado_nota: { secao: marcar("Barrados por NF-e"), rotulo: marcar("Barrado por NF-e"), variante: "error" },
   fora: { secao: "Fora (LGPD ou mesclados)", rotulo: "Fora", variante: "neutral" },
 };
 
-function erroLegivel(erro: unknown): string {
+function erroLegivel(erro: unknown, t: (texto: string) => string): string {
   if (erro instanceof ApiError && erro.message.trim()) return erro.message;
-  return "Não foi possível concluir a ação. Tente de novo em instantes.";
+  return t("Não foi possível concluir a ação. Tente de novo em instantes.");
 }
 
 function formatarDataHora(iso: string | null | undefined, tag: string): string {
@@ -190,10 +191,10 @@ function ufOuVazia(uf: string | null | undefined): string {
   return valor.length > 0 ? valor : "vazia";
 }
 
-function regraLegivel(regra: string | null | undefined): string | null {
+function regraLegivel(regra: string | null | undefined, t: (texto: string) => string): string | null {
   if (!regra) return null;
-  if (regra === "nome_unico_ibge") return "Nome único do IBGE";
-  if (regra === "cep_viacep") return "CEP (ViaCEP)";
+  if (regra === "nome_unico_ibge") return t("Nome único do IBGE");
+  if (regra === "cep_viacep") return t("CEP (ViaCEP)");
   return regra;
 }
 
@@ -205,11 +206,11 @@ function statusDoLegado(estado: string): {
     case "revertivel":
       return { texto: "Pode reverter", variante: "success" };
     case "fora_nota":
-      return { texto: "Bloqueado por NF-e", variante: "error" };
+      return { texto: marcar("Bloqueado por NF-e"), variante: "error" };
     case "divergente":
-      return { texto: "Cadastro mudou desde a correção", variante: "warning" };
+      return { texto: marcar("Cadastro mudou desde a correção"), variante: "warning" };
     case "contato_nao_encontrado":
-      return { texto: "Contato não encontrado", variante: "neutral" };
+      return { texto: marcar("Contato não encontrado"), variante: "neutral" };
     default:
       return { texto: estado, variante: "neutral" };
   }
@@ -338,7 +339,7 @@ export function CorrigirUfClient() {
     } catch (erro) {
       setEnsaio(null);
       setEstadoEnsaio("erro");
-      setErroEnsaio(erroLegivel(erro));
+      setErroEnsaio(erroLegivel(erro, t));
     }
   }
 
@@ -431,7 +432,7 @@ export function CorrigirUfClient() {
 
       await Promise.all([carregarHistorico(), carregarLegado()]);
     } catch (erro) {
-      setErroAcao(erroLegivel(erro));
+      setErroAcao(erroLegivel(erro, t));
       setErroCodigo(erro instanceof ApiError ? erro.code : null);
     } finally {
       setEnviando(false);
@@ -464,33 +465,21 @@ export function CorrigirUfClient() {
   function descricaoDaAcao(atual: AcaoPendente): string {
     switch (atual.tipo) {
       case "aplicar":
-        return t(
-          "O ensaio será gravado em um lote reversível. Só a UF dos contatos corrigíveis muda; cidade, CEP e endereço ficam intactos. Contatos com NF-e viva ou emitida não são alterados.",
-        );
+        return t("O ensaio será gravado em um lote reversível. Só a UF dos contatos corrigíveis muda; cidade, CEP e endereço ficam intactos. Contatos com NF-e viva ou emitida não são alterados.");
       case "homonimo":
-        return t(
-          "Use quando você sabe que o cliente de {cidade} fica em {uf}. O contato sai da fila de revisão de homônimo e a confirmação fica registrada no histórico; a UF atual não muda.",
-        )
+        return t("Use quando você sabe que o cliente de {cidade} fica em {uf}. O contato sai da fila de revisão de homônimo e a confirmação fica registrada no histórico; a UF atual não muda.")
           .replace("{cidade}", atual.item.cidade?.trim() || t("cidade não informada"))
           .replace("{uf}", (atual.item.ufAtual ?? "").trim().toUpperCase());
       case "lote":
-        return t(
-          "Os contatos que ainda estão com a UF aplicada voltam à UF anterior. Quem mudou no meio do caminho fica fora e aparece como pulado. O lote fica marcado como revertido.",
-        );
+        return t("Os contatos que ainda estão com a UF aplicada voltam à UF anterior. Quem mudou no meio do caminho fica fora e aparece como pulado. O lote fica marcado como revertido.");
       case "decisao":
-        return t(
-          "A UF do contato volta de {para} para {de}. Se o cadastro mudou depois da correção, a reversão é recusada e nada é alterado.",
-        )
+        return t("A UF do contato volta de {para} para {de}. Se o cadastro mudou depois da correção, a reversão é recusada e nada é alterado.")
           .replace("{para}", ufOuVazia(atual.decisao.para))
           .replace("{de}", ufOuVazia(atual.decisao.de));
       case "confirmacao":
-        return t(
-          "O contato volta para a fila de revisão de homônimo no próximo ensaio. A UF atual não é alterada.",
-        );
+        return t("O contato volta para a fila de revisão de homônimo no próximo ensaio. A UF atual não é alterada.");
       case "legado":
-        return t(
-          "A UF do contato em {cidade} volta de {depois} para {antes}. A reversão é recusada se houver NF-e viva ou emitida ou se a UF atual tiver mudado.",
-        )
+        return t("A UF do contato em {cidade} volta de {depois} para {antes}. A reversão é recusada se houver NF-e viva ou emitida ou se a UF atual tiver mudado.")
           .replace("{cidade}", atual.correcao.contact_cidade?.trim() || t("cidade não informada"))
           .replace("{depois}", ufOuVazia(atual.correcao.depois))
           .replace("{antes}", ufOuVazia(atual.correcao.antes));
@@ -541,9 +530,7 @@ export function CorrigirUfClient() {
     <div className="space-y-6">
       <NexusPageHeader
         title={t("Corrigir UF dos clientes")}
-        subtitle={t(
-          "Ensaio a seco, aplicação em lote e reversão. A correção muda só a UF do contato; cidade, CEP e endereço ficam como estão.",
-        )}
+        subtitle={t("Ensaio a seco, aplicação em lote e reversão. A correção muda só a UF do contato; cidade, CEP e endereço ficam como estão.")}
         actions={
           podeGerenciar ? (
             <Button
@@ -563,9 +550,7 @@ export function CorrigirUfClient() {
         <NexusErrorState
           variant="denied"
           title={t("Acesso restrito a gestores")}
-          description={t(
-            "Esta tela corrige a UF dos contatos da empresa. Peça a um gestor para fazer a correção.",
-          )}
+          description={t("Esta tela corrige a UF dos contatos da empresa. Peça a um gestor para fazer a correção.")}
         />
       ) : (
         <>
@@ -610,9 +595,7 @@ export function CorrigirUfClient() {
                 {t("Ensaio a seco")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {t(
-                  "O ensaio lê toda a base sem escrever nada. Ele devolve o que é corrigível, o que precisa de gente e o que está barrado.",
-                )}
+                {t("O ensaio lê toda a base sem escrever nada. Ele devolve o que é corrigível, o que precisa de gente e o que está barrado.")}
               </p>
             </div>
 
@@ -623,9 +606,7 @@ export function CorrigirUfClient() {
                 title={t("Não foi possível gerar o ensaio")}
                 description={
                   erroEnsaio ??
-                  t(
-                    "A base não pôde ser lida agora. Isto não significa que não haja nada para corrigir.",
-                  )
+                  t("A base não pôde ser lida agora. Isto não significa que não haja nada para corrigir.")
                 }
                 onRetry={() => void gerarEnsaio()}
               />
@@ -635,9 +616,7 @@ export function CorrigirUfClient() {
                   <NexusEmptyState
                     icon={Flag}
                     headline={t("Nenhum ensaio gerado")}
-                    subcopy={t(
-                      "Gere o ensaio a seco para ver o plano e o código (hash) que autoriza a correção. Nada é alterado nesta etapa.",
-                    )}
+                    subcopy={t("Gere o ensaio a seco para ver o plano e o código (hash) que autoriza a correção. Nada é alterado nesta etapa.")}
                     primary={{
                       label: t("Gerar ensaio a seco"),
                       onClick: () => void gerarEnsaio(),
@@ -690,9 +669,7 @@ export function CorrigirUfClient() {
                         {ensaio.hash}
                       </code>
                       <p className="mt-2 text-xs text-muted-foreground">
-                        {t(
-                          "A aplicação exige este código de volta. Se o cadastro mudar até o clique, o servidor recusa e pede um novo ensaio.",
-                        )}
+                        {t("A aplicação exige este código de volta. Se o cadastro mudar até o clique, o servidor recusa e pede um novo ensaio.")}
                       </p>
                     </div>
 
@@ -730,9 +707,7 @@ export function CorrigirUfClient() {
                     </dl>
 
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        "{total} contatos analisados · {corretos} já corretos · {semCidade} sem cidade",
-                      )
+                      {t("{total} contatos analisados · {corretos} já corretos · {semCidade} sem cidade")
                         .replace("{total}", numero(ensaio.resumo.total))
                         .replace("{corretos}", numero(ensaio.resumo.ja_corretos))
                         .replace("{semCidade}", numero(ensaio.resumo.sem_cidade))}
@@ -764,7 +739,7 @@ export function CorrigirUfClient() {
                                   categoria === "revisar_homonimo" &&
                                   ufAtual !== null &&
                                   ufAtual.length === 2;
-                                const regra = regraLegivel(item.regra);
+                                const regra = regraLegivel(item.regra, t);
                                 return (
                                   <li
                                     key={item.contactId}
@@ -842,9 +817,7 @@ export function CorrigirUfClient() {
                   {t("Histórico de correções")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {t(
-                    "Lotes aplicados, decisões por contato e confirmações humanas. Tudo pode ser desfeito enquanto o cadastro ainda estiver como foi deixado.",
-                  )}
+                  {t("Lotes aplicados, decisões por contato e confirmações humanas. Tudo pode ser desfeito enquanto o cadastro ainda estiver como foi deixado.")}
                 </p>
               </div>
               <Button
@@ -865,9 +838,7 @@ export function CorrigirUfClient() {
             ) : estadoHistorico === "erro" ? (
               <NexusErrorState
                 title={t("Não foi possível carregar o histórico")}
-                description={t(
-                  "O histórico não pôde ser lido agora. Isto não significa que não haja correções registradas.",
-                )}
+                description={t("O histórico não pôde ser lido agora. Isto não significa que não haja correções registradas.")}
                 onRetry={() => void carregarHistorico()}
               />
             ) : !temHistorico ? (
@@ -954,7 +925,7 @@ export function CorrigirUfClient() {
                           const revogada =
                             decisao.estado === "revogada" || Boolean(decisao.revogada_em);
                           const encerrada = ehConfirmacao ? revogada : revertida;
-                          const regra = regraLegivel(decisao.regra);
+                          const regra = regraLegivel(decisao.regra, t);
                           return (
                             <li
                               key={decisao.id}
@@ -1060,9 +1031,7 @@ export function CorrigirUfClient() {
                 {t("Correções antigas do cron")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {t(
-                  "Correções automáticas feitas antes desta tela. Elas podem ser desfeitas enquanto o contato ainda estiver com a UF que a correção deixou e não houver NF-e viva ou emitida.",
-                )}
+                {t("Correções automáticas feitas antes desta tela. Elas podem ser desfeitas enquanto o contato ainda estiver com a UF que a correção deixou e não houver NF-e viva ou emitida.")}
               </p>
             </div>
 
@@ -1071,9 +1040,7 @@ export function CorrigirUfClient() {
             ) : estadoLegado === "erro" ? (
               <NexusErrorState
                 title={t("Não foi possível carregar as correções antigas")}
-                description={t(
-                  "As correções antigas não puderam ser lidas agora. Isto não significa que não existam.",
-                )}
+                description={t("As correções antigas não puderam ser lidas agora. Isto não significa que não existam.")}
                 onRetry={() => void carregarLegado()}
               />
             ) : legado.length === 0 ? (
@@ -1254,9 +1221,7 @@ export function CorrigirUfClient() {
       {podeGerenciar ? (
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Warning size={14} className="mt-0.5 shrink-0" aria-hidden />
-          {t(
-            "Contatos com NF-e viva ou emitida nunca são alterados automaticamente, mesmo depois de aplicados. Em caso de dúvida, gere um novo ensaio antes de agir.",
-          )}
+          {t("Contatos com NF-e viva ou emitida nunca são alterados automaticamente, mesmo depois de aplicados. Em caso de dúvida, gere um novo ensaio antes de agir.")}
         </p>
       ) : null}
     </div>

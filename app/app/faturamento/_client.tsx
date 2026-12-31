@@ -22,7 +22,8 @@ import {
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { paraCSV } from "@/lib/comercial/relatorios";
 import type { LinhaFaturamento } from "@/app/api/v1/faturamento/route";
 
@@ -33,6 +34,7 @@ export function FaturamentoClient({
 }) {
   const tagIdioma = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [de, setDe] = React.useState("");
   const [ate, setAte] = React.useState("");
   const [linhas, setLinhas] = React.useState<LinhaFaturamento[]>([]);
@@ -68,7 +70,7 @@ export function FaturamentoClient({
        * aviso, não a tabela. Com dados → faixa `role="alert"` acima; sem dados
        * → estado de erro com retry.
        */
-      setErroLeitura(e instanceof Error ? e.message : "Não foi possível carregar o faturamento.");
+      setErroLeitura(e instanceof Error ? e.message : t("Não foi possível carregar o faturamento."));
       setFalhou(true);
     } finally {
       setCarregando(false);
@@ -109,7 +111,7 @@ export function FaturamentoClient({
       [
         "﻿" +
           paraCSV(
-            ["Emissão", "Pedido", "NF", "Cliente", "Vendedor", "Total (R$)"],
+            [t("Emissão"), "Pedido", "NF", "Cliente", "Vendedor", t("Total (R$)")],
             linhas.map((l) => [
               new Date(l.data_emissao).toLocaleDateString(tagIdioma),
               numeroDoPedido(l.numero),
@@ -140,7 +142,7 @@ export function FaturamentoClient({
         actions={
           linhas.length > 0 ? (
             <Button size="sm" variant="outline" onClick={exportar}>
-              Excel
+              {t("Excel")}
             </Button>
           ) : undefined
         }
@@ -178,9 +180,7 @@ export function FaturamentoClient({
           role="status"
           className="rounded-lg border border-warning/40 bg-warning-bg px-3.5 py-2.5 text-sm text-warning-fg"
         >
-          {t(
-            "O período pedido tem mais de 2.000 pedidos faturados. Os totais e a lista abaixo são desta amostra — refine o período para fechar o número.",
-          )}
+          {t("O período pedido tem mais de 2.000 pedidos faturados. Os totais e a lista abaixo são desta amostra — refine o período para fechar o número.")}
         </p>
       )}
 
@@ -251,7 +251,7 @@ export function FaturamentoClient({
             </div>
             <p className="truncate text-muted-foreground">{l.cliente_nome}</p>
             <p className="text-muted-foreground tabular-nums">
-              {new Date(l.data_emissao).toLocaleDateString(tagIdioma)} · NF{" "}
+              {new Date(l.data_emissao).toLocaleDateString(tagIdioma)} {t("· NF")}{" "}
               {l.nf_numero != null ? `${l.nf_serie ?? ""} ${l.nf_numero}` : "—"}
             </p>
           </div>

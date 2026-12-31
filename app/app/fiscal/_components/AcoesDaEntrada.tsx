@@ -9,14 +9,16 @@ import { useConfirmar } from "@/components/nexus-ui/forms/ConfirmacaoProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
+import { preencher } from "@/lib/i18n/frase";
 import { apiClient } from "@/lib/api/client";
 import type { StatusDaConferencia, StatusDaEntrada } from "@/lib/schemas/fiscal-entrada";
 
 const EVENTOS = [
-  { codigo: "210210", rotulo: "Ciência" },
-  { codigo: "210200", rotulo: "Confirmação" },
-  { codigo: "210220", rotulo: "Desconhecimento" },
-  { codigo: "210240", rotulo: "Não realizada" },
+  { codigo: "210210", rotulo: marcar("Ciência") },
+  { codigo: "210200", rotulo: marcar("Confirmação") },
+  { codigo: "210220", rotulo: marcar("Desconhecimento") },
+  { codigo: "210240", rotulo: marcar("Não realizada") },
 ] as const;
 
 /**
@@ -82,10 +84,8 @@ export function AcoesDaEntrada({
     const rotulo = EVENTOS.find((e) => e.codigo === evento)?.rotulo ?? evento;
     if (evento === "210210") return true; // Ciência é o passo normal do fluxo.
     return confirmar({
-      title: t(`Manifestar "${t(rotulo)}" para esta nota?`),
-      description: t(
-        "A manifestação é transmitida à SEFAZ e fica registrada na nota de entrada. Não há como desfazer por esta tela.",
-      ),
+      title: preencher(t("Manifestar \"{r}\" para esta nota?"), { r: t(rotulo) }),
+      description: t("A manifestação é transmitida à SEFAZ e fica registrada na nota de entrada. Não há como desfazer por esta tela."),
       confirmLabel: t("Manifestar"),
       cancelLabel: t("Voltar"),
     });
@@ -94,9 +94,7 @@ export function AcoesDaEntrada({
   async function confirmarImportacao(): Promise<boolean> {
     return confirmar({
       title: t("Importar esta entrada para estoque e financeiro?"),
-      description: t(
-        "A importação grava o movimento de estoque e cria as contas a pagar da nota. Confira os itens na conferência antes: esta tela não desfaz a importação.",
-      ),
+      description: t("A importação grava o movimento de estoque e cria as contas a pagar da nota. Confira os itens na conferência antes: esta tela não desfaz a importação."),
       confirmLabel: t("Importar"),
       cancelLabel: t("Voltar"),
     });
@@ -105,9 +103,7 @@ export function AcoesDaEntrada({
   async function confirmarIgnorar(): Promise<boolean> {
     return confirmar({
       title: t("Ignorar esta nota de entrada?"),
-      description: t(
-        "A nota sai do fluxo de conferência e importação. Ela continua no histórico, mas não entra em estoque nem em contas a pagar.",
-      ),
+      description: t("A nota sai do fluxo de conferência e importação. Ela continua no histórico, mas não entra em estoque nem em contas a pagar."),
       confirmLabel: t("Ignorar"),
       cancelLabel: t("Voltar"),
       danger: true,
@@ -190,9 +186,7 @@ export function AcoesDaEntrada({
 
           {!temXml && (
             <p className="text-xs text-muted-foreground">
-              {t(
-                "Sem XML completo ainda. Depois de manifestar, sincronize na Visão Geral para a SEFAZ liberar os itens.",
-              )}
+              {t("Sem XML completo ainda. Depois de manifestar, sincronize na Visão Geral para a SEFAZ liberar os itens.")}
             </p>
           )}
         </div>

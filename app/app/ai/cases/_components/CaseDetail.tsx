@@ -45,9 +45,7 @@ export function CaseDetail({ caseId }: { caseId: string | null }) {
           {data.source === "guardrail_autofallback" ? (
             <Badge
               variant="neutral"
-              title={t(
-                "Aberto automaticamente pelo sistema — a IA prometeu passar pra humano mas não abriu o caso, então o sistema abriu por ela.",
-              )}
+              title={t("Aberto automaticamente pelo sistema — a IA prometeu passar pra humano mas não abriu o caso, então o sistema abriu por ela.")}
             >
               {t("Aberto automaticamente")}
             </Badge>

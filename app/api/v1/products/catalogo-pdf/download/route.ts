@@ -14,7 +14,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const requestId = req.headers.get("x-request-id") ?? undefined;
   const autorizado = await requireRole("viewer", { requestId, resource: "product_catalog_exports" });
   if (!autorizado.ok) return autorizado.response;
-  const resultado = await gerarPdfDaOrganizacao(autorizado.org.orgId, requestId);
+  const resultado = await gerarPdfDaOrganizacao(autorizado.org.orgId, requestId, autorizado.user.idioma);
   if ("status" in resultado) return resultado;
   return respostaPdf(resultado.buffer, resultado.nome, "baixar", requestId);
 }

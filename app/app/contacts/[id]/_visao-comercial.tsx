@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/table";
 import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { HistoricoCompra } from "@/lib/comercial/radar-compras";
 import type {
   ComprasValidas,
@@ -131,6 +132,7 @@ function Numero({
 
 function UltimaCompra({ dados }: { dados: VisaoComercialDados }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const compra = dados.ultimaCompra;
   if (!compra) return null;
@@ -187,7 +189,7 @@ function UltimaCompra({ dados }: { dados: VisaoComercialDados }) {
                 {item.nome}
               </span>
               <span className="shrink-0 text-xs text-text-subtle tabular-nums">
-                {item.quantidade} un. · {comoMoeda(item.subtotalCents, "BRL")}
+                {item.quantidade} {t("un. ·")} {comoMoeda(item.subtotalCents, "BRL")}
               </span>
             </li>
           ))}
@@ -313,6 +315,7 @@ function HistoricoDeCompras({
   onVerPedidos?: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagDoIdioma = useTagDeIdioma();
   const totalPaginas = Math.max(1, Math.ceil(compras.total / Math.max(1, compras.limite)));
   const primeiroDaPagina =
@@ -530,12 +533,13 @@ export function VisaoComercial({
   onVerProdutos?: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const { historico, financeiro } = dados;
   const semCompras = historico.qtd_pedidos === 0;
   const semTitulo = !financeiro.temTitulo;
   const saldo = financeiro.saldoAbertoCents;
   const saldoTexto = comoMoeda(saldo, "BRL");
-  const saldoTom = saldo > 0 ? "em aberto" : saldo < 0 ? "crédito" : "quitado";
+  const saldoTom = saldo > 0 ? "em aberto" : saldo < 0 ? t("crédito") : "quitado";
 
   return (
     <div className="space-y-4">
@@ -551,9 +555,7 @@ export function VisaoComercial({
           >
             <p className="text-sm font-medium text-text">{t("Ainda sem compras registradas.")}</p>
             <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-              {t(
-                "Rascunhos e cancelados não contam como compra; eles ficam na aba Pedidos.",
-              )}
+              {t("Rascunhos e cancelados não contam como compra; eles ficam na aba Pedidos.")}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4">
               <Link
@@ -673,9 +675,7 @@ export function VisaoComercial({
                   {t("O total pago e o saldo saem dos títulos financeiros.")}
                 </p>
                 <p className="mt-0.5">
-                  {t(
-                    "Nenhum título foi gerado para este cliente — pedido importado chega como entregue e não passa pelo faturamento daqui. Para lançar, use o financeiro.",
-                  )}
+                  {t("Nenhum título foi gerado para este cliente — pedido importado chega como entregue e não passa pelo faturamento daqui. Para lançar, use o financeiro.")}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button

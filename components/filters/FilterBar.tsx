@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * O PADRÃO GLOBAL DE FILTROS — uma linguagem só para todas as listas.
@@ -429,6 +430,7 @@ export function FilterChips({
   /** Nome acessível do botão de remover, se a tela quiser qualificar o chip. */
   removeLabel?: (label: string) => string;
 }) {
+  const t = useT();
   if (chips.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5" aria-live="polite">
@@ -445,7 +447,7 @@ export function FilterChips({
         >
           <span className="truncate">{c.label}</span>
           <X size={12} aria-hidden className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">remover</span>
+          <span className="sr-only">{t("remover")}</span>
         </Button>
       ))}
       <Button

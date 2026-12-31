@@ -236,12 +236,8 @@ export function CorrigirNota({
         // mesma rejeição. O aviso diz qual das duas situações é o caso.
         setAvisoDaBusca(
           dados.ufs_com_inscricao.length > 0
-            ? `${t("O CNPJ tem IE ativa em")} ${dados.ufs_com_inscricao.join(", ")}, ${t(
-                "mas o destinatário está em",
-              )} ${uf}. ${t("Confira a UF ou informe ISENTO.")}`
-            : t(
-                "Nenhuma IE publicada para este CNPJ. Se a empresa é isenta de inscrição estadual, escreva ISENTO.",
-              ),
+            ? `${t("O CNPJ tem IE ativa em")} ${dados.ufs_com_inscricao.join(", ")}, ${t("mas o destinatário está em")} ${uf}. ${t("Confira a UF ou informe ISENTO.")}`
+            : t("Nenhuma IE publicada para este CNPJ. Se a empresa é isenta de inscrição estadual, escreva ISENTO."),
         );
       }
       return dados;
@@ -337,9 +333,7 @@ export function CorrigirNota({
       );
     }
     toast.success(
-      `${t("Preenchido")}: ${total} ${total === 1 ? t("campo") : t("campos")}. ${t(
-        "Confira antes de reenviar.",
-      )}`,
+      `${t("Preenchido")}: ${total} ${total === 1 ? t("campo") : t("campos")}. ${t("Confira antes de reenviar.")}`,
     );
     setPlano(null);
   }
@@ -461,9 +455,7 @@ export function CorrigirNota({
             {t("Corrigir nota")} {rotulo}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            {t(
-              "Corrija o que a SEFAZ recusou e devolva a nota para a fila — sem cancelar e emitir outra.",
-            )}
+            {t("Corrija o que a SEFAZ recusou e devolva a nota para a fila — sem cancelar e emitir outra.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -608,12 +600,8 @@ export function CorrigirNota({
                   </div>
                   <p id="ajuste-ie-ajuda" className="text-[12px] text-muted-foreground">
                     {ieVeioDoCnpj
-                      ? t(
-                          "Preenchida pelo cadastro público a partir do CNPJ — confira antes de reenviar.",
-                        )
-                      : t(
-                          "Rejeição 232 é isto: o CNPJ tem IE ativa na UF e o cadastro está sem ela.",
-                        )}
+                      ? t("Preenchida pelo cadastro público a partir do CNPJ — confira antes de reenviar.")
+                      : t("Rejeição 232 é isto: o CNPJ tem IE ativa na UF e o cadastro está sem ela.")}
                   </p>
                   {avisoDaBusca ? (
                     <p role="status" className="text-[12px] text-warning-fg">
@@ -700,9 +688,7 @@ export function CorrigirNota({
                       {t("Salvar também no cadastro do cliente")}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      {t(
-                        "Assim a próxima nota já sai certa. Desmarcado, a correção vale só para esta nota.",
-                      )}
+                      {t("Assim a próxima nota já sai certa. Desmarcado, a correção vale só para esta nota.")}
                     </span>
                   </span>
                 </label>
@@ -725,7 +711,7 @@ export function CorrigirNota({
                     <div key={form.order_item_id} className="rounded-lg border border-border p-3">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground">
-                          {form.codigo} · {original.quantidade} un
+                          {form.codigo} · {original.quantidade} {t("un")}
                         </span>
                         {original.ajustado && (
                           <Badge variant="info" className="text-[12px]">
@@ -797,7 +783,7 @@ export function CorrigirNota({
                                 setItens(lista);
                               }}
                               maxLength={6}
-                              placeholder="UN"
+                              placeholder={t("UN")}
                             />
                           </div>
                         </div>
@@ -807,9 +793,7 @@ export function CorrigirNota({
                 })}
               </div>
               <p className="text-[12px] text-muted-foreground">
-                {t(
-                  "A correção vale para esta nota. Para valer nas próximas, ajuste o cadastro do produto.",
-                )}
+                {t("A correção vale para esta nota. Para valer nas próximas, ajuste o cadastro do produto.")}
               </p>
             </fieldset>
 

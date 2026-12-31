@@ -73,14 +73,14 @@ export function EdgeConfigPanel({ sourceNode, targetNode, condition, onChange }:
           <SelectContent>
             {options.map((o) => (
               <SelectItem key={o.key} value={o.key}>
-                {o.label}
+                {t(o.label)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         {sourceNode && nodeBranches(sourceNode).length > 1 && (
           <p className="text-xs text-text-muted">
-            {t("São as saídas do nó")} &quot;{sourceNode.label}&quot; — {t("as mesmas que aparecem no card.")}
+            {t("São as saídas do nó")} {"\""}{sourceNode.label}{"\" —"} {t("as mesmas que aparecem no card.")}
           </p>
         )}
       </div>

@@ -1,0 +1,80 @@
+# Contrato BFF P4.1 — 7 complementos Nexus no console tematizado
+
+**Versão:** `p4.1.1` (`CONTRATO_P4_1_VERSAO` em `lib/expedicao-bff/contrato-p4-1.ts`) · **Data:** 31/12/2026
+**Escopo:** contrato lógico console → BFF Nexus → zona (`/api/v1/expedicao-bff/**` proposto) para os **7 complementos** de P4.1. **AD-P4.1-01 ("Checagem Google de cargas") está REVOGADO** (decisão do dono 31/12/2026 00:13 — sem fluxo de conferência no navegador, sem gate 422/CAS de Google check, sem `google-checks`/relatório por carga).
+
+**Fontes:** adendo Design/UX `gates/p4-1-adendo-design-ux-complementos-20261231.md` (AD-P4.1-02..08); decisão do dono `gates/p4-1-decisao-dono-sem-checagem-google-20261231.md`; régua Segurança `gates/regua-seguranca-google-apis-chave-dono-20261231.md`; critérios QA/RQA P4.1; contrato P1 (`CON-05/06/07/09/13/15`).
+
+---
+
+## 1. Regras de fronteira
+
+- A UI fala **somente** com o BFF Nexus na mesma origem; nunca chama Google, zona ou API base direto, e nunca recebe chave/segredo.
+- O BFF resolve tenant/organização pela sessão (nunca de body/query/header); **404 uniforme** (`not_found`) para recurso inexistente ou de outra org; **403** (`forbidden_role`) explica o papel sem nome interno de permissão.
+- **Toda resposta P4.1 leva `Cache-Control: no-store`** (`CACHE_CONTROL_P4_1`). Sucesso no envelope `{ data, meta? }`; erro em `{ error: { code, message, details? } }`.
+- Mutações exigem CSRF/Origin e `Idempotency-Key` estável; a UI não pinta sucesso antes do 2xx e relê do servidor após a mutação.
+- Nenhuma regra é recalculada no cliente (soma/diferença/contagem/status/precisão/confiança/limite/CAS/primeira publicação vêm do servidor).
+- URLs/caminhos same-origin (`mapa_url`, `documento_fiscal_url`, `pedido_url`, `romaneio_url`, `fechamento_url`, `detalhe_url`) recusam `//host`, URL absoluta, barra invertida (`/\host`) e caracteres de controle (hardening O1).
+
+## 2. Papéis por ação (`PAPEL_MINIMO_POR_ACAO`)
+
+| Ação | Papel mínimo |
+|---|---|
+| `ler` | `viewer` |
+| `separar`, `reconferir`, `publicar` | `agent` |
+| `gravar_fechamento`, `conciliar`, `gerar_pdf` | `manager` |
+
+`motorista` não acessa o console. O servidor decide (fail-closed); a UI apenas esconde/desabilita a ação sem papel.
+
+## 3. Erros e status (`ERRO_POR_STATUS_P4_1`)
+
+| Status | `code` canônico | Quando |
+|---|---|---|
+| 403 | `forbidden_role` | papel insuficiente (a UI explica o que o papel pode e a quem pedir) |
+| 404 | `not_found` | inexistente ou de outra org — corpo/texto idênticos (nunca 403 que prove existência) |
+| 409 | `state_conflict` | carga/versão mudou (CAS) — recarregar antes de reaplicar |
+| 422 | `validation_failed` / `gate_publicacao` | campo inválido ou pendências do gate de publicação |
+
+**Gate de publicação (`gate_publicacao`):** regras permitidas são somente `equipe`, `separacao`, `versao`, `selecao_limite`. **Não existe regra de "checagem Google"**; o 422 de publicação nunca lista Google check.
+
+## 4. Complementos e envelopes (`lib/expedicao-bff/contrato-p4-1.ts`)
+
+| Complemento | Schema | Resumo do envelope |
+|---|---|---|
+| AD-P4.1-02 seleção/limite 200 | `selecaoPedidosSchema` | `{ selecionados, limite: 200 }`; `selecionados <= 200`; a UI exibe “{N} de 200 selecionados” |
+| AD-P4.1-03 separação/doca | `painelSeparacaoSchema`, `itemSeparacaoSchema`, `gatePublicacaoP4_1Schema` | `{ total, conferidos, a_separar, itens[] }` com `status: separado \| a_separar`, `reconferir`, `motivo`, `total_cents`; pendência de publicação por regra do gate |
+| AD-P4.1-04 aviso WhatsApp 1ª publicação | `avisoWhatsappSchema` | `{ primeira_publicacao, estado: na_fila \| enviado \| falhou, motivo }`; só a 1ª publicação promete aviso; sem PII/telefone |
+| AD-P4.1-05 endereço/CNEFE/“é aqui” + mapa | `enderecoP4_1Schema`, `mapaP4_1Schema`, `resultadoGoogleP4_1Schema` | `{ endereco, latitude, longitude, fonte, precisao, mapa, entrada_confirmada_em, entrada_confirmada_por, recuperacao }`; precisão explícita (`porta`, `pino_rua`, `pino_bairro`, `pino_cidade`, `pino_aproximado`, `pino_confirmado`); coordenação ausente → `Sem posição recebida` na UI |
+| AD-P4.1-06 pedido comercial/fiscal | `pedidoComercialFiscalSchema` | `{ numero, itens[], total_cents, moeda: BRL, condicao_pagamento, situacao_fiscal, documento_fiscal_url, pedido_url, reconferir }`; somente leitura; URLs de documento/pedido são caminho same-origin do BFF (`/...`) |
+| AD-P4.1-07 fechamento/conciliação/romaneio | `fechamentoP4_1Schema`, `linhasDoCaixaSchema`, `totaisFechamentoSchema` | 8 linhas do caixa em `_cents`; `totais` calculados no servidor (`total_liquido_entregue_ao_caixa_cents`, `diferenca_cents`, `situacao: bateu \| sobra \| falta`); conferência por pedido; `pdfs.romaneio_url`/`fechamento_url` por rota autenticada same-origin; diferença ≠ 0 é aviso, não bloqueia |
+| AD-P4.1-08 auditoria/timeline | `eventoP4_1Schema` | `{ id, tipo, rotulo, em, ator, resumo_antes, resumo_depois, motivo, detalhe_url }`; rótulo humano; evento desconhecido = “Evento registrado” |
+
+O envelope agregado do detalhe está em `complementosP4_1Schema` (todas as seções acima + `timeline`).
+
+## 5. Google server-side e fallback (AD-P4.1-05)
+
+- Operações Google permitidas (`operacaoGoogleP4_1Schema`): `geocoding`, `places`, `distancia`, `mapa` — **somente no BFF/zona**.
+- Chave: `EXPEDICAO_GOOGLE_MAPS_SERVER_KEY` (`CHAVE_GOOGLE_SERVIDOR_ENV`), do dono, exclusiva do servidor/BFF/zona, restrita por API/referrer/IP, billing/cota monitorados; **nunca** no bundle, DOM, `localStorage`/`sessionStorage`, cookie, URL, log ou resposta ao browser. Não reutiliza `GOOGLE_MAPS_API_KEY` (Prospecção) nem chaves browser.
+- Mapa no browser: **Opção A** (padrão) — mapa/tiles/estático servido pelo BFF/zona via `mapa.mapa_url` same-origin (`/...`), sem chave no browser; **Opção C** — fallback OSM/OpenFreeMap. Opção B (Maps JS direto) só com decisão explícita e chave browser separada (fora deste contrato).
+- **Sem chave/falha/timeout/cota:** resposta `degradado: true` com `provedor: osm | openfreemap`, `atribuicao` visível e `motivo_degradacao`; o mapa/tela **nunca fica branco**; a UI mostra fonte e precisão.
+- O resultado Google é informação/leitura: **não bloqueia publicação** (sem gate 422/CAS de Google check). `CONFIG_GOOGLE_P4_1.semGateDePublicacao === true`.
+
+## 6. Versionamento
+
+- Mudar forma/campo obrigatório = subir `CONTRATO_P4_1_VERSAO` e atualizar este doc e `tests/unit/expedicao-p4-1-contrato.test.ts`.
+- `lib/expedicao-bff/contrato-p4-1.ts` é o módulo puro (Zod, sem Next/env) reutilizável pelo BFF e pela zona; nenhum arquivo AGPL/fornecedor entra no repo MIT.
+
+## 7. Rotas F1 implementadas (AD-P4.1-02 e AD-P4.1-03)
+
+Todas exigem sessão de console (`autenticarConsole`: cookie opaco `nexus_session` ou sessão Supabase, com Origin/CSRF na mutação), respondem `Cache-Control: no-store`, resolvem tenant só da sessão, devolvem 404 uniforme (`not_found`) para carga/pedido inexistente ou de outra organização e não conhecem regra de checagem Google.
+
+| Rota | Método | Papel mínimo | Resposta / corpo |
+|---|---|---|---|
+| `/api/v1/expedicao-bff/cargas/:id/selecao` | GET | `viewer` | `{ data: selecaoPedidos }` (`selecionados`, `limite: 200`) com a contagem da carga decidida pelo servidor; `422 validation_failed` se exceder 200 |
+| `/api/v1/expedicao-bff/cargas/:id/separacao` | GET | `viewer` | `{ data: painelSeparacao }` (`total`, `conferidos`, `a_separar`, `itens[]` com `status separado\|a_separar`, `reconferir`, `motivo`, `total_cents`) |
+| `/api/v1/expedicao-bff/cargas/:id/separacao` | POST | `agent` | Corpo estrito (union discriminada) + `Idempotency-Key` (8–200 chars): `{ acao: "separar", order_id }`, `{ acao: "separar_todos" }` ou `{ acao: "reconferir", order_id }`. Resposta `{ data: painelSeparacao, meta: { acao, afetados } }` relida do servidor |
+
+- `separar`/`separar_todos` só com a carga em `montando`; carga já saiu → `409 state_conflict` (recarregar antes de reaplicar). `separar_todos` é idempotente (só marca `separado_em IS NULL`; segunda chamada devolve `afetados: 0` sem UPDATE). `reconferir` limpa `reconferir_em`/`reconferir_motivo` do item e é auditado como `shipment_order.reconferido`.
+- `separar` individual audita `shipment_order.separado`; `separar_todos` audita um único `shipment.separacao_lote` (`{ marcados, total, ja_separados }`). `403 forbidden_role` para papel sem a ação; o corpo/query nunca carregam tenant (`400` se tentar header/query de tenant; campo extra no corpo → `422`).
+- `selecao` usa o mesmo teto `LIMITE_SELECAO_PEDIDOS` (200) do domínio de montagem (`LIMITE_PEDIDOS_POR_CARGA`), sem migration nova: a fonte é `shipments`/`shipment_orders`/`commercial_orders` (0240/0297).
+- Gate de publicação: `montarGatePublicacaoP4_1` (`lib/expedicao-bff/p4-1-separacao.ts`) gera uma pendência `separacao` por pedido ainda `a_separar` (recurso = `order_id`, para o link individual) e `selecao_limite` quando a seleção excede 200 — nunca `checagem_google`.

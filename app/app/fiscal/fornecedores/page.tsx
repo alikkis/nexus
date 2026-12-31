@@ -13,6 +13,7 @@ import { exigirLeituraDeLista } from "@/lib/fiscal/erro-de-leitura";
 import { contextoFiscal } from "@/lib/fiscal/pagina";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import { createClient } from "@/lib/supabase/server";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ interface Fornecedor {
  */
 export default async function FornecedoresPage() {
   const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
   const { data, count, error } = await supabase
@@ -57,27 +59,26 @@ export default async function FornecedoresPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Fornecedores das notas"
-        subtitle="Quem emitiu as NF-e contra o CNPJ, com IE, volume comprado e a última nota."
+        title={t("Fornecedores das notas")}
+        subtitle={t("Quem emitiu as NF-e contra o CNPJ, com IE, volume comprado e a última nota.")}
       />
 
-      <RecorteDaLista mostrados={linhas.length} total={count ?? null} descricao="fornecedores" />
+      <RecorteDaLista mostrados={linhas.length} total={count ?? null} descricao={t("fornecedores")} t={t} />
       {linhas.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted-foreground">
-          Nenhum fornecedor com nota ainda. Eles aparecem aqui quando a primeira NF-e for
-          sincronizada e o CNPJ do emitente for vinculado ao cadastro.
+          {t("Nenhum fornecedor com nota ainda. Eles aparecem aqui quando a primeira NF-e for sincronizada e o CNPJ do emitente for vinculado ao cadastro.")}
         </p>
       ) : (
         <div className="hover-raise overflow-x-auto rounded-lg border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Fornecedor</TableHead>
-                <TableHead>CNPJ / IE</TableHead>
-                <TableHead>Contato</TableHead>
-                <TableHead className="text-right">Notas</TableHead>
-                <TableHead className="text-right">Total comprado</TableHead>
-                <TableHead>Última nota</TableHead>
+                <TableHead>{t("Fornecedor")}</TableHead>
+                <TableHead>{t("CNPJ / IE")}</TableHead>
+                <TableHead>{t("Contato")}</TableHead>
+                <TableHead className="text-right">{t("Notas")}</TableHead>
+                <TableHead className="text-right">{t("Total comprado")}</TableHead>
+                <TableHead>{t("Última nota")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -86,7 +87,7 @@ export default async function FornecedoresPage() {
                   <TableCell className="font-medium">{f.nome}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     <span className="block">{f.cnpj ?? "—"}</span>
-                    <span className="block">IE {f.ie ?? "—"}</span>
+                    <span className="block">{t("IE")} {f.ie ?? "—"}</span>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     <span className="block">{f.email ?? "—"}</span>

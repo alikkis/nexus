@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 
@@ -40,6 +41,7 @@ export function EquipeDaCarga({
   aoMudarVeiculo,
   aoMudarMotorista,
   podeGerenciar,
+  placaInvalida = false,
 }: {
   placa: string;
   veiculoTipo: string;
@@ -47,6 +49,7 @@ export function EquipeDaCarga({
   aoMudarVeiculo: (placa: string, tipo: string) => void;
   aoMudarMotorista: (nome: string) => void;
   podeGerenciar: boolean;
+  placaInvalida?: boolean;
 }) {
   const t = useT();
   const [veiculos, setVeiculos] = React.useState<VeiculoDaFrota[]>([]);
@@ -120,9 +123,9 @@ export function EquipeDaCarga({
           carregando={carregando}
           erro={erro}
           vazio={t("Nenhum veículo cadastrado ainda.")}
-          semResultado={(termo) => t(`Nenhum veículo para “${termo}”.`)}
+          semResultado={(termo) => preencher(t("Nenhum veículo para “{va}”."), { va: termo })}
           cadastrarLabel={t("Cadastrar veículo")}
-          cadastrarComTermo={(termo) => t(`Cadastrar “${termo}”`)}
+          cadastrarComTermo={(termo) => preencher(t("Cadastrar “{va}”"), { va: termo })}
           podeCadastrar={podeGerenciar}
           semPermissao={t("Peça a um administrador para cadastrar")}
           aoSelecionar={(id) => {
@@ -149,9 +152,9 @@ export function EquipeDaCarga({
           carregando={carregando}
           erro={erro}
           vazio={t("Nenhum motorista cadastrado ainda.")}
-          semResultado={(termo) => t(`Nenhum motorista para “${termo}”.`)}
+          semResultado={(termo) => preencher(t("Nenhum motorista para “{va}”."), { va: termo })}
           cadastrarLabel={t("Cadastrar motorista")}
-          cadastrarComTermo={(termo) => t(`Cadastrar “${termo}”`)}
+          cadastrarComTermo={(termo) => preencher(t("Cadastrar “{va}”"), { va: termo })}
           podeCadastrar={podeGerenciar}
           semPermissao={t("Peça a um administrador para cadastrar")}
           aoSelecionar={(id) => {
@@ -201,9 +204,11 @@ export function EquipeDaCarga({
               id="placa"
               value={placa}
               onChange={(e) => aoMudarVeiculo(e.target.value, veiculoTipo)}
-              placeholder="ABC1D23"
+              placeholder={t("ABC1D23")}
               autoComplete="off"
               className="h-10"
+              aria-invalid={placaInvalida || undefined}
+              aria-describedby={placaInvalida ? "f2-placa-erro" : undefined}
             />
           </div>
           <div className="space-y-1.5">
@@ -581,7 +586,7 @@ function CadastroRapido({
               id="frota-placa"
               value={placa}
               onChange={(e) => setPlaca(e.target.value)}
-              placeholder="ABC1D23"
+              placeholder={t("ABC1D23")}
               autoComplete="off"
             />
           </div>

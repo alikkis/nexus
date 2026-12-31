@@ -68,9 +68,7 @@ export function RoutersClient({ initialState, channelSessions }: Props) {
         <Card className="hover-raise flex flex-col items-center gap-3 p-10 text-center">
           <Signpost size={32} className="text-muted-foreground" aria-hidden />
           <p className="max-w-md text-sm text-muted-foreground">
-            {t(
-              "Um roteador entende o que o cliente quer e entrega a conversa para o agente certo — um número de vendas fala com quem quer comprar, um de suporte com quem já é cliente, tudo no mesmo WhatsApp. Crie um para o seu número e escolha quais agentes ele aciona.",
-            )}
+            {t("Um roteador entende o que o cliente quer e entrega a conversa para o agente certo — um número de vendas fala com quem quer comprar, um de suporte com quem já é cliente, tudo no mesmo WhatsApp. Crie um para o seu número e escolha quais agentes ele aciona.")}
           </p>
           {canManagePerm && (
             <Button onClick={() => setCreateOpen(true)}>
@@ -155,9 +153,7 @@ function CreateRouterDialog({
         <DialogHeader>
           <DialogTitle>{t("Novo roteador")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "Escolha o número de WhatsApp que ele vai atender. Depois de criado, você define as intenções e para qual agente cada uma vai.",
-            )}
+            {t("Escolha o número de WhatsApp que ele vai atender. Depois de criado, você define as intenções e para qual agente cada uma vai.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">

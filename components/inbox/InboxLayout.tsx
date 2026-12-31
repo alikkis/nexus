@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useT } from "@/hooks/i18n/useT";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/auth/AuthProvider";
-import { estadoDaJanela, formatarDecorrido } from "@/lib/channels/janela";
+import { estadoDaJanela, formatarDecorrido, unidadesDeDecorrido } from "@/lib/channels/janela";
 import { JanelaFechadaAviso } from "@/components/inbox/JanelaFechadaAviso";
 import { useClaimConversation } from "@/hooks/inbox/useClaimConversation";
 import { useCloseConversation } from "@/hooks/inbox/useCloseConversation";
@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { comandosDaFila } from "@/lib/inbox/comando-da-conversa";
 import { useAutomaticoAtivo } from "@/hooks/ai/useAutomaticoAtivo";
+import { fraseComTrechos, preencher } from "@/lib/i18n/frase";
 
 /**
  * QUAL COLUNA APARECE NO CELULAR — as duas saem da MESMA pergunta.
@@ -315,10 +316,11 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
   const motivoDaJanela =
     janela.tipo === "fechada"
       ? janela.fechadaHaMs === null
-        ? t(
-            "O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.",
+        ? t("O cliente ainda não escreveu — a janela de 24h nunca abriu. Só um modelo aprovado sai daqui.")
+        : preencher(
+            t("A janela de 24h fechou há {tempo}. Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma."),
+            { tempo: formatarDecorrido(janela.fechadaHaMs, unidadesDeDecorrido(t)) },
           )
-        : `${t("A janela de 24h fechou há")} ${formatarDecorrido(janela.fechadaHaMs)}. ${t("Só um modelo aprovado sai daqui — texto livre é recusado pela plataforma.")}`
       : null;
 
   const blockedReason = selectedConversation?.contacts?.is_blocked
@@ -576,9 +578,7 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
               <NexusErrorState
                 variant="denied"
                 title={t("Conversa fora do seu acesso")}
-                description={t(
-                  "Ela pode ter sido arquivada, excluída ou estar em outro escopo de atendimento.",
-                )}
+                description={t("Ela pode ter sido arquivada, excluída ou estar em outro escopo de atendimento.")}
                 onRetry={() => handleSelect(null)}
                 retryLabel={t("Voltar para as conversas")}
                 className="max-w-md"
@@ -605,15 +605,19 @@ export function InboxLayout({ initialSelectedId = null }: InboxLayoutProps = {})
                 {t("Escolha uma conversa na lista para ler o histórico e responder.")}
               </p>
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-                <Atalho>J</Atalho>
-                <Atalho>K</Atalho>
-                <span>{t("navegam")}</span>
-                <span aria-hidden>·</span>
-                <Atalho>R</Atalho>
-                <span>{t("responde")}</span>
-                <span aria-hidden>·</span>
-                <Atalho>?</Atalho>
-                <span>{t("atalhos")}</span>
+                <Atalho>{t("J")}</Atalho>
+                <Atalho>{t("K")}</Atalho>
+                <span>
+                  {fraseComTrechos(t("{nav} — navegar · {resp} — responder · {ajuda} — atalhos"), {
+                    nav: (
+                      <>
+                        <Atalho>{t("J")}</Atalho> <Atalho>{t("K")}</Atalho>
+                      </>
+                    ),
+                    resp: <Atalho>{t("R")}</Atalho>,
+                    ajuda: <Atalho>?</Atalho>,
+                  })}
+                </span>
               </p>
             </div>
           )}

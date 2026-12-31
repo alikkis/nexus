@@ -725,6 +725,69 @@ export const AUDIT_ACTIONS = [
   "ai.approval_rejected",
   "ai.approval_executed",
   "ai.approval_failed",
+  /**
+   * App motorista (0397): login/logout, revogação de credencial, mutações de
+   * entrega e gestão de aparelhos. Metadata sem token/hash/senha/PII.
+   */
+  "motorista_app.login",
+  "motorista_app.logout",
+  "motorista_app.credential_revoked",
+  "motorista_app.device_revoked",
+  "motorista_app.order_status",
+  "motorista_app.proof_uploaded",
+  "motorista_app.route_confirmed",
+  /**
+   * Ciência de aviso do primeiro login (D-24/P5): versão + hash + data/hora
+   * registrados no BFF/auditoria, sem PII e sem chamar de consentimento.
+   */
+  "motorista_app.notice_acknowledged",
+  /**
+  /**
+   * Ponte MIT da Expedição (P1, C-05): ingress de webhook da zona. Auditoria
+   * sem PII/segredo — só tipo do evento/motivo da rejeição/conflito.
+   */
+  "expedicao.webhook_recebido",
+  "expedicao.webhook_invalid_signature",
+  "expedicao.webhook_conflito",
+  "expedicao.webhook_divergencia_empresa",
+  /**
+   * SSO da Expedição (P1, A-03): troca de asserção JWT curta por sessão do
+   * BFF. Metadata só com kid/papel/motivo; nunca token, asserção ou jti.
+   */
+  "expedicao.sso_token_emitido",
+  "expedicao.sso_assertion_invalid",
+  "expedicao.sso_replay",
+  "expedicao.sso_claim_mismatch",
+  /**
+   * BFF de domínio da Expedição (P1, A-03b/C-04/C-08): sessão consumida,
+   * logout, token curto Fleetbase emitido/revogado, membro alterado, gate de
+   * publicação, arquivos privados e acessos negados. Sem token/segredo/PII.
+   */
+  "expedicao.bff_sessao_invalida",
+  "expedicao.bff_acesso_negado",
+  "expedicao.bff_logout",
+  "expedicao.bff_token_fleetbase_emitido",
+  "expedicao.bff_token_fleetbase_revogado",
+  "expedicao.bff_membro_papel_alterado",
+  "expedicao.bff_publicacao_negada",
+  "expedicao.bff_publicacao_autorizada",
+  "expedicao.bff_arquivo_enviado",
+  "expedicao.bff_arquivo_baixado",
+  "expedicao.console_ordem_lida",
+  "expedicao.console_ordem_criada",
+  "expedicao.console_ordem_atualizada",
+  "expedicao.console_ordem_excluida",
+  "expedicao.console_relatorio_exportado",
+  "expedicao.console_arquivo_alterado",
+  "expedicao.console_arquivo_removido",
+  "expedicao.console_bootstrap",
+  "expedicao.console_logout_falhou",
+  "expedicao.admin_auditoria_lida",
+  "expedicao.frota_cadastro_criado",
+  "expedicao.frota_cadastro_atualizado",
+  "expedicao.frota_cadastro_removido",
+  /** Gerência Fase 1: acesso permitido pelo gate do dono da organização. */
+  "gerencia.acesso_permitido",
 ] as const;
 
 /** Um código de auditoria. Derivado de `AUDIT_ACTIONS` — não redigite a lista. */

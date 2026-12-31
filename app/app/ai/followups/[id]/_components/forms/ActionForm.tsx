@@ -147,7 +147,7 @@ export function ActionForm({
 
       {mode === "text" ? (
         <div className="space-y-2">
-          <Label htmlFor="action-body">Texto enviado ao contato</Label>
+          <Label htmlFor="action-body">{t("Texto enviado ao contato")}</Label>
           <Textarea
             id="action-body"
             maxLength={4000}
@@ -158,7 +158,7 @@ export function ActionForm({
             }}
           />
           <p className="text-xs text-text-muted">
-            {t("Sai exatamente assim, sem IA. No laço,")} {t("{{volta}}")} e {t("{{voltas}}")} {t("viram o número da volta.")}
+            {t("Sai exatamente assim, sem IA. No laço,")} {t("{{volta}}")} {t("e")} {t("{{voltas}}")} {t("viram o número da volta.")}
           </p>
         </div>
       ) : mode === "ai_message" ? (

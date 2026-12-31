@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Produto } from "@/lib/schemas/produtos";
 import { precoEfetivo } from "@/lib/schemas/precos";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { ordenarProdutosDaBusca } from "@/lib/catalogo/busca-para-pedido";
 
 export interface PrecoDeTabela {
@@ -99,6 +99,7 @@ export function ProductSearch({
   textos: { produtos: string; buscarProduto: string };
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [busca, setBusca] = React.useState("");
   const [debounced, setDebounced] = React.useState("");
   const [destaque, setDestaque] = React.useState(0);

@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/hooks/i18n/useT";
 import type { IncidentSeverity, IncidentStatus } from "@/hooks/useAdminIncidents";
+import { marcar } from "@/lib/i18n/dicionario";
 
 /**
  * Severidade e status de incidente — os MESMOS quatro mapas que viviam
@@ -17,8 +18,8 @@ export const INCIDENT_SEVERITY_VARIANTS: Record<IncidentSeverity, "error" | "war
 };
 
 export const INCIDENT_SEVERITY_LABELS: Record<IncidentSeverity, string> = {
-  critical: "Crítico",
-  warning: "Atenção",
+  critical: marcar("Crítico"),
+  warning: marcar("Atenção"),
   info: "Info",
 };
 

@@ -23,7 +23,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { apiClient } from "@/lib/api/client";
 import { ROTULO_RECOMPRA, type SituacaoRecompra } from "@/lib/comercial/radar-compras";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 
 type LinhaRadar = {
   contact_id: string;
@@ -208,7 +208,7 @@ export function ClientesParaAgir() {
                             : "info"
                       }
                     >
-                      {ROTULO_RECOMPRA[l.situacao] ?? l.situacao}
+                      {t(ROTULO_RECOMPRA[l.situacao] ?? l.situacao)}
                     </Badge>
                   </span>
                 </li>
@@ -262,13 +262,10 @@ export function ClientesParaAgir() {
   );
 }
 
-function brl(cents: number): string {
-  return comoMoeda(cents, "BRL");
-}
-
 export function SalesRoadmap() {
   const t = useT();
-  const tagDoIdioma = useTagDeIdioma();
+  const comoMoeda = useComoMoeda();
+  const brl = (cents: number) => comoMoeda(cents, "BRL");
   const roadmap = useQuery({
     queryKey: ["nexus", "roadmap-dashboard"],
     staleTime: 10 * 60_000,

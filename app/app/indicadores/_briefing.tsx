@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useT } from "@/hooks/i18n/useT";
 import { useAtRiskLeads } from "@/hooks/leads/useAtRiskLeads";
 import { useProposals } from "@/hooks/leads/useProposals";
@@ -15,6 +15,7 @@ import { NexusCardSkeleton } from "@/components/nexus-ui/feedback/NexusSkeleton"
  */
 export function Briefing({ necessarioDia }: { necessarioDia: number | null }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const atRisk = useAtRiskLeads();
   const proposals = useProposals();
   const inativos = useQuery({

@@ -19,6 +19,7 @@ import { apiClient } from "@/lib/api/client";
 import type { VisibilityMode } from "@/lib/auth/types";
 import { ROUTING_MODES, VISIBILITY_MODES, type RoutingMode } from "@/lib/schemas/routing";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 export interface AtendimentoConfig {
   mode: RoutingMode;
@@ -45,13 +46,13 @@ const STATUS_DO_CANAL: Record<string, string> = {
 
 const MODO_COPY: Record<RoutingMode, { titulo: string; corpo: string }> = {
   manual: {
-    titulo: "Cada um pega o que quiser",
+    titulo: marcar("Cada um pega o que quiser"),
     corpo:
       "Todo cliente novo cai numa fila aberta e o primeiro atendente que clicar assume. " +
       "Simples, e é onde nasce a discussão de quem furou a fila.",
   },
   round_robin: {
-    titulo: "Rodízio automático entre os atendentes",
+    titulo: marcar("Rodízio automático entre os atendentes"),
     corpo:
       "Cliente 1 vai para o atendente A, cliente 2 para o B, e ao acabar a lista volta ao " +
       "primeiro. Quem recebe é sempre quem está há mais tempo sem receber — entre os que " +
@@ -61,17 +62,17 @@ const MODO_COPY: Record<RoutingMode, { titulo: string; corpo: string }> = {
 
 const VISIBILIDADE_COPY: Record<VisibilityMode, { titulo: string; corpo: string }> = {
   all: {
-    titulo: "Todos veem tudo",
-    corpo: "Qualquer atendente abre a conversa e o negócio de qualquer colega.",
+    titulo: marcar("Todos veem tudo"),
+    corpo: marcar("Qualquer atendente abre a conversa e o negócio de qualquer colega."),
   },
   own_and_unassigned: {
-    titulo: "Os seus, mais os que ainda não têm dono",
+    titulo: marcar("Os seus, mais os que ainda não têm dono"),
     corpo:
       "O atendente vê a própria carteira e a fila de quem chegou agora. Não vê o que já é " +
       "de um colega.",
   },
   own: {
-    titulo: "Só os seus",
+    titulo: marcar("Só os seus"),
     corpo:
       "O atendente vê apenas o que foi direcionado a ele — nem a fila. Combine com o " +
       "rodízio: sem alguém distribuindo, ninguém recebe nada e as telas ficam vazias.",
@@ -231,9 +232,7 @@ export function AtendimentoForm({
             <FormField
               label={t("Tentativas antes de desistir")}
               id="max_retries"
-              hint={t(
-                "Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Ao estourar, a conversa fica na fila esperando alguém.",
-              )}
+              hint={t("Quando não há ninguém disponível, o sistema tenta de novo mais tarde. Ao estourar, a conversa fica na fila esperando alguém.")}
             >
               <Input
                 type="number"
@@ -290,10 +289,8 @@ export function AtendimentoForm({
             data-testid="aviso-combinacao-morta"
             className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-xs text-warning-fg"
           >
-            {t("Com")} <strong>&ldquo;{t("só os seus")}&rdquo;</strong>{" "}
-            {t(
-              "e distribuição manual, ninguém enxerga a fila para pegar — e nenhum cliente é atendido. Ligue o rodízio para que alguém receba.",
-            )}
+            {t("Com")} <strong>{"“"}{t("só os seus")}{"”"}</strong>{" "}
+            {t("e distribuição manual, ninguém enxerga a fila para pegar — e nenhum cliente é atendido. Ligue o rodízio para que alguém receba.")}
           </p>
         ) : null}
       </Card>
@@ -302,9 +299,7 @@ export function AtendimentoForm({
         <div>
           <h2 className="text-sm font-semibold">{t("PDF do pedido pelo WhatsApp")}</h2>
           <p className="text-xs text-muted-foreground">
-            {t(
-              "Um clique envia o PDF do pedido como documento pelo número escolhido, e a conversa aparece no inbox. Sem número configurado, o envio cai no compartilhamento manual.",
-            )}
+            {t("Um clique envia o PDF do pedido como documento pelo número escolhido, e a conversa aparece no inbox. Sem número configurado, o envio cai no compartilhamento manual.")}
           </p>
         </div>
         <FormField

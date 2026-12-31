@@ -3,6 +3,7 @@
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatarDataHoraCurta } from "@/lib/inbox/datas";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +34,7 @@ import { useEditLead } from "@/hooks/kanban/useUpdateLead";
 import { cn } from "@/lib/utils";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
+import { preencher } from "@/lib/i18n/frase";
 
 interface Props {
   conversation: ConversationWithContact | null;
@@ -197,16 +199,6 @@ function MarcarProximoPasso({ demandaId, onPronto }: { demandaId: string; onPron
   );
 }
 
-function formatMoney(cents: number | null, currency: string | null): string {
-  if (cents == null) return "—";
-  const cur = currency ?? "BRL";
-  try {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur }).format(cents / 100);
-  } catch {
-    return `${(cents / 100).toFixed(2)} ${cur}`;
-  }
-}
-
 function shortDate(iso: string, tag: string): string {
   return formatarDataHoraCurta(iso, tag);
 }
@@ -266,6 +258,7 @@ function InboxLeadEditor({
   onSelecionar: (id: string) => void;
   onSalvo: () => void;
 }) {
+  const comoMoeda = useComoMoeda();
   const ativo = leads.find((l) => l.id === selecionadoId) ?? leads[0]!;
 
   return (
@@ -289,7 +282,7 @@ function InboxLeadEditor({
                 >
                   <div className="truncate font-medium">{l.title}</div>
                   <div className="text-muted-foreground">
-                    {l.status} · {formatMoney(l.value_cents, l.currency)}
+                    {l.status} · {l.value_cents == null ? "—" : comoMoeda(l.value_cents, l.currency ?? "BRL")}
                   </div>
                 </button>
               </li>
@@ -340,7 +333,7 @@ function CamposDoFunil({
   async function salvar() {
     try {
       await edit.mutateAsync({ leadId, patch: { custom_fields: customFields } });
-      toast.success("Campos atualizados");
+      toast.success(t("Campos atualizados"));
       onSalvo();
     } catch {
       // toast already shown
@@ -362,7 +355,7 @@ function CamposDoFunil({
         disabled={edit.isPending}
         onClick={() => void salvar()}
       >
-        {edit.isPending ? "Salvando…" : "Salvar"}
+        {edit.isPending ? t("Salvando…") : t("Salvar")}
       </Button>
     </div>
   );
@@ -371,6 +364,7 @@ function CamposDoFunil({
 export function CRMSidePanel({ conversation }: Props) {
   const tagDaData = useTagDeIdioma();
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const contact = conversation?.contacts ?? null;
   const contactId = contact?.id ?? null;
 
@@ -601,11 +595,9 @@ export function CRMSidePanel({ conversation }: Props) {
                   )}
                 >
                   <div className="flex items-baseline justify-between gap-2 text-muted-foreground">
-                    <span className="truncate">
-                      {t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}
-                    </span>
+                    <span className="truncate">{t(ESTADO_LEGIVEL[d.estado] ?? d.estado)}</span>
                     <span className="shrink-0 tabular-nums">
-                      {t("há")} {horasDesde(d.aberta_em)}h
+                      {preencher(t("há {horas}h"), { horas: horasDesde(d.aberta_em) })}
                     </span>
                   </div>
                   {/* O invariante 4 na frase, não só na cor: quem enxerga mal
@@ -646,7 +638,7 @@ export function CRMSidePanel({ conversation }: Props) {
           />
         ) : (
           <SemLista
-            vazio="Sem leads."
+            vazio={t("Sem leads.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />
@@ -660,17 +652,14 @@ export function CRMSidePanel({ conversation }: Props) {
         ) : orders && orders.length > 0 ? (
           <ul className="mt-2 space-y-1.5">
             {orders.map((o) => (
-              <li
-                key={o.id}
-                className={cn(CARD_REF, "flex items-center justify-between text-xs")}
-              >
+              <li key={o.id} className={cn(CARD_REF, "flex items-center justify-between text-xs")}>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 truncate font-medium">
                     <Receipt size={11} weight="regular" aria-hidden />
                     {o.external_id ?? o.id.slice(0, 8)}
                   </div>
                   <div className="text-muted-foreground">
-                    {o.status ?? "—"} · {formatMoney(o.total_cents, o.currency)}
+                    {o.status ?? "—"} · {o.total_cents == null ? "—" : comoMoeda(o.total_cents, o.currency ?? "BRL")}
                   </div>
                 </div>
               </li>
@@ -678,7 +667,7 @@ export function CRMSidePanel({ conversation }: Props) {
           </ul>
         ) : (
           <SemLista
-            vazio="Sem pedidos."
+            vazio={t("Sem pedidos.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />
@@ -728,7 +717,7 @@ export function CRMSidePanel({ conversation }: Props) {
           </ul>
         ) : (
           <SemLista
-            vazio="Sem atividade."
+            vazio={t("Sem atividade.")}
             erro={erro}
             onTentarDeNovo={() => setTentativa((n) => n + 1)}
           />

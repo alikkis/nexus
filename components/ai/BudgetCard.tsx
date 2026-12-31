@@ -117,9 +117,7 @@ function frameDoEstado(
   }
   return (
     `${t("A IA para de responder ao chegar em")} ${fmtCents(status.monthly_limit_cents)}. ` +
-    t(
-      "Quando isso acontecer, as conversas em andamento vão para a fila de atendimento humano e voltam ao automático uma a uma, pelo cabeçalho de cada conversa.",
-    )
+    t("Quando isso acontecer, as conversas em andamento vão para a fila de atendimento humano e voltam ao automático uma a uma, pelo cabeçalho de cada conversa.")
   );
 }
 
@@ -133,14 +131,10 @@ function avisoDaChave(
   t: (texto: string) => string = (texto) => texto,
 ): string | null {
   if (status.enforcement_env === "off") {
-    return t(
-      "A proteção de gasto está desligada nesta instalação (AI_BUDGET_ENFORCEMENT=off). O que estiver escolhido aqui não vale enquanto quem cuida do servidor não religar.",
-    );
+    return t("A proteção de gasto está desligada nesta instalação (AI_BUDGET_ENFORCEMENT=off). O que estiver escolhido aqui não vale enquanto quem cuida do servidor não religar.");
   }
   if (status.enforcement_env === "avisar") {
-    return t(
-      'Nesta instalação a proteção só avisa (AI_BUDGET_ENFORCEMENT=avisar): mesmo com "Parar a IA" escolhido, ela vai continuar respondendo.',
-    );
+    return t("Nesta instalação a proteção só avisa (AI_BUDGET_ENFORCEMENT=avisar): mesmo com \"Parar a IA\" escolhido, ela vai continuar respondendo.");
   }
   return null;
 }
@@ -390,9 +384,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
         <DialogHeader>
           <DialogTitle>{t("Orçamento de IA")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "Escolha o que acontece quando o gasto do mês chega no limite. Os valores são em dólar — é a moeda em que o provedor de IA cobra.",
-            )}
+            {t("Escolha o que acontece quando o gasto do mês chega no limite. Os valores são em dólar — é a moeda em que o provedor de IA cobra.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -403,9 +395,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
               onPick={setModo}
               disabled={update.isPending}
               titulo={t("Só acompanhar")}
-              corpo={t(
-                "A IA nunca para por gasto. Você vê o número nesta tela e decide o que fazer.",
-              )}
+              corpo={t("A IA nunca para por gasto. Você vê o número nesta tela e decide o que fazer.")}
             />
             <OpcaoDeModo
               valor="avisar"
@@ -413,9 +403,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
               onPick={setModo}
               disabled={update.isPending}
               titulo={`${t("Me avisar ao passar de")} ${limiarEfetivo}% ${t("de")} ${fmtCents(tetoParaCopy)}`}
-              corpo={t(
-                "Abrimos um aviso na Central de avisos. A IA continua respondendo normalmente.",
-              )}
+              corpo={t("Abrimos um aviso na Central de avisos. A IA continua respondendo normalmente.")}
             />
             <OpcaoDeModo
               valor="bloquear"
@@ -424,14 +412,10 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
               disabled={update.isPending || pularDegrau}
               titulo={`${t("Parar a IA ao chegar em")} ${fmtCents(tetoParaCopy)}`}
               corpo={
-                t(
-                  'As conversas em andamento vão para a fila de atendimento humano — ninguém fica sem resposta, mas alguém precisa responder. Cada uma volta ao automático pelo botão "Devolver ao automático" no cabeçalho dela.',
-                ) +
+                t("As conversas em andamento vão para a fila de atendimento humano — ninguém fica sem resposta, mas alguém precisa responder. Cada uma volta ao automático pelo botão \"Devolver ao automático\" no cabeçalho dela.") +
                 (status.gasto_incompleto
                   ? " " +
-                    t(
-                      "⚠️ Atenção: o produto ainda não sabe o preço do modelo em uso, então o gasto medido é menor que o real e esta parada pode não disparar.",
-                    )
+                    t("⚠️ Atenção: o produto ainda não sabe o preço do modelo em uso, então o gasto medido é menor que o real e esta parada pode não disparar.")
                   : "")
               }
               {...(pularDegrau
@@ -442,9 +426,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
                     // para salvar "Me avisar", reabrir e armar a parada em segundos.
                     // Quem garante tempo é a carência de 72h — e é dela que a frase
                     // fala agora.
-                    motivoBloqueado: t(
-                      'Disponível depois de salvar "Me avisar" — e, quando você armar a parada, ela só começa a valer 72 horas depois.',
-                    ),
+                    motivoBloqueado: t("Disponível depois de salvar \"Me avisar\" — e, quando você armar a parada, ela só começa a valer 72 horas depois."),
                   }
                 : {})}
             />
@@ -465,9 +447,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
               <p className="text-xs text-destructive">
                 {t("Para avisar ou parar no limite, ele precisa ser de pelo menos")}{" "}
                 {fmtCents(PISO_DE_TETO_CENTS)} {t("por mês. Abaixo disso não é orçamento de")}{" "}
-                {t(
-                  'um atendimento — é erro de digitação. Se você só quer acompanhar o gasto sem limite, escolha "Só acompanhar".',
-                )}
+                {t("um atendimento — é erro de digitação. Se você só quer acompanhar o gasto sem limite, escolha \"Só acompanhar\".")}
               </p>
             )}
           </div>
@@ -491,9 +471,7 @@ function EditBudgetDialog({ status }: { status: BudgetStatus }) {
             <div className="space-y-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
               <p className="text-xs">
                 {t("A parada começa a valer")} <strong>72 {t("horas")}</strong>{" "}
-                {t(
-                  "depois de salvar. É o tempo de você ver o aviso chegar antes que alguma conversa pare.",
-                )}
+                {t("depois de salvar. É o tempo de você ver o aviso chegar antes que alguma conversa pare.")}
               </p>
               <label className="flex cursor-pointer items-center gap-2 text-xs">
                 <input

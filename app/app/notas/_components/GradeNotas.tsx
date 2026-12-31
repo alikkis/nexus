@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -419,12 +420,8 @@ export function GradeNotas({
         ? t("Tentar de novo uma nota que ficou em Emitindo?")
         : t("Tentar emitir esta nota de novo?"),
       description: travada
-        ? t(
-            "Use quando a nota está em Emitindo há mais de 15 minutos sem mudar: o processamento travou e esta ação devolve o mesmo job à fila, sem criar outro. Se ela ainda estiver sendo processada, o servidor recusa e nada é duplicado.",
-          )
-        : t(
-            "A nota volta para a fila de emissão e a tentativa anterior continua no histórico. Nada é transmitido agora: o worker pega o job em seguida.",
-          ),
+        ? t("Use quando a nota está em Emitindo há mais de 15 minutos sem mudar: o processamento travou e esta ação devolve o mesmo job à fila, sem criar outro. Se ela ainda estiver sendo processada, o servidor recusa e nada é duplicado.")
+        : t("A nota volta para a fila de emissão e a tentativa anterior continua no histórico. Nada é transmitido agora: o worker pega o job em seguida."),
       confirmLabel: t("Tentar de novo"),
       cancelLabel: t("Voltar"),
     });
@@ -470,15 +467,11 @@ export function GradeNotas({
     // operador ia usar para corrigir e reemitir.
     const rotulo = ROTULO_DA_NOTA[n.status] ?? n.status;
     const ok = await confirmar({
-      title: t(`Cancelar esta nota (${rotulo})?`),
+      title: preencher(t("Cancelar esta nota ({va})?"), { va: rotulo }),
       description:
         n.status === "em_emissao"
-          ? t(
-              "A nota está em emissão agora. Cancelar interrompe esta tentativa e não há como voltar atrás — se o que você quer é tentar de novo, use “Tentar de novo”.",
-            )
-          : t(
-              "O cancelamento é definitivo. O erro registrado nesta tentativa deixa de aparecer na nota, e você pode emitir outra depois.",
-            ),
+          ? t("A nota está em emissão agora. Cancelar interrompe esta tentativa e não há como voltar atrás — se o que você quer é tentar de novo, use “Tentar de novo”.")
+          : t("O cancelamento é definitivo. O erro registrado nesta tentativa deixa de aparecer na nota, e você pode emitir outra depois."),
       confirmLabel: t("Cancelar nota"),
       cancelLabel: t("Voltar"),
       danger: true,
@@ -678,7 +671,7 @@ export function GradeNotas({
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge variant={VARIANTE_STATUS[n.status]}>
-                            {ROTULO_DA_NOTA[n.status] ?? n.status}
+                            {t(ROTULO_DA_NOTA[n.status] ?? n.status)}
                           </Badge>
                           <Badge
                             variant={
@@ -729,9 +722,7 @@ export function GradeNotas({
                           */}
                         {n.status === "em_emissao" && (
                           <span className="block max-w-64 text-xs text-muted-foreground">
-                            {t(
-                              "Processando. Se ficar assim por mais de 15 minutos, use “Tentar de novo”.",
-                            )}
+                            {t("Processando. Se ficar assim por mais de 15 minutos, use “Tentar de novo”.")}
                           </span>
                         )}
                       </TableCell>
@@ -1193,7 +1184,7 @@ function DetalheNota({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                IBPT
+                {t("IBPT")}
                 {dados.ibpt.vigencia_inicio
                   ? ` · ${textos.vigencia} ${new Date(
                       Number(dados.ibpt.vigencia_inicio.slice(0, 4)),

@@ -21,6 +21,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface NavItem {
   href: string;
@@ -38,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/usage", label: "Usage", icon: ChartBar },
   // A cobrança da INSTALAÇÃO: quem paga, quem está em atraso e quem nunca
   // assinou. É a pergunta do dono do self-host, e não existia porta para ela.
-  { href: "/admin/billing", label: "Cobrança", icon: Receipt },
+  { href: "/admin/billing", label: marcar("Cobrança"), icon: Receipt },
   { href: "/admin/observabilidade", label: "Observabilidade", icon: ChartLineUp },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/platform-admins", label: "Platform Admins", icon: ShieldCheck },

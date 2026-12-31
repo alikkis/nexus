@@ -8,6 +8,8 @@
  * sei"; nunca estima. O texto da pergunta NÃO vai para log — só hash +
  * metadados (P-3). Sem escrita, sem persistência nova.
  */
+import { trocarSimbolo } from "@/lib/regiao/regiao";
+import { moedaDaOrganizacao } from "@/lib/regiao/servidor";
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { z } from "zod";
@@ -95,5 +97,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     resultCount: resposta.grafico?.dados.length ?? 0,
   });
 
-  return ok(resposta, { requestId });
+  const moeda = await moedaDaOrganizacao(supabase, authz.org.orgId);
+  return ok(
+    { ...resposta, resposta: trocarSimbolo(resposta.resposta, moeda) },
+    { requestId },
+  );
 }

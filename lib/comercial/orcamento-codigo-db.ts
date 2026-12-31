@@ -25,7 +25,7 @@ export async function resolverCodigoDoOrcamento(
 ): Promise<CargaDoLink | null> {
   const { data, error } = await admin
     .from("orcamento_links")
-    .select("organization_id, order_id, expires_at")
+    .select("organization_id, order_id, expires_at, created_by")
     .eq("codigo_hash", hashDoCodigo(codigo))
     .is("revoked_at", null)
     .gt("expires_at", new Date(agoraMs).toISOString())
@@ -35,12 +35,14 @@ export async function resolverCodigoDoOrcamento(
     organization_id: string;
     order_id: string;
     expires_at: string;
+    created_by: string | null;
   } | null;
   if (!row) return null;
   return {
     orderId: row.order_id,
     orgId: row.organization_id,
     expiraEm: Math.floor(new Date(row.expires_at).getTime() / 1000),
+    criadoPor: row.created_by,
   };
 }
 

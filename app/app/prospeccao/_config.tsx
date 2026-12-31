@@ -6,6 +6,7 @@ import { NexusErrorState } from "@/components/nexus-ui/feedback/NexusErrorState"
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,7 +69,6 @@ interface Consumo {
   };
 }
 
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const inteiro = new Intl.NumberFormat("pt-BR");
 const percentual = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
@@ -93,6 +93,7 @@ export function ConfigTab({
   podeGerenciar: boolean;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [cfg, setCfg] = React.useState<Config | null>(null);
   const [erro, setErro] = React.useState(false);
   const [chave, setChave] = React.useState("");
@@ -247,7 +248,7 @@ export function ConfigTab({
               )}
               {opcoesDeProvider.map((p) => (
                 <option key={p.nome} value={p.nome}>
-                  {p.rotulo}
+                  {t(p.rotulo)}
                 </option>
               ))}
             </select>
@@ -277,7 +278,7 @@ export function ConfigTab({
           {campo("preco_detalhe", t("Preço por enriquecimento (R$)"), "number")}
         </div>
         <Button onClick={salvar} disabled={salvando}>
-          {t(salvando ? "Salvando…" : "Salvar configuração")}
+          {t(salvando ? "Salvando…" : t("Salvar configuração"))}
         </Button>
       </Card>
 
@@ -329,11 +330,11 @@ export function ConfigTab({
               {metrica(t("Empresas descobertas"), inteiro.format(consumo.mes.descobertas))}
               {metrica(t("Empresas novas"), inteiro.format(consumo.mes.novas))}
               {metrica(t("Enriquecimentos"), inteiro.format(consumo.mes.enriquecimentos))}
-              {metrica(t("Estimativa de consumo"), brl.format(consumo.mes.custo_cents / 100))}
+              {metrica(t("Estimativa de consumo"), comoMoeda(consumo.mes.custo_cents, "BRL"))}
               {metrica(
                 t("Limite mensal"),
                 consumo.orcamento.limite_cents != null
-                  ? brl.format(consumo.orcamento.limite_cents / 100)
+                  ? comoMoeda(consumo.orcamento.limite_cents, "BRL")
                   : t("Sem limite"),
               )}
               {metrica(t("Percentual utilizado"), `${percentual.format(consumo.orcamento.pct)}%`)}

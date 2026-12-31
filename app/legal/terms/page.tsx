@@ -7,7 +7,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Termos de Uso" };
+export const metadata: Metadata = { title: traduzir("Termos de Uso", normalizarIdioma(null)) };
 
 export default async function TermsPage() {
   const op = await resolverOperador();
@@ -58,6 +58,15 @@ export default async function TermsPage() {
           {t("O")} {op.sistema}{" "}
           {t(
             "organiza atendimento e vendas: recebe e envia mensagens pelos canais que o operador conectar, registra contatos e negócios, e permite que agentes de inteligência artificial atendam junto com pessoas, sob as regras que o operador configurar.",
+          )}
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-medium text-text">{t("2.1 App motorista")}</h2>
+        <p>
+          {t(
+            "O app do motorista registra rota, chegada, entrega, devolução e, quando houver, foto de comprovante opcional. A localização é enviada apenas com o app aberto e a carga em rota; a fila offline fica no aparelho e é apagada ao sair da conta. O Nexus é o fornecedor do software e não decide como os dados são tratados; o controlador identificado nesta instalação responde pelo tratamento, conforme a Política de Privacidade.",
           )}
         </p>
       </section>

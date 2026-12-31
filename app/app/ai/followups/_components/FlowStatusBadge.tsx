@@ -1,10 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/hooks/i18n/useT";
 import type { FollowupFlowStatus } from "@/hooks/followup/useFollowupFlows";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const LABEL: Record<FollowupFlowStatus, string> = {
   draft: "Rascunho",
-  active: "Ativo",
+  active: marcar("Ativo"),
   disabled: "Desativado",
 };
 

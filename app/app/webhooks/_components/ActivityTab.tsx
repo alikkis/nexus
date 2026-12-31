@@ -31,6 +31,7 @@ import {
 } from "@/hooks/webhooks/useAutomationRules";
 import { ACTION_LABELS, type ActionType } from "./labels";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 function actionLabel(type: string, t: (texto: string) => string): string {
   return t(ACTION_LABELS[type as ActionType] ?? type);
@@ -72,18 +73,18 @@ function statusBadgeLabel(status: AutomationRuleRunRow["status"], t: (texto: str
  * que nascem no próprio executor.
  */
 const MOTIVO_DA_PARADA: Record<string, string> = {
-  no_contact: "Esse lead entrou sem contato vinculado, então não havia para quem escrever.",
-  contact_blocked: "O contato pediu para não receber mensagens (opt-out).",
-  no_phone: "O contato não tem telefone cadastrado.",
-  missing_config: "Falta preencher alguma configuração desta ação — abra a automação e revise.",
+  no_contact: marcar("Esse lead entrou sem contato vinculado, então não havia para quem escrever."),
+  contact_blocked: marcar("O contato pediu para não receber mensagens (opt-out)."),
+  no_phone: marcar("O contato não tem telefone cadastrado."),
+  missing_config: marcar("Falta preencher alguma configuração desta ação — abra a automação e revise."),
   fora_da_janela_de_envio:
-    "Está fora da janela de envio configurada para esse número. A mensagem sai sozinha quando ela reabrir.",
-  aguardando_o_canal: "A mensagem está na fila e sai assim que o canal aceitar.",
+    marcar("Está fora da janela de envio configurada para esse número. A mensagem sai sozinha quando ela reabrir."),
+  aguardando_o_canal: marcar("A mensagem está na fila e sai assim que o canal aceitar."),
   sem_agente_publicado:
-    "O agente escolhido não tem versão publicada. Publique-o em Agentes de IA para a automação poder usá-lo.",
+    marcar("O agente escolhido não tem versão publicada. Publique-o em Agentes de IA para a automação poder usá-lo."),
   ia_indisponivel:
-    "A IA não está configurada nesta instalação — cadastre uma chave em Provedores de IA.",
-  texto_vazio: "A IA não devolveu texto. Revise o contexto que você escreveu para ela.",
+    marcar("A IA não está configurada nesta instalação — cadastre uma chave em Provedores de IA."),
+  texto_vazio: marcar("A IA não devolveu texto. Revise o contexto que você escreveu para ela."),
 };
 
 function explicacaoDe(
@@ -212,9 +213,7 @@ export function ActivityTab() {
         <div className="flex justify-center pt-10">
           <Card className="hover-raise max-w-md">
             <CardContent className="pt-6 text-center text-sm text-muted-foreground">
-              {t(
-                "Nenhuma automação rodou ainda. Assim que uma regra ligada disparar, o histórico aparece aqui.",
-              )}
+              {t("Nenhuma automação rodou ainda. Assim que uma regra ligada disparar, o histórico aparece aqui.")}
             </CardContent>
           </Card>
         </div>

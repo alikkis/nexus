@@ -1,3 +1,6 @@
+import { tCliente } from "@/lib/i18n/idioma-do-cliente";
+import { preencher } from "@/lib/i18n/frase";
+
 /**
  * A LEGENDA DO PDF DE ORÇAMENTO/PEDIDO NO WHATSAPP — uma função, quatro textos.
  *
@@ -16,6 +19,8 @@
  *   servidor não assina token nesse status. A `url` é ignorada de propósito.
  * - `comPdf` escolhe entre "Segue ... em PDF" e o aviso de que o documento está
  *   pronto/aprovado — quem manda só o texto (share manual) usa `false`.
+ *
+ * O texto sai no idioma do cliente (`IDIOMA_DO_CLIENTE`), não no de quem envia.
  */
 export type TipoDaLegenda = "orcamento" | "pedido";
 
@@ -27,12 +32,12 @@ export interface EntradaDaLegenda {
 }
 
 export function legendaDoEnvio(p: EntradaDaLegenda): string {
-  const numero = p.numero;
+  const frase = (texto: string) => preencher(tCliente(texto), { numero: p.numero });
 
   if (p.tipo === "pedido") {
     return p.comPdf
-      ? `Olá! Segue o pedido nº ${numero}, em PDF.`
-      : `Olá! O pedido nº ${numero} foi aprovado.`;
+      ? frase("Olá! Segue o pedido nº {numero}, em PDF.")
+      : frase("Olá! O pedido nº {numero} foi aprovado.");
   }
 
   const url = (p.url ?? "").trim();
@@ -43,8 +48,8 @@ export function legendaDoEnvio(p: EntradaDaLegenda): string {
   }
 
   const abertura = p.comPdf
-    ? `Olá! Segue o orçamento nº ${numero}, em PDF.`
-    : `Olá! O orçamento nº ${numero} está pronto.`;
+    ? frase("Olá! Segue o orçamento nº {numero}, em PDF.")
+    : frase("Olá! O orçamento nº {numero} está pronto.");
 
-  return `${abertura}\n\nPara aprovar online, abra: ${url}`;
+  return `${abertura}\n\n${tCliente("Para aprovar online, abra:")} ${url}`;
 }

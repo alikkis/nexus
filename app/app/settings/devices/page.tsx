@@ -5,6 +5,8 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";import { Pagin
 import { ROLE_RANK } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
 import { DevicesClient, type AparelhoOffline } from "./_components/DevicesClient";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { normalizarIdioma } from "@/lib/i18n/idiomas";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,7 @@ export const dynamic = "force-dynamic";
 export default async function DevicesPage() {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
+  const idioma = normalizarIdioma(user.locale ?? null);
   if (!activeOrg || ROLE_RANK[activeOrg.role] < ROLE_RANK.admin) {
     redirect("/403");
   }
@@ -34,11 +37,11 @@ export default async function DevicesPage() {
 
   return (
     <PaginaDeConfiguracao
-      titulo="Dispositivos offline"
+      titulo={traduzir("Dispositivos offline", idioma)}
       descricao={
         <>
-          Aparelhos que enviam pedidos capturados sem internet. O código de pareamento aparece{" "}
-          <strong>uma única vez</strong>; a fila do celular nunca é apagada ao desconectar.
+          {traduzir("Aparelhos que enviam pedidos capturados sem internet. O código de pareamento aparece", idioma)}{" "}
+          <strong>{traduzir("uma única vez", idioma)}</strong>{traduzir("; a fila do celular nunca é apagada ao desconectar.", idioma)}
         </>
       }
     >

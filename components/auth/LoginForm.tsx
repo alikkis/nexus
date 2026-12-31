@@ -91,7 +91,7 @@ export function LoginForm({ next }: { next?: string }) {
       {submitAttempted && errosDoResumo.length > 0 ? (
         <FormErrorSummary errors={errosDoResumo} title={t("Confira os campos destacados")} />
       ) : null}
-      <Field id="email" label="Email" required error={errors.email ? t(errors.email.message ?? "") : undefined}>
+      <Field id="email" label={t("Email")} required error={errors.email ? t(errors.email.message ?? "") : undefined}>
         {(control) => (
           <Input
             type="email"

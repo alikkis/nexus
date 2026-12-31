@@ -16,6 +16,7 @@ import { contextoFiscal } from "@/lib/fiscal/pagina";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import { identificacaoDaEntrada } from "@/lib/schemas/fiscal-entrada";
 import { createClient } from "@/lib/supabase/server";
+import { marcar, traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -38,10 +39,10 @@ interface Evento {
 }
 
 const ROTULO_TIPO: Record<string, string> = {
-  cancelamento: "Cancelamento",
-  carta_correcao: "Carta de correção",
-  manifestacao: "Manifestação",
-  outro: "Outro",
+  cancelamento: marcar("Cancelamento"),
+  carta_correcao: marcar("Carta de correção"),
+  manifestacao: marcar("Manifestação"),
+  outro: marcar("Outro"),
 };
 
 /**
@@ -53,6 +54,7 @@ const ROTULO_TIPO: Record<string, string> = {
  */
 export default async function EventosPage() {
   const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
   const { data, count, error } = await supabase
@@ -72,27 +74,26 @@ export default async function EventosPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Cancelamentos e eventos"
-        subtitle="Cancelamentos, cartas de correção e manifestações recebidas pela distribuição DF-e."
+        title={t("Cancelamentos e eventos")}
+        subtitle={t("Cancelamentos, cartas de correção e manifestações recebidas pela distribuição DF-e.")}
       />
 
-      <RecorteDaLista mostrados={eventos.length} total={count ?? null} descricao="eventos" />
+      <RecorteDaLista mostrados={eventos.length} total={count ?? null} descricao={t("eventos")} t={t} />
 
       {eventos.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted-foreground">
-          Nenhum evento recebido. Cancelamentos e cartas de correção aparecem aqui conforme a
-          sincronização os encontra.
+          {t("Nenhum evento recebido. Cancelamentos e cartas de correção aparecem aqui conforme a sincronização os encontra.")}
         </p>
       ) : (
         <div className="hover-raise overflow-x-auto rounded-lg border border-border bg-surface">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Tipo</TableHead>
-                <TableHead>Nota</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead>Protocolo / NSU</TableHead>
-                <TableHead>Quando</TableHead>
+                <TableHead>{t("Tipo")}</TableHead>
+                <TableHead>{t("Nota")}</TableHead>
+                <TableHead>{t("Descrição")}</TableHead>
+                <TableHead>{t("Protocolo / NSU")}</TableHead>
+                <TableHead>{t("Quando")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -108,7 +109,7 @@ export default async function EventosPage() {
                             : "neutral"
                       }
                     >
-                      {ROTULO_TIPO[ev.tipo] ?? ev.tipo}
+                      {t(ROTULO_TIPO[ev.tipo] ?? ev.tipo)}
                     </Badge>
                     <span className="mt-1 block text-xs text-muted-foreground">{ev.tp_evento}</span>
                   </TableCell>
@@ -127,7 +128,7 @@ export default async function EventosPage() {
                       </Link>
                     ) : (
                       <span className="text-xs text-muted-foreground">
-                        {ev.chave.slice(-8)} (nota ainda não baixada)
+                        {ev.chave.slice(-8)} {t("(nota ainda não baixada)")}
                       </span>
                     )}
                     <span className="block max-w-56 truncate text-xs text-muted-foreground">
@@ -139,7 +140,7 @@ export default async function EventosPage() {
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     <span className="block">{ev.protocolo ?? "—"}</span>
-                    <span className="block">NSU {ev.nsu}</span>
+                    <span className="block">{t("NSU")} {ev.nsu}</span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {new Date(ev.dh_evento ?? ev.created_at).toLocaleString(tagIdioma)}

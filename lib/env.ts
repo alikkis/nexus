@@ -184,6 +184,102 @@ const schema = z.object({
    * é tolerada — `lib/crypto/aes_gcm.ts` lança se a key não bate em runtime.
    */
   AI_CRED_AES_KEY: required("AI_CRED_AES_KEY"),
+  /**
+   * Cifra das credenciais/segredos da ponte MIT da Expedição (P1, C-11).
+   * JSON `{ "<kid>": "<32 bytes em base64>" }`, chave FORA do banco; o `kid`
+   * ativo sai de `EXPEDICAO_CRED_AES_KID`. Opcional e vazio por padrão para
+   * não derrubar instalação que ainda não usa a Expedição: `lib/expedicao-bff/
+   * cripto.ts` falha fechado (lança) quando a chave falta.
+   */
+  EXPEDICAO_CRED_AES_KEYS: z.string().optional().default(""),
+  EXPEDICAO_CRED_AES_KID: z.string().optional().default(""),
+  /**
+   * SSO da Expedição (P1, A-03): chaves privadas assimétricas para a
+   * asserção JWT curta Nexus→zona. JSON `{ "<kid>": { "alg": "EdDSA"|"ES256",
+   * "private_key_pem": "..." } }`; a chave privada fica só no servidor e fora
+   * do banco. `EXPEDICAO_SSO_JWT_KID` é o `kid` ativo (default `v1`). Opcional
+   * e vazio por padrão: `lib/expedicao-bff/sso.ts` falha fechado (503) quando
+   * falta chave, sem derrubar o boot da instalação que não usa a Expedição.
+   */
+  EXPEDICAO_SSO_JWT_KEYS: z.string().optional().default(""),
+  EXPEDICAO_SSO_JWT_KID: z.string().optional().default(""),
+  /**
+   * Segredo de serviço (servidor-a-servidor) do endpoint interno de troca SSO
+   * `POST /api/internal/expedicao/sso/exchange`. Mínimo 32 caracteres; vazio
+   * ou curto = endpoint fechado (503), nunca cai para INTERNAL_SECRET.
+   */
+  EXPEDICAO_SSO_SERVICE_SECRET: z.string().optional().default(""),
+  /**
+   * Segredo anterior aceito SÓ na verificação durante a janela de rotação
+   * (F-6, ≤24 h): se presente, também precisa ter >=32 caracteres; nunca
+   * substitui o atual ausente/curto (que segue 503 fail-closed).
+   */
+  EXPEDICAO_SSO_SERVICE_SECRET_PREVIOUS: z.string().optional().default(""),
+  /**
+   * Retenção L5 (dias após `expira_em`) para o expurgo de
+   * `expedicao_sso_replay` e `expedicao_sso_sessoes` pelo cron data-retention.
+   * Vazio = padrão da política (`lib/retencao/politica.ts`).
+   */
+  EXPEDICAO_SSO_RETENTION_DAYS: z.string().optional().default(""),
+  /**
+   * Retenção L5 (dias após `expira_em`/`revogado_em`) para o expurgo de
+   * `expedicao_bff_tokens_fleetbase` pelo cron data-retention. Vazio = padrão
+   * da política (7 dias, piso 1).
+   */
+  EXPEDICAO_BFF_TOKENS_RETENTION_DAYS: z.string().optional().default(""),
+  /**
+   * Tempo de vida dos arquivos/provas do BFF (`expedicao_bff_arquivos`) no
+   * bucket privado `expedicao-provas`: vira `expira_em` no upload e é expurgado
+   * pelo cron data-retention. Vazio = padrão da política (30 dias, piso 1).
+   */
+  EXPEDICAO_BFF_ARQUIVOS_RETENTION_DAYS: z.string().optional().default(""),
+  /**
+   * Origem padrão da zona AGPL usada pelo BFF quando a conexão da org não
+   * define `origem_url` (P1, R-1/T2-READY-01). HTTPS obrigatório, validada por
+   * `lib/expedicao-bff/origem.ts` a cada conexão (sem SSRF/DNS privado).
+   */
+  EXPEDICAO_ZONA_ORIGEM_PADRAO: z.string().optional().default(""),
+  /**
+   * Segredo HMAC (>=32 chars) do grant de publicação assinado pelo BFF para o
+   * gate fail-closed C-08. Vazio/curto = gate fechado (503), nunca fallback.
+   */
+  EXPEDICAO_GATE_SIGNING_SECRET: z.string().optional().default(""),
+  /**
+   * Complemento Nexus do gate de publicação (C-08) e segredo de serviço
+   * (>=32) enviado em `x-internal-secret`. Sem URL/segredo o gate fecha (503).
+   */
+  EXPEDICAO_GATE_COMPLEMENTO_URL: z.string().optional().default(""),
+  EXPEDICAO_GATE_COMPLEMENTO_SECRET: z.string().optional().default(""),
+  /**
+   * Token anti-CSRF do console (cabeçalho `X-CSRF-Token` exigido nas mutações
+   * com cookie de sessão quando configurado). Ausente = valida só same-origin.
+   */
+  EXPEDICAO_CONSOLE_CSRF_TOKEN: z.string().optional().default(""),
+  /**
+   * Chave HS256 do SocketCluster da zona (>=32) usada por
+   * `GET /api/v1/expedicao/socket/auth` para cunhar o JWT curto do console.
+   */
+  EXPEDICAO_SOCKET_AUTH_KEY: z.string().optional().default(""),
+  /**
+   * Origin exato do console (ex.: `https://console...`) e token anti-CSRF
+   * esperado em `X-CSRF-Token` nas mutações com cookie `nexus_session`
+   * (mesmo contrato de `lib/expedicao-bff/console-sessao.ts`). Vazios =
+   * gate same-origin da própria requisição.
+   */
+  EXPEDICAO_BFF_ORIGEM: z.string().optional().default(""),
+  EXPEDICAO_BFF_CSRF_TOKEN: z.string().optional().default(""),
+  /**
+   * Segredo HMAC (>=32 chars) do CSRF por sessão do console P3.1
+   * (`X-CSRF-Token` derivado do cookie `nexus_session`). Vazio/curto =
+   * bootstrap/context/mutações do console fecham (503 fail-closed).
+   */
+  EXPEDICAO_CONSOLE_CSRF_SECRET: z.string().optional().default(""),
+  /**
+   * Prévia F2 — montagem e despacho em `/app/expedicao/preview/montagem`
+   * (e `/[id]`). 1 liga; ausente/0/inválido = 404 (fail-closed). Lida só no
+   * servidor; a UI antiga de `/app/expedicao` continua sendo a de produção.
+   */
+  EXPEDICAO_F2_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
 
   // Postgres direto do Supabase (Settings → Database) — só as rotas de skills
   // instaláveis (import/install) usam `pg` cru (mesmo pool do agent-engine).
@@ -347,6 +443,49 @@ const schema = z.object({
   MAPS_BROWSER_URL: z.string().optional().default(""),
   // Token opcional do sidecar (Authorization: Bearer), nunca no browser.
   MAPS_BROWSER_TOKEN: z.string().optional().default(""),
+  // App motorista (N1): chave browser do Google Maps, restrita por HTTP referrer
+  // e pela API Maps JavaScript no console Google. Pública por natureza (entregue
+  // só em GET /api/v1/motorista-app/config, nunca no bundle do app AGPL).
+  MOTORISTA_APP_GOOGLE_MAPS_BROWSER_KEY: z.string().optional().default(""),
+  // Expedição F1 (prévia, atrás de EXPEDICAO_F1_PREVIEW): chave de NAVEGADOR do
+  // Google Maps, restrita por HTTP referrer do domínio Nexus + Maps JavaScript
+  // API. Pública por natureza, mas entregue por prop do servidor só na prévia;
+  // NUNCA reutilizar GOOGLE_MAPS_API_KEY (servidor/Places) aqui.
+  EXPEDICAO_F1_GOOGLE_MAPS_BROWSER_KEY: z.string().optional().default(""),
+  // Expedição P4.1 (contrato p4.1.1): chave Google Maps Platform do dono para
+  // Geocoding/Places/Distância/Mapa chamadas SOMENTE pelo BFF/zona. Server-side
+  // por definição — nunca no bundle/DOM/localStorage/log/URL; distinta de
+  // GOOGLE_MAPS_API_KEY (Prospecção) e das chaves browser. Vazia = fallback
+  // OSM/OpenFreeMap (degradado), nunca tela branca.
+  EXPEDICAO_GOOGLE_MAPS_SERVER_KEY: z.string().optional().default(""),
+  // Prévia F1 Live Ops (/app/expedicao/preview): 1 liga, 0/ausente = 404
+  // (fail-closed). Validada no schema (DoD 9) e lida só no servidor.
+  EXPEDICAO_F1_PREVIEW: z.enum(["0", "1"]).optional().default("0").catch("0"),
+  // Fonte de leitura da prévia F1: "api" (padrão — endpoints reais do #1371,
+  // somente GET/RLS por sessão) ou "fixtures" (dados sintéticos para medição
+  // visual/estados; o E2E usa fixtures por padrão e ?fonte=api exercita a API).
+  // `.catch("api")`: valor vazio/typo (ex.: "api-real") cai no padrão real,
+  // nunca derruba o boot (mesmo padrão da O-4 em EXPEDICAO_F1_PREVIEW).
+  EXPEDICAO_F1_FONTE: z.enum(["api", "fixtures"]).optional().default("api").catch("api"),
+  // URL de tiles/fallback declarada para o mapa do app motorista (opcional).
+  MOTORISTA_APP_TILES_URL: z.string().optional().default(""),
+  // Identidade de fonte/versão do app AGPL exposta em config (link nunca vazio).
+  MOTORISTA_APP_SOURCE_URL: z
+    .string()
+    .optional()
+    .default("https://github.com/spiesdan/nexus-motorista"),
+  MOTORISTA_APP_VERSION: z.string().optional().default(""),
+  MOTORISTA_APP_COMMIT: z.string().optional().default(""),
+  // Origem separada opcional (ex.: https://motorista.exemplo.com). Vazio = o app
+  // é servido same-origin em /motorista/ (decisão N0-1). Quando preenchido,
+  // aceita somente igualdade exata (sem curinga) em CORS, sem credenciais.
+  MOTORISTA_APP_ORIGIN: z
+    .string()
+    .optional()
+    .default("")
+    .refine((v) => v.trim() === "" || /^https:\/\/[^\s/*]+$/i.test(v.trim()), {
+      message: "MOTORISTA_APP_ORIGIN deve ser vazia ou uma origem https exata (sem wildcard/caminho).",
+    }),
   // Overpass: espelho público padrão; trocar sem código (uso justo do espelho).
   OSM_OVERPASS_URL: z.string().optional().default(""),
   // Expansão de categoria (§5 da spec 19): "true" faz o motor varrer termos
@@ -518,6 +657,17 @@ const schema = z.object({
   AI_QUERY_LOG_PEPPER: z.string().optional().default(""),
   LGPD_EXPORT_EXPIRES_HOURS: z.string().optional().default("72"),
   LGPD_DPO_EMAIL: z.string().optional().default(""),
+  // Controlador da instalação (apps público/pré-login). Em produção o login do
+  // app motorista exige nome + DPO (ou agente de pequeno porte declarado com
+  // canal de contato) e política/termos identificáveis.
+  LGPD_CONTROLLER_NAME: z.string().optional().default(""),
+  LGPD_CONTROLLER_CNPJ: z.string().optional().default(""),
+  LGPD_DPO_NAME: z.string().optional().default(""),
+  LGPD_CONTROLLER_CONTACT_CHANNEL: z.string().optional().default(""),
+  LGPD_SMALL_AGENT_DECLARED: z.enum(["true", "false"]).optional().default("false"),
+  LGPD_PRIVACY_URL: z.string().optional().default(""),
+  LGPD_TERMS_URL: z.string().optional().default(""),
+  LGPD_SUPPORT_URL: z.string().optional().default(""),
 
   // Google Agenda — opcional, e é a DECISÃO 3.1 em forma de schema. Sem as
   // duas, o módulo de agenda funciona INTEIRO: some o botão "Conectar Google" e

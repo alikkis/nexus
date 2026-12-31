@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/hooks/i18n/useT";
 import { Brain } from "@/lib/ui/icons";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { useSalesBrain, type SalesBrainItem } from "@/hooks/nexus/useSalesBrain";
 import { NexusEmptyState } from "@/components/nexus-ui/feedback/NexusEmptyState";
 import { NexusErrorState } from "@/components/nexus-ui/feedback/NexusErrorState";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const VARIANTE: Record<SalesBrainItem["prioridade"], "error" | "warning" | "info"> = {
   alta: "error",
@@ -19,7 +20,7 @@ const VARIANTE: Record<SalesBrainItem["prioridade"], "error" | "warning" | "info
 
 const ROTULO_ACAO: Record<SalesBrainItem["proxima_acao"], string> = {
   ver_cliente: "Ver cliente",
-  criar_pedido: "Criar pedido",
+  criar_pedido: marcar("Criar pedido"),
   whatsapp: "WhatsApp",
   aprovar_ia: "Aprovar IA",
 };
@@ -46,6 +47,7 @@ function destinoDe(item: SalesBrainItem): string {
  */
 function CartaoRecomendacao({ item }: { item: SalesBrainItem }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-4 py-3">
       <div className="flex items-center justify-between gap-2">

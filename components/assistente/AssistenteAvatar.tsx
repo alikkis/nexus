@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import { IconeAssistente } from "./IconeAssistente";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * O gatilho do assistente na TopBar.
@@ -37,6 +38,7 @@ interface AssistenteAvatarProps {
 }
 
 export function AssistenteAvatar({ aberto, onToggle }: AssistenteAvatarProps) {
+  const t = useT();
   const [pulos, setPulos] = useState(0);
 
   const clicar = useCallback(() => {
@@ -48,10 +50,10 @@ export function AssistenteAvatar({ aberto, onToggle }: AssistenteAvatarProps) {
     <button
       type="button"
       onClick={clicar}
-      aria-label={aberto ? "Fechar assistente" : "Abrir assistente"}
+      aria-label={aberto ? t("Fechar assistente") : t("Abrir assistente")}
       aria-expanded={aberto}
       aria-controls="assistente-painel"
-      title={aberto ? "Fechar assistente" : "Abrir assistente"}
+      title={aberto ? t("Fechar assistente") : t("Abrir assistente")}
       className={cn(
         "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-95",
         aberto && "bg-muted text-foreground",

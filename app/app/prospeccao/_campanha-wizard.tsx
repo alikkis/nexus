@@ -24,6 +24,7 @@
  * confundidos no desenho antigo; separá-los é o que permite revisar o público
  * e escolher entre "agora" e "agendar" sem refazer a campanha.
  */
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import Link from "next/link";
 
@@ -51,7 +52,7 @@ import {
 } from "@/lib/prospeccao/nome-da-campanha";
 import { ESPACO_ANTIBAN_MS, ESPACO_MAXIMO_MS } from "@/lib/prospeccao/disparo";
 import type { MacroCategoria } from "@/lib/prospeccao/categorias";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import {
   custoDaCampanha,
   faixaProspeccao,
@@ -209,6 +210,7 @@ export function CampanhaWizard({
   aoConcluir: (id: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const templates = useMessageTemplates();
 
   const [passo, setPasso] = React.useState(0);
@@ -611,7 +613,7 @@ export function CampanhaWizard({
     cidade: "Belo Horizonte",
     categoria: categoriaDaPrevia
       ? rotuloDaCategoria(categoriaDaPrevia)
-      : "Oficina mecânica",
+      : t("Oficina mecânica"),
   });
   const previewModelo = modeloDaPrevia
     ? renderTemplateBody(modeloDaPrevia.components, valoresComExemplo, {
@@ -822,11 +824,9 @@ export function CampanhaWizard({
         );
         if (faltando.length > 0) {
           toast.error(
-            t(
-              `Preencha os parâmetros do modelo: ${faltando
+            preencher(t("Preencha os parâmetros do modelo: {va}."), { va: faltando
                 .map((s) => `{{${s.key}}}`)
-                .join(", ")}.`,
-            ),
+                .join(", ") }),
           );
           return false;
         }
@@ -835,9 +835,7 @@ export function CampanhaWizard({
         );
         if (midiaInvalida.length > 0) {
           toast.error(
-            t(
-              `Informe um link https:// ou envie o arquivo do parâmetro ${midiaInvalida[0]!.onde}.`,
-            ),
+            preencher(t("Informe um link https:// ou envie o arquivo do parâmetro {va}."), { va: midiaInvalida[0]!.onde }),
           );
           return false;
         }
@@ -848,9 +846,7 @@ export function CampanhaWizard({
       );
       if (semModelo.length > 0) {
         toast.error(
-          t(
-            `Escolha um modelo para: ${semModelo.map(rotuloDaCategoria).join(", ")}.`,
-          ),
+          preencher(t("Escolha um modelo para: {va}."), { va: semModelo.map(rotuloDaCategoria).join(", ") }),
         );
         return false;
       }
@@ -866,11 +862,9 @@ export function CampanhaWizard({
         );
         if (faltando.length > 0) {
           toast.error(
-            t(
-              `Preencha os parâmetros de ${rotuloDaCategoria(busca)}: ${faltando
+            preencher(t("Preencha os parâmetros de {va}: {vb}."), { va: rotuloDaCategoria(busca), vb: faltando
                 .map((s) => `{{${s.key}}}`)
-                .join(", ")}.`,
-            ),
+                .join(", ") }),
           );
           return false;
         }
@@ -879,9 +873,7 @@ export function CampanhaWizard({
         );
         if (midiaInvalida.length > 0) {
           toast.error(
-            t(
-              `Em ${rotuloDaCategoria(busca)}, informe um link https:// ou envie o arquivo do parâmetro ${midiaInvalida[0]!.onde}.`,
-            ),
+            preencher(t("Em {va}, informe um link https:// ou envie o arquivo do parâmetro {vb}."), { va: rotuloDaCategoria(busca), vb: midiaInvalida[0]!.onde }),
           );
           return false;
         }
@@ -1054,7 +1046,7 @@ export function CampanhaWizard({
       return proximo;
     });
     toast.success(
-      t(`Modelo e parâmetros aplicados às ${categoriasMarcadas.length} categorias.`),
+      preencher(t("Modelo e parâmetros aplicados às {va} categorias."), { va: categoriasMarcadas.length }),
     );
   }
 
@@ -1120,9 +1112,7 @@ export function CampanhaWizard({
 
         // O tick do motor já a encontra agendada: nada de "executar" aqui.
         toast.success(
-          t(
-            "Campanha de recuperação criada e agendada. Acompanhe o envio no controle.",
-          ),
+          t("Campanha de recuperação criada e agendada. Acompanhe o envio no controle."),
         );
         aoConcluir(id);
         return;
@@ -1178,9 +1168,9 @@ export function CampanhaWizard({
             data?: { buscas?: number; sem_mapa?: string[] };
           }>(`/api/v1/prospecting/campaigns/${id}/executar`, {});
           const buscas = execucao?.data?.buscas ?? 0;
-          if (buscas > 0) toast.success(t(`${buscas} buscas criadas`));
+          if (buscas > 0) toast.success(preencher(t("{va} buscas criadas"), { va: buscas }));
           const semMapa = execucao?.data?.sem_mapa ?? [];
-          if (semMapa.length > 0) toast.warning(t(`Sem mapa: ${semMapa.join(", ")}`));
+          if (semMapa.length > 0) toast.warning(preencher(t("Sem mapa: {va}"), { va: semMapa.join(", ") }));
         } catch (e) {
           showApiError(e);
           toast.warning(t("A campanha foi criada. Inicie a busca pela aba Pesquisas."));
@@ -1288,15 +1278,11 @@ export function CampanhaWizard({
                       aria-describedby="wiz-dias-inativo-ajuda"
                     />
                     <p id="wiz-dias-inativo-ajuda" className="text-xs text-muted-foreground">
-                      {t(
-                        "Conta a partir da última compra. Pedido cancelado não é compra.",
-                      )}
+                      {t("Conta a partir da última compra. Pedido cancelado não é compra.")}
                     </p>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {t(
-                      "A campanha usa o mesmo motor da prospecção: mensagens em rotação, janelas, limite diário e intervalo anti-ban.",
-                    )}
+                    {t("A campanha usa o mesmo motor da prospecção: mensagens em rotação, janelas, limite diário e intervalo anti-ban.")}
                   </p>
                 </div>
               ) : (
@@ -1345,7 +1331,7 @@ export function CampanhaWizard({
                         title={t("Remover cidade")}
                       >
                         {rotuloDaCidade(c)}
-                        <span aria-hidden>×</span>
+                        <span aria-hidden>{t("×")}</span>
                       </button>
                     ))}
                   </div>
@@ -1442,7 +1428,7 @@ export function CampanhaWizard({
                           value={ufManual}
                           onChange={(e) => setUfManual(e.target.value)}
                           maxLength={10}
-                          placeholder="SC"
+                          placeholder={t("SC")}
                         />
                       </div>
                       <Button
@@ -1482,7 +1468,7 @@ export function CampanhaWizard({
                         title={t("Remover categoria")}
                       >
                         {c.rotulo}
-                        <span aria-hidden>×</span>
+                        <span aria-hidden>{t("×")}</span>
                       </button>
                     ))}
                   </div>
@@ -1556,9 +1542,7 @@ export function CampanhaWizard({
 
                   {!previaInativos ? (
                     <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                      {t(
-                        "Escolha há quantos dias o cliente não compra e clique em Ver clientes.",
-                      )}
+                      {t("Escolha há quantos dias o cliente não compra e clique em Ver clientes.")}
                     </div>
                   ) : !previaInativaValida ? (
                     <div className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-fg">
@@ -1570,16 +1554,10 @@ export function CampanhaWizard({
                         {t("Nenhum cliente inativo pode receber esta campanha agora.")}
                       </p>
                       <p>
-                        {t(
-                          `São ${previaInativos.total} sem compra no período, mas ${
-                            previaInativos.sem_telefone
-                          } sem WhatsApp e ${previaInativos.em_campanha} em outra campanha.`,
-                        )}
+                        {preencher(t("São {va} sem compra no período, mas {vb} sem WhatsApp e {vc} em outra campanha."), { va: previaInativos.total, vb: previaInativos.sem_telefone, vc: previaInativos.em_campanha })}
                       </p>
                       <p>
-                        {t(
-                          "Tente um período maior ou espere as outras campanhas terminarem.",
-                        )}
+                        {t("Tente um período maior ou espere as outras campanhas terminarem.")}
                       </p>
                     </div>
                   ) : (
@@ -1610,7 +1588,7 @@ export function CampanhaWizard({
                       </ul>
                       {contatosElegiveis.length > 30 && (
                         <p className="text-xs text-muted-foreground">
-                          {t(`Mostrando 30 de ${contatosElegiveis.length}.`)}
+                          {preencher(t("Mostrando 30 de {va}."), { va: contatosElegiveis.length })}
                         </p>
                       )}
                       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -1664,9 +1642,7 @@ export function CampanhaWizard({
 
                 {fonte === "busca" ? (
                   <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                    {t(
-                      "A busca vai rodar no Google para as cidades escolhidas. A prévia da base não se aplica.",
-                    )}
+                    {t("A busca vai rodar no Google para as cidades escolhidas. A prévia da base não se aplica.")}
                   </div>
                 ) : !previa ? (
                   <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
@@ -1683,12 +1659,8 @@ export function CampanhaWizard({
                     </p>
                     <p>
                       {fonte === "ambas"
-                        ? t(
-                            "A base não tem empresas com esse recorte; a busca no Google ainda vai rodar.",
-                          )
-                        : t(
-                            "Tente menos filtros, outras cidades, ou use a busca no Google para trazer empresas novas.",
-                          )}
+                        ? t("A base não tem empresas com esse recorte; a busca no Google ainda vai rodar.")
+                        : t("Tente menos filtros, outras cidades, ou use a busca no Google para trazer empresas novas.")}
                     </p>
                   </div>
                 ) : (
@@ -1712,7 +1684,7 @@ export function CampanhaWizard({
                     </ul>
                     {previa.linhas.length > 30 && (
                       <p className="text-xs text-muted-foreground">
-                        {t(`Mostrando 30 de ${previa.linhas.length}.`)}
+                        {preencher(t("Mostrando 30 de {va}."), { va: previa.linhas.length })}
                       </p>
                     )}
                     <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -1811,14 +1783,12 @@ export function CampanhaWizard({
                   )}
                   {canaisErro && (
                     <p className="rounded-lg border border-warning/40 bg-warning-bg p-2 text-xs text-warning-fg">
-                      {t(`Não foi possível ler os canais: ${canaisErro}`)}
+                      {preencher(t("Não foi possível ler os canais: {va}"), { va: canaisErro })}
                     </p>
                   )}
                   {semCanalDeEnvio && (
                     <p className="rounded-lg border border-warning/40 bg-warning-bg p-2 text-xs text-warning-fg">
-                      {t(
-                        "Nenhum canal WORKING aceita mensagem agora. Conecte um número em Conexões ou confira o status da sessão.",
-                      )}
+                      {t("Nenhum canal WORKING aceita mensagem agora. Conecte um número em Conexões ou confira o status da sessão.")}
                     </p>
                   )}
                 </div>
@@ -1844,9 +1814,7 @@ export function CampanhaWizard({
                 </div>
                 {presetsErro && publicoAlvo === "empresas" && (
                   <p className="rounded-lg border border-warning/40 bg-warning-bg p-2 text-xs text-warning-fg">
-                    {t(
-                      "Não foi possível carregar as mensagens salvas por categoria. Escreva o texto abaixo — a campanha funciona igual.",
-                    )}
+                    {t("Não foi possível carregar as mensagens salvas por categoria. Escreva o texto abaixo — a campanha funciona igual.")}
                   </p>
                 )}
                 {presetsDisponiveis.length > 0 && (
@@ -1880,9 +1848,7 @@ export function CampanhaWizard({
                   categoriasMarcadas.length > 0 &&
                   !presetsErro && (
                     <p className="text-xs text-muted-foreground">
-                      {t(
-                        "Nenhuma categoria escolhida tem mensagens salvas. Configure uma vez em Configuração › Mensagens por categoria.",
-                      )}
+                      {t("Nenhuma categoria escolhida tem mensagens salvas. Configure uma vez em Configuração › Mensagens por categoria.")}
                     </p>
                   )}
                 <p className="text-xs text-muted-foreground">
@@ -1892,7 +1858,7 @@ export function CampanhaWizard({
                   <div key={i} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <Label htmlFor={`wiz-msg-${i}`}>
-                        {t(`Mensagem ${i + 1}`)}
+                        {preencher(t("Mensagem {va}"), { va: i + 1 })}
                         {i === 0 ? ` · ${t("obrigatória")}` : ` · ${t("opcional")}`}
                       </Label>
                       {mensagens.length > 1 && (
@@ -1937,9 +1903,7 @@ export function CampanhaWizard({
                     <div>
                       <p className="text-sm font-semibold">{t("Modelo aprovado")}</p>
                       <p className="text-xs text-muted-foreground">
-                        {t(
-                          "Um modelo só: cliente não tem categoria de garimpagem. O texto e os parâmetros vêm do espelho local, sincronizado com a Meta.",
-                        )}
+                        {t("Um modelo só: cliente não tem categoria de garimpagem. O texto e os parâmetros vêm do espelho local, sincronizado com a Meta.")}
                       </p>
                     </div>
                     <Button type="button" size="sm" variant="outline" asChild>
@@ -1950,12 +1914,8 @@ export function CampanhaWizard({
                   {modelos.length === 0 && (
                     <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
                       {canais?.oficial_conectado
-                        ? t(
-                            "Nenhum modelo aprovado no espelho. Sincronize os modelos em Conexões.",
-                          )
-                        : t(
-                            "Nenhum modelo disponível. Conecte um número oficial em Conexões para criar e aprovar modelos.",
-                          )}
+                        ? t("Nenhum modelo aprovado no espelho. Sincronize os modelos em Conexões.")
+                        : t("Nenhum modelo disponível. Conecte um número oficial em Conexões para criar e aprovar modelos.")}
                     </p>
                   )}
 
@@ -2003,9 +1963,7 @@ export function CampanhaWizard({
                           </div>
                         )}
                         <p className="text-xs text-muted-foreground">
-                          {t(
-                            "Cada campo aceita texto fixo ou as variáveis {{nome}} e {{primeiro_nome}} — trocadas por cliente no envio. Nos parâmetros de mídia, use um link https:// ou envie um arquivo.",
-                          )}
+                          {t("Cada campo aceita texto fixo ou as variáveis {{nome}} e {{primeiro_nome}} — trocadas por cliente no envio. Nos parâmetros de mídia, use um link https:// ou envie um arquivo.")}
                         </p>
                         {modeloDoUnico.slots.map((slot) => (
                             <div key={slot.slotKey} className="space-y-1.5">
@@ -2049,9 +2007,7 @@ export function CampanhaWizard({
                     <div>
                       <p className="text-sm font-semibold">{t("Modelo aprovado")}</p>
                       <p className="text-xs text-muted-foreground">
-                        {t(
-                          "Só modelos APROVADOS aparecem aqui. Escolha um modelo por categoria — o texto e os parâmetros vêm do espelho local, sincronizado com a Meta.",
-                        )}
+                        {t("Só modelos APROVADOS aparecem aqui. Escolha um modelo por categoria — o texto e os parâmetros vêm do espelho local, sincronizado com a Meta.")}
                       </p>
                     </div>
                     <Button type="button" size="sm" variant="outline" asChild>
@@ -2062,12 +2018,8 @@ export function CampanhaWizard({
                   {modelos.length === 0 && (
                     <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
                       {canais?.oficial_conectado
-                        ? t(
-                            "Nenhum modelo aprovado no espelho. Sincronize os modelos em Conexões.",
-                          )
-                        : t(
-                            "Nenhum modelo disponível. Conecte um número oficial em Conexões para criar e aprovar modelos.",
-                          )}
+                        ? t("Nenhum modelo aprovado no espelho. Sincronize os modelos em Conexões.")
+                        : t("Nenhum modelo disponível. Conecte um número oficial em Conexões para criar e aprovar modelos.")}
                     </p>
                   )}
 
@@ -2105,7 +2057,7 @@ export function CampanhaWizard({
                                 ? `${escolhido.name} (${escolhido.language})`
                                 : t("Sem modelo — a campanha não pode ser ativada sem ele.")}
                               {escolhido && faltando.length > 0
-                                ? ` · ${t(`${faltando.length} parâmetro(s) sem valor`)}`
+                                ? ` · ${preencher(t("{va} parâmetro(s) sem valor"), { va: faltando.length })}`
                                 : ""}
                             </p>
                           </div>
@@ -2116,7 +2068,7 @@ export function CampanhaWizard({
                             aria-label={
                               unica
                                 ? t("Escolher modelo oficial")
-                                : t(`Modelo de ${rotulo}`)
+                                : preencher(t("Modelo de {va}"), { va: rotulo })
                             }
                           >
                             <option value="">{t("Escolher um modelo…")}</option>
@@ -2170,9 +2122,7 @@ export function CampanhaWizard({
                               </div>
                             )}
                             <p className="text-xs text-muted-foreground">
-                              {t(
-                                "Cada campo aceita texto fixo ou as variáveis {{nome}}, {{primeiro_nome}}, {{cidade}} e {{categoria}} — trocadas por empresa no envio. Nos parâmetros de mídia, use um link https:// ou envie um arquivo.",
-                              )}
+                              {t("Cada campo aceita texto fixo ou as variáveis {{nome}}, {{primeiro_nome}}, {{cidade}} e {{categoria}} — trocadas por empresa no envio. Nos parâmetros de mídia, use um link https:// ou envie um arquivo.")}
                             </p>
                             {escolhido.slots.map((slot) => (
                               <div key={slot.slotKey} className="space-y-1.5">
@@ -2207,9 +2157,7 @@ export function CampanhaWizard({
                               </p>
                               <p className="whitespace-pre-wrap text-sm">
                                 {previewDoModelo ||
-                                  t(
-                                    "Preencha os parâmetros para ver o texto que o cliente vai ler.",
-                                  )}
+                                  t("Preencha os parâmetros para ver o texto que o cliente vai ler.")}
                               </p>
                             </div>
                           </div>
@@ -2280,7 +2228,7 @@ export function CampanhaWizard({
                           aria-label={t("Remover janela")}
                           onClick={() => setJanelas((atuais) => atuais.filter((_, k) => k !== i))}
                         >
-                          ×
+                          {t("×")}
                         </Button>
                       )}
                     </div>
@@ -2332,9 +2280,7 @@ export function CampanhaWizard({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {t(
-                    `O envio é feito uma mensagem a cada ${rotuloDoIntervalo}, dentro das janelas e do período.`,
-                  )}
+                  {preencher(t("O envio é feito uma mensagem a cada {va}, dentro das janelas e do período."), { va: rotuloDoIntervalo })}
                 </p>
               </div>
             </div>
@@ -2357,7 +2303,7 @@ export function CampanhaWizard({
                   categoriaDaPrevia &&
                   rotulosSelecionados.length > 1 && (
                   <p className="text-xs text-muted-foreground">
-                    {t(`Exemplo da categoria ${rotuloDaCategoria(categoriaDaPrevia)}.`)}
+                    {preencher(t("Exemplo da categoria {va}."), { va: rotuloDaCategoria(categoriaDaPrevia) })}
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
@@ -2377,20 +2323,20 @@ export function CampanhaWizard({
                         ? t("1 modelo aprovado")
                         : t("Escolha o modelo oficial")
                       : bindsSelecionados.length > 0
-                        ? t(`${bindsSelecionados.length} modelos — um por categoria`)
+                        ? preencher(t("{va} modelos — um por categoria"), { va: bindsSelecionados.length })
                         : t("Escolha um modelo para cada categoria")
-                    : t(`${preenchidas.length} mensagens em rotação`)}
+                    : preencher(t("{va} mensagens em rotação"), { va: preenchidas.length })}
                 </p>
                 <p className="text-muted-foreground">
-                  {dataInicio && dataFim ? t(`de ${dataInicio} a ${dataFim}`) : t("Período aberto")}
+                  {dataInicio && dataFim ? preencher(t("de {va} a {vb}"), { va: dataInicio, vb: dataFim }) : t("Período aberto")}
                 </p>
                 <p className="text-muted-foreground">
                   {t(resumoDosDias(dias))} ·{" "}
                   {janelas.map((j) => `${j.inicio}–${j.fim}`).join(" · ")}
                 </p>
-                <p className="text-muted-foreground">{t(`até ${limiteNumero} por dia`)}</p>
+                <p className="text-muted-foreground">{preencher(t("até {va} por dia"), { va: limiteNumero })}</p>
                 <p className="text-muted-foreground">
-                  {t(`uma mensagem a cada ${rotuloDoIntervalo}`)}
+                  {preencher(t("uma mensagem a cada {va}"), { va: rotuloDoIntervalo })}
                 </p>
               </Card>
             </aside>
@@ -2450,9 +2396,7 @@ export function CampanhaWizard({
                 limiteCents={consumoDoMes?.limite_cents ?? null}
               />
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Células estimadas = volume varrido na prévia; a grade real pode variar com raio e sobreposição. O gasto de mídia é lançamento manual até existir Marketing API.",
-                )}
+                {t("Células estimadas = volume varrido na prévia; a grade real pode variar com raio e sobreposição. O gasto de mídia é lançamento manual até existir Marketing API.")}
               </p>
             </Card>
 
@@ -2468,20 +2412,16 @@ export function CampanhaWizard({
                     <div>
                       <dt className="text-xs text-muted-foreground">{t("Público")}</dt>
                       <dd className="font-medium">
-                        {t(`Clientes sem compra há ${previaInativos?.dias_sem_compra ?? 0}+ dias`)}
+                        {preencher(t("Clientes sem compra há {va}+ dias"), { va: previaInativos?.dias_sem_compra ?? 0 })}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">{t("Clientes na prévia")}</dt>
                       <dd>
-                        {t(`${contatosElegiveis.length} prontos para receber`)}
+                        {preencher(t("{va} prontos para receber"), { va: contatosElegiveis.length })}
                         {(previaInativos?.sem_telefone ?? 0) + (previaInativos?.em_campanha ?? 0) >
                         0
-                          ? ` · ${t(
-                              `fora da lista: ${previaInativos?.sem_telefone ?? 0} sem WhatsApp e ${
-                                previaInativos?.em_campanha ?? 0
-                              } em outra campanha`,
-                            )}`
+                          ? ` · ${preencher(t("fora da lista: {va} sem WhatsApp e {vb} em outra campanha"), { va: previaInativos?.sem_telefone ?? 0, vb: previaInativos?.em_campanha ?? 0 })}`
                           : ""}
                       </dd>
                     </div>
@@ -2542,7 +2482,7 @@ export function CampanhaWizard({
                               }`;
                             })
                             .join(" · ")
-                      : t(`${preenchidas.length} em rotação`)}
+                      : preencher(t("{va} em rotação"), { va: preenchidas.length })}
                   </dd>
                 </div>
                 <div>
@@ -2561,7 +2501,7 @@ export function CampanhaWizard({
                 <div>
                   <dt className="text-xs text-muted-foreground">{t("Ritmo do envio")}</dt>
                   <dd>
-                    {t(`1 mensagem a cada ${rotuloDoIntervalo}, até ${limiteNumero} por dia`)}
+                    {preencher(t("1 mensagem a cada {va}, até {vb} por dia"), { va: rotuloDoIntervalo, vb: limiteNumero })}
                   </dd>
                 </div>
               </dl>
@@ -2574,12 +2514,8 @@ export function CampanhaWizard({
               </p>
               <p className="mt-1 opacity-90">
                 {publicoAlvo === "inativos"
-                  ? t(
-                      "A campanha nasce ativa e a lista de clientes é reservada para ela. O envio respeita as janelas, o limite diário e o intervalo anti-ban — acompanhe pelo controle da campanha.",
-                    )
-                  : t(
-                      "Na próxima tela você confere as empresas e escolhe entre enviar agora ou agendar. A lista de empresas só é reservada quando você agenda.",
-                    )}
+                  ? t("A campanha nasce ativa e a lista de clientes é reservada para ela. O envio respeita as janelas, o limite diário e o intervalo anti-ban — acompanhe pelo controle da campanha.")
+                  : t("Na próxima tela você confere as empresas e escolhe entre enviar agora ou agendar. A lista de empresas só é reservada quando você agenda.")}
               </p>
             </Card>
           </div>
@@ -2593,7 +2529,7 @@ export function CampanhaWizard({
           </Button>
           <div className="flex items-center gap-3">
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              {t(`Passo ${passo + 1} de ${PASSOS.length}`)}
+              {preencher(t("Passo {va} de {vb}"), { va: passo + 1, vb: PASSOS.length })}
             </span>
             {passo < 2 ? (
               <Button

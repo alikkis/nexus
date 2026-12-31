@@ -9,9 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { ROTULO_RECOMPRA, type HistoricoCompra, type SituacaoRecompra } from "@/lib/comercial/radar-compras";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // Sem o `vendas` completo (a rota manda resumo + `ultimos`): a base tem
 // 10k+ pedidos e o histórico inteiro por cliente não cabe no timeout.
@@ -59,11 +60,11 @@ function faixaDe(prevista: string | null, hoje: string): FaixaPrevista {
 const ROTULO_FAIXA: Record<FaixaPrevista, string> = {
   atrasadas: "Atrasadas",
   hoje: "Hoje",
-  amanha: "Amanhã",
+  amanha: marcar("Amanhã"),
   semana: "Esta semana",
-  proximos30: "Próximos 30 dias",
+  proximos30: marcar("Próximos 30 dias"),
   depois: "Depois",
-  semCiclo: "Sem ciclo",
+  semCiclo: marcar("Sem ciclo"),
 };
 
 const VARIANTE: Record<SituacaoRecompra, "error" | "warning" | "info" | "success"> = {
@@ -92,6 +93,7 @@ export function RecompraRadarList({
   onSituacaoExternaChange?: (s: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
   const [situacao, setSituacao] = React.useState("");
   const [linhas, setLinhas] = React.useState<Linha[] | null>(null);
@@ -168,7 +170,7 @@ export function RecompraRadarList({
               .filter((s) => s !== "ok")
               .map((s) => (
                 <option key={s} value={s}>
-                  {ROTULO_RECOMPRA[s]}
+                  {t(ROTULO_RECOMPRA[s])}
                 </option>
               ))}
           </select>
@@ -196,7 +198,7 @@ export function RecompraRadarList({
               >
                 {l.nome}
               </Link>
-              <Badge variant={VARIANTE[l.situacao]}>{ROTULO_RECOMPRA[l.situacao]}</Badge>
+              <Badge variant={VARIANTE[l.situacao]}>{t(ROTULO_RECOMPRA[l.situacao])}</Badge>
               {l.pedido_aberto_id && (
                 <span className="text-xs text-muted-foreground">
                   {t("pedido aberto de")} {comoMoeda(l.pedido_aberto_total_cents ?? 0, "BRL")}

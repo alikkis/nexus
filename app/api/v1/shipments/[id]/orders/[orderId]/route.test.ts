@@ -23,6 +23,7 @@ type Chamada = { tabela: string; op: string; args: unknown[] };
 function fake(
   item: { id: string; status: string; status_comercial_ao_embarcar: string | null } | null,
   rpcData: unknown = { status: "removido" },
+  cargaStatus = "montando",
 ) {
   const chamadas: Chamada[] = [];
   const cliente = {
@@ -33,7 +34,11 @@ function fake(
         chamadas.push({ tabela, op: "eq", args });
         return q;
       };
-      q.maybeSingle = () => Promise.resolve({ data: item, error: null });
+      q.maybeSingle = () =>
+        Promise.resolve({
+          data: tabela === "shipments" ? { id: "s1", status: cargaStatus } : item,
+          error: null,
+        });
       q.update = (v: unknown) => {
         chamadas.push({ tabela, op: "update", args: [v] });
         return q;
@@ -95,7 +100,7 @@ describe("DELETE /api/v1/shipments/[id]/orders/[orderId]", () => {
   it("carga legada (status gravado NULL) cai no fallback aprovado", async () => {
     const { cliente, chamadas } = fake({
       id: "i1",
-      status: "em_rota",
+      status: "na_carga",
       status_comercial_ao_embarcar: null,
     });
     vi.mocked(createClient).mockResolvedValue(cliente as never);
@@ -107,6 +112,46 @@ describe("DELETE /api/v1/shipments/[id]/orders/[orderId]", () => {
       .filter((c) => c.tabela === "commercial_orders" && c.op === "update")
       .map((c) => c.args);
     expect(daDevolucao).toContainEqual([{ status: "aprovado" }]);
+  });
+
+  it("D-02: pedido em_rota não sai da carga — 422 sem chamar a RPC", async () => {
+    const { cliente, chamadas } = fake(
+      {
+        id: "i1",
+        status: "em_rota",
+        status_comercial_ao_embarcar: "faturado",
+      },
+      { status: "removido" },
+      "em_rota",
+    );
+    vi.mocked(createClient).mockResolvedValue(cliente as never);
+
+    const res = await remover("o1");
+    expect(res.status).toBe(422);
+    const corpo = (await res.json()) as { error: { message: string } };
+    expect(corpo.error.message).toContain("em rota");
+    expect(chamadas.some((c) => c.tabela === "rpc")).toBe(false);
+    expect(chamadas.some((c) => c.tabela === "commercial_orders")).toBe(false);
+  });
+
+  it("D-02: carga fora de montagem não remove item mesmo na_carga — 422", async () => {
+    const { cliente, chamadas } = fake(
+      {
+        id: "i1",
+        status: "na_carga",
+        status_comercial_ao_embarcar: "faturado",
+      },
+      { status: "removido" },
+      "em_rota",
+    );
+    vi.mocked(createClient).mockResolvedValue(cliente as never);
+
+    const res = await remover("o1");
+    expect(res.status).toBe(422);
+    const corpo = (await res.json()) as { error: { message: string } };
+    expect(corpo.error.message).toContain("montagem");
+    expect(chamadas.some((c) => c.tabela === "rpc")).toBe(false);
+    expect(chamadas.some((c) => c.tabela === "commercial_orders")).toBe(false);
   });
 
   it("pedido já entregue não sai da carga — nada é restaurado", async () => {

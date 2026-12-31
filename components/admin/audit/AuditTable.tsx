@@ -15,6 +15,7 @@ import {
   AdminDataTableSkeleton,
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -93,7 +94,7 @@ function colunasAdmin(
       celula: (row) =>
         row.resource_type ? (
           <span>
-            {row.resource_type}&nbsp;
+            {row.resource_type}{" "}
             <span className="font-mono">{shortId(row.resource_id)}</span>
           </span>
         ) : (
@@ -149,8 +150,8 @@ export function AuditTable({
       chave={(row) => row.id}
       vazio={{
         icon: ClipboardText,
-        headline: "Nenhum evento encontrado",
-        subcopy: "Ajuste os filtros para ver entradas do audit log.",
+        headline: marcar("Nenhum evento encontrado"),
+        subcopy: marcar("Ajuste os filtros para ver entradas do audit log."),
       }}
       paginacao={{
         temProxima: !!hasNextPage,

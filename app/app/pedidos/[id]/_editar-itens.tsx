@@ -47,7 +47,7 @@ import {
 import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { ItemDoPedido, PedidoComercial } from "@/lib/schemas/pedidos";
 
 import { ProductSearch } from "../novo/_produtos";
@@ -85,6 +85,7 @@ export function EditorDeItens({
   aoCancelar: () => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
 
   // Chave de linha nova: `crypto.randomUUID` não é garantido em SSR, e aqui a
   // lista só existe depois do clique — mesmo assim, `Date.now()` + contador é

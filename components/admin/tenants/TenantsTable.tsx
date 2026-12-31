@@ -11,6 +11,7 @@ import {
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
 import { TenantStatusBadge } from "@/components/admin/tenants/status-badge";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -150,8 +151,8 @@ export function TenantsTable({
       chave={(row) => row.id}
       vazio={{
         icon: Buildings,
-        headline: "Nenhum tenant encontrado",
-        subcopy: "Ajuste os filtros ou crie um novo tenant.",
+        headline: marcar("Nenhum tenant encontrado"),
+        subcopy: marcar("Ajuste os filtros ou crie um novo tenant."),
       }}
       paginacao={{
         temProxima: hasNextPage,

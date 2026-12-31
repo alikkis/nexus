@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/hooks/i18n/useT";
 
 /**
  * Field — campo canônico (D1-11 / A03, DESIGN.md §3.1).
@@ -160,7 +161,7 @@ export interface FormErrorItem {
  */
 export function FormErrorSummary({
   errors,
-  title = "Confira os campos destacados",
+  title,
   id = "form-error-summary",
   className,
 }: {
@@ -169,6 +170,7 @@ export function FormErrorSummary({
   id?: string;
   className?: string;
 }) {
+  const t = useT();
   if (errors.length === 0) return null;
   return (
     <div
@@ -180,7 +182,7 @@ export function FormErrorSummary({
         className,
       )}
     >
-      <p className="font-medium">{title}</p>
+      <p className="font-medium">{title ?? t("Confira os campos destacados")}</p>
       <ul className="mt-1 list-disc space-y-0.5 pl-5">
         {errors.map((e) => (
           <li key={e.id}>

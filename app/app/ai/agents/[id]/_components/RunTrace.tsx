@@ -53,14 +53,14 @@ function clip(text: string, max = 4000): string {
 export function RunTrace({
   toolCalls,
   finalText,
-  emptyMessage = "Sem trace disponível.",
+  emptyMessage,
 }: Props) {
   const t = useT();
   const steps = asArray(toolCalls);
 
   if (steps.length === 0 && !finalText) {
     return (
-      <p className="text-sm text-muted-foreground">{t(emptyMessage)}</p>
+      <p className="text-sm text-muted-foreground">{t(emptyMessage ?? "Sem trace disponível.")}</p>
     );
   }
 

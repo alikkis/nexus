@@ -15,7 +15,7 @@ export const COLUNAS_DO_VEICULO =
   "id, placa, veiculo_tipo, capacidade_kg, capacidade_m3, ativo, criados_em, atualizados_em";
 
 export const COLUNAS_DO_MOTORISTA =
-  "id, nome, telefone, capacidade_jornada_min, user_id, ativo, criados_em, atualizados_em";
+  "id, nome, telefone, capacidade_jornada_min, user_id, ativo, cnh_numero, cnh_categoria, cnh_validade, criados_em, atualizados_em";
 
 // A régua da placa saiu daqui para `./placa.ts`: a Expedição usava outra e
 // recusava o que a Frota aceita. Reexportado para não quebrar quem importa.
@@ -41,12 +41,63 @@ export const veiculoPatchSchema = z.object({
   ativo: z.boolean().optional(),
 });
 
+// ─── CNH do motorista (B0 · ficha do motorista) ──────────────────────────────
+//
+// A ficha da Frota guarda a habilitação (número, categoria e validade). A
+// normalização acontece na borda para o banco guardar sempre a mesma forma
+// (número só dígitos, categoria maiúscula, validade `date` em AAAA-MM-DD) e a
+// leitura da tela não depender de como o operador digitou. Campo vazio ou nulo
+// LIMPA o valor (o motorista sem CNH registrada continua válido); valor
+// preenchido com formato errado é 422, nunca vira nulo em silêncio.
+
+const AVISO_CNH_NUMERO = "A CNH deve ter 11 dígitos.";
+const AVISO_CNH_CATEGORIA = "Categoria de CNH inválida (use A–E, ex.: B ou AB).";
+const AVISO_CNH_VALIDADE = "Validade da CNH inválida (use AAAA-MM-DD).";
+
+const cnhNumero = z.preprocess(
+  (valor) => {
+    if (typeof valor !== "string") return valor;
+    const texto = valor.trim();
+    if (texto === "") return null;
+    return texto.replace(/[\s.-]/g, "");
+  },
+  z.string().regex(/^\d{11}$/, AVISO_CNH_NUMERO).nullable(),
+);
+
+const cnhCategoria = z.preprocess(
+  (valor) => {
+    if (typeof valor !== "string") return valor;
+    const texto = valor.trim().toUpperCase();
+    return texto === "" ? null : texto;
+  },
+  z.string().regex(/^[A-E]{1,2}$/, AVISO_CNH_CATEGORIA).nullable(),
+);
+
+const cnhValidade = z.preprocess(
+  (valor) => {
+    if (typeof valor !== "string") return valor;
+    const texto = valor.trim();
+    return texto === "" ? null : texto;
+  },
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, AVISO_CNH_VALIDADE)
+    .refine((valor) => {
+      const data = new Date(`${valor}T00:00:00Z`);
+      return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
+    }, "Data de validade da CNH inexistente.")
+    .nullable(),
+);
+
 export const motoristaCreateSchema = z.object({
   nome: z.string().trim().min(2, "Informe o nome").max(120),
   telefone: z.string().trim().max(30).nullable().optional(),
   capacidade_jornada_min: z.coerce.number().int().min(30).max(24 * 60).default(480),
   user_id: z.string().uuid().nullable().optional(),
   ativo: z.boolean().optional().default(true),
+  cnh_numero: cnhNumero.optional(),
+  cnh_categoria: cnhCategoria.optional(),
+  cnh_validade: cnhValidade.optional(),
 });
 
 export const motoristaPatchSchema = z.object({
@@ -55,6 +106,9 @@ export const motoristaPatchSchema = z.object({
   capacidade_jornada_min: z.coerce.number().int().min(30).max(24 * 60).optional(),
   user_id: z.string().uuid().nullable().optional(),
   ativo: z.boolean().optional(),
+  cnh_numero: cnhNumero.optional(),
+  cnh_categoria: cnhCategoria.optional(),
+  cnh_validade: cnhValidade.optional(),
 });
 
 export type VeiculoDaFrota = {
@@ -75,6 +129,9 @@ export type MotoristaDaFrota = {
   capacidade_jornada_min: number;
   user_id: string | null;
   ativo: boolean;
+  cnh_numero: string | null;
+  cnh_categoria: string | null;
+  cnh_validade: string | null;
   criados_em: string;
   atualizados_em: string;
 };

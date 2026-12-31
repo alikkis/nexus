@@ -21,6 +21,7 @@ import {
   AdminDataTableSkeleton,
   type ColunaAdmin,
 } from "@/components/admin/AdminDataTable";
+import { marcar } from "@/lib/i18n/dicionario";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -55,17 +56,17 @@ function countdownLabel(
 }
 
 const TYPE_LABELS: Record<AdminLgpdRequestType, string> = {
-  redact: "Anonimização cliente",
-  data_request: "Solicitação de dados",
-  store_redact: "Anonimização tenant",
+  redact: marcar("Anonimização cliente"),
+  data_request: marcar("Solicitação de dados"),
+  store_redact: marcar("Anonimização tenant"),
 };
 
 const STATUS_LABELS: Record<AdminLgpdStatus, string> = {
   received: "Recebido",
   processing: "Processando",
-  completed: "Concluído",
+  completed: marcar("Concluído"),
   failed: "Falhou",
-  pending_review: "Revisão",
+  pending_review: marcar("Revisão"),
 };
 
 const STATUS_VARIANT: Record<
@@ -91,7 +92,7 @@ const RISK_VARIANT: Record<
 
 const RISK_LABELS: Record<AdminLgpdRiskLevel, string> = {
   expired: "Vencido",
-  at_risk: "Crítico",
+  at_risk: marcar("Crítico"),
   warning: "Alerta",
   ok: "OK",
 };
@@ -216,8 +217,8 @@ export function LgpdRequestsTable({
       chave={(row) => row.id}
       vazio={{
         icon: Scales,
-        headline: "Nenhuma solicitação encontrada",
-        subcopy: "Ajuste os filtros para ver solicitações.",
+        headline: marcar("Nenhuma solicitação encontrada"),
+        subcopy: marcar("Ajuste os filtros para ver solicitações."),
       }}
       paginacao={{
         temProxima: !!hasNextPage,

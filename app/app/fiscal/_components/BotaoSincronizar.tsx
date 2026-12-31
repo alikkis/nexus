@@ -1,5 +1,6 @@
 "use client";
 
+import { preencher } from "@/lib/i18n/frase";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
@@ -38,7 +39,7 @@ export function BotaoSincronizar({ compacto = false }: { compacto?: boolean }) {
       }>("/api/v1/fiscal-entradas", {});
       const d = corpo.data;
       toast.success(
-        t(`${d.novas} nova(s), ${d.atualizadas} atualizada(s), ${d.erros} erro(s).`),
+        preencher(t("{va} nova(s), {vb} atualizada(s), {vc} erro(s)."), { va: d.novas, vb: d.atualizadas, vc: d.erros }),
       );
       if (d.aviso === "AGUARDAR_1H" || d.cstat === "656") {
         const quando = d.proximaTentativa
@@ -49,7 +50,7 @@ export function BotaoSincronizar({ compacto = false }: { compacto?: boolean }) {
           : null;
         toast.warning(
           quando
-            ? t(`A SEFAZ pediu para aguardar. Próxima tentativa a partir de ${quando}.`)
+            ? preencher(t("A SEFAZ pediu para aguardar. Próxima tentativa a partir de {va}."), { va: quando })
             : t("A SEFAZ pediu para aguardar cerca de 1 hora."),
         );
       }

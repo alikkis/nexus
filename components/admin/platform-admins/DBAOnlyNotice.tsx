@@ -18,15 +18,13 @@ export function DBAOnlyNotice() {
         <p className="text-sm leading-relaxed text-blue-800">
           {t("Conforme Spec 01 §3.4 T-04: adição, remoção ou alteração de")}{" "}
           <code className="rounded-md bg-blue-100 px-1 font-mono text-xs">
-            platform_admins
+            {t("platform_admins")}
           </code>{" "}
           {t("é feita exclusivamente via SQL pelo DBA, com nota explicativa em")}{" "}
           <code className="rounded-md bg-blue-100 px-1 font-mono text-xs">
-            api_audit_log
+            {t("api_audit_log")}
           </code>
-          {t(
-            ". Esta página é informativa e read-only — nenhum botão de modificação está disponível por design.",
-          )}
+          {t(". Esta página é informativa e read-only — nenhum botão de modificação está disponível por design.")}
         </p>
         <p className="pt-1">
           <Link

@@ -1,3 +1,4 @@
+import { simboloDaMoeda } from "@/lib/regiao/regiao";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Role } from "@/lib/auth/types";
@@ -21,9 +22,11 @@ export interface AssistenteCtx {
   requestId: string;
   supabase: SupabaseClient;
   admin: SupabaseClient;
+  /** Moeda da organização (`lib/regiao`). Ausente = padrão do produto. */
+  moeda?: string;
 }
 
 /** Moeda em centavos → "R$ 1.234,56". Uma regra só, ou cada tool formata de um jeito. */
-export function reais(cents: number): string {
-  return `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export function reais(cents: number, moeda = "BRL"): string {
+  return `${simboloDaMoeda(moeda)} ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }

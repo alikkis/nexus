@@ -16,6 +16,10 @@
  * ter visto qualquer tela do produto.
  */
 import { NEUTROS_DE_SAIDA, type MarcaDeSaida } from "@/lib/branding/saida";
+import { preencher } from "@/lib/i18n/frase";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { tagDeIdioma } from "@/lib/i18n/datas";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
 
 export interface InviteEmailOptions {
   inviterName: string;
@@ -31,6 +35,11 @@ export interface InviteEmailOptions {
   expiresAt: Date;
   /** A marca de quem convidou. Obrigatória — sem ela o e-mail não tem dono. */
   marca: MarcaDeSaida;
+  /**
+   * Idioma do e-mail: o de quem convidou. Quem recebe ainda não tem conta, então
+   * não há preferência própria para ler. Sem ele, o e-mail sai em português.
+   */
+  idioma?: Idioma;
 }
 
 export function buildInviteEmail(opts: InviteEmailOptions): {
@@ -38,11 +47,17 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
   html: string;
   text: string;
 } {
-  const expiresStr = opts.expiresAt.toLocaleString("pt-BR", {
+  const idioma = opts.idioma ?? IDIOMA_PADRAO;
+  const tr = (texto: string) => traduzir(texto, idioma);
+  const expiresStr = opts.expiresAt.toLocaleString(tagDeIdioma(idioma), {
     timeZone: "America/Sao_Paulo",
   });
   const marca = opts.marca.nome;
-  const subject = `${opts.inviterName} convidou você para a ${opts.orgName} no ${marca}`;
+  const subject = preencher(tr("{inviter} convidou você para a {org} no {marca}"), {
+    inviter: opts.inviterName,
+    org: opts.orgName,
+    marca,
+  });
 
   /**
    * O logo de quem convidou, quando há um.
@@ -66,50 +81,49 @@ export function buildInviteEmail(opts: InviteEmailOptions): {
     : "";
 
   const html = `<!doctype html>
-<html lang="pt-BR">
+<html lang="${tagDeIdioma(idioma)}">
 <body style="margin:0;padding:0;background:${NEUTROS_DE_SAIDA.fundo};font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:${NEUTROS_DE_SAIDA.texto}">
   <div style="max-width:560px;margin:0 auto;padding:32px 24px">
     ${logo}
     <h1 style="font-size:22px;line-height:1.3;margin:0 0 16px;color:${NEUTROS_DE_SAIDA.texto}">
-      Você foi convidado para a ${escapeHtml(opts.orgName)}
+      ${preencher(tr("Você foi convidado para a {org}"), { org: escapeHtml(opts.orgName) })}
     </h1>
     <p style="margin:0 0 16px;font-size:15px;line-height:1.5">
-      ${escapeHtml(opts.inviterName)} convidou você como
-      <strong>${escapeHtml(opts.role)}</strong> no ${escapeHtml(marca)}.
+      ${escapeHtml(opts.inviterName)} ${tr("convidou você como")}
+      <strong>${escapeHtml(opts.role)}</strong> ${tr("no {marca}.").replace("{marca}", escapeHtml(marca))}
     </p>
     ${
       opts.motorista
         ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.5">
-      Ao entrar, você vai direto para a <strong>expedição</strong> — a tela das suas
-      entregas, com o mapa da rota.
+      ${tr("Ao entrar, você vai direto para a <strong>expedição</strong> — a tela das suas entregas, com o mapa da rota.")}
     </p>`
         : ""
     }
     <p style="margin:24px 0">
       <a href="${opts.acceptUrl}" style="display:inline-block;padding:12px 24px;background:${opts.marca.accent};color:${opts.marca.accentFg};border-radius:6px;text-decoration:none;font-weight:600">
-        Aceitar convite
+        ${tr("Aceitar convite")}
       </a>
     </p>
     <p style="margin:0 0 8px;font-size:13px;color:${NEUTROS_DE_SAIDA.suave}">
-      Ou copie e cole este link no navegador:<br>
+      ${tr("Ou copie e cole este link no navegador:")}<br>
       <span style="word-break:break-all;color:${opts.marca.accent}">${opts.acceptUrl}</span>
     </p>
     <p style="margin:24px 0 0;font-size:13px;color:${NEUTROS_DE_SAIDA.suave}">
-      Este link expira em <strong>${expiresStr}</strong>. Se você não esperava este convite, pode ignorá-lo.
+      ${preencher(tr("Este link expira em <strong>{data}</strong>. Se você não esperava este convite, pode ignorá-lo."), { data: expiresStr })}
     </p>
   </div>
 </body>
 </html>`;
 
   const text = [
-    `Você foi convidado para a ${opts.orgName} como ${opts.role} no ${marca}.`,
+    preencher(tr("Você foi convidado para a {org} como {role} no {marca}."), { org: opts.orgName, role: opts.role, marca }),
     ...(opts.motorista
-      ? ["", "Ao entrar, você vai direto para a expedição — a tela das suas entregas, com o mapa da rota."]
+      ? ["", tr("Ao entrar, você vai direto para a expedição — a tela das suas entregas, com o mapa da rota.")]
       : []),
     "",
-    `Aceitar: ${opts.acceptUrl}`,
+    preencher(tr("Aceitar: {url}"), { url: opts.acceptUrl }),
     "",
-    `Expira em ${expiresStr}.`,
+    preencher(tr("Expira em {data}."), { data: expiresStr }),
   ].join("\n");
 
   return { subject, html, text };

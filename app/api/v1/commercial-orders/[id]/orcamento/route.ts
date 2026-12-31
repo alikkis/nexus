@@ -15,6 +15,7 @@ import { pepperDoOrcamentoInvalido } from "@/lib/comercial/pepper";
 import { gerarOrcamentoPdf } from "@/lib/comercial/orcamento-pdf";
 import { normalizaTelefone } from "@/lib/contacts/csv";
 import { env } from "@/lib/env";
+import { IDIOMA_DO_CLIENTE } from "@/lib/i18n/idioma-do-cliente";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -159,7 +160,12 @@ export async function POST(req: NextRequest, { params }: Params): Promise<Respon
   const supabase = await createClient();
   let gerado: { pdf: Buffer; numero: number; nomeEmpresa: string };
   try {
-    const resultado = await gerarOrcamentoPdf(supabase, authz.org.orgId, pedido.id);
+    const resultado = await gerarOrcamentoPdf(
+      supabase,
+      authz.org.orgId,
+      pedido.id,
+      IDIOMA_DO_CLIENTE,
+    );
     if (!resultado) return fail("not_found", "Pedido não encontrado.", 404, { requestId });
     gerado = resultado;
   } catch {

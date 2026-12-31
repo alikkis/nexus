@@ -73,7 +73,7 @@ export function InviteForm() {
       <form onSubmit={onSubmit} className="space-y-4">
         <FormField
           id="emails"
-          label="Emails"
+          label={t("Emails")}
           obrigatorio
           hint={t("Um por linha — vírgula e ponto-e-vírgula também valem. Máximo 20.")}
           erro={erroLocal}
@@ -118,9 +118,7 @@ export function InviteForm() {
           <span className="min-w-0">
             <span className="block text-sm font-medium">{t("Modo entregador")}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {t(
-                "Ao entrar, a pessoa vê só a expedição — no celular, com o mapa em tela cheia. Não concede permissão: o cargo continua valendo.",
-              )}
+              {t("Ao entrar, a pessoa vê só a expedição — no celular, com o mapa em tela cheia. Não concede permissão: o cargo continua valendo.")}
             </span>
           </span>
         </label>

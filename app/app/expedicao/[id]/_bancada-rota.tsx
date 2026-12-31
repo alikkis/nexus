@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 import {
   ArrowsOutSimple,
   CaretLeft,
@@ -16,7 +17,7 @@ import {
   MapPin,
   Warning,
 } from "@/lib/ui/icons";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import { fonteEhPontoConfirmado } from "@/lib/rotas/entradas";
 import { cn } from "@/lib/utils";
 
@@ -86,12 +87,12 @@ export function nomeDoClienteSemRepeticao(nome: string): string {
  * manual); os nominatim de rua/bairro/cidade são aproximações e precisam dizer
  * isso — o operador não pode achar que a porta foi localizada.
  */
-export function rotuloDaFonte(fonte: string | null | undefined): string | null {
+export function rotuloDaFonte(fonte: string | null | undefined, t: (texto: string) => string = (texto) => texto): string | null {
   if (!fonte) return null;
-  if (fonte === "nominatim:rua") return "Pino de rua";
-  if (fonte === "nominatim:bairro") return "Pino de bairro";
-  if (fonte === "nominatim:cidade") return "Pino de cidade";
-  if (fonte.startsWith("aproximado:")) return "Pino aproximado";
+  if (fonte === "nominatim:rua") return marcar(t("Pino de rua"));
+  if (fonte === "nominatim:bairro") return marcar(t("Pino de bairro"));
+  if (fonte === "nominatim:cidade") return marcar(t("Pino de cidade"));
+  if (fonte.startsWith("aproximado:")) return marcar(t("Pino aproximado"));
   if (fonteEhPontoConfirmado(fonte)) return "Porta";
   return null;
 }
@@ -114,15 +115,15 @@ const TOM_DO_ESTADO: Record<
   { rotulo: string; variante: "neutral" | "info" | "warning" | "success" | "error" }
 > = {
   pendente: { rotulo: "Pendente", variante: "neutral" },
-  proxima: { rotulo: "Próxima", variante: "info" },
+  proxima: { rotulo: marcar("Próxima"), variante: "info" },
   atendimento: { rotulo: "Em atendimento", variante: "warning" },
   entregue: { rotulo: "Entregue", variante: "success" },
   problema: { rotulo: "Problema", variante: "error" },
 };
 
 const ROTULO_DO_ETA: Record<NonNullable<ParadaDaBancada["etaMotivo"]>, string> = {
-  sem_saida: "sem horário de saída",
-  nao_calculada: "rota não calculada",
+  sem_saida: marcar("sem horário de saída"),
+  nao_calculada: marcar("rota não calculada"),
 };
 
 /** O traço é o "sem valor" da origem: aqui ele não pode virar hora. */
@@ -139,7 +140,7 @@ const ALTURA_MINIMA_DA_COLUNA = 360;
 const ROTULO_DA_FONTE: Record<FonteDoCalculo, string> = {
   ruas: "Rota pelas ruas",
   aproximada: "Ordem aproximada (linha reta)",
-  nao_calculada: "Sem cálculo de rota",
+  nao_calculada: marcar("Sem cálculo de rota"),
 };
 
 export function BancadaRota({
@@ -169,6 +170,7 @@ export function BancadaRota({
   aoMarcarEntrada?: (chave: string) => void;
 }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   /** No celular só uma das duas aparece por vez; o mapa continua montado. */
   const [vista, setVista] = React.useState<"lista" | "mapa">("lista");
   /** Paradas frescas para o efeito de seleção sem reinscrevê-lo a cada poll. */
@@ -309,8 +311,10 @@ export function BancadaRota({
                     {t("Falta no endereço")}: {parada.campos_faltando.join(", ")}
                   </p>
                 ) : null}
-                {rotuloDaFonte(parada.geo_fonte) ? (
-                  <p className="text-[12px] opacity-80">{rotuloDaFonte(parada.geo_fonte)}</p>
+                {rotuloDaFonte(parada.geo_fonte, t) ? (
+                  <p className="text-[12px] opacity-80">
+                    {t(rotuloDaFonte(parada.geo_fonte, t) as string)}
+                  </p>
                 ) : null}
                 {parada.geo_motivo ? (
                   <p className="text-[12px] opacity-80">{t(parada.geo_motivo)}</p>
@@ -496,9 +500,9 @@ export function BancadaRota({
                               <Badge variant="warning">{t("Sem coordenada")}</Badge>
                             ) : parada.precisao === "aproximada" ? (
                               <Badge variant="neutral">{t("Pino aproximado")}</Badge>
-                            ) : rotuloDaFonte(parada.geo_fonte) ? (
+                            ) : rotuloDaFonte(parada.geo_fonte, t) ? (
                               <Badge variant="success">
-                                {t(rotuloDaFonte(parada.geo_fonte) as string)}
+                                {t(rotuloDaFonte(parada.geo_fonte, t) as string)}
                                 {parada.geo_precisao_m != null
                                   ? ` · ${Math.round(parada.geo_precisao_m)} m`
                                   : ""}

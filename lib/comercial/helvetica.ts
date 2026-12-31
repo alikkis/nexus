@@ -1,3 +1,8 @@
+import {
+  LARGURAS_NEGRITO,
+  LARGURAS_REGULAR,
+} from "@/lib/pdf/fontes/larguras-liberation-sans.gerado";
+
 /**
  * A MÉTRICA DA HELVETICA — quanto cada caractere ocupa, em 1/1000 do tamanho
  * da fonte.
@@ -84,8 +89,19 @@ const TABELAS = {
   negrito: { ascii: ASCII_NEGRITO, latino: LATINO_NEGRITO },
 };
 
+/**
+ * Qual face medir. `helvetica` é a métrica AFM (pt-BR, o que o Mercos
+ * reproduz); `cirilica` é a Liberation Sans que o PDF ucraniano embute,
+ * medida no próprio arquivo, porque ela não tem a mesma largura da Helvetica.
+ */
+export type Fonte = "helvetica" | "cirilica";
+
 /** Largura de um caractere em 1/1000 do tamanho, ou `null` se fora da tabela. */
-function milesimos(codigo: number, negrito: boolean): number | null {
+function milesimos(codigo: number, negrito: boolean, fonte: Fonte): number | null {
+  if (fonte === "cirilica") {
+    const tabela = negrito ? LARGURAS_NEGRITO : LARGURAS_REGULAR;
+    return tabela[codigo] ?? null;
+  }
   const tabela = negrito ? TABELAS.negrito : TABELAS.normal;
   if (codigo >= 32 && codigo <= 126) return tabela.ascii[codigo - 32] ?? null;
   if (codigo >= 160 && codigo <= 255) return tabela.latino[codigo - 160] ?? null;
@@ -100,11 +116,16 @@ function milesimos(codigo: number, negrito: boolean): number | null {
  * no renderizador e virar uma terceira linha em cima da de baixo; errar para
  * cima só antecipa a quebra em uma palavra.
  */
-export function larguraDoTexto(texto: string, tamanho: number, negrito = false): number {
-  const doEspaco = milesimos(32, negrito) ?? 278;
+export function larguraDoTexto(
+  texto: string,
+  tamanho: number,
+  negrito = false,
+  fonte: Fonte = "helvetica",
+): number {
+  const doEspaco = milesimos(32, negrito, fonte) ?? 278;
   let total = 0;
   for (const caractere of texto) {
-    total += milesimos(caractere.codePointAt(0) ?? 0, negrito) ?? doEspaco;
+    total += milesimos(caractere.codePointAt(0) ?? 0, negrito, fonte) ?? doEspaco;
   }
   return (total / 1000) * tamanho;
 }
@@ -123,12 +144,13 @@ export function quebrarEmLinhas(
   coluna: { primeira: number; seguintes: number },
   tamanho: number,
   negrito = false,
+  fonte: Fonte = "helvetica",
 ): string[] {
   // Quebra explícita de parágrafo é conteúdo, não espaço: a observação do
   // pedido chega com `\n` e precisa sair em linhas separadas no PDF.
   const limpo = texto.replace(/\r\n?/g, "\n").trim();
   const paragrafos = limpo ? limpo.split("\n") : [""];
-  const larguraDoEspaco = larguraDoTexto(" ", tamanho, negrito);
+  const larguraDoEspaco = larguraDoTexto(" ", tamanho, negrito, fonte);
   const linhas: string[] = [];
   let atual = "";
   let larguraAtual = 0;
@@ -150,7 +172,7 @@ export function quebrarEmLinhas(
     }
 
     for (const palavra of palavras) {
-      const larguraPalavra = larguraDoTexto(palavra, tamanho, negrito);
+      const larguraPalavra = larguraDoTexto(palavra, tamanho, negrito, fonte);
       const limite = linhas.length === 0 ? coluna.primeira : coluna.seguintes;
       const acrescimo = atual === "" ? larguraPalavra : larguraDoEspaco + larguraPalavra;
 

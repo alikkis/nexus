@@ -81,7 +81,7 @@ function Conferencia({
         {ordem ?? "•"}
       </span>
       <div className="space-y-1">
-        <p className="text-sm font-medium">{c.rotulo}</p>
+        <p className="text-sm font-medium">{t(c.rotulo)}</p>
         <p className="text-xs text-muted-foreground">{c.oQueProtege}</p>
         {c.escolha === null ? (
           <p data-testid={`conferencia-${c.nome}-fixa`} className="text-xs text-muted-foreground">
@@ -96,7 +96,7 @@ function Conferencia({
                 checked={estado?.efetivo ?? false}
                 disabled={!podeEditar || salvando}
                 onCheckedChange={(v) => onToggle(c.nome, v)}
-                aria-label={c.rotulo}
+                aria-label={t(c.rotulo)}
               />
               <span className="text-xs text-muted-foreground">
                 {estado === undefined
@@ -144,9 +144,7 @@ export function PainelDeSeguranca() {
         <h3 className="text-sm font-medium">{t("Antes de cada mensagem sair")}</h3>
         <p className="text-xs text-muted-foreground">
           {t("O assistente escreve, e o sistema confere. São")} {CONFERENCIAS_DE_SAIDA.length}{" "}
-          {t(
-            "verificações, nesta ordem — a primeira que barra interrompe as seguintes, e o assistente recebe de volta o motivo para reescrever.",
-          )}
+          {t("verificações, nesta ordem — a primeira que barra interrompe as seguintes, e o assistente recebe de volta o motivo para reescrever.")}
         </p>
         <ul className="divide-y">
           {CONFERENCIAS_DE_SAIDA.map((c, i) => (

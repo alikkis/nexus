@@ -6,7 +6,8 @@ import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
-import { comoMoeda, numeroDoPedido } from "@/lib/format/moeda";
+import { numeroDoPedido } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
 import type { ItemDoPedido } from "@/lib/schemas/pedidos";
 import {
   BTN_REF,
@@ -38,6 +39,7 @@ interface TituloLista {
  */
 export function SecoesComerciais({ contactId }: { contactId: string }) {
   const t = useT();
+  const comoMoeda = useComoMoeda();
   const [pedidos, setPedidos] = useState<PedidoLista[] | null>(null);
   const [produtos, setProdutos] = useState<{ nome: string; qtd: number; total: number }[] | null>(
     null,
@@ -174,7 +176,7 @@ export function SecoesComerciais({ contactId }: { contactId: string }) {
               <li key={p.nome} className={`${CARD_REF} text-xs`}>
                 <div className="truncate font-medium">{p.nome}</div>
                 <div className="text-muted-foreground tabular-nums">
-                  {p.qtd} un. · {comoMoeda(p.total, "BRL")}
+                  {p.qtd} {t("un. ·")} {comoMoeda(p.total, "BRL")}
                 </div>
               </li>
             ))}

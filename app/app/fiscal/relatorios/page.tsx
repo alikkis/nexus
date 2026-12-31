@@ -24,16 +24,17 @@ import {
 } from "@/lib/fiscal/relatorios";
 import { COLUNAS_DA_ENTRADA, identificacaoDaEntrada } from "@/lib/schemas/fiscal-entrada";
 import { createClient } from "@/lib/supabase/server";
+import { marcar, traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
 const TIPOS = [
-  { id: "resumo", rotulo: "Resumo do período" },
-  { id: "fornecedores", rotulo: "Por fornecedor" },
-  { id: "mes", rotulo: "Por mês" },
-  { id: "produtos", rotulo: "Produtos mais comprados" },
-  { id: "canceladas", rotulo: "Canceladas" },
-  { id: "pendentes", rotulo: "Pendentes de conferência" },
+  { id: "resumo", rotulo: marcar("Resumo do período") },
+  { id: "fornecedores", rotulo: marcar("Por fornecedor") },
+  { id: "mes", rotulo: marcar("Por mês") },
+  { id: "produtos", rotulo: marcar("Produtos mais comprados") },
+  { id: "canceladas", rotulo: marcar("Canceladas") },
+  { id: "pendentes", rotulo: marcar("Pendentes de conferência") },
 ] as const;
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,6 +67,7 @@ export default async function RelatoriosPage({
   const ate = DATA.test(sp.ate ?? "") ? (sp.ate as string) : hoje();
 
   const { org, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   const tagIdioma = tagDeIdioma(user.idioma);
   const supabase = await createClient();
 
@@ -119,8 +121,8 @@ export default async function RelatoriosPage({
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Relatórios de entradas"
-        subtitle="Compras, impostos e pendências do período — com a mesma soma que o banco entrega."
+        title={t("Relatórios de entradas")}
+        subtitle={t("Compras, impostos e pendências do período — com a mesma soma que o banco entrega.")}
       />
 
       <form
@@ -129,7 +131,7 @@ export default async function RelatoriosPage({
       >
         <input type="hidden" name="tipo" value={tipo} />
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          De
+          {t("De")}
           <input
             type="date"
             name="de"
@@ -138,7 +140,7 @@ export default async function RelatoriosPage({
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          Até
+          {t("Até")}
           <input
             type="date"
             name="ate"
@@ -150,59 +152,59 @@ export default async function RelatoriosPage({
           type="submit"
           className="h-9 rounded-md bg-accent px-3 text-sm font-medium text-accent-foreground"
         >
-          Aplicar
+          {t("Aplicar")}
         </button>
         <span className="text-xs text-muted-foreground">
-          {resumo.notas} nota(s) no período · {resumo.canceladas} cancelada(s)
+          {resumo.notas} {t("nota(s) no período ·")} {resumo.canceladas} {t("cancelada(s)")}
         </span>
       </form>
 
       <NexusKpiGrid>
         <NexusKpi
-          label="Compras no período"
+          label={t("Compras no período")}
           value={comoMoeda(resumo.valor_cents, "BRL")}
           hint={`${resumo.notas_validas} nota(s) válida(s)`}
         />
         <NexusKpi
-          label="Impostos"
+          label={t("Impostos")}
           value={comoMoeda(resumo.impostos_cents, "BRL")}
           hint={`ICMS ${comoMoeda(resumo.icms_cents, "BRL")} · IPI ${comoMoeda(resumo.ipi_cents, "BRL")}`}
         />
         <NexusKpi
-          label="Produtos"
+          label={t("Produtos")}
           value={comoMoeda(resumo.produtos_cents, "BRL")}
           hint={`Frete ${comoMoeda(resumo.frete_cents, "BRL")}`}
         />
         <NexusKpi
-          label="Pendentes de conferência"
+          label={t("Pendentes de conferência")}
           value={pendentes.length}
           tone={pendentes.length > 0 ? "warning" : "default"}
-          hint="Estoque não se move sem aprovação"
+          hint={t("Estoque não se move sem aprovação")}
         />
       </NexusKpiGrid>
 
-      <nav className="flex flex-wrap gap-1" aria-label="Tipos de relatório">
-        {TIPOS.map((t) => (
+      <nav className="flex flex-wrap gap-1" aria-label={t("Tipos de relatório")}>
+        {TIPOS.map((tp) => (
           <Link
-            key={t.id}
-            href={`/app/fiscal/relatorios?tipo=${t.id}&de=${de}&ate=${ate}`}
-            aria-current={tipo === t.id ? "page" : undefined}
+            key={tp.id}
+            href={`/app/fiscal/relatorios?tipo=${tp.id}&de=${de}&ate=${ate}`}
+            aria-current={tipo === tp.id ? "page" : undefined}
             className={
-              tipo === t.id
+              tipo === tp.id
                 ? // `-ink`: a pílula ativa é `accent-soft`, e o accent puro sobre
                   // ela reprova AA no claro (a mesma classe do V-54).
                   "rounded-full border border-accent-600/40 bg-accent-soft px-3 py-1.5 text-sm text-accent-ink"
                 : "rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-text-muted hover:bg-surface-elevated"
             }
           >
-            {t.rotulo}
+            {t(tp.rotulo)}
           </Link>
         ))}
       </nav>
 
       {tipo === "resumo" && (
         <section className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="mb-3 text-sm font-medium">Composição do período</h2>
+          <h2 className="mb-3 text-sm font-medium">{t("Composição do período")}</h2>
           <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
             {[
               ["Produtos", resumo.produtos_cents],
@@ -239,17 +241,17 @@ export default async function RelatoriosPage({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Fornecedor</TableHead>
-                <TableHead className="text-right">Notas</TableHead>
-                <TableHead className="text-right">Compras</TableHead>
-                <TableHead className="text-right">Impostos</TableHead>
+                <TableHead>{t("Fornecedor")}</TableHead>
+                <TableHead className="text-right">{t("Notas")}</TableHead>
+                <TableHead className="text-right">{t("Compras")}</TableHead>
+                <TableHead className="text-right">{t("Impostos")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {fornecedores.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground">
-                    Nenhuma compra no período.
+                    {t("Nenhuma compra no período.")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -276,17 +278,17 @@ export default async function RelatoriosPage({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Mês</TableHead>
-                <TableHead className="text-right">Notas</TableHead>
-                <TableHead className="text-right">Compras</TableHead>
-                <TableHead className="text-right">Impostos</TableHead>
+                <TableHead>{t("Mês")}</TableHead>
+                <TableHead className="text-right">{t("Notas")}</TableHead>
+                <TableHead className="text-right">{t("Compras")}</TableHead>
+                <TableHead className="text-right">{t("Impostos")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {meses.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground">
-                    Nenhuma compra no período.
+                    {t("Nenhuma compra no período.")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -313,19 +315,19 @@ export default async function RelatoriosPage({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Produto</TableHead>
-                <TableHead>NCM</TableHead>
-                <TableHead className="text-right">Notas</TableHead>
-                <TableHead className="text-right">Quantidade</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Impostos</TableHead>
+                <TableHead>{t("Produto")}</TableHead>
+                <TableHead>{t("NCM")}</TableHead>
+                <TableHead className="text-right">{t("Notas")}</TableHead>
+                <TableHead className="text-right">{t("Quantidade")}</TableHead>
+                <TableHead className="text-right">{t("Total")}</TableHead>
+                <TableHead className="text-right">{t("Impostos")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {produtos.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground">
-                    Nenhum item no período — o XML completo pode ainda não ter chegado.
+                    {t("Nenhum item no período — o XML completo pode ainda não ter chegado.")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -359,11 +361,11 @@ export default async function RelatoriosPage({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead>Nota</TableHead>
-                <TableHead>Fornecedor</TableHead>
-                <TableHead>Emissão</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
-                <TableHead>Situação</TableHead>
+                <TableHead>{t("Nota")}</TableHead>
+                <TableHead>{t("Fornecedor")}</TableHead>
+                <TableHead>{t("Emissão")}</TableHead>
+                <TableHead className="text-right">{t("Valor")}</TableHead>
+                <TableHead>{t("Situação")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -371,8 +373,8 @@ export default async function RelatoriosPage({
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground">
                     {tipo === "canceladas"
-                      ? "Nenhuma nota cancelada no período."
-                      : "Nada pendente de conferência no período."}
+                      ? t("Nenhuma nota cancelada no período.")
+                      : t("Nada pendente de conferência no período.")}
                   </TableCell>
                 </TableRow>
               ) : (

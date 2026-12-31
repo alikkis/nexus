@@ -119,7 +119,7 @@ export function NovosProspects({
                   <p className="mt-0.5 flex flex-wrap items-center gap-1.5">
                     {p.whatsapp_potencial && (
                       <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[12px] font-medium text-emerald-800">
-                        WhatsApp
+                        {t("WhatsApp")}
                       </span>
                     )}
                     {p.ja_e_cliente && (

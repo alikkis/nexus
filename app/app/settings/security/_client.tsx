@@ -8,6 +8,7 @@ import { RecoveryCodesPanel } from "@/components/auth/RecoveryCodesPanel";
 import { MfaEnrollModal } from "@/components/auth/MfaEnrollModal";
 import { regenerateRecoveryCodes } from "@/app/actions/settings/regenerateRecoveryCodes";
 import { signOutEverywhere } from "@/app/actions/settings/signOutEverywhere";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 import {
   definirExigenciaDeMfa,
   desativarMfaDaConta,
@@ -60,6 +61,7 @@ export function SecurityClient({
     });
     if (!ok) return;
     startSignOut(async () => {
+      limparSelecoesF2();
       await signOutEverywhere();
     });
   }
@@ -95,9 +97,7 @@ export function SecurityClient({
           <div>
             <h2 className="text-sm font-semibold">{t("Verificação em duas etapas")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t(
-                "Além da senha, o sistema pede um código de 6 dígitos que só existe no seu celular. É a proteção que segura uma senha vazada.",
-              )}
+              {t("Além da senha, o sistema pede um código de 6 dígitos que só existe no seu celular. É a proteção que segura uma senha vazada.")}
             </p>
           </div>
           <span
@@ -116,9 +116,7 @@ export function SecurityClient({
           <div className="space-y-2">
             {obrigatorio ? (
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "Ela é obrigatória para administradores desta empresa, então não dá para desligar aqui. Um administrador pode mudar essa regra abaixo.",
-                )}
+                {t("Ela é obrigatória para administradores desta empresa, então não dá para desligar aqui. Um administrador pode mudar essa regra abaixo.")}
               </p>
             ) : (
               <Button
@@ -165,13 +163,9 @@ export function SecurityClient({
               }}
             />
             <span>
-              {t(
-                "Todo administrador desta empresa precisa configurar a verificação em duas etapas.",
-              )}
+              {t("Todo administrador desta empresa precisa configurar a verificação em duas etapas.")}
               <span className="mt-1 block text-xs text-muted-foreground">
-                {t(
-                  "Quando ligado, quem administra vê uma tela pedindo a configuração antes de usar o sistema. Ligue se a sua equipe mexe com dados de clientes — é a diferença entre uma senha vazada virar um susto ou virar um vazamento.",
-                )}
+                {t("Quando ligado, quem administra vê uma tela pedindo a configuração antes de usar o sistema. Ligue se a sua equipe mexe com dados de clientes — é a diferença entre uma senha vazada virar um susto ou virar um vazamento.")}
               </span>
             </span>
           </label>

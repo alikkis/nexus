@@ -31,11 +31,12 @@ import {
 import { usePessoasDaAgenda } from "@/hooks/agenda/usePessoasDaAgenda";
 import { CalendarPlus, CaretLeft, CaretRight } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
+import { marcar } from "@/lib/i18n/dicionario";
 
 const VISOES: Array<{ id: VisaoDaAgenda; rotulo: string }> = [
   { id: "dia", rotulo: "Dia" },
   { id: "semana", rotulo: "Semana" },
-  { id: "mes", rotulo: "Mês" },
+  { id: "mes", rotulo: marcar("Mês") },
 ];
 
 /**
@@ -113,7 +114,7 @@ export function AgendaClient({
   // o que a equipe lê ao ver o horário vago.
   const [cancelandoId, setCancelandoId] = React.useState<string | null>(null);
   const [motivo, setMotivo] = React.useState("");
-  const marcar = useMarcarAgendamento();
+  const marcarAgendamento = useMarcarAgendamento();
   const remarcar = useRemarcarAgendamento();
   const cancelar = useCancelarAgendamento();
   const desfecho = useRegistrarDesfecho();
@@ -478,7 +479,7 @@ export function AgendaClient({
                     )}
                   >
                     {opcao.nome}
-                    <span className="ml-1 tabular-nums opacity-70">{opcao.duracaoMin}min</span>
+                    <span className="ml-1 tabular-nums opacity-70">{opcao.duracaoMin}{t("min")}</span>
                   </button>
                 ))}
               </div>
@@ -495,7 +496,7 @@ export function AgendaClient({
                   // <primeira pessoa>" enquanto oferecia a jornada de outra —
                   // e marcava na agenda da primeira, que não tinha jornada.
                   pessoas.find((p) => p.id === tipo.donoId) ??
-                  pessoas[0] ?? { id: "", nome: "Você", trilha: 1 }
+                  pessoas[0] ?? { id: "", nome: marcar("Você"), trilha: 1 }
                 }
                 tipo={tipo.nome}
                 duracaoMin={tipo.duracaoMin}
@@ -545,7 +546,7 @@ export function AgendaClient({
                         return r;
                       });
                   }
-                  return marcar.mutateAsync({ event_type_id: tipo.id, starts_at: instante });
+                  return marcarAgendamento.mutateAsync({ event_type_id: tipo.id, starts_at: instante });
                 }}
                 // "VER NA AGENDA" — o botão que não fazia nada.
                 //

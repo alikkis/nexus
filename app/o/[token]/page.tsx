@@ -6,7 +6,11 @@ import { carregarOrcamentoPublico } from "@/lib/comercial/orcamento-publico";
 import { registrarCodigoInvalido } from "@/lib/comercial/orcamento-limite";
 import { tagDeIdioma } from "@/lib/i18n/datas";
 import type { Idioma } from "@/lib/i18n/idiomas";
-import { formatCentsBRL } from "@/lib/money";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { tCliente } from "@/lib/i18n/idioma-do-cliente";
+import { preencher } from "@/lib/i18n/frase";
+import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
+import { comoMoeda } from "@/lib/format/moeda";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FUSO_PADRAO } from "@/lib/tempo/fusos";
 
@@ -25,7 +29,7 @@ import { BotaoAprovar } from "./_aprovar";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Orçamento",
+  title: tCliente("Orçamento comercial"),
   robots: { index: false, follow: false },
 };
 
@@ -53,16 +57,20 @@ export default async function OrcamentoPublicoPage({
     notFound();
   }
 
+  const t = (texto: string) => traduzir(texto, orcamento.idioma);
+  const valor = (cents: number) =>
+    comoMoeda(cents, orcamento.moeda, { tag: tagDeIdioma(orcamento.idioma) });
+
   return (
     <main className="mx-auto w-full max-w-lg px-5 py-8">
       <header className="mb-6">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {orcamento.organizacao}
         </p>
-        <h1 className="mt-1 text-2xl font-semibold">Orçamento #{orcamento.numero}</h1>
+        <h1 className="mt-1 text-2xl font-semibold">{t("Orçamento #")}{orcamento.numero}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {orcamento.clienteNome} · {dataCurta(orcamento.criadoEm, orcamento.idioma)} ·{" "}
-          {orcamento.rotuloDoStatus}
+          {t(orcamento.rotuloDoStatus)}
         </p>
       </header>
 
@@ -75,13 +83,13 @@ export default async function OrcamentoPublicoPage({
           rel="noopener noreferrer"
           className="rounded-lg border px-3 py-2 text-sm font-medium underline-offset-4 hover:underline"
         >
-          Ver PDF
+          {t("Ver PDF")}
         </a>
         <a
           href={`/o/${token}/pdf?baixar=1`}
           className="rounded-lg border px-3 py-2 text-sm font-medium underline-offset-4 hover:underline"
         >
-          Baixar PDF
+          {t("Baixar PDF")}
         </a>
       </div>
 
@@ -92,41 +100,41 @@ export default async function OrcamentoPublicoPage({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{item.nome}</p>
                 <p className="text-xs text-muted-foreground">
-                  {item.quantidade} × {formatCentsBRL(item.precoUnitCents)}
-                  {item.descontoPct > 0 ? ` · ${item.descontoPct}% off` : ""}
+                  {item.quantidade} × {valor(item.precoUnitCents)}
+                  {item.descontoPct > 0 ? ` · ${preencher(t("{pct}% off"), { pct: item.descontoPct })}` : ""}
                 </p>
               </div>
-              <p className="shrink-0 text-sm tabular-nums">{formatCentsBRL(item.subtotalCents)}</p>
+              <p className="shrink-0 text-sm tabular-nums">{valor(item.subtotalCents)}</p>
             </li>
           ))}
         </ul>
 
         <dl className="mt-3 space-y-1 border-t pt-3 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Subtotal</dt>
-            <dd className="tabular-nums">{formatCentsBRL(orcamento.subtotalCents)}</dd>
+            <dt className="text-muted-foreground">{t("Subtotal")}</dt>
+            <dd className="tabular-nums">{valor(orcamento.subtotalCents)}</dd>
           </div>
           {orcamento.descontoCents > 0 ? (
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Desconto</dt>
-              <dd className="tabular-nums">− {formatCentsBRL(orcamento.descontoCents)}</dd>
+              <dt className="text-muted-foreground">{t("Desconto")}</dt>
+              <dd className="tabular-nums">− {valor(orcamento.descontoCents)}</dd>
             </div>
           ) : null}
           {orcamento.freteCents > 0 ? (
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Frete</dt>
-              <dd className="tabular-nums">{formatCentsBRL(orcamento.freteCents)}</dd>
+              <dt className="text-muted-foreground">{t("Frete")}</dt>
+              <dd className="tabular-nums">{valor(orcamento.freteCents)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between border-t pt-2 text-base font-semibold">
-            <dt>Total</dt>
-            <dd className="tabular-nums">{formatCentsBRL(orcamento.totalCents)}</dd>
+            <dt>{t("Total")}</dt>
+            <dd className="tabular-nums">{valor(orcamento.totalCents)}</dd>
           </div>
         </dl>
 
         {orcamento.condicaoPagamento ? (
           <p className="mt-3 text-xs text-muted-foreground">
-            Condição de pagamento: {orcamento.condicaoPagamento}
+            {t("Condição de pagamento:")} {orcamento.condicaoPagamento}
           </p>
         ) : null}
         {orcamento.observacoes ? (
@@ -137,16 +145,18 @@ export default async function OrcamentoPublicoPage({
       </section>
 
       <div className="mt-6">
-        <BotaoAprovar
-          token={token}
-          podeAprovar={orcamento.podeAprovar}
-          jaAprovado={orcamento.jaAprovado}
-          espera={orcamento.espera}
-        />
+        <IdiomaProvider locale={orcamento.idioma}>
+          <BotaoAprovar
+            token={token}
+            podeAprovar={orcamento.podeAprovar}
+            jaAprovado={orcamento.jaAprovado}
+            espera={orcamento.espera}
+          />
+        </IdiomaProvider>
       </div>
 
       <p className="mt-6 text-center text-[12px] leading-relaxed text-muted-foreground">
-        Ao aprovar, você confirma os itens, os valores e a condição de pagamento acima.
+        {t("Ao aprovar, você confirma os itens, os valores e a condição de pagamento acima.")}
       </p>
     </main>
   );

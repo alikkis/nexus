@@ -3768,6 +3768,58 @@ export type Database = {
           },
         ];
       };
+      contact_carteira_status_events: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          contact_id: string;
+          de: string;
+          id: string;
+          organization_id: string;
+          para: string;
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          contact_id: string;
+          de: string;
+          id?: string;
+          organization_id: string;
+          para: string;
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          contact_id?: string;
+          de?: string;
+          id?: string;
+          organization_id?: string;
+          para?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contact_carteira_status_events_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contact_carteira_status_events_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contact_carteira_status_events_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       contact_field_proposals: {
         Row: {
           campo: string;
@@ -6714,6 +6766,9 @@ export type Database = {
           ativo: boolean;
           atualizados_em: string;
           capacidade_jornada_min: number;
+          cnh_categoria: string | null;
+          cnh_numero: string | null;
+          cnh_validade: string | null;
           criados_em: string;
           disponibilidade: Json;
           id: string;
@@ -6727,6 +6782,9 @@ export type Database = {
           ativo?: boolean;
           atualizados_em?: string;
           capacidade_jornada_min?: number;
+          cnh_categoria?: string | null;
+          cnh_numero?: string | null;
+          cnh_validade?: string | null;
           criados_em?: string;
           disponibilidade?: Json;
           id?: string;
@@ -6740,6 +6798,9 @@ export type Database = {
           ativo?: boolean;
           atualizados_em?: string;
           capacidade_jornada_min?: number;
+          cnh_categoria?: string | null;
+          cnh_numero?: string | null;
+          cnh_validade?: string | null;
           criados_em?: string;
           disponibilidade?: Json;
           id?: string;
@@ -8897,6 +8958,7 @@ export type Database = {
           complemento: string | null;
           created_at: string;
           created_by: string | null;
+          owner_user_id: string | null;
           display_name: string;
           dpo_email: string | null;
           id: string;
@@ -8930,6 +8992,7 @@ export type Database = {
           complemento?: string | null;
           created_at?: string;
           created_by?: string | null;
+          owner_user_id?: string | null;
           display_name: string;
           dpo_email?: string | null;
           id?: string;
@@ -8963,6 +9026,7 @@ export type Database = {
           complemento?: string | null;
           created_at?: string;
           created_by?: string | null;
+          owner_user_id?: string | null;
           display_name?: string;
           dpo_email?: string | null;
           id?: string;
@@ -12144,6 +12208,44 @@ export type Database = {
         Returns: number;
       };
       fn_gasto_de_ia_do_mes: { Args: { p_org: string }; Returns: number };
+      fn_gerencia_atendimento: { Args: { p_org: string }; Returns: Json };
+      fn_gerencia_auditoria_acessos: {
+        Args: { p_fim: string; p_inicio: string; p_org: string };
+        Returns: Json;
+      };
+      fn_gerencia_credito: { Args: { p_org: string }; Returns: Json };
+      fn_gerencia_estoque_critico: { Args: { p_org: string }; Returns: Json };
+      fn_gerencia_financeiro: {
+        Args: { p_hoje: string; p_org: string };
+        Returns: Json;
+      };
+      fn_gerencia_itens_alterados: { Args: { p_org: string }; Returns: Json };
+      fn_gerencia_linhas_periodo: {
+        Args: { p_fim: string; p_inicio: string; p_org: string };
+        Returns: {
+          dia: string;
+          login: string;
+          tipo: string;
+          valor_cents: number;
+        }[];
+      };
+      fn_gerencia_orcamentos: {
+        Args: { p_fim: string; p_inicio: string; p_org: string };
+        Returns: Json;
+      };
+      fn_gerencia_por_login_dia: {
+        Args: { p_fim: string; p_inicio: string; p_org: string };
+        Returns: {
+          dia: string;
+          login: string;
+          resumo: Json;
+        }[];
+      };
+      fn_gerencia_recompra: { Args: { p_org: string }; Returns: Json };
+      fn_gerencia_resumo: {
+        Args: { p_fim: string; p_inicio: string; p_org: string };
+        Returns: Json;
+      };
       fn_importar_pedido_mercos: {
         Args: { p_org: string; p_pedido: Json };
         Returns: Json;
@@ -12268,6 +12370,7 @@ export type Database = {
       };
       fn_user_role_in: { Args: { p_org: string }; Returns: number };
       fn_user_role_in_org: { Args: { p_org: string }; Returns: string };
+      fn_is_org_owner: { Args: { p_org: string }; Returns: boolean };
       midpoint: { Args: { p_next: number; p_prev: number }; Returns: number };
       retrieve_top_k_chunks: {
         Args: {

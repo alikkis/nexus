@@ -95,7 +95,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
 
   async function criarTarefa() {
     if (titulo.trim().length < 2) {
-      toast.error("Dê um título para a tarefa.");
+      toast.error(t("Dê um título para a tarefa."));
       return;
     }
     try {
@@ -103,7 +103,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
         titulo: titulo.trim(),
         agendada_para: data || null,
       });
-      toast.success("Tarefa criada");
+      toast.success(t("Tarefa criada"));
       setTitulo("");
       setData("");
       await carregarTarefas();
@@ -123,7 +123,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
 
   function checkin(id: string) {
     if (!("geolocation" in navigator)) {
-      toast.error("Este aparelho não informa localização.");
+      toast.error(t("Este aparelho não informa localização."));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -134,12 +134,12 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
             checkin_lng: Number(pos.coords.longitude.toFixed(6)),
           })
           .then(() => {
-            toast.success("Check-in registrado");
+            toast.success(t("Check-in registrado"));
             return carregarTarefas();
           })
           .catch(showApiError);
       },
-      () => toast.error("Permita a localização para o check-in."),
+      () => toast.error(t("Permita a localização para o check-in.")),
       { timeout: 15000 },
     );
   }
@@ -151,7 +151,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
         resultado: resultadoAtv.trim() || undefined,
         observacao: obsAtv.trim() || undefined,
       });
-      toast.success("Atividade registrada");
+      toast.success(t("Atividade registrada"));
       setResultadoAtv("");
       setObsAtv("");
       await carregarAtividades();
@@ -165,7 +165,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
       [
         "﻿" +
           paraCSV(
-            ["Data", "Tipo", "Cliente", "Resultado", "Observação"],
+            ["Data", "Tipo", "Cliente", "Resultado", t("Observação")],
             atividades.map((a) => [
               new Date(a.ocorrida_em).toLocaleDateString(tagIdioma),
               a.tipo,
@@ -318,7 +318,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
                 >
                   <option value="visita">{t("Visita")}</option>
                   <option value="ligacao">{t("Ligação")}</option>
-                  <option value="whatsapp">WhatsApp</option>
+                  <option value="whatsapp">{t("WhatsApp")}</option>
                   <option value="email">{t("E-mail")}</option>
                   <option value="outro">{t("Outra")}</option>
                 </select>
@@ -343,7 +343,7 @@ export function TarefasClient({ podeRegistrar }: { podeRegistrar: boolean }) {
                 {t("Registrar atividade")}
               </Button>
               <Button size="sm" variant="outline" onClick={exportar}>
-                Excel
+                {t("Excel")}
               </Button>
             </Card>
           )}

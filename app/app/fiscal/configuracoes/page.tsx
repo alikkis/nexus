@@ -9,6 +9,7 @@ import type { ConfigFiscalSalva } from "@/lib/schemas/fiscal";
 import { createClient } from "@/lib/supabase/server";
 
 import { ConfiguracoesDaEntrada } from "./_components/ConfiguracoesDaEntrada";
+import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ function emBackoff(proximaTentativa: string | null): boolean {
  */
 export default async function ConfiguracoesFiscaisPage() {
   const { org, podeGerir, user } = await contextoFiscal();
+  const t = (texto: string) => traduzir(texto, user.idioma);
   // O menu já pede `manager` para esta tela; a página não redirecionava. Sem o
   // gate, um `agent` digitava a URL e via CNPJ, certificado A1 e o ritmo de
   // sincronização — configuração, não operação.
@@ -76,33 +78,31 @@ export default async function ConfiguracoesFiscaisPage() {
   return (
     <div className="space-y-6">
       <NexusPageHeader
-        title="Configurações fiscais"
-        subtitle="Identidade fiscal, certificado A1 e o ritmo da sincronização de notas de entrada."
+        title={t("Configurações fiscais")}
+        subtitle={t("Identidade fiscal, certificado A1 e o ritmo da sincronização de notas de entrada.")}
         actions={
           <Link
             href="/app/notas?aba=config"
             className="text-sm text-accent-ink underline-offset-4 hover:underline"
           >
-            Série, CFOP e endereço da emissão →
+            {t("Série, CFOP e endereço da emissão →")}
           </Link>
         }
       />
 
       {!config && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm">
-          <strong>Nada configurado ainda.</strong> Preencha o CNPJ, a UF e envie o certificado A1
-          para a SEFAZ começar a entregar as notas.
+          <strong>{t("Nada configurado ainda.")}</strong> {t("Preencha o CNPJ, a UF e envie o certificado A1 para a SEFAZ começar a entregar as notas.")}
         </p>
       )}
 
       {bloqueado && (
         <p className="rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm">
-          <strong>A SEFAZ pediu para aguardar (656).</strong> A próxima tentativa automática é
-          depois de{" "}
+          <strong>{t("A SEFAZ pediu para aguardar (656).")}</strong> {t("A próxima tentativa automática é depois de")}{" "}
           {cursor?.proxima_tentativa
             ? new Date(cursor.proxima_tentativa).toLocaleString(tagIdioma)
             : "1 hora"}
-          . Antecipar pode bloquear o CNPJ por consumo indevido.
+          {t(". Antecipar pode bloquear o CNPJ por consumo indevido.")}
         </p>
       )}
 
@@ -114,18 +114,18 @@ export default async function ConfiguracoesFiscaisPage() {
       />
 
       <section className="rounded-lg border border-border bg-surface p-4">
-        <h2 className="mb-3 text-sm font-medium">Estado do cursor</h2>
+        <h2 className="mb-3 text-sm font-medium">{t("Estado do cursor")}</h2>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           <div className="flex justify-between gap-2 sm:block">
-            <dt className="text-muted-foreground">Último NSU processado</dt>
+            <dt className="text-muted-foreground">{t("Último NSU processado")}</dt>
             <dd className="tabular-nums">{cursor?.ult_nsu ?? 0}</dd>
           </div>
           <div className="flex justify-between gap-2 sm:block">
-            <dt className="text-muted-foreground">NSU máximo informado pela SEFAZ</dt>
+            <dt className="text-muted-foreground">{t("NSU máximo informado pela SEFAZ")}</dt>
             <dd className="tabular-nums">{cursor?.max_nsu ?? 0}</dd>
           </div>
           <div className="flex justify-between gap-2 sm:block">
-            <dt className="text-muted-foreground">Atualizado em</dt>
+            <dt className="text-muted-foreground">{t("Atualizado em")}</dt>
             <dd>
               {cursor?.atualizado_em
                 ? new Date(cursor.atualizado_em).toLocaleString(tagIdioma)
@@ -133,13 +133,12 @@ export default async function ConfiguracoesFiscaisPage() {
             </dd>
           </div>
           <div className="flex justify-between gap-2 sm:block">
-            <dt className="text-muted-foreground">Último erro</dt>
+            <dt className="text-muted-foreground">{t("Último erro")}</dt>
             <dd className="break-words">{cursor?.ultimo_erro ?? "—"}</dd>
           </div>
         </dl>
         <p className="mt-3 text-xs text-muted-foreground">
-          O cursor só avança até o último documento gravado com sucesso. Se a importação falhar, a
-          próxima execução retoma do mesmo NSU — nenhuma nota é perdida.
+          {t("O cursor só avança até o último documento gravado com sucesso. Se a importação falhar, a próxima execução retoma do mesmo NSU — nenhuma nota é perdida.")}
         </p>
       </section>
     </div>

@@ -37,6 +37,10 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import React from "react";
 
 import { numeroDaCarga } from "@/lib/schemas/expedicao";
+import { traduzir } from "@/lib/i18n/dicionario";
+import { IDIOMA_PADRAO, type Idioma } from "@/lib/i18n/idiomas";
+import { familiaDoPdf } from "@/lib/pdf/fontes/fontes-pdf";
+import { valorNoPdf } from "@/lib/regiao/regiao";
 
 const styles = StyleSheet.create({
   page: { padding: 22, fontSize: 9, fontFamily: "Helvetica", color: "#1f2937" },
@@ -214,8 +218,11 @@ function numeroDoPedido(numero: number): string {
   return `PED-${String(numero).padStart(4, "0")}`;
 }
 
-function moeda(cents: number): string {
-  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatarMoeda(cents: number, idioma: Idioma): string {
+  return (cents / 100).toLocaleString(idioma === "uk" ? "uk-UA" : "pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function dataCurta(iso: string | null | undefined): string {
@@ -446,15 +453,17 @@ export function totaisPorCondicaoDePagamento(paradas: ParadaDoRomaneio[]): Total
 export function RomaneioPdf({
   emitente,
   carga,
+  idioma = IDIOMA_PADRAO,
 }: {
-  emitente: { nome: string };
+  emitente: { nome: string; moeda?: string };
   carga: RomaneioDados;
+  idioma?: Idioma;
 }) {
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
-        <ConteudoRomaneio emitente={emitente} carga={carga} />
-        <Rodape emitenteNome={emitente.nome} />
+      <Page size="A4" style={[styles.page, { fontFamily: familiaDoPdf(idioma) }]}>
+        <ConteudoRomaneio emitente={emitente} carga={carga} idioma={idioma} />
+        <Rodape emitenteNome={emitente.nome} idioma={idioma} />
       </Page>
     </Document>
   );
@@ -463,10 +472,15 @@ export function RomaneioPdf({
 function ConteudoRomaneio({
   emitente,
   carga,
+  idioma,
 }: {
-  emitente: { nome: string };
+  emitente: { nome: string; moeda?: string };
   carga: RomaneioDados;
+  idioma: Idioma;
 }) {
+  const tr = (texto: string) => traduzir(texto, idioma);
+  const moeda = (cents: number) => formatarMoeda(cents, idioma);
+  const valor = (cents: number) => valorNoPdf(cents, emitente.moeda, idioma === "uk" ? "uk-UA" : "pt-BR");
   const paradas = ordenarParadasDoRomaneio(carga.paradas);
   const produtos = agregarProdutosDaCarga(paradas);
   const totalCents = paradas.reduce((s, p) => s + p.total_cents, 0);
@@ -488,7 +502,7 @@ function ConteudoRomaneio({
       <View style={styles.header}>
         <Text style={styles.emitente}>{emitente.nome}</Text>
         <View style={styles.tituloBloco}>
-          <Text style={styles.tituloRotulo}>Romaneio</Text>
+          <Text style={styles.tituloRotulo}>{tr("Romaneio")}</Text>
           <Text style={styles.tituloNumero}>{numeroDaCarga(carga.numero)}</Text>
         </View>
         <View>
@@ -502,7 +516,7 @@ function ConteudoRomaneio({
 
       <View style={styles.linhaDataDeEntrega}>
         <View style={styles.campoDataDeEntrega}>
-          <Text style={styles.rotuloDataDeEntrega}>Data de entrega</Text>
+          <Text style={styles.rotuloDataDeEntrega}>{tr("Data de entrega")}</Text>
           <Text style={styles.espacoParaEscrever}>____/____/____</Text>
         </View>
       </View>
@@ -510,35 +524,35 @@ function ConteudoRomaneio({
       <View style={styles.faixa}>
         <View style={styles.linhaDados}>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Data:</Text>
+            <Text style={styles.rotulo}>{tr("Data:")}</Text>
             <Text style={styles.valor}>{dataCurta(paradas[0]?.emissao ?? new Date().toISOString())}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Nº Docs:</Text>
+            <Text style={styles.rotulo}>{tr("Nº Docs:")}</Text>
             <Text style={styles.valor}>{paradas.length}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Qtde Total:</Text>
+            <Text style={styles.rotulo}>{tr("Qtde Total:")}</Text>
             <Text style={styles.valor}>{totalItens.toFixed(4)}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Valor Total:</Text>
-            <Text style={styles.valor}>R$ {moeda(totalCents)}</Text>
+            <Text style={styles.rotulo}>{tr("Valor Total:")}</Text>
+            <Text style={styles.valor}>{valor(totalCents)}</Text>
           </View>
           {temPeso && (
             <View style={styles.campo}>
-              <Text style={styles.rotulo}>Peso:</Text>
-              <Text style={styles.valor}>{totalPeso.toFixed(3)} Kg</Text>
+              <Text style={styles.rotulo}>{tr("Peso:")}</Text>
+              <Text style={styles.valor}>{totalPeso.toFixed(3)} {tr("Kg")}</Text>
             </View>
           )}
         </View>
         <View style={styles.linhaDados}>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Descrição:</Text>
+            <Text style={styles.rotulo}>{tr("Descrição:")}</Text>
             <Text style={styles.valor}>{cidades.length > 0 ? cidades.join(" · ") : "—"}</Text>
           </View>
           <View style={styles.campo}>
-            <Text style={styles.rotulo}>Veículo:</Text>
+            <Text style={styles.rotulo}>{tr("Veículo:")}</Text>
             <Text style={styles.valor}>
               {/* O MOTORISTA NÃO É O VEÍCULO. A placa é opcional desde a
                   4.1.x; sem separar, a linha imprimia "Veículo: João" quando
@@ -546,7 +560,7 @@ function ConteudoRomaneio({
                   entra com prefixo explícito na mesma célula. */}
               {[
                 [carga.placa, carga.veiculo_tipo].filter(Boolean).join(" · ") || "—",
-                carga.motorista_nome ? `Motorista: ${carga.motorista_nome}` : null,
+                carga.motorista_nome ? `${tr("Motorista:")} ${carga.motorista_nome}` : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -555,18 +569,18 @@ function ConteudoRomaneio({
         </View>
       </View>
 
-      <Text style={styles.secao}>Pedidos</Text>
+      <Text style={styles.secao}>{tr("Pedidos")}</Text>
       {/* "Origem" era a palavra "Pedido" repetida em toda linha e "Id" repetia
           o número que já vai em "Nº Documento" — duas colunas de largura fixa
           que só roubavam espaço do cliente (e endereço quebrado é linha a
           mais). Saíram para caber Valor e Pagamento sem empurrar a carga para
           uma 3ª página. */}
       <View style={styles.cabecalhoTabela}>
-        <Text style={[styles.celula, { width: "13%" }]}>Nº Documento</Text>
-        <Text style={[styles.celula, { width: "11%" }]}>Emissão</Text>
-        <Text style={[styles.celula, { flex: 1 }]}>Cliente</Text>
-        <Text style={[styles.celula, { width: "15%" }]}>Pagamento</Text>
-        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>Valor</Text>
+        <Text style={[styles.celula, { width: "13%" }]}>{tr("Nº Documento")}</Text>
+        <Text style={[styles.celula, { width: "11%" }]}>{tr("Emissão")}</Text>
+        <Text style={[styles.celula, { flex: 1 }]}>{tr("Cliente")}</Text>
+        <Text style={[styles.celula, { width: "15%" }]}>{tr("Pagamento")}</Text>
+        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>{tr("Valor")}</Text>
       </View>
       {paradas.map((p, i) => (
         <View
@@ -582,7 +596,7 @@ function ConteudoRomaneio({
               <Text style={styles.endereco}>{p.endereco_entrega}</Text>
             ) : (
               <Text style={[styles.endereco, { color: "#b45309" }]}>
-                Sem endereço — confirme com o escritório
+                {tr("Sem endereço — confirme com o escritório")}
               </Text>
             )}
           </View>
@@ -594,13 +608,13 @@ function ConteudoRomaneio({
       ))}
 
       <View style={styles.cabecalhoProdutos}>
-        <Text style={[styles.celula, { width: "10%" }]}>Código</Text>
-        <Text style={[styles.celula, { width: "8%" }]}>Qtde</Text>
-        <Text style={[styles.celula, { flex: 1 }]}>Descrição</Text>
-        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>Valor Unit.</Text>
-        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>Valor Total</Text>
+        <Text style={[styles.celula, { width: "10%" }]}>{tr("Código")}</Text>
+        <Text style={[styles.celula, { width: "8%" }]}>{tr("Qtde")}</Text>
+        <Text style={[styles.celula, { flex: 1 }]}>{tr("Descrição")}</Text>
+        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>{tr("Valor Unit.")}</Text>
+        <Text style={[styles.celula, { width: "12%", textAlign: "right" }]}>{tr("Valor Total")}</Text>
         {temPeso && (
-          <Text style={[styles.celula, { width: "10%", textAlign: "right" }]}>Peso</Text>
+          <Text style={[styles.celula, { width: "10%", textAlign: "right" }]}>{tr("Peso")}</Text>
         )}
       </View>
       {produtos.map((p, i) => (
@@ -632,31 +646,31 @@ function ConteudoRomaneio({
           página (o gate de 2 páginas existe). A soma fecha com o Valor Total
           do rodapé. */}
       <View style={styles.fechamentoPagamento}>
-        <Text style={styles.totalRotulo}>Por meio de pagamento</Text>
+        <Text style={styles.totalRotulo}>{tr("Por meio de pagamento")}</Text>
         <Text style={styles.linhaPagamento}>
           {porPagamento
-            .map((t) => `${t.rotulo}: R$ ${moeda(t.totalCents)} (${t.pedidos})`)
+            .map((t) => `${tr(t.rotulo)}: ${valor(t.totalCents)} (${t.pedidos})`)
             .join("   ·   ")}
         </Text>
       </View>
 
       <View style={styles.rodapeTotais}>
         <View style={styles.totalBloco}>
-          <Text style={styles.totalRotulo}>Qtde Total</Text>
+          <Text style={styles.totalRotulo}>{tr("Qtde Total")}</Text>
           <Text style={styles.totalValor}>{totalItens.toFixed(4)}</Text>
         </View>
         <View style={styles.totalBloco}>
-          <Text style={styles.totalRotulo}>Nº Docs</Text>
+          <Text style={styles.totalRotulo}>{tr("Nº Docs")}</Text>
           <Text style={styles.totalValor}>{paradas.length}</Text>
         </View>
         <View style={styles.totalBloco}>
-          <Text style={styles.totalRotulo}>Valor Total</Text>
-          <Text style={styles.totalValor}>R$ {moeda(totalCents)}</Text>
+          <Text style={styles.totalRotulo}>{tr("Valor Total")}</Text>
+          <Text style={styles.totalValor}>{valor(totalCents)}</Text>
         </View>
         {temPeso && (
           <View style={styles.totalBloco}>
-            <Text style={styles.totalRotulo}>Peso Total</Text>
-            <Text style={styles.totalValor}>{totalPeso.toFixed(3)} Kg</Text>
+            <Text style={styles.totalRotulo}>{tr("Peso Total")}</Text>
+            <Text style={styles.totalValor}>{totalPeso.toFixed(3)} {tr("Kg")}</Text>
           </View>
         )}
       </View>
@@ -664,13 +678,14 @@ function ConteudoRomaneio({
   );
 }
 
-function Rodape({ emitenteNome }: { emitenteNome: string }) {
+function Rodape({ emitenteNome, idioma }: { emitenteNome: string; idioma: Idioma }) {
+  const tr = (texto: string) => traduzir(texto, idioma);
   return (
     <View style={styles.rodape} fixed>
       <Text>{emitenteNome}</Text>
       <Text
         render={({ pageNumber, totalPages }: { pageNumber: number; totalPages: number }) =>
-          `Página ${pageNumber} de ${totalPages}`
+          `${tr("Página")} ${pageNumber} ${tr("de")} ${totalPages}`
         }
       />
     </View>
@@ -678,9 +693,10 @@ function Rodape({ emitenteNome }: { emitenteNome: string }) {
 }
 
 export async function renderRomaneioPdf(
-  emitente: { nome: string },
+  emitente: { nome: string; moeda?: string },
   carga: RomaneioDados,
+  idioma: Idioma = IDIOMA_PADRAO,
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<RomaneioPdf emitente={emitente} carga={carga} />);
+  const buf = await renderToBuffer(<RomaneioPdf emitente={emitente} carga={carga} idioma={idioma} />);
   return buf as Buffer;
 }

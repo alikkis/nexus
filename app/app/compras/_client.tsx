@@ -43,6 +43,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { useT } from "@/hooks/i18n/useT";
 import { apiClient } from "@/lib/api/client";
 import { centavosDeBr } from "@/lib/format/moeda";
 import {
@@ -54,6 +55,7 @@ import { atualizarQueryDaUrl } from "@/lib/navigation/shallow";
 import { Package, Plus, Storefront, Trash } from "@/lib/ui/icons";
 
 import { mensagemDeErro } from "@/lib/ui/erros";
+import { marcar } from "@/lib/i18n/dicionario";
 type CompraLinha = {
   id: string;
   numero: number;
@@ -88,6 +90,7 @@ const VARIANTE: Record<string, React.ComponentProps<typeof Badge>["variant"]> = 
 };
 
 export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   // A aba é ESTADO LOCAL; a URL é espelho (deep-link lido na montagem) — ver
   // `lib/navigation/shallow.ts`. O `router.replace` de antes re-renderizava o
   // RSC do /app inteiro a cada clique de aba em produção.
@@ -107,8 +110,8 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
   return (
     <div className="space-y-6 p-6">
       <NexusPageHeader
-        title="Compras"
-        subtitle="Pedidos de compra aos fornecedores e quem os fornece."
+        title={t("Compras")}
+        subtitle={t("Pedidos de compra aos fornecedores e quem os fornece.")}
         navigation={
           // `aria-current`, não só classe. As outras barras de aba do produto
           // (`/app/products`, `/app/prospeccao`, `/app/expedicao/[id]`) marcam a
@@ -124,7 +127,7 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
               aria-current={aba === "pedidos" ? "page" : undefined}
               className={aba === "pedidos" ? "font-medium text-text" : "hover:text-text"}
             >
-              Pedidos
+              {t("Pedidos")}
             </button>
             <button
               type="button"
@@ -132,7 +135,7 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
               aria-current={aba === "fornecedores" ? "page" : undefined}
               className={aba === "fornecedores" ? "font-medium text-text" : "hover:text-text"}
             >
-              Fornecedores
+              {t("Fornecedores")}
             </button>
           </nav>
         }
@@ -147,6 +150,7 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const tagIdioma = useTagDeIdioma();
@@ -174,7 +178,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
       setErro("");
       setEstado((corpo.data ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar compras."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar compras.")));
       setEstado("error");
     }
   }, []);
@@ -198,10 +202,10 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Pedido</TableHead>
-          <TableHead>Fornecedor</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Criado em</TableHead>
+          <TableHead>{t("Pedido")}</TableHead>
+          <TableHead>{t("Fornecedor")}</TableHead>
+          <TableHead>{t("Status")}</TableHead>
+          <TableHead>{t("Criado em")}</TableHead>
           <TableHead className="w-0" />
         </TableRow>
       </TableHeader>
@@ -224,7 +228,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
             </TableCell>
             <TableCell className="text-right">
               <Button variant="ghost" size="sm" asChild>
-                <Link href={`/app/compras/${l.id}`}>Abrir</Link>
+                <Link href={`/app/compras/${l.id}`}>{t("Abrir")}</Link>
               </Button>
             </TableCell>
           </TableRow>
@@ -239,7 +243,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
         <FilterPrimary>
           <FilterSelect
             id="compras-status"
-            label="Status"
+            label={t("Status")}
             value={status}
             onChange={setStatus}
             options={[
@@ -255,7 +259,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
           <FilterActions>
             <div className="ml-auto flex gap-2">
               <Button onClick={() => setDialogoAberto(true)}>
-                <Plus className="mr-2 h-4 w-4" /> Nova compra
+                <Plus className="mr-2 h-4 w-4" /> {t("Nova compra")}
               </Button>
             </div>
           </FilterActions>
@@ -272,7 +276,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
             subcopy="Crie o primeiro pedido para comprar de um fornecedor e receber no estoque."
             primary={
               podeEscrever
-                ? { label: "Nova compra", onClick: () => setDialogoAberto(true) }
+                ? { label: marcar(t("Nova compra")), onClick: () => setDialogoAberto(true) }
                 : undefined
             }
           />
@@ -287,7 +291,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
             <div>
               <p className="font-medium">#{l.numero}</p>
               <p className="text-sm text-text-muted">
-                {nomeFornecedor(l.supplier_id) ?? "Sem fornecedor"}
+                {nomeFornecedor(l.supplier_id) ?? t("Sem fornecedor")}
               </p>
             </div>
             <Badge
@@ -326,6 +330,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
 }
 
 function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
+  const t = useT();
   const [linhas, setLinhas] = React.useState<Fornecedor[]>([]);
   const [busca, setBusca] = React.useState("");
   const [estado, setEstado] = React.useState<"loading" | "error" | "ready" | "empty">("loading");
@@ -340,7 +345,7 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
       setErro("");
       setEstado((corpo.data ?? []).length === 0 ? "empty" : "ready");
     } catch (e) {
-      setErro(mensagemDeErro(e, "Erro ao carregar fornecedores."));
+      setErro(mensagemDeErro(e, t("Erro ao carregar fornecedores.")));
       setEstado("error");
     }
   }, []);
@@ -354,11 +359,11 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Nome</TableHead>
-          <TableHead>CNPJ</TableHead>
-          <TableHead>E-mail</TableHead>
-          <TableHead>Telefone</TableHead>
-          <TableHead>Situação</TableHead>
+          <TableHead>{t("Nome")}</TableHead>
+          <TableHead>{t("CNPJ")}</TableHead>
+          <TableHead>{t("E-mail")}</TableHead>
+          <TableHead>{t("Telefone")}</TableHead>
+          <TableHead>{t("Situação")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -385,17 +390,17 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
         <FilterPrimary>
           <FilterSearch
             id="fornecedores-busca"
-            label="Buscar"
+            label={t("Buscar")}
             value={busca}
             onChange={setBusca}
-            placeholder="Buscar fornecedor pelo nome"
+            placeholder={t("Buscar fornecedor pelo nome")}
           />
         </FilterPrimary>
         {podeEscrever ? (
           <FilterActions>
             <div className="ml-auto flex gap-2">
               <Button onClick={() => setDialogoAberto(true)}>
-                <Plus className="mr-2 h-4 w-4" /> Novo fornecedor
+                <Plus className="mr-2 h-4 w-4" /> {t("Novo fornecedor")}
               </Button>
             </div>
           </FilterActions>
@@ -412,7 +417,7 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
             subcopy="Cadastre quem fornece os produtos que você compra."
             primary={
               podeEscrever
-                ? { label: "Novo fornecedor", onClick: () => setDialogoAberto(true) }
+                ? { label: marcar(t("Novo fornecedor")), onClick: () => setDialogoAberto(true) }
                 : undefined
             }
           />
@@ -450,6 +455,7 @@ function DialogNovaCompra({
   qtdPrefill: string | null;
   aoCriar: (id: string) => void;
 }) {
+  const t = useT();
   const [produtos, setProdutos] = React.useState<Produto[]>([]);
   // Catálogo vazio por FALHA não é catálogo vazio: o seletor dizia "Produto…" e
   // o operador concluía que o produto não existia (mesma classe do A11).
@@ -473,7 +479,7 @@ function DialogNovaCompra({
       })
       .catch(() => {
         setProdutos([]);
-        setErroProdutos("Não foi possível carregar o catálogo de produtos.");
+        setErroProdutos(t("Não foi possível carregar o catálogo de produtos."));
       });
   }, []);
 
@@ -500,16 +506,16 @@ function DialogNovaCompra({
             custo_unit_cents: Math.max(0, centavosDeBr(i.custo_reais) ?? 0),
           })),
       };
-      if (corpo.itens.length === 0) throw new Error("Adicione ao menos um item.");
+      if (corpo.itens.length === 0) throw new Error(t("Adicione ao menos um item."));
       const resp = await apiClient.post<{ data: { id: string } }>("/api/v1/purchase-orders", corpo);
-      nexusToast.success("Pedido de compra criado.");
+      nexusToast.success(t("Pedido de compra criado."));
       aoCriar(resp.data.id);
       onOpenChange(false);
       setItens([{ product_id: "", quantidade: "1", custo_reais: "" }]);
       setObservacoes("");
       setSupplierId("");
     } catch (e) {
-      const msg = mensagemDeErro(e, "Erro ao criar o pedido.");
+      const msg = mensagemDeErro(e, t("Erro ao criar o pedido."));
       setErroServidor(msg);
     } finally {
       setSubmetendo(false);
@@ -520,24 +526,24 @@ function DialogNovaCompra({
     <Dialog open={aberto} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Nova compra</DialogTitle>
+          <DialogTitle>{t("Nova compra")}</DialogTitle>
           <DialogDescription>
-            O pedido nasce como rascunho; enviar ao fornecedor é a próxima etapa.
+            {t("O pedido nasce como rascunho; enviar ao fornecedor é a próxima etapa.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Fornecedor (opcional)</Label>
+            <Label>{t("Fornecedor (opcional)")}</Label>
             <Select
               value={supplierId || "sem"}
               onValueChange={(v) => setSupplierId(v === "sem" ? "" : v)}
             >
-              <SelectTrigger aria-label="Fornecedor (opcional)">
-                <SelectValue placeholder="Sem fornecedor" />
+              <SelectTrigger aria-label={t("Fornecedor (opcional)")}>
+                <SelectValue placeholder={t("Sem fornecedor")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="sem">Sem fornecedor</SelectItem>
+                <SelectItem value="sem">{t("Sem fornecedor")}</SelectItem>
                 {fornecedores.map((f) => (
                   <SelectItem key={f.id} value={f.id}>
                     {f.nome}
@@ -548,7 +554,7 @@ function DialogNovaCompra({
           </div>
 
           <div className="space-y-2">
-            <Label>Itens</Label>
+            <Label>{t("Itens")}</Label>
             {erroProdutos && (
               <p role="alert" className="text-sm text-destructive">
                 {erroProdutos}{" "}
@@ -557,7 +563,7 @@ function DialogNovaCompra({
                   className="underline underline-offset-4"
                   onClick={carregarProdutos}
                 >
-                  Tentar novamente
+                  {t("Tentar novamente")}
                 </button>
               </p>
             )}
@@ -572,11 +578,11 @@ function DialogNovaCompra({
                     value={item.product_id || "nada"}
                     onValueChange={(v) => trocarItem(i, { product_id: v === "nada" ? "" : v })}
                   >
-                    <SelectTrigger aria-label="Produto">
-                      <SelectValue placeholder="Produto" />
+                    <SelectTrigger aria-label={t("Produto")}>
+                      <SelectValue placeholder={t("Produto")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="nada">Produto…</SelectItem>
+                      <SelectItem value="nada">{t("Produto…")}</SelectItem>
                       {produtos.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
                           {p.codigo ? `${p.codigo} · ` : ""}
@@ -587,15 +593,15 @@ function DialogNovaCompra({
                   </Select>
                   <Input
                     inputMode="numeric"
-                    aria-label="Quantidade"
-                    placeholder="Qtd"
+                    aria-label={t("Quantidade")}
+                    placeholder={t("Qtd")}
                     value={item.quantidade}
                     onChange={(e) => trocarItem(i, { quantidade: e.target.value })}
                   />
                   <Input
                     inputMode="decimal"
-                    aria-label="Custo unitário"
-                    placeholder="Custo (R$)"
+                    aria-label={t("Custo unitário")}
+                    placeholder={t("Custo (R$)")}
                     value={item.custo_reais}
                     onChange={(e) => trocarItem(i, { custo_reais: e.target.value })}
                     onBlur={() => {
@@ -611,7 +617,7 @@ function DialogNovaCompra({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Remover item"
+                    aria-label={t("Remover item")}
                     disabled={itens.length === 1}
                     onClick={() => setItens((ant) => ant.filter((_, idx) => idx !== i))}
                   >
@@ -627,17 +633,17 @@ function DialogNovaCompra({
                 setItens((ant) => [...ant, { product_id: "", quantidade: "1", custo_reais: "" }])
               }
             >
-              <Plus className="mr-2 h-4 w-4" /> Adicionar item
+              <Plus className="mr-2 h-4 w-4" /> {t("Adicionar item")}
             </Button>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="obs-compra">Observações</Label>
+            <Label htmlFor="obs-compra">{t("Observações")}</Label>
             <Input
               id="obs-compra"
               value={observacoes}
               onChange={(e) => setObservacoes(e.target.value)}
-              placeholder="Condição de pagamento, prazo, pedido do fornecedor…"
+              placeholder={t("Condição de pagamento, prazo, pedido do fornecedor…")}
             />
           </div>
 
@@ -646,11 +652,11 @@ function DialogNovaCompra({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button onClick={submeter} disabled={submetendo}>
             <Package className="mr-2 h-4 w-4" />
-            {submetendo ? "Criando…" : "Criar pedido"}
+            {submetendo ? "Criando…" : t("Criar pedido")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -665,6 +671,7 @@ function DialogNovoFornecedor({
   aberto: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const t = useT();
   const [nome, setNome] = React.useState("");
   const [cnpj, setCnpj] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -682,14 +689,14 @@ function DialogNovoFornecedor({
         email: email.trim() || undefined,
         telefone: telefone.trim() || undefined,
       });
-      nexusToast.success("Fornecedor cadastrado.");
+      nexusToast.success(t("Fornecedor cadastrado."));
       onOpenChange(false);
       setNome("");
       setCnpj("");
       setEmail("");
       setTelefone("");
     } catch (e) {
-      setErroServidor(mensagemDeErro(e, "Erro ao cadastrar fornecedor."));
+      setErroServidor(mensagemDeErro(e, t("Erro ao cadastrar fornecedor.")));
     } finally {
       setSubmetendo(false);
     }
@@ -699,26 +706,26 @@ function DialogNovoFornecedor({
     <Dialog open={aberto} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Novo fornecedor</DialogTitle>
-          <DialogDescription>Quem vende para você. CNPJ e contato são opcionais.</DialogDescription>
+          <DialogTitle>{t("Novo fornecedor")}</DialogTitle>
+          <DialogDescription>{t("Quem vende para você. CNPJ e contato são opcionais.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="forn-nome">Nome *</Label>
+            <Label htmlFor="forn-nome">{t("Nome *")}</Label>
             <Input id="forn-nome" value={nome} onChange={(e) => setNome(e.target.value)} />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="forn-cnpj">CNPJ</Label>
+              <Label htmlFor="forn-cnpj">{t("CNPJ")}</Label>
               <Input id="forn-cnpj" value={cnpj} onChange={(e) => setCnpj(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="forn-tel">Telefone</Label>
+              <Label htmlFor="forn-tel">{t("Telefone")}</Label>
               <Input id="forn-tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="forn-email">E-mail</Label>
+            <Label htmlFor="forn-email">{t("E-mail")}</Label>
             <Input
               id="forn-email"
               type="email"
@@ -730,7 +737,7 @@ function DialogNovoFornecedor({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button onClick={submeter} disabled={submetendo || nome.trim().length < 2}>
             {submetendo ? "Salvando…" : "Cadastrar"}

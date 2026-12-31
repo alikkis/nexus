@@ -161,14 +161,14 @@ export function LinhaDoTempo({
   return (
     <div className="space-y-5">
       {secoes.map((s) => (
-        <section key={s.chave} aria-label={s.rotulo}>
+        <section key={s.chave} aria-label={t(s.rotulo)}>
           <h2
             className={`mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide ${
               s.alerta ? "text-destructive" : "text-muted-foreground"
             }`}
           >
             {s.alerta ? <Warning className="size-4" aria-hidden /> : null}
-            {s.rotulo}
+            {t(s.rotulo)}
             <span className="font-normal normal-case">{s.itens.length}</span>
           </h2>
           <ul className="space-y-2">

@@ -36,14 +36,16 @@ import { IDS_DE_PROVEDOR, PROVEDORES } from "@/lib/ai/pontos/provedores";
 import { descreverErroDeValidacao } from "@/lib/ai/credenciais/erro-de-validacao";
 import { useT } from "@/hooks/i18n/useT";
 
-const formSchema = z.object({
-  // Derivado da lista única (`lib/ai/pontos/provedores.ts`), como a rota.
-  provider: z.enum(IDS_DE_PROVEDOR),
-  label: z.string().trim().min(1, "Obrigatório").max(80),
-  api_key: z.string().trim().min(8, "API key muito curta").max(2048),
-});
+function criarFormSchema(t: (texto: string) => string) {
+  return z.object({
+    // Derivado da lista única (`lib/ai/pontos/provedores.ts`), como a rota.
+    provider: z.enum(IDS_DE_PROVEDOR),
+    label: z.string().trim().min(1, t("Obrigatório")).max(80),
+    api_key: z.string().trim().min(8, t("API key muito curta")).max(2048),
+  });
+}
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof criarFormSchema>>;
 
 interface CreateResponse {
   data: CredentialRow;
@@ -56,6 +58,7 @@ interface Props {
 
 export function AddCredentialDialog({ open, onOpenChange }: Props) {
   const t = useT();
+  const formSchema = criarFormSchema(t);
   const router = useRouter();
   const qc = useQueryClient();
   const [provider, setProvider] = useState<Provider>("anthropic");
@@ -153,7 +156,7 @@ export function AddCredentialDialog({ open, onOpenChange }: Props) {
               <SelectContent>
                 {PROVEDORES.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    {p.rotulo}
+                    {t(p.rotulo)}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -17,7 +17,8 @@ import { RecorteDaLista } from "@/components/fiscal/RecorteDaLista";
 import { FilterActions, FilterBar } from "@/components/filters/FilterBar";
 import { NexusPageHeader } from "@/components/nexus-ui/layout/NexusPageHeader";
 import { paraCSV, reais, type LinhaABC, type LinhaAgregada } from "@/lib/comercial/relatorios";
-import { comoMoeda } from "@/lib/format/moeda";
+import { useComoMoeda } from "@/hooks/i18n/useMoeda";
+import { useT } from "@/hooks/i18n/useT";
 
 interface Textos {
   titulo: string;
@@ -74,6 +75,8 @@ function Tabela({
   nomeArquivo: string;
   comClasse?: boolean;
 }) {
+  const t = useT();
+  const comoMoeda = useComoMoeda();
   if (linhas.length === 0) {
     return <p className="text-sm text-muted-foreground">{textos.vazio}</p>;
   }
@@ -97,7 +100,7 @@ function Tabela({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40">
-              <TableHead>Nome</TableHead>
+              <TableHead>{t("Nome")}</TableHead>
               <TableHead className="text-right">{textos.qtd}</TableHead>
               <TableHead className="text-right">{textos.total}</TableHead>
               <TableHead className="text-right">{textos.ticket}</TableHead>
@@ -141,6 +144,7 @@ export function RelatoriosClient({
   recorteProdutos: RecorteDosProdutos;
   textos: Textos;
 }) {
+  const t = useT();
   return (
     <div className="space-y-4 p-4 sm:space-y-6 sm:p-6">
       <NexusPageHeader title={textos.titulo} subtitle={textos.subtitulo} />
@@ -179,12 +183,14 @@ export function RelatoriosClient({
           total={recorteProdutos.totalPedidos}
           descricao={textos.recortePedidos}
           className="mb-3"
+          t={t}
         />
         <RecorteDaLista
           mostrados={recorteProdutos.itensMostrados}
           total={recorteProdutos.totalItens}
           descricao={textos.recorteItens}
           className="mb-3"
+          t={t}
         />
         <Tabela linhas={abcProdutos} textos={textos} nomeArquivo={`abc-produtos-${dias}d.csv`} comClasse />
       </Card>

@@ -4,6 +4,7 @@ import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 
 import { differenceInDays, format, isBefore } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface SlaTimelineProps {
   received_at: string;
@@ -20,11 +21,12 @@ interface Milestone {
 function getMilestones(
   receivedAt: Date,
   requestType: string,
+  t: (texto: string) => string,
 ): { label: string; day: number }[] {
   if (requestType === "data_request") {
     return [
       { label: "Recebido", day: 0 },
-      { label: "Revisão intermediária", day: 5 },
+      { label: marcar(t("Revisão intermediária")), day: 5 },
       { label: "Entrega ao titular", day: 7 },
     ];
   }
@@ -32,7 +34,7 @@ function getMilestones(
   return [
     { label: "Recebido", day: 0 },
     { label: "Processamento", day: 10 },
-    { label: "Anonimização concluída", day: 15 },
+    { label: marcar(t("Anonimização concluída")), day: 15 },
   ];
 }
 
@@ -55,7 +57,7 @@ export function SlaTimeline({ received_at, due_at, request_type }: SlaTimelinePr
   const dueAt = new Date(due_at);
   const now = new Date();
 
-  const milestoneConfigs = getMilestones(receivedAt, request_type);
+  const milestoneConfigs = getMilestones(receivedAt, request_type, t);
   const milestones: (Milestone & { status: "completed" | "current" | "future" })[] =
     milestoneConfigs.map((m, idx) => {
       const date = new Date(
@@ -91,7 +93,7 @@ export function SlaTimeline({ received_at, due_at, request_type }: SlaTimelinePr
       {/* Progress bar */}
       <div className="space-y-1">
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>D+{daysElapsed} ({t("hoje")})</span>
+          <span>{t("D+")}{daysElapsed} ({t("hoje")})</span>
           <span>
             {daysRemaining > 0
               ? `${daysRemaining}${t("d restantes")}`
@@ -153,7 +155,7 @@ export function SlaTimeline({ received_at, due_at, request_type }: SlaTimelinePr
               </div>
               <div className={`pb-1 text-sm ${isLast ? "" : "pb-3"}`}>
                 <p className={`leading-tight ${labelColor}`}>
-                  D+{m.targetDay} — {t(m.label)}
+                  {t("D+")}{m.targetDay} — {t(m.label)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {format(m.date, "dd 'de' MMM yyyy", { locale: localeDaData })} · {rotuloStatus}

@@ -25,13 +25,13 @@ import { CommandPalette } from "@/components/shell/CommandPalette";
  * mismatch e sem efeito.
  */
 const semAssinatura = () => () => {};
-const atalhoNoCliente = () => (/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘K" : "Ctrl K");
+const atalhoNoCliente = (ctrlK: string) => (/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘K" : ctrlK);
 const atalhoNoServidor = () => "⌘K";
 
 export function SearchTrigger() {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const atalho = useSyncExternalStore(semAssinatura, atalhoNoCliente, atalhoNoServidor);
+  const atalho = useSyncExternalStore(semAssinatura, () => atalhoNoCliente(t("Ctrl K")), atalhoNoServidor);
 
   // `enableOnFormTags`: o atalho precisa funcionar com o cursor dentro do
   // composer do inbox, que é onde o operador passa o dia.

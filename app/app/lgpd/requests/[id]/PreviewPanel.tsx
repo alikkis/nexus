@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLgpdPreview, type LgpdPreviewCounts } from "@/hooks/useLgpdPreview";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface PreviewPanelProps {
   requestId: string;
@@ -26,7 +27,7 @@ const COUNT_LABELS: Record<keyof LgpdPreviewCounts, string> = {
   leads: "Leads",
   orders: "Pedidos",
   activities: "Atividades",
-  audit_entries: "Entradas de auditoria",
+  audit_entries: marcar("Entradas de auditoria"),
   consents: "Consentimentos",
 };
 
@@ -99,7 +100,7 @@ export function PreviewPanel({ requestId }: PreviewPanelProps) {
                   )}
                   {preview.contact.cpf_present && (
                     <p className="text-xs text-muted-foreground">
-                      CPF: {t("presente (valor ocultado)")}
+                      {t("CPF:")} {t("presente (valor ocultado)")}
                     </p>
                   )}
                 </div>
@@ -142,7 +143,7 @@ export function PreviewPanel({ requestId }: PreviewPanelProps) {
                     <SampleBlock label={t("Mensagens (recentes)")} rows={preview.sample.messages_recent} />
                   )}
                   {preview.sample.leads.length > 0 && (
-                    <SampleBlock label="Leads" rows={preview.sample.leads} />
+                    <SampleBlock label={t("Leads")} rows={preview.sample.leads} />
                   )}
                   {preview.sample.orders.length > 0 && (
                     <SampleBlock label={t("Pedidos")} rows={preview.sample.orders} />
@@ -151,8 +152,8 @@ export function PreviewPanel({ requestId }: PreviewPanelProps) {
               )}
 
               <p className="text-center text-xs text-muted-foreground">
-                {t("Gerado em")} {new Date(preview.generated_at).toLocaleString(tagDoIdioma)} · PII{" "}
-                {t("mascarada")} · CPF {t("não exibido")}
+                {t("Gerado em")} {new Date(preview.generated_at).toLocaleString(tagDoIdioma)} {t("· PII")}{" "}
+                {t("mascarada")} {t("· CPF")} {t("não exibido")}
               </p>
             </div>
           )}

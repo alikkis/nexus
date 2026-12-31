@@ -54,7 +54,7 @@ describe("GET /o/[token]/pdf", () => {
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
-    expect(gerarOrcamentoPdf).toHaveBeenCalledWith(expect.anything(), ORG, PEDIDO);
+    expect(gerarOrcamentoPdf).toHaveBeenCalledWith(expect.anything(), ORG, PEDIDO, "uk");
   });
 
   it("aceita o segmento v1 antigo pelo mesmo resolvedor", async () => {

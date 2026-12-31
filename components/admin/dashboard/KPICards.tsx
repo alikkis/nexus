@@ -2,6 +2,7 @@
 import { Buildings, Clock, WifiSlash, Scales, ChartBar } from "@/lib/ui/icons";
 import type { DashboardKPIs } from "@/app/api/v1/admin/dashboard/kpis/route";
 import { useT } from "@/hooks/i18n/useT";
+import { preencher } from "@/lib/i18n/frase";
 import { NexusKpi } from "@/components/nexus-ui/kpi/nexus-kpi";
 
 interface KPICardProps {
@@ -56,7 +57,7 @@ export function KPICards({ kpis }: KPICardsProps) {
         //
         // Quando o rótulo virar neutro de canal (Fase 3a, junto do seletor de
         // canal), ele passa a ter tradução de verdade e volta para `t()`.
-        label="Alertas WAHA"
+        label={preencher(t("Alertas {canal}"), { canal: "WAHA" })}
         value={kpis.waha_ban_alerts}
         subtitle={t("sessões com problema")}
         Icon={WifiSlash}

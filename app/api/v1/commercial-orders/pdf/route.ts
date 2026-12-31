@@ -50,7 +50,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     return fail("not_found", "Nenhum pedido encontrado.", 404, { requestId });
   }
 
-  const buf = await renderPedidosPdf(emitente, pedidos);
+  const buf = await renderPedidosPdf(emitente, pedidos, authz.user.idioma);
 
   // Um pedido no lote ganha o nome dele (`PED-0007.pdf`); mais de um, um
   // nome de lote. ASCII sempre — acento em filename quebra download em

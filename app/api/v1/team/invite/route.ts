@@ -117,6 +117,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       motorista: inv.motorista === true,
       expiresAt,
       marca,
+      idioma: authUser.idioma,
     });
 
     const result = await sendEmail({

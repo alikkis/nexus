@@ -345,7 +345,7 @@ export function ProspeccaoClient({
                       id="uf"
                       value={uf}
                       onChange={(e) => setUf(e.target.value)}
-                      placeholder="SC"
+                      placeholder={t("SC")}
                       maxLength={2}
                     />
                   </div>
@@ -427,9 +427,7 @@ export function ProspeccaoClient({
                   ))}
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  {t(
-                    "Valem nos resultados — a busca encontra todas as empresas da região e estes filtros ficam aplicados ao abrir.",
-                  )}
+                  {t("Valem nos resultados — a busca encontra todas as empresas da região e estes filtros ficam aplicados ao abrir.")}
                 </p>
               </div>
               {/* A BUSCA EM RODAPÉ FIXO. O botão ficava no fim de ~10 grupos de

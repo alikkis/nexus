@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import type { ConversationWithContact } from "@/hooks/inbox/useConversationsRealtime";
 import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
+import { preencher } from "@/lib/i18n/frase";
+import { marcar } from "@/lib/i18n/dicionario";
 
 interface Props {
   conversation: ConversationWithContact;
@@ -83,11 +85,11 @@ const COR_DO_COMANDO: Record<string, string> = {
  * informação: antes ele era `aria-hidden` e a única pista era o matiz.
  */
 const ROTULO_DO_COMANDO: Record<string, string> = {
-  humano: "Atendente no comando",
-  automatico: "Assistente no comando",
-  aguardando: "Aguardando atendente",
-  ninguem: "Sem responsável",
-  encerrada: "Conversa encerrada",
+  humano: marcar("Atendente no comando"),
+  automatico: marcar("Assistente no comando"),
+  aguardando: marcar("Aguardando atendente"),
+  ninguem: marcar("Sem responsável"),
+  encerrada: marcar("Conversa encerrada"),
 };
 
 function initials(name: string | null | undefined, fallback: string): string {
@@ -163,8 +165,9 @@ export function ConversationListItem({
   });
   const isAi = comando.quem === "automatico";
   const dot = COR_DO_COMANDO[comando.quem] ?? COR_DO_COMANDO.ninguem;
-  const rotuloDoComando =
-    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? "Sem responsável";
+  const rotuloDoComando = t(
+    ROTULO_DO_COMANDO[comando.quem] ?? ROTULO_DO_COMANDO.ninguem ?? t("Sem responsável"),
+  );
 
   // O número DA EMPRESA por onde esta conversa chegou — não o do cliente. Com
   // dois canais é o que decide o tom da resposta e qual número a pessoa vê
@@ -309,7 +312,7 @@ export function ConversationListItem({
                   "h-4 gap-1 px-1.5 text-[12px] font-normal",
                   isSelected ? "text-text" : "text-muted-foreground",
                 )}
-                title={`${t("Entrou por")} ${rotuloCanal}`}
+                title={preencher(t("Entrou por {canal}"), { canal: rotuloCanal })}
               >
                 <Phone size={9} weight="regular" aria-hidden />
                 {rotuloCanal}
@@ -330,7 +333,7 @@ export function ConversationListItem({
                 {unread}
                 {/* Um número sozinho não diz o que conta. "3 não lidas" é o que
                   o leitor de tela precisa ouvir para o selo significar algo. */}
-                <span className="sr-only"> {t("não lidas")}</span>
+                <span className="sr-only"> {preencher(t("{n} não lidas"), { n: unread })}</span>
               </Badge>
             )}
           </div>

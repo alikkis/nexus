@@ -71,9 +71,7 @@ export function FunisDoAgente({ funis, value, onChange, cobertura, disabled = fa
       <div>
         <h3 className="text-sm font-medium">{t("Em que negócios ele pode mexer")}</h3>
         <p className="text-xs text-muted-foreground">
-          {t(
-            "Marque os funis que este assistente cuida. Ele conversa com qualquer cliente, mas só move, edita ou encerra negócio dos funis marcados aqui.",
-          )}
+          {t("Marque os funis que este assistente cuida. Ele conversa com qualquer cliente, mas só move, edita ou encerra negócio dos funis marcados aqui.")}
         </p>
       </div>
 
@@ -124,9 +122,7 @@ export function FunisDoAgente({ funis, value, onChange, cobertura, disabled = fa
 
       {value.length === 0 ? (
         <p data-testid="agente-sem-funil" className="text-xs text-muted-foreground">
-          {t(
-            "Sem nenhum funil marcado, ele conversa com os clientes normalmente, mas não mexe em negócio nenhum — nem move, nem encerra, nem marca.",
-          )}
+          {t("Sem nenhum funil marcado, ele conversa com os clientes normalmente, mas não mexe em negócio nenhum — nem move, nem encerra, nem marca.")}
         </p>
       ) : null}
 

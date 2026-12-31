@@ -6,6 +6,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaAtual } from "@/lib/i18n/IdiomaProvider";
 import { ApiError } from "@/lib/api/types";
 import { numeroDoPedido } from "@/lib/format/moeda";
+import { marcar } from "@/lib/i18n/dicionario";
 
 type Variant = "error" | "warning" | "info";
 
@@ -35,43 +36,43 @@ type Variant = "error" | "warning" | "info";
 export const COPY: Record<string, { variant: Variant; msg?: string }> = {
   body_malformed: {
     variant: "error",
-    msg: "Requisição inválida. Recarregue e tente de novo.",
+    msg: marcar("Requisição inválida. Recarregue e tente de novo."),
   },
   cursor_malformed: {
     variant: "error",
-    msg: "Falha ao paginar. Volte ao início.",
+    msg: marcar("Falha ao paginar. Volte ao início."),
   },
   validation_error: {
     variant: "error",
-    msg: "Dados inválidos. Confira os campos destacados.",
+    msg: marcar("Dados inválidos. Confira os campos destacados."),
   },
   auth_required: {
     variant: "warning",
-    msg: "Sessão expirada. Faça login novamente.",
+    msg: marcar("Sessão expirada. Faça login novamente."),
   },
   forbidden_role: {
     variant: "warning",
-    msg: "Você não tem permissão para esta ação.",
+    msg: marcar("Você não tem permissão para esta ação."),
   },
   resource_not_found: {
     variant: "error",
-    msg: "Recurso não encontrado ou já removido.",
+    msg: marcar("Recurso não encontrado ou já removido."),
   },
   tenant_not_found: {
     variant: "error",
-    msg: "Organização não encontrada.",
+    msg: marcar("Organização não encontrada."),
   },
   idempotency_conflict: {
     variant: "warning",
-    msg: "Operação já processada.",
+    msg: marcar("Operação já processada."),
   },
   conversation_already_claimed: {
     variant: "warning",
-    msg: "Outro atendente já assumiu.",
+    msg: marcar("Outro atendente já assumiu."),
   },
   invalid_state: {
     variant: "warning",
-    msg: "Este caso já foi respondido ou fechado.",
+    msg: marcar("Este caso já foi respondido ou fechado."),
   },
   rate_limited: {
     variant: "warning",
@@ -79,11 +80,11 @@ export const COPY: Record<string, { variant: Variant; msg?: string }> = {
   },
   lgpd_anonymization_irreversible: {
     variant: "error",
-    msg: "Esta ação não pode ser desfeita: o contato já foi anonimizado.",
+    msg: marcar("Esta ação não pode ser desfeita: o contato já foi anonimizado."),
   },
   internal_error: {
     variant: "error",
-    msg: "Erro interno. Tente de novo em instantes.",
+    msg: marcar("Erro interno. Tente de novo em instantes."),
   },
 
   // ---- Agenda ----
@@ -155,32 +156,36 @@ const ROTULO_DO_CAMPO: Record<string, string> = {
   logradouro: "logradouro (rua)",
   cidade: "a cidade ou o CEP",
   cep: "CEP",
-  numero_end: "número do endereço",
+  numero_end: marcar("número do endereço"),
   cliente_nome: "nome do cliente",
   contact_id: "cliente",
   cliente_documento: "documento do cliente",
-  status: "situação do pedido",
-  previsao_entrega: "data de entrega",
-  itens: "itens do pedido",
+  status: marcar("situação do pedido"),
+  previsao_entrega: marcar("data de entrega"),
+  itens: marcar("itens do pedido"),
   quantidade: "quantidade do item",
-  preco_unit_cents: "preço unitário",
+  preco_unit_cents: marcar("preço unitário"),
   desconto_cents: "desconto em R$",
   desconto_pct: "desconto em %",
   frete_cents: "frete",
-  endereco_entrega: "endereço de entrega",
-  placa: "placa do veículo",
+  endereco_entrega: marcar("endereço de entrega"),
+  placa: marcar("placa do veículo"),
   motorista_nome: "motorista",
-  veiculo_tipo: "tipo do veículo",
+  veiculo_tipo: marcar("tipo do veículo"),
   order_ids: "pedidos selecionados",
 };
 
-function rotuloDoCampo(campo: string): string {
+function rotuloBrutoDoCampo(campo: string): string {
   return ROTULO_DO_CAMPO[campo] ?? campo.replace(/_/g, " ");
+}
+
+function rotuloDoCampo(campo: string): string {
+  return traduzir(rotuloBrutoDoCampo(campo), idiomaAtual());
 }
 
 /** "o logradouro (rua)" × "a cidade ou o CEP" — o artigo da régua §4. */
 function comArtigo(campo: string): string {
-  const rotulo = rotuloDoCampo(campo);
+  const rotulo = rotuloBrutoDoCampo(campo);
   return /^(a|o)\s/.test(rotulo) ? rotulo : `o ${rotulo}`;
 }
 
