@@ -50,7 +50,7 @@ test("captura — ficha de pedido aprovado envia o PDF sem link", async ({ page 
   await expect(page.getByText(/Aprove por aqui/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Copiar link" })).toHaveCount(0);
   const texto = await page.getByTestId("orcamento-mensagem").inputValue();
-  expect(texto).toContain("em PDF");
+  expect(texto).toContain("у PDF");
 
   const captura = await page.screenshot({ fullPage: false });
   await test.info().attach("ficha-envio-pos-orcamento-1440.png", {

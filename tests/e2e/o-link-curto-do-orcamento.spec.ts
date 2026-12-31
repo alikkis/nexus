@@ -59,10 +59,10 @@ test.describe("link curto do orçamento", () => {
       expect(resposta?.status(), "link válido responde 200").toBe(200);
 
       await expect(
-        publica.getByRole("heading", { level: 1, name: `Orçamento #${pedido.numero}` }),
+        publica.getByRole("heading", { level: 1, name: `Пропозиція №${pedido.numero}` }),
       ).toBeVisible({ timeout: 30_000 });
       await expect(publica.getByText(cliente, { exact: false })).toBeVisible();
-      await expect(publica.getByText("Total", { exact: true })).toBeVisible();
+      await expect(publica.getByText("Разом", { exact: true })).toBeVisible();
     } finally {
       await anonimo.close();
     }
@@ -78,9 +78,9 @@ test.describe("link curto do orçamento", () => {
     expect(resposta?.status(), "código inexistente tem de responder 404").toBe(404);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Link inválido ou vencido" }),
+      page.getByRole("heading", { level: 1, name: "Посилання недійсне або прострочене" }),
     ).toBeVisible();
-    await expect(page.getByText(/Orçamento #\d+/)).toHaveCount(0);
+    await expect(page.getByText(/(Orçamento #|Пропозиція №)\d+/)).toHaveCount(0);
     await expect(page.getByText(/Este link expirou|Este link foi revogado/i)).toHaveCount(0);
   });
 });
