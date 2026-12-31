@@ -1,0 +1,426 @@
+{
+  "schema": "expedicao-p6-mapa-v1",
+  "versao": "2026-12-27.1",
+  "sintetico_only": true,
+  "aviso": "Mapa declarativo para dry-run em copia sintetica descartavel. Nao contem regra de negocio nova; itens marcados a_confirmar dependem de contrato/paridade P2/P6. Migracao real e dado real ficam bloqueados ate G2 PASS no head exato + L1-L11. P4 (modulos opcionais) esta OFF por decisao do CTO.",
+  "fontes": [
+    "decisoes/ADR-001-expedicao-base-fleetbase.md (A-03, A-05, registros de decisao)",
+    "matriz-lacunas-nexus-vs-fleetbase.md (secao 4: mapeamento de dados/entidades)",
+    "plano-expedicao-fleetbase-base.md (P6: inventario/mapeamento, ferramenta idempotente, reconciliacao e URLs)",
+    "matriz-rastreabilidade-expedicao.md (R-01, R-07, R-12, R-14, R-16, R-19, R-20, V-01..V-05)",
+    "supabase/migrations/20261226140000_0398_expedicao_ponte_base.sql (tabela public.expedicao_correspondencia)"
+  ],
+  "correspondencia_entidades_permitidas": [
+    "organizacao",
+    "usuario",
+    "papel",
+    "pedido_comercial",
+    "carga",
+    "destino",
+    "comprovante",
+    "posicao",
+    "fechamento",
+    "veiculo",
+    "motorista"
+  ],
+  "entidades": [
+    {
+      "id": "organizacao",
+      "entidade_fixture": "organizacao",
+      "origem_tabela": "public.organizations",
+      "origem_colunas": ["id", "slug"],
+      "destino_modelos": ["Company"],
+      "correspondencia_entidade": "organizacao",
+      "chave_colunas": ["id"],
+      "autoridade": "Nexus (identidade/RLS) + base (Company operacional)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "a_confirmar_em_P2",
+      "regra": "Uma Company por organizacao (expedicao_conexoes.company_uuid unique); preservar organization_id e company_uuid sem reatribuir tenant. Rascunho sintetico usa ids syn-; nenhum slug real.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "colisao de company_uuid = 0",
+        "colisao de correspondencia = 0"
+      ]
+    },
+    {
+      "id": "usuario",
+      "entidade_fixture": "usuario",
+      "origem_tabela": "auth.users + public.user_organizations",
+      "origem_colunas": ["id", "user_id"],
+      "destino_modelos": ["User", "CompanyUser"],
+      "correspondencia_entidade": "usuario",
+      "chave_colunas": ["id"],
+      "autoridade": "Nexus (auth/RLS) + base (User/CompanyUser via SSO A-03)",
+      "contem_pii": true,
+      "pii_campos": ["email", "nome", "telefone"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "a_confirmar_em_P2",
+      "regra": "Provisionar User/CompanyUser por org via SSO/asserção (A-03); preservar correspondencia organization_id<->company_uuid e papel. Relatorio de dry-run nao imprime PII; dados vencidos/revogados nao migram (L11).",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "vinculo user<->company",
+        "sem PII no relatorio"
+      ]
+    },
+    {
+      "id": "papel",
+      "entidade_fixture": "papel",
+      "origem_tabela": "public.user_organizations.role",
+      "origem_colunas": ["id", "role"],
+      "destino_modelos": ["Role", "Policy", "Permission"],
+      "correspondencia_entidade": "papel",
+      "chave_colunas": ["id"],
+      "autoridade": "Nexus (matriz de papeis) + base (IAM/policies)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "a_confirmar",
+      "alvo_detalhado": "nomes de Role/Policy da base a confirmar em P2/B-11",
+      "regra": "Mapear viewer/agent/manager/admin do Nexus para Role/Policy/Permission equivalentes na base conforme matriz B-11; nao inventar papel/policy; motorista fica fora do console e usa BFF/ndm_ (A-03).",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "papeis desconhecidos = 0 ou divergencia listada"
+      ]
+    },
+    {
+      "id": "pedido_comercial",
+      "entidade_fixture": "pedido_comercial",
+      "origem_tabela": "public.commercial_orders",
+      "origem_colunas": ["id", "organization_id", "numero"],
+      "destino_modelos": ["Order", "Payload", "Entity", "Waypoint", "Place"],
+      "correspondencia_entidade": "pedido_comercial",
+      "chave_colunas": ["id"],
+      "autoridade": "Nexus (comercial/fiscal) + base (Order operacional espelhado)",
+      "contem_pii": true,
+      "pii_campos": ["cliente", "endereco (via destino)"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "snapshot operacional a confirmar no contrato P2",
+      "regra": "Criar/atualizar Order operacional a partir do pedido selecionado; preco, itens e dados fiscais permanecem no Nexus e NAO migram; status de entrega/devolucao volta ao pedido comercial de forma idempotente.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "1 correspondencia por pedido",
+        "sem campos fiscais/preco no payload da base"
+      ]
+    },
+    {
+      "id": "carga",
+      "entidade_fixture": "carga",
+      "origem_tabela": "public.shipments",
+      "origem_colunas": ["id", "organization_id", "numero", "status", "rota_versao_confirmada"],
+      "destino_modelos": ["Manifest", "Route", "ManifestEvent"],
+      "correspondencia_entidade": "carga",
+      "chave_colunas": ["id"],
+      "autoridade": "base (dominio operacional) + Nexus (numero/historico preservados)",
+      "contem_pii": true,
+      "pii_campos": ["motorista_nome", "placa", "origem_endereco"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "modelo exato Manifest multi-parada vs Manifest+Order a confirmar na arquitetura/P2",
+      "regra": "Carga do Nexus vira Manifest/Route com numero visivel, estado e historico multi-parada preservados; numero antigo nunca colide nem muda; equipe/inicio/fim/versao preservados; mapeamento fino de estados e rota (ADR-002) a confirmar no contrato P2. Rota antiga continua read-only/fallback (D-23).",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "numero visivel unico",
+        "historico de versoes sem perda",
+        "ids antigos resolvidos pela correspondencia"
+      ]
+    },
+    {
+      "id": "carga_parada",
+      "entidade_fixture": "carga_parada",
+      "origem_tabela": "public.shipment_orders",
+      "origem_colunas": ["shipment_id", "order_id", "sequencia", "status"],
+      "destino_modelos": ["ManifestStop", "Order", "Waypoint"],
+      "correspondencia_entidade": "carga",
+      "chave_colunas": ["shipment_id", "order_id"],
+      "autoridade": "base (ManifestStop/Order/Waypoint) + Nexus (status comercial/regras de separacao)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "agrupamento Order-por-pedido x Waypoint x ManifestStop a confirmar em P2",
+      "regra": "Preservar sequencia, status, motivo, entregue_em, separado_em, conferido, reconferir, janelas, veiculo/motorista por pedido e status_comercial_ao_embarcar; chave de correspondencia composta shipment_id:order_id para o vinculo carga<->parada.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "cada pedido embarque em exatamente uma parada por carga",
+        "sem perda de status/motivo"
+      ]
+    },
+    {
+      "id": "destino",
+      "entidade_fixture": "destino",
+      "origem_tabela": "public.shipment_destinations (+ shipment_destination_recoveries)",
+      "origem_colunas": ["id", "organization_id", "chave", "endereco", "latitude", "longitude"],
+      "destino_modelos": ["Place", "Waypoint"],
+      "correspondencia_entidade": "destino",
+      "chave_colunas": ["id"],
+      "autoridade": "base (Place/Waypoint) + Nexus (snapshot/entrada confirmada)",
+      "contem_pii": true,
+      "pii_campos": ["endereco", "latitude", "longitude", "contato"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "campos de precisao/fonte/entrada confirmada a confirmar em P2",
+      "regra": "Migrar destino como Place/Waypoint preservando snapshot imutavel, pino/fonte/precisao e confirmacao de entrada ('e aqui'); recuperacoes entram como metadados/vinculo ao complemento Nexus; dados vencidos nao migram (L11).",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "snapshot/hash imutavel",
+        "sem perda de entrada confirmada"
+      ]
+    },
+    {
+      "id": "destino_google_check",
+      "entidade_fixture": "destino_google_check",
+      "origem_tabela": "public.shipment_destination_google_checks",
+      "origem_colunas": ["id", "organization_id", "destination_id", "status", "versao"],
+      "destino_modelos": [],
+      "correspondencia_entidade": null,
+      "chave_colunas": ["id"],
+      "autoridade": "complemento Nexus (gate 422/CAS/evidencia)",
+      "contem_pii": true,
+      "pii_campos": ["endereco_consultado", "latitude_google", "longitude_google"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "complemento Nexus vinculado ao Place/Waypoint via correspondencia de destino",
+      "regra": "Nao migra para modelo da base; permanece no Nexus como complemento (status/evidencia/hash/CAS/justificativa) e referencia o destino pela correspondencia. Nenhuma regra nova; gate continua fail-closed.",
+      "reconciliacao": [
+        "contagem no complemento Nexus",
+        "vinculo destination_id -> correspondencia destino",
+        "sem perda de evidencia/CAS"
+      ]
+    },
+    {
+      "id": "rota_versao",
+      "entidade_fixture": "rota_versao",
+      "origem_tabela": "public.shipment_route_versions",
+      "origem_colunas": ["shipment_id", "versao", "ativa"],
+      "destino_modelos": ["Manifest", "ManifestEvent"],
+      "correspondencia_entidade": "carga",
+      "chave_colunas": ["shipment_id", "versao"],
+      "autoridade": "base (revision/route) + Nexus (versao confirmada/CAS)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "revision/optimized_at/route e versao confirmada como extensao/complemento (a confirmar em P2)",
+      "regra": "Preservar versao, algoritmo, veiculos, distancia, duracao, ativa e rota_versao_confirmada; versao confirmada pelo motorista vira campo/metadado do complemento se a base nao tiver equivalente; chave composta shipment_id:versao.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "uma versao ativa por carga",
+        "versao confirmada preservada"
+      ]
+    },
+    {
+      "id": "comprovante",
+      "entidade_fixture": "comprovante",
+      "origem_tabela": "public.shipment_proofs + bucket privado delivery-proofs",
+      "origem_colunas": ["id", "organization_id", "shipment_id", "order_id", "storage_path"],
+      "destino_modelos": ["Proof", "arquivo em bucket privado"],
+      "correspondencia_entidade": "comprovante",
+      "chave_colunas": ["id"],
+      "autoridade": "base (Proof) + storage privado com hash/tamanho verificados",
+      "contem_pii": true,
+      "pii_campos": ["observacao", "storage_path", "foto/assinatura"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "file_uuid/order_uuid/subject_uuid/remarks/raw_data a confirmar no contrato P2",
+      "regra": "Copiar arquivo do bucket privado e verificar sha256/tamanho; manter vinculo ao pedido/parada/prova e URL apenas assinada/privada (nunca publica); dados vencidos nao migram (L11). Fixture sintetica guarda so hash/tamanho, sem imagem real.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "hash/tamanho conferem",
+        "zero URL publica",
+        "vinculo ao Proof correto"
+      ]
+    },
+    {
+      "id": "posicao",
+      "entidade_fixture": "posicao",
+      "origem_tabela": "public.shipment_positions",
+      "origem_colunas": ["id", "organization_id", "shipment_id", "em"],
+      "destino_modelos": ["Position", "ManifestEvent"],
+      "correspondencia_entidade": "posicao",
+      "chave_colunas": ["id"],
+      "autoridade": "base (Position/timeline)",
+      "contem_pii": true,
+      "pii_campos": ["latitude", "longitude", "por"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "campos de posicao/timeline a confirmar em P2",
+      "regra": "Migrar historico de posicoes vinculado a carga/manifest, respeitando teto/limites e retencao (90 dias apos conclusao no N1 e teto do controlador); somente carga em rota na origem; dados vencidos nao migram.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "vinculo carga<->Position",
+        "sem posicao fora de rota",
+        "retencao aplicada antes de migrar"
+      ]
+    },
+    {
+      "id": "fechamento",
+      "entidade_fixture": "fechamento",
+      "origem_tabela": "public.shipment_closings",
+      "origem_colunas": ["id", "organization_id", "shipment_id", "liquido_cents"],
+      "destino_modelos": [],
+      "correspondencia_entidade": "fechamento",
+      "chave_colunas": ["id"],
+      "autoridade": "complemento Nexus (regra/PDF/permissao de conciliacao)",
+      "contem_pii": true,
+      "pii_campos": ["conferente_nome", "observacao"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "CashHandover/Ledger somente se A-06 adotar; default complemento Nexus",
+      "regra": "Preservar 8 linhas, totais, diferenca, conferido/conferente e acao separada de conciliar (manager); sem duplicar lancamento financeiro; nao migra para a base no recorte atual.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "totais/diferenca preservados",
+        "sem duplicacao de lancamento"
+      ]
+    },
+    {
+      "id": "aviso",
+      "entidade_fixture": "aviso",
+      "origem_tabela": "public.shipment_notices",
+      "origem_colunas": ["id", "organization_id", "shipment_id", "status"],
+      "destino_modelos": [],
+      "correspondencia_entidade": null,
+      "chave_colunas": ["id"],
+      "autoridade": "complemento Nexus (WAHA)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "nao migra para a base; drenar antes do corte",
+      "regra": "Fila/claim/idempotencia do aviso WhatsApp permanecem no Nexus; drenar outbox/filas/notices antes do corte; nao criar notificacao duplicada na base.",
+      "reconciliacao": [
+        "contagem no complemento Nexus",
+        "fila drenada antes do corte",
+        "sem aviso duplicado"
+      ]
+    },
+    {
+      "id": "veiculo",
+      "entidade_fixture": "veiculo",
+      "origem_tabela": "public.fleet_vehicles",
+      "origem_colunas": ["id", "organization_id", "placa", "veiculo_tipo"],
+      "destino_modelos": ["Vehicle", "FleetVehicle"],
+      "correspondencia_entidade": "veiculo",
+      "chave_colunas": ["id"],
+      "autoridade": "base (Vehicle/FleetVehicle)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "campos de capacidade/ativo e Fleet a confirmar em P2",
+      "regra": "Preservar placa normalizada, tipo, capacidade kg/m3, ativo e vinculo a Fleet; ficha completa P4A permanece OFF por decisao do CTO.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "placa normalizada unica por org",
+        "capacidades preservadas"
+      ]
+    },
+    {
+      "id": "motorista",
+      "entidade_fixture": "motorista",
+      "origem_tabela": "public.fleet_drivers",
+      "origem_colunas": ["id", "organization_id", "user_id", "nome"],
+      "destino_modelos": ["Driver", "FleetDriver"],
+      "correspondencia_entidade": "motorista",
+      "chave_colunas": ["id"],
+      "autoridade": "base (Driver/FleetDriver) + Nexus (auth/RLS e credencial ndm_ via BFF)",
+      "contem_pii": true,
+      "pii_campos": ["nome", "telefone"],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "campos de disponibilidade/restricao/capacidade e vinculo user<->driver a confirmar em P2",
+      "regra": "Preservar nome/telefone (PII controlada), capacidade de jornada, disponibilidade, restricoes, ativo e vinculo user/company; motorista nao entra no console (papel fora de fn_user_org_ids); auth segue A-03.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "vinculo driver<->user/company",
+        "sem PII no relatorio"
+      ]
+    },
+    {
+      "id": "motorista_alias",
+      "entidade_fixture": "motorista_alias",
+      "origem_tabela": "public.fleet_driver_aliases",
+      "origem_colunas": ["driver_id", "chave_normalizada", "grafia"],
+      "destino_modelos": ["Driver (aliases/metadados)"],
+      "correspondencia_entidade": "motorista",
+      "chave_colunas": ["driver_id", "chave_normalizada"],
+      "autoridade": "base (alias do Driver)",
+      "contem_pii": false,
+      "pii_campos": [],
+      "status_mapeamento": "documentado",
+      "alvo_detalhado": "estrutura de aliases na base a confirmar em P2",
+      "regra": "Preservar aliases de grafia normalizada vinculados ao Driver correspondente; detectar colisao/duplicidade por (organization_id, driver_id, chave_normalizada).",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "cada alias vinculado a um Driver",
+        "colisao = 0"
+      ]
+    },
+    {
+      "id": "credencial_motorista",
+      "entidade_fixture": "credencial_motorista",
+      "origem_tabela": "public.offline_devices + public.motorista_app_credentials",
+      "origem_colunas": ["id", "organization_id", "user_id", "revoked_at"],
+      "destino_modelos": [],
+      "correspondencia_entidade": null,
+      "chave_colunas": ["id"],
+      "autoridade": "Nexus/BFF (credencial ndm_ via BFF; A-03)",
+      "contem_pii": true,
+      "pii_campos": ["token_hash", "token_prefix", "last_seen_ip", "nome_aparelho"],
+      "status_mapeamento": "a_confirmar",
+      "alvo_detalhado": "adaptador/dispositivo na base ou BFF a confirmar em P2/A-03; default BFF",
+      "regra": "Nao migrar token em claro; preservar apenas hash/expiração/revogação no Nexus/BFF; dispositivo/credencial continua valido ou reemissao comunicada; dry-run sintetico so guarda flags booleanas, nunca token/hash.",
+      "reconciliacao": [
+        "contagem por organization_id",
+        "revogados nao migram",
+        "sem token/hash no relatorio"
+      ]
+    }
+  ],
+  "urls": {
+    "schema": "expedicao-p6-urls-v1",
+    "regra": "R-20/V-05: todos os deep links atuais resolvem ou redirecionam sem 404; bookmarks e ?aba= preservados; [id] antigo e numero antigo resolvidos por expedicao_correspondencia; destino final da nova UI a confirmar em P3/P6, sem inventar rota.",
+    "rotas": [
+      {
+        "padrao": "/app/expedicao",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/nova",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/[id]",
+        "acao": "resolver [id] antigo via correspondencia ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/[id]/rota",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/[id]/fechamento",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/[id]/motorista",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao/[id]/resumo",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/expedicao?aba=rota|fechamento|motorista",
+        "acao": "preservar query ?aba= no redirect/resolucao",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/app/frota",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      },
+      {
+        "padrao": "/motorista/",
+        "acao": "resolver ou redirecionar sem 404",
+        "status": "requisito_P6"
+      }
+    ]
+  }
+}

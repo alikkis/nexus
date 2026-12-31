@@ -13,6 +13,7 @@ error-pages.spec.ts
 expedicao-acao-do-cabecalho.spec.ts
 expedicao-adicionar-por-item.spec.ts
 expedicao-editar-carga.spec.ts
+expedicao-f2-preview.spec.ts
 expedicao-fase0.spec.ts
 expedicao-lacunas-qa.spec.ts
 expedicao-live-ops-preview.spec.ts

@@ -1496,3 +1496,14 @@ body {
     height: calc(100% + 3rem);
   }
 }
+
+/* Aviso global (sonner): sem fade de opacidade.
+   O sonner anima `opacity` na entrada e na saída; durante o fade o texto passa
+   por opacidades intermediárias e o contraste real cai — o axe mediu 1,84:1
+   (#3c4339 sobre #101210) no aviso de criação em saída no tema escuro. Os
+   tokens em opacidade cheia passam AA (gate de `aviso-com-nossos-tokens`); a
+   classe `nexus-aviso` vem de `components/feedback/cores-do-aviso.ts` e aqui
+   mantém só os deslocamentos, sem `opacity` na transição. */
+[data-sonner-toast].nexus-aviso {
+  transition: transform 0.4s, height 0.4s, box-shadow 0.2s !important;
+}

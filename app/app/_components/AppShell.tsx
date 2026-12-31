@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useInboundMessageAlerts } from "@/hooks/notifications/useInboundMessageAlerts";
 import { useCrmAlerts } from "@/hooks/notifications/useCrmAlerts";
 import { useNotifyOpenFromServiceWorker } from "@/lib/notifications/notify_open";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 import { SignOut } from "@/lib/ui/icons";
 
 interface AppShellProps {
@@ -78,7 +79,12 @@ export function AppShell({ sidebarCollapsed, motorista = false, children }: AppS
             coisa da casca antiga que o entregador realmente usava.
           */}
           {!naCabine && (
-            <form action="/api/auth/signout" method="post" className="absolute top-3 right-3 z-30">
+            <form
+              action="/api/auth/signout"
+              method="post"
+              onSubmit={() => limparSelecoesF2()}
+              className="absolute top-3 right-3 z-30"
+            >
               <button
                 type="submit"
                 aria-label={t("Sair")}

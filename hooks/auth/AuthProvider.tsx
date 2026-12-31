@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/browser";
 import type { AuthUser, ActiveOrg, Role } from "@/lib/auth/types";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { limparSelecoesF2 } from "@/lib/expedicao/montagem-f2/selecao";
 
 interface AuthCtx {
   user: AuthUser;
@@ -57,6 +58,7 @@ export function AuthProvider({
       isAuthenticated: true,
       refreshing,
       signOut: async () => {
+        limparSelecoesF2();
         const { signOut } = await import("@/app/actions/auth/signOut");
         await signOut();
       },
