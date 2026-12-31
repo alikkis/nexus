@@ -208,6 +208,16 @@ describe("P4.1 F0 — AD-P4.1-05 endereço/mapa e Google server-side", () => {
         mapa: { ...MAPA_GOOGLE_OK, mapa_url: "https://evil.example/x" },
       }).success,
     ).toBe(false);
+    // O1: barra invertida / controle é normalizada pelo browser e vira host externo.
+    for (const ruim of ["/\\evil.example/x", "/ok\\evil", "/ok\nx", "/ok\u0000x"]) {
+      expect(
+        enderecoP4_1Schema.safeParse({
+          ...base,
+          mapa: { ...MAPA_GOOGLE_OK, mapa_url: ruim },
+        }).success,
+        `mapa_url deveria recusar ${JSON.stringify(ruim)}`,
+      ).toBe(false);
+    }
   });
 
   it("fallback OSM/OpenFreeMap sem chave é degradado visível (nunca tela branca)", () => {
@@ -257,6 +267,17 @@ describe("P4.1 F0 — AD-P4.1-06 pedido comercial/fiscal", () => {
       pedidoComercialFiscalSchema.safeParse({ ...PEDIDO_COMERCIAL_OK, pedido_url: "//evil.example/1" })
         .success,
     ).toBe(false);
+    for (const ruim of ["/\\evil.example/1", "/ok\\evil", "/ok\u0001x"]) {
+      expect(
+        pedidoComercialFiscalSchema.safeParse({ ...PEDIDO_COMERCIAL_OK, documento_fiscal_url: ruim })
+          .success,
+        `documento_fiscal_url deveria recusar ${JSON.stringify(ruim)}`,
+      ).toBe(false);
+      expect(
+        pedidoComercialFiscalSchema.safeParse({ ...PEDIDO_COMERCIAL_OK, pedido_url: ruim }).success,
+        `pedido_url deveria recusar ${JSON.stringify(ruim)}`,
+      ).toBe(false);
+    }
     expect(
       pedidoComercialFiscalSchema.safeParse({ ...PEDIDO_COMERCIAL_OK, moeda: "USD" }).success,
     ).toBe(false);
@@ -304,6 +325,9 @@ describe("P4.1 F0 — AD-P4.1-08 auditoria/timeline e envelope agregado", () => 
     expect(ev.rotulo).toBe("Pedido separado");
     expect(
       eventoP4_1Schema.safeParse({ ...ev, detalhe_url: "//evil.example/x" }).success,
+    ).toBe(false);
+    expect(
+      eventoP4_1Schema.safeParse({ ...ev, detalhe_url: "/\\evil.example/x" }).success,
     ).toBe(false);
   });
 

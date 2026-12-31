@@ -229,6 +229,9 @@ export const mapaP4_1Schema = z.object({
     .string()
     .startsWith("/")
     .refine((v) => !v.startsWith("//"), "mapa_url deve ser relativo same-origin")
+    // O1: barra invertida / caractere de controle é normalizado pelo browser
+    // (`/\evil.example` → `https://evil.example`) e derrotaria o same-origin.
+    .refine((v) => !/[\\\u0000-\u001f]/.test(v), "mapa_url contém caractere proibido")
     .nullable(),
 });
 export type MapaP4_1 = z.infer<typeof mapaP4_1Schema>;
@@ -290,7 +293,9 @@ export type ItemComercial = z.infer<typeof itemComercialSchema>;
 const caminhoSameOriginSchema = z
   .string()
   .startsWith("/")
-  .refine((v) => !v.startsWith("//"), "deve ser caminho relativo same-origin");
+  .refine((v) => !v.startsWith("//"), "deve ser caminho relativo same-origin")
+  // O1: barra invertida e controle são recusados antes de irem para href/src.
+  .refine((v) => !/[\\\u0000-\u001f]/.test(v), "deve ser caminho relativo same-origin sem barra invertida ou controle");
 
 export const pedidoComercialFiscalSchema = z.object({
   numero: z.string().min(1),

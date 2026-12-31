@@ -14,6 +14,7 @@
 - **Toda resposta P4.1 leva `Cache-Control: no-store`** (`CACHE_CONTROL_P4_1`). Sucesso no envelope `{ data, meta? }`; erro em `{ error: { code, message, details? } }`.
 - Mutações exigem CSRF/Origin e `Idempotency-Key` estável; a UI não pinta sucesso antes do 2xx e relê do servidor após a mutação.
 - Nenhuma regra é recalculada no cliente (soma/diferença/contagem/status/precisão/confiança/limite/CAS/primeira publicação vêm do servidor).
+- URLs/caminhos same-origin (`mapa_url`, `documento_fiscal_url`, `pedido_url`, `romaneio_url`, `fechamento_url`, `detalhe_url`) recusam `//host`, URL absoluta, barra invertida (`/\host`) e caracteres de controle (hardening O1).
 
 ## 2. Papéis por ação (`PAPEL_MINIMO_POR_ACAO`)
 
@@ -62,3 +63,18 @@ O envelope agregado do detalhe está em `complementosP4_1Schema` (todas as seç�
 
 - Mudar forma/campo obrigatório = subir `CONTRATO_P4_1_VERSAO` e atualizar este doc e `tests/unit/expedicao-p4-1-contrato.test.ts`.
 - `lib/expedicao-bff/contrato-p4-1.ts` é o módulo puro (Zod, sem Next/env) reutilizável pelo BFF e pela zona; nenhum arquivo AGPL/fornecedor entra no repo MIT.
+
+## 7. Rotas F1 implementadas (AD-P4.1-02 e AD-P4.1-03)
+
+Todas exigem sessão de console (`autenticarConsole`: cookie opaco `nexus_session` ou sessão Supabase, com Origin/CSRF na mutação), respondem `Cache-Control: no-store`, resolvem tenant só da sessão, devolvem 404 uniforme (`not_found`) para carga/pedido inexistente ou de outra organização e não conhecem regra de checagem Google.
+
+| Rota | Método | Papel mínimo | Resposta / corpo |
+|---|---|---|---|
+| `/api/v1/expedicao-bff/cargas/:id/selecao` | GET | `viewer` | `{ data: selecaoPedidos }` (`selecionados`, `limite: 200`) com a contagem da carga decidida pelo servidor; `422 validation_failed` se exceder 200 |
+| `/api/v1/expedicao-bff/cargas/:id/separacao` | GET | `viewer` | `{ data: painelSeparacao }` (`total`, `conferidos`, `a_separar`, `itens[]` com `status separado\|a_separar`, `reconferir`, `motivo`, `total_cents`) |
+| `/api/v1/expedicao-bff/cargas/:id/separacao` | POST | `agent` | Corpo estrito (union discriminada) + `Idempotency-Key` (8–200 chars): `{ acao: "separar", order_id }`, `{ acao: "separar_todos" }` ou `{ acao: "reconferir", order_id }`. Resposta `{ data: painelSeparacao, meta: { acao, afetados } }` relida do servidor |
+
+- `separar`/`separar_todos` só com a carga em `montando`; carga já saiu → `409 state_conflict` (recarregar antes de reaplicar). `separar_todos` é idempotente (só marca `separado_em IS NULL`; segunda chamada devolve `afetados: 0` sem UPDATE). `reconferir` limpa `reconferir_em`/`reconferir_motivo` do item e é auditado como `shipment_order.reconferido`.
+- `separar` individual audita `shipment_order.separado`; `separar_todos` audita um único `shipment.separacao_lote` (`{ marcados, total, ja_separados }`). `403 forbidden_role` para papel sem a ação; o corpo/query nunca carregam tenant (`400` se tentar header/query de tenant; campo extra no corpo → `422`).
+- `selecao` usa o mesmo teto `LIMITE_SELECAO_PEDIDOS` (200) do domínio de montagem (`LIMITE_PEDIDOS_POR_CARGA`), sem migration nova: a fonte é `shipments`/`shipment_orders`/`commercial_orders` (0240/0297).
+- Gate de publicação: `montarGatePublicacaoP4_1` (`lib/expedicao-bff/p4-1-separacao.ts`) gera uma pendência `separacao` por pedido ainda `a_separar` (recurso = `order_id`, para o link individual) e `selecao_limite` quando a seleção excede 200 — nunca `checagem_google`.
