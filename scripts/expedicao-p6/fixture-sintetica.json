@@ -130,7 +130,8 @@
         "organization_id": "syn-org-0001",
         "shipment_id": "syn-carga-0001",
         "order_id": "syn-pedido-0001",
-        "arquivo_sha256": "3b8a34acbcd0e385ca4d9ddc177f8ea93152d98c29c46d9286419b492beded1b",
+        "arquivo_conteudo": "prova-sintetica-01",
+        "arquivo_sha256": "753192f672eaf560ff333f81affe232aa94944cf169348b178af88472fd31537",
         "tamanho_bytes": 18
       }
     ],

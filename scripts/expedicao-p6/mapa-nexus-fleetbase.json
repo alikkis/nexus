@@ -1,6 +1,6 @@
 {
   "schema": "expedicao-p6-mapa-v1",
-  "versao": "2026-12-27.1",
+  "versao": "2026-12-31.1",
   "sintetico_only": true,
   "aviso": "Mapa declarativo para dry-run em copia sintetica descartavel. Nao contem regra de negocio nova; itens marcados a_confirmar dependem de contrato/paridade P2/P6. Migracao real e dado real ficam bloqueados ate G2 PASS no head exato + L1-L11. P4 (modulos opcionais) esta OFF por decisao do CTO.",
   "fontes": [
@@ -23,6 +23,36 @@
     "veiculo",
     "motorista"
   ],
+  "correspondencia_alvos": {
+    "schema": "expedicao-p6-correspondencia-alvos-v1",
+    "regra": "Cada alvo liga uma entidade de origem do mapa a um modelo alvo da base Fleetbase usando a correspondencia estavel de expedicao_correspondencia (organization_id + entidade + chave composta). IDs e numeros antigos do Nexus ficam no indice de busca; Waypoint de parada referencia Manifest, Order e Place por chave estavel. Nenhuma rota nova de UI e inventada: o alvo de deep link antigo e simbolico (modelo + fleetbase_id).",
+    "alvos": [
+      {
+        "id": "carga_manifest",
+        "origem_entidade": "carga",
+        "alvo_modelo": "Manifest",
+        "descricao": "Carga Nexus -> Manifest da base pela correspondencia de carga (id antigo e numero visivel indexados)."
+      },
+      {
+        "id": "pedido_order",
+        "origem_entidade": "pedido_comercial",
+        "alvo_modelo": "Order",
+        "descricao": "Pedido comercial -> Order operacional pela correspondencia de pedido_comercial (id e numero antigos indexados)."
+      },
+      {
+        "id": "parada_waypoint",
+        "origem_entidade": "carga_parada",
+        "alvo_modelo": "Waypoint",
+        "descricao": "Parada shipment_orders -> Waypoint pela correspondencia composta shipment_id:order_id, vinculado a Manifest, Order e Place por chave estavel."
+      },
+      {
+        "id": "destino_place",
+        "origem_entidade": "destino",
+        "alvo_modelo": "Place",
+        "descricao": "Destino -> Place pela correspondencia de destino (snapshot/hash preservados; destino final da UI a confirmar em P3)."
+      }
+    ]
+  },
   "entidades": [
     {
       "id": "organizacao",
