@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import { isValidCnpj, normalizarCnpj } from "@/lib/brasil/cnpj";
 import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { atoUaSchema, codigoUaValido } from "@/lib/ucrania/requisitos";
 import { normalizePhoneBR, telefoneDeEntrada } from "@/lib/webhooks/inbound";
 
 const CPF_DIGITS = /^\d{11}$/;
@@ -89,6 +90,15 @@ export const contactCreateSchema = z.object({
     .refine((v) => v === "" || isValidCnpj(v), "CNPJ inválido")
     .nullable()
     .optional(),
+  /** ЄДРПОУ (8) ou РНОКПП (10), da Ucrânia. Mora em `source_metadata.registro_ua`. */
+  registro_ua: z
+    .string()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v === "" || codigoUaValido(v), "ЄДРПОУ tem 8 dígitos, РНОКПП tem 10")
+    .nullable()
+    .optional(),
+  /** Contrato e assinatura do cliente no ato ucraniano. Mora em `source_metadata.ato_ua`. */
+  ato_ua: atoUaSchema.nullable().optional(),
   birthdate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)

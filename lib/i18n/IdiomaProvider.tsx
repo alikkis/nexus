@@ -121,7 +121,7 @@ export function useMoedaDaOrganizacao(): string {
   return useContext(Ctx).moeda;
 }
 
-/** O país da organização ativa (`lib/regiao`). */
+/** O país da organização ativa (ISO 3166, "BR" por padrão). */
 export function usePaisDaOrganizacao(): string {
   return useContext(Ctx).pais;
 }

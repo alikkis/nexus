@@ -45,6 +45,10 @@ import {
 } from "@/lib/compras/quantidade-digitada";
 import { Package } from "@/lib/ui/icons";
 import { marcar } from "@/lib/i18n/dicionario";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_UA } from "@/lib/ucrania/requisitos";
+
+import { BotaoNotaDaCompra } from "../_notas";
 
 type Item = {
   id: string;
@@ -97,6 +101,7 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
   const t = useT();
   const comoMoeda = useComoMoeda();
   const tagIdioma = useTagDeIdioma();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const [pedido, setPedido] = React.useState<Pedido | null>(null);
   const [fornecedores, setFornecedores] = React.useState<Fornecedor[]>([]);
   const [estado, setEstado] = React.useState<"loading" | "error" | "nao" | "ready">("loading");
@@ -310,6 +315,9 @@ export function CompraDetalheClient({ id, podeEscrever }: { id: string; podeEscr
         <span className="text-sm text-text-muted">
           {t("Criado em")} {new Date(pedido.created_at).toLocaleDateString(tagIdioma)}
         </span>
+        {ucrania && podeEscrever && ["enviado", "recebido"].includes(pedido.status) ? (
+          <BotaoNotaDaCompra compraId={pedido.id} />
+        ) : null}
         {totalRecebido > 0 ? (
           <span className="text-sm text-text-muted">
             {totalRecebido}/{totalQtd} {t("unidades recebidas ·")}{" "}

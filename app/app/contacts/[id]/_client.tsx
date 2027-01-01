@@ -27,6 +27,7 @@ import { ResumirHistorico } from "@/components/contatos/ResumirHistorico";
 import { ConversaNoDossie } from "@/components/kanban/ConversaNoDossie";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { enderecoEmLinha } from "@/components/contacts/EnderecoFields";
+import { registroUaDoContato, rotuloDoCodigoUa } from "@/lib/ucrania/requisitos";
 import { documentoDoCadastro, formatarDocumento } from "@/lib/contacts/documento-do-cadastro";
 import { Cabecalho360 } from "./_cabecalho360";
 import { VisaoComercial, type VisaoComercialDados } from "./_visao-comercial";
@@ -194,6 +195,8 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref, aba
                           // `cnpj` NULL e o documento em `source_metadata`. Ler só
                           // a coluna mostrava "—" para 907 clientes que TÊM CPF.
                           const documento = documentoDoCadastro(contact);
+                          const registroUa = registroUaDoContato(contact.source_metadata);
+                          if (registroUa) return `${rotuloDoCodigoUa(registroUa)} ${registroUa}`;
                           if (documento) return `${documento.tipo} ${formatarDocumento(documento)}`;
                           return contact.cpf_hash ? t("CPF ●●● (LGPD)") : "—";
                         })()}

@@ -29,6 +29,7 @@ import { rotuloDoContato, SEM_NOME } from "@/lib/contacts/rotulo-do-contato";
 import { COLUNAS_DO_ITEM, COLUNAS_DO_PEDIDO } from "@/lib/schemas/pedidos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { atoUaDoContato, registroUaDoContato } from "@/lib/ucrania/requisitos";
 
 import { rotuloDoDocumento } from "./documento";
 import type { PedidoPdfCliente, PedidoPdfDados, PedidoPdfItem } from "./pedido-pdf";
@@ -109,7 +110,8 @@ export async function montarPedidosPdf(
       produto_codigo: item.produto_codigo,
       produto_nome: item.produto_nome,
       quantidade: item.quantidade,
-      unidade: (item.product_id && unidadePorProduto.get(item.product_id)) || "UN",
+      unidade: (item.product_id && unidadePorProduto.get(item.product_id)?.unidade) || "UN",
+      ...(item.product_id && unidadePorProduto.get(item.product_id)?.servico ? { servico: true } : {}),
       preco_unit_cents: item.preco_unit_cents,
       desconto_pct: item.desconto_pct,
       subtotal_cents: item.subtotal_cents,
@@ -153,18 +155,21 @@ async function carregarUnidades(
   supabase: ClienteServidor,
   organizationId: string,
   itensPorPedido: Map<string, Array<{ product_id?: string | null }>>,
-): Promise<Map<string, string>> {
+): Promise<Map<string, { unidade: string; servico: boolean }>> {
   const idsProdutos = [
     ...new Set([...itensPorPedido.values()].flat().map((i) => i.product_id).filter(Boolean)),
   ] as string[];
   if (idsProdutos.length === 0) return new Map();
   const { data } = await supabase
     .from("catalog_products")
-    .select("id, unidade")
+    .select("id, unidade, servico")
     .eq("organization_id", organizationId)
     .in("id", idsProdutos);
   return new Map(
-    ((data ?? []) as { id: string; unidade: string | null }[]).map((p) => [p.id, p.unidade ?? "UN"]),
+    ((data ?? []) as { id: string; unidade: string | null; servico?: boolean }[]).map((p) => [
+      p.id,
+      { unidade: p.unidade ?? "UN", servico: p.servico === true },
+    ]),
   );
 }
 
@@ -242,6 +247,8 @@ function clienteDe(linha: LinhaDoPedido, contato?: RegistroDoContato): PedidoPdf
     fantasia: contato.fantasia,
     rotuloDocumento: rotuloDoDocumento(contato.tipo_pessoa, documento),
     documento,
+    registro_ua: registroUaDoContato(contato.source_metadata) ?? undefined,
+    ato_ua: atoUaDoContato(contato.source_metadata),
     ie: contato.ie,
     // O campo "Endereço" do impresso é só a rua (ver `enderecoDaRua`): bairro,
     // cidade, UF e CEP têm linha própria, e repeti-los aqui era o defeito

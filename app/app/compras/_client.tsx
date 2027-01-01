@@ -56,6 +56,10 @@ import { Package, Plus, Storefront, Trash } from "@/lib/ui/icons";
 
 import { mensagemDeErro } from "@/lib/ui/erros";
 import { marcar } from "@/lib/i18n/dicionario";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_UA } from "@/lib/ucrania/requisitos";
+
+import { AbaNotas } from "./_notas";
 type CompraLinha = {
   id: string;
   numero: number;
@@ -95,9 +99,12 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
   // `lib/navigation/shallow.ts`. O `router.replace` de antes re-renderizava o
   // RSC do /app inteiro a cada clique de aba em produção.
   const params = useSearchParams();
-  const [aba, setAba] = React.useState(() =>
-    params.get("aba") === "fornecedores" ? "fornecedores" : "pedidos",
-  );
+  // A nota digitada/lida de PDF é da Ucrânia; no Brasil a entrada vem da SEFAZ.
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
+  const [aba, setAba] = React.useState(() => {
+    const pedida = params.get("aba");
+    return pedida === "fornecedores" || (pedida === "notas" && ucrania) ? pedida : "pedidos";
+  });
 
   const trocarAba = (prox: string) => {
     setAba(prox);
@@ -129,6 +136,17 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
             >
               {t("Pedidos")}
             </button>
+            {ucrania ? (
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => trocarAba("notas")}
+                aria-current={aba === "notas" ? "page" : undefined}
+                className={`h-auto p-0 tracking-normal hover:no-underline lg:h-auto ${aba === "notas" ? "" : "font-normal text-text-muted hover:text-text"}`}
+              >
+                {t("Notas do fornecedor")}
+              </Button>
+            ) : null}
             <button
               type="button"
               onClick={() => trocarAba("fornecedores")}
@@ -142,6 +160,8 @@ export function ComprasClient({ podeEscrever }: { podeEscrever: boolean }) {
       />
       {aba === "pedidos" ? (
         <AbaPedidos podeEscrever={podeEscrever} />
+      ) : aba === "notas" ? (
+        <AbaNotas podeEscrever={podeEscrever} />
       ) : (
         <AbaFornecedores podeEscrever={podeEscrever} />
       )}
@@ -331,6 +351,7 @@ function AbaPedidos({ podeEscrever }: { podeEscrever: boolean }) {
 
 function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
   const t = useT();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const [linhas, setLinhas] = React.useState<Fornecedor[]>([]);
   const [busca, setBusca] = React.useState("");
   const [estado, setEstado] = React.useState<"loading" | "error" | "ready" | "empty">("loading");
@@ -360,7 +381,7 @@ function AbaFornecedores({ podeEscrever }: { podeEscrever: boolean }) {
       <TableHeader>
         <TableRow>
           <TableHead>{t("Nome")}</TableHead>
-          <TableHead>{t("CNPJ")}</TableHead>
+          <TableHead>{ucrania ? "ЄДРПОУ / РНОКПП" : t("CNPJ")}</TableHead>
           <TableHead>{t("E-mail")}</TableHead>
           <TableHead>{t("Telefone")}</TableHead>
           <TableHead>{t("Situação")}</TableHead>
@@ -672,6 +693,7 @@ function DialogNovoFornecedor({
   onOpenChange: (v: boolean) => void;
 }) {
   const t = useT();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const [nome, setNome] = React.useState("");
   const [cnpj, setCnpj] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -707,7 +729,9 @@ function DialogNovoFornecedor({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("Novo fornecedor")}</DialogTitle>
-          <DialogDescription>{t("Quem vende para você. CNPJ e contato são opcionais.")}</DialogDescription>
+          <DialogDescription>
+            {ucrania ? t("Quem vende para você. Código e contato são opcionais.") : t("Quem vende para você. CNPJ e contato são opcionais.")}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
@@ -716,7 +740,7 @@ function DialogNovoFornecedor({
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="forn-cnpj">{t("CNPJ")}</Label>
+              <Label htmlFor="forn-cnpj">{ucrania ? "ЄДРПОУ / РНОКПП" : t("CNPJ")}</Label>
               <Input id="forn-cnpj" value={cnpj} onChange={(e) => setCnpj(e.target.value)} />
             </div>
             <div className="space-y-2">

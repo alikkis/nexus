@@ -11,6 +11,8 @@ import { Field, FormErrorSummary } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_UA } from "@/lib/ucrania/requisitos";
 import { useT } from "@/hooks/i18n/useT";
 import { useMoedaDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -47,6 +49,8 @@ export interface Rascunho {
   controla_estoque: boolean;
   ncm: string;
   unidade: string;
+  /** Serviço, e não mercadoria. Só aparece para organização da Ucrânia. */
+  servico?: boolean;
   multiplo: string;
   ipi: string;
   comissao: string;
@@ -315,6 +319,7 @@ export function FichaDoProduto({
   codigo?: string | null;
 }) {
   const t = useT();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const moedaDaOrg = useMoedaDaOrganizacao();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const opcoesCativ = React.useMemo(() => opcoesCativsn(), []);
@@ -622,6 +627,25 @@ export function FichaDoProduto({
               wrapperClassName="py-1"
             />
           </div>
+          {ucrania && (
+            <div className="space-y-1.5">
+              <Checkbox
+                id={`${prefixo}-servico`}
+                label={t("É um serviço (sai no ato, não na nota de entrega)")}
+                checked={rascunho.servico ?? false}
+                onChange={(e) => {
+                  const servico = e.target.checked;
+                  // Serviço não tem estoque: com o controle ligado, o pedido acusaria falta.
+                  setRascunho((r) => ({
+                    ...r,
+                    servico,
+                    controla_estoque: servico ? false : r.controla_estoque,
+                  }));
+                }}
+                wrapperClassName="py-1"
+              />
+            </div>
+          )}
           <CampoDeTexto
             id={`${prefixo}-multiplo`}
             rotulo={t("Venda em múltiplos de")}

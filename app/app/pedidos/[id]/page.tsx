@@ -9,7 +9,18 @@ import { enderecoEmLinha } from "@/lib/contacts/endereco-em-linha";
 import { COLUNAS_DO_ITEM, COLUNAS_DO_PEDIDO, type ItemDoPedido, type PedidoComercial } from "@/lib/schemas/pedidos";
 import { custoDoPedido, type CustoDoPedido } from "@/lib/comercial/custo-do-pedido";
 
+import { lerRegiao } from "@/lib/regiao/regiao";
+import {
+  atoUaDoContato,
+  lerDocumentosUa,
+  PAIS_UA,
+  registroUaDoContato,
+  requisitosDoAtoQueFaltam,
+  requisitosQueFaltam,
+} from "@/lib/ucrania/requisitos";
+
 import { DetalheDoPedido, type ContatoDoPedido } from "./_detalhe";
+import type { DocumentosUaDoPedido } from "./_documentos-ua";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +68,7 @@ export default async function DetalhePedidoPage({ params }: { params: Promise<{ 
       : Promise.resolve({ data: null }),
     supabase
       .from("organizations")
-      .select("display_name, legal_name, cnpj, phone")
+      .select("display_name, legal_name, cnpj, phone, settings")
       .eq("id", activeOrg.orgId)
       .maybeSingle(),
     supabase
@@ -142,8 +153,33 @@ export default async function DetalhePedidoPage({ params }: { params: Promise<{ 
       }
     : null;
 
+  // Documentos ucranianos: só existem para organização da Ucrânia.
+  const emitente = org as unknown as { cnpj?: string | null; settings?: unknown } | null;
+  let documentosUa: DocumentosUaDoPedido | null = null;
+  if (lerRegiao(emitente?.settings).pais === PAIS_UA) {
+    const produtos = ((itens ?? []) as unknown as ItemDoPedido[]).map((i) => i.product_id);
+    const { data: servicos } = await supabase
+      .from("catalog_products")
+      .select("id")
+      .eq("organization_id", activeOrg.orgId)
+      .eq("servico", true)
+      .in("id", [...new Set(produtos.filter((v): v is string => !!v))]);
+    const ehServico = new Set((servicos ?? []).map((p: { id: string }) => p.id));
+    documentosUa = {
+      faltam: requisitosQueFaltam(
+        emitente?.cnpj,
+        lerDocumentosUa(emitente?.settings, emitente?.cnpj),
+        registroUaDoContato(c?.source_metadata),
+      ),
+      faltamNoAto: requisitosDoAtoQueFaltam(atoUaDoContato(c?.source_metadata)),
+      temMercadoria: produtos.some((id) => !id || !ehServico.has(id)),
+      temServico: produtos.some((id) => !!id && ehServico.has(id)),
+    };
+  }
+
   return (
     <DetalheDoPedido
+      documentosUa={documentosUa}
       pedido={pedido as unknown as PedidoComercial}
       itens={(itens ?? []) as unknown as ItemDoPedido[]}
       contato={contatoFinal}

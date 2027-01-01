@@ -66,6 +66,7 @@ export async function updateTenant(input: TenantInput): Promise<UpdateTenantResu
     ...currentSettings,
     lost_reasons_extra: parsed.data.lost_reasons_extra,
     regiao: { pais: parsed.data.pais, moeda: parsed.data.moeda },
+    ...(parsed.data.documentos_ua ? { documentos_ua: parsed.data.documentos_ua } : {}),
   };
 
   const { error } = await supabase
