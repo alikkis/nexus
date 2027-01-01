@@ -1756,7 +1756,7 @@ async function executarTurnoDoAgente(
     // pedido dela foi ouvido — e ela pediu justamente para ser ouvida.
     const aviso = await avisarLeadDaEscalacao(pool, avisoDaEscalacao.ids, {
       ...avisoDaEscalacao.base,
-      motivo: /\p{Script=Cyrillic}/u.test(inboundSignal) ? 'suspeita_de_opt_out_uk' : 'suspeita_de_opt_out',
+      motivo: 'suspeita_de_opt_out',
     });
     await performHumanHandoff(
       pool,

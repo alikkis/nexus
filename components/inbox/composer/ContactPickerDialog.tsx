@@ -1,6 +1,9 @@
 "use client";
 
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { exemploDeTelefone, telefoneDePlanilha } from "@/lib/regiao/telefone";
 
 import { useEffect, useState } from "react";
 
@@ -51,6 +54,9 @@ export function ContactPickerDialog({
   onPick,
 }: Props) {
   const t = useT();
+  const pais = usePaisDaOrganizacao();
+  const discavel = (texto: string) =>
+    pais === PAIS_PADRAO ? parseDialablePhone(texto) : telefoneDePlanilha(texto, pais);
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [manualName, setManualName] = useState("");
@@ -68,7 +74,7 @@ export function ContactPickerDialog({
     return () => clearTimeout(t);
   }, [search, open]);
 
-  const searchPhone = parseDialablePhone(debounced);
+  const searchPhone = discavel(debounced);
 
   useEffect(() => {
     if (searchPhone) setManualPhone(searchPhone);
@@ -84,7 +90,7 @@ export function ContactPickerDialog({
         return Boolean(c.phone_number);
       }) ?? [];
 
-  const resolvedManualPhone = parseDialablePhone(manualPhone);
+  const resolvedManualPhone = discavel(manualPhone);
   const phoneAlreadyInList =
     resolvedManualPhone &&
     contacts.some(
@@ -245,7 +251,7 @@ export function ContactPickerDialog({
                 id="manual-contact-phone"
                 value={manualPhone}
                 onChange={(e) => setManualPhone(e.target.value)}
-                placeholder="+55 32 98479-3302"
+                placeholder={pais === PAIS_PADRAO ? "+55 32 98479-3302" : exemploDeTelefone(pais)}
                 disabled={sending}
               />
             </div>

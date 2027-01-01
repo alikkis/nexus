@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { contactPatchSchema, type ContactPatch } from "@/lib/schemas/contacts";
+import { contactPatchSchemaDoPais, type ContactPatch } from "@/lib/schemas/contacts";
 import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
 import type { Contact } from "@/lib/types/contacts";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
@@ -56,6 +57,7 @@ function enderecoDe(c: Contact): ValoresEndereco {
 /** Edição com os mesmos cards PF/PJ da criação (0230). */
 export function EditContactDialog({ contact, open, onOpenChange }: Props) {
   const t = useT();
+  const pais = usePaisDaOrganizacao();
   const update = useUpdateContact(contact.id);
   const [serverError, setServerError] = useState<string | null>(null);
   const [tipo, setTipo] = useState<"F" | "J">(contact.tipo_pessoa ?? (contact.cnpj ? "J" : "F"));
@@ -121,9 +123,9 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
     payload.cep = e.cep.trim() || null;
     payload.tags = (values.tagsRaw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
-    const parsed = contactPatchSchema.safeParse(payload);
+    const parsed = contactPatchSchemaDoPais(pais).safeParse(payload);
     if (!parsed.success) {
-      setServerError(parsed.error.issues[0]?.message ?? t("Dados inválidos"));
+      setServerError(t(parsed.error.issues[0]?.message ?? "Dados inválidos"));
       return;
     }
     try {

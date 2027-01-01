@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { exemploDeTelefone } from "@/lib/regiao/telefone";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { contactCreateSchema, type ContactCreate } from "@/lib/schemas/contacts";
+import { contactCreateSchemaDoPais, type ContactCreate } from "@/lib/schemas/contacts";
 import { useCreateContact } from "@/hooks/contacts/useCreateContact";
 
 import { CnpjLookup } from "./CnpjLookup";
@@ -63,6 +65,7 @@ interface Props {
  */
 export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
   const t = useT();
+  const pais = usePaisDaOrganizacao();
   const create = useCreateContact();
   const [serverError, setServerError] = useState<string | null>(null);
   const [tipo, setTipo] = useState<"F" | "J">("J");
@@ -101,10 +104,10 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
     if (e.cep.trim()) payload.cep = e.cep.trim();
     if (tags.length) payload.tags = tags;
 
-    const parsed = contactCreateSchema.safeParse(payload);
+    const parsed = contactCreateSchemaDoPais(pais).safeParse(payload);
     if (!parsed.success) {
       const first = parsed.error.issues[0];
-      setServerError(first?.message ?? t("Dados inválidos"));
+      setServerError(t(first?.message ?? "Dados inválidos"));
       return;
     }
 
@@ -211,7 +214,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
             <Label htmlFor="phone_number">{t("Telefone")}</Label>
             <Input
               id="phone_number"
-              placeholder="(47) 99675-1010"
+              placeholder={exemploDeTelefone(pais)}
               {...form.register("phone_number")}
             />
           </div>

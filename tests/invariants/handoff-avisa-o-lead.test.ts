@@ -335,8 +335,8 @@ describe("suspeita de opt-out", () => {
   it("recebe confirmação da parada, e ela não oferece atendente", async () => {
     await rodaTurnoCom("não quero mais receber mensagens de vocês");
     expect(enviados).toHaveLength(1);
-    expect(enviados[0]!.body).toMatch(/parar|encerro|não mando/iu);
-    expect(enviados[0]!.body).not.toMatch(/atendente/iu);
+    expect(enviados[0]!.body).toMatch(/не надсилатиму|вимкнено|припиняю/iu);
+    expect(enviados[0]!.body).not.toMatch(/atendente|менеджер/iu);
     expect(enviados[0]!.forceHumanNoEnvio, "confirmou depois de armar a trava").toBe(false);
     const { rows } = await pool.query<{ motivo: string | null }>(
       "select last_handoff_reason as motivo from conversations where id = $1",

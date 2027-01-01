@@ -12,11 +12,12 @@ import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import {
-  contactCreateSchema,
+  contactCreateSchemaDoPais,
   validateRequest,
   type ContactCreate,
 } from "@/lib/schemas";
 import { lerQueryDeContatos } from "@/lib/contacts/carteira-leitura";
+import { paisDoTelefoneNoCorpo } from "@/lib/regiao/servidor";
 import { createClient } from "@/lib/supabase/server";
 
 import { listContactsHandler, createContactHandler } from "./_handler";
@@ -75,9 +76,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   const user = authz.user;
   const activeOrg = authz.org;
 
+  const pais = await paisDoTelefoneNoCorpo(req, "phone_number", () => supabase, activeOrg.orgId);
   let input;
   try {
-    input = await validateRequest(contactCreateSchema, req);
+    input = await validateRequest(contactCreateSchemaDoPais(pais), req);
   } catch (err) {
     if (err instanceof ApiError) {
       return fail(err.code, err.message, err.status, {

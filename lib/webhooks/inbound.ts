@@ -5,6 +5,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { canonicalPhoneBR } from "@/lib/channels/phone-variants";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { telefoneDePlanilha } from "@/lib/regiao/telefone";
 
 export interface FieldMap {
   name?: string[];
@@ -41,6 +43,15 @@ export function normalizePhoneBR(raw: unknown): string | null {
   return e164 ? canonicalPhoneBR(e164) : null;
 }
 
+/**
+ * O telefone que uma pessoa ou um formulário mandou, pelo país da organização.
+ * Número sem DDI de outro país nunca ganha +55: o que não se entende é `null`.
+ */
+export function telefoneDeEntrada(raw: unknown, pais: string = PAIS_PADRAO): string | null {
+  if (pais === PAIS_PADRAO) return normalizePhoneBR(raw);
+  return typeof raw === "string" ? telefoneDePlanilha(raw, pais) : null;
+}
+
 function firstMatch(payload: Record<string, unknown>, aliases: string[]): { key: string; value: string } | null {
   const lowered = new Map(Object.keys(payload).map((k) => [k.toLowerCase(), k]));
   for (const alias of aliases) {
@@ -56,6 +67,7 @@ function firstMatch(payload: Record<string, unknown>, aliases: string[]): { key:
 export function mapInboundPayload(
   payload: Record<string, unknown>,
   fieldMap: FieldMap = {},
+  pais: string = PAIS_PADRAO,
 ): MappedLead {
   const map: Required<FieldMap> = {
     name: [...(fieldMap.name ?? []), ...DEFAULT_FIELD_MAP.name],
@@ -81,7 +93,7 @@ export function mapInboundPayload(
 
   return {
     name: nameHit?.value ?? null,
-    phone: normalizePhoneBR(phoneHit?.value),
+    phone: telefoneDeEntrada(phoneHit?.value, pais),
     email: emailHit?.value ?? null,
     custom_fields,
     source_metadata,

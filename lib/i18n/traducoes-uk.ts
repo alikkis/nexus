@@ -9504,4 +9504,13 @@ export const TRADUCOES_UK: Record<string, string> = {
   "o contato não pôde ser criado — o negócio entrou sem ele": "не вдалося створити контакт, угоду додано без нього",
   "Escolha o funil de destino.": "Оберіть воронку призначення.",
   "Este funil não tem etapa para receber leads.": "У цій воронці немає етапу, на який можна додати лідів.",
+  "Telefone inválido. Confira o número ou escreva com o código do país.": "Неправильний телефон. Перевірте номер або напишіть його з кодом країни.",
+  "Telefone inválido — use (47) 99675-1010 ou +5547996751010": "Неправильний телефон. Напишіть так: (47) 99675-1010 або +5547996751010",
+  "CPF inválido": "Неправильний CPF",
+  "CNPJ inválido": "Неправильний CNPJ",
+  "CEP tem 8 dígitos": "CEP має 8 цифр",
+  "Informe o telefone, por exemplo {telefone}.": "Вкажіть телефон, наприклад {telefone}.",
+  "Telefone inválido. Escreva assim: {telefone}.": "Неправильний телефон. Напишіть так: {telefone}.",
+  "Por exemplo {telefone}. O código do país é opcional.": "Наприклад {telefone}. Код країни необов'язковий.",
+  "Ex.: {telefone}": "Напр.: {telefone}",
 };

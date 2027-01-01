@@ -19,7 +19,8 @@
  */
 import { z } from "zod";
 
-import { normalizePhoneBR } from "@/lib/webhooks/inbound";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { normalizePhoneBR, telefoneDeEntrada } from "@/lib/webhooks/inbound";
 
 export const relatorioDiarioPatchSchema = z.object({
   ativo: z.boolean().optional(),
@@ -41,5 +42,23 @@ export const relatorioDiarioPatchSchema = z.object({
     .max(80, "O nome tem no máximo 80 caracteres")
     .optional(),
 });
+
+/** O mesmo contrato com o telefone lido pelo país da organização. */
+export function relatorioDiarioPatchSchemaDoPais(pais: string): typeof relatorioDiarioPatchSchema {
+  if (pais === PAIS_PADRAO) return relatorioDiarioPatchSchema;
+  return relatorioDiarioPatchSchema.extend({
+    telefone: z
+      .string()
+      .trim()
+      .min(1, "Informe o telefone do dono")
+      .max(20)
+      .refine(
+        (v) => telefoneDeEntrada(v, pais) !== null,
+        "Telefone inválido. Confira o número ou escreva com o código do país.",
+      )
+      .transform((v) => telefoneDeEntrada(v, pais) as string)
+      .optional(),
+  }) as unknown as typeof relatorioDiarioPatchSchema;
+}
 
 export type RelatorioDiarioPatch = z.infer<typeof relatorioDiarioPatchSchema>;

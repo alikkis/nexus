@@ -23,6 +23,7 @@ import { z } from 'zod';
 import type pg from 'pg';
 
 import { expectativaDeAtendimento } from '@/lib/escalacao/disponibilidade';
+import { pedeHumanoEmCirilico } from '@/lib/escalacao/pedido-de-humano-uk';
 import { ehOptOutProvavel } from '@/lib/opt-out/deteccao';
 import { emitAgentActivityForContact } from '@/lib/leads/agent-activity';
 
@@ -60,7 +61,7 @@ const HUMAN_HANDOFF_PATTERNS: readonly RegExp[] = [
 export function detectHumanHandoffRequest(message: string): boolean {
   if (message.trim() === '') return false;
   const normalized = normalize(message);
-  return HUMAN_HANDOFF_PATTERNS.some((re) => re.test(normalized));
+  return HUMAN_HANDOFF_PATTERNS.some((re) => re.test(normalized)) || pedeHumanoEmCirilico(message);
 }
 
 

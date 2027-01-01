@@ -45,6 +45,7 @@ import { sendMessageHandler } from "@/app/api/v1/messages/_handler";
 import { motivoDoAviso, textoDoAviso } from "@/lib/escalacao/aviso-ao-lead";
 import { carregarRosterDeAtendimento, podeAssumirAgora } from "@/lib/escalacao/atendentes";
 import type { QuemPodeAssumir } from "@/lib/escalacao/disponibilidade";
+import { IDIOMA_DO_CLIENTE } from "@/lib/i18n/idioma-do-cliente";
 import { logger } from "@/lib/logger";
 
 /** Ator do envio — é o automático falando, não uma pessoa. */
@@ -73,6 +74,7 @@ export async function avisarLeadDoCrm(
       motivoDoAviso(input.reason),
       await quemPodeAssumir(admin, input.organizationId),
       input.contactId,
+      IDIOMA_DO_CLIENTE,
     );
     await sendMessageHandler(
       admin,

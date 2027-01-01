@@ -17,10 +17,11 @@ import {
   G4_LEGAL_REGEX,
   containsUncertaintyMarkers,
 } from "@/lib/ai/handoff/regex";
+import { pedeHumanoEmCirilico } from "@/lib/escalacao/pedido-de-humano-uk";
 
 export function checkG1(body: string): boolean {
   if (!body) return false;
-  return G1_REGEX.test(body);
+  return G1_REGEX.test(body) || pedeHumanoEmCirilico(body);
 }
 
 export function checkG4Legal(body: string): boolean {

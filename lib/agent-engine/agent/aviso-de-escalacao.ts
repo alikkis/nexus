@@ -41,6 +41,8 @@ import { expectativaDeAtendimento } from '@/lib/escalacao/disponibilidade';
 import { deriveLgpdFromContact } from '../guardrails/lgpd/legal-basis';
 import { textoDoAviso, type MotivoDoAviso } from '@/lib/escalacao/aviso-ao-lead';
 
+import { IDIOMA_DO_CLIENTE } from '@/lib/i18n/idioma-do-cliente';
+
 import type { ChannelAdapter } from '../channel-adapter';
 import { runBeforeSend } from '../guardrails/before-send';
 import type { LgpdInput } from '../guardrails/lgpd/legal-basis';
@@ -91,14 +93,14 @@ export async function avisarLeadDaEscalacao(
   let body: string;
   try {
     const { quem } = await expectativaDeAtendimento(pool, ids.tenantId, opts.now);
-    body = textoDoAviso(opts.motivo, quem, ids.leadId);
+    body = textoDoAviso(opts.motivo, quem, ids.leadId, IDIOMA_DO_CLIENTE);
   } catch (err) {
     // `expectativaDeAtendimento` já tem rede própria; se ainda assim quebrar,
     // a frase conservadora (sem prazo) é a certa — nunca a ausência de frase.
     opts.log.warn('aviso de escalação: disponibilidade não lida, usando a frase conservadora', {
       error: err instanceof Error ? err.message.slice(0, 120) : 'erro desconhecido',
     });
-    body = textoDoAviso(opts.motivo, null, ids.leadId);
+    body = textoDoAviso(opts.motivo, null, ids.leadId, IDIOMA_DO_CLIENTE);
   }
 
   try {

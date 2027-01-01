@@ -16,6 +16,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 import { cn } from "@/lib/utils";
 
 export type CustomFieldType =
@@ -49,6 +50,7 @@ interface Props {
 
 export function CustomFieldsEditor({ fields, value, onChange, disabled, className }: Props) {
   const t = useT();
+  const pais = usePaisDaOrganizacao();
   function set(key: string, v: unknown) {
     onChange({ ...value, [key]: v });
   }
@@ -190,7 +192,7 @@ export function CustomFieldsEditor({ fields, value, onChange, disabled, classNam
                 <Input
                   id={id}
                   type="tel"
-                  placeholder="+5511999998888"
+                  placeholder={pais === "UA" ? "+380671234567" : "+5511999998888"}
                   value={typeof v === "string" ? v : ""}
                   onChange={(e) => set(f.key, e.target.value)}
                   disabled={disabled}

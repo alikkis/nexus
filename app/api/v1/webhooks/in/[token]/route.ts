@@ -29,6 +29,7 @@ import {
   type RespondiMapped,
 } from "@/lib/webhooks/respondi";
 import { origemDaPagina, registrarCaptacao } from "@/lib/webhooks/captacao";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
 import { ipDoClienteParaInet } from "@/lib/http/ip-do-cliente";
 import { decryptWebhookSecret } from "@/lib/webhooks/secrets";
 import { ApiError } from "@/lib/api/types";
@@ -174,8 +175,9 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
   // níveis aninhados que o mapeador genérico descarta por desenho (ele só lê
   // chave de topo). Detecta a forma UMA vez aqui; `respondiMapped` alimenta
   // tanto o idempotency key quanto o mapeamento de campos mais abaixo.
+  const { pais } = await regiaoDaOrganizacao(admin, source.organization_id as string);
   const respondiMapped: RespondiMapped | null = isRespondiPayload(payload)
-    ? mapRespondiPayload(payload)
+    ? mapRespondiPayload(payload, pais)
     : null;
 
   // Idempotência (spec §5): `external_id` é campo reservado do envio — quem
@@ -240,7 +242,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<NextRespons
   // O `respondiMapped ??` é do PR #326: sem ele o payload aninhado do Respondi
   // volta a cair no mapeador genérico, que é o defeito que aquele PR conserta.
   const mapped =
-    respondiMapped ?? mapInboundPayload(externalId ? payloadForMapping : payload, fieldMap);
+    respondiMapped ?? mapInboundPayload(externalId ? payloadForMapping : payload, fieldMap, pais);
   if (!mapped.phone) {
     const rawPhone = findRawPhoneIfUnnormalized(payload, fieldMap);
     if (rawPhone) mapped.source_metadata.raw_phone = rawPhone;

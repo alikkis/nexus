@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 
-import { lerRegiao, type Regiao } from "./regiao";
+import { lerRegiao, PAIS_PADRAO, type Regiao } from "./regiao";
 
 /**
  * País e moeda da organização, para rota, cron e ferramenta de IA.
@@ -30,4 +30,18 @@ export async function regiaoDaOrganizacao(db: SupabaseClient, orgId: string): Pr
 
 export async function moedaDaOrganizacao(db: SupabaseClient, orgId: string): Promise<string> {
   return (await regiaoDaOrganizacao(db, orgId)).moeda;
+}
+
+/**
+ * O país para validar o telefone que vem no corpo. Só pergunta ao banco se o
+ * corpo TRAZ telefone: pedido inválido por outro motivo segue sem tocar nele.
+ */
+export async function paisDoTelefoneNoCorpo(
+  req: Request,
+  campo: string,
+  db: () => SupabaseClient,
+  orgId: string,
+): Promise<string> {
+  const corpo = (await req.clone().json().catch(() => null)) as Record<string, unknown> | null;
+  return corpo?.[campo] ? (await regiaoDaOrganizacao(db(), orgId)).pais : PAIS_PADRAO;
 }

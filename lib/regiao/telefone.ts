@@ -67,3 +67,10 @@ export function telefoneDePlanilha(bruto: string, pais: string): string | null {
   if (/^80\d{9}$/.test(digitos)) return telefoneDoPais(digitos.slice(1), pais);
   return /^([3-6]\d|7[357]|9[1-9])\d{7}$/.test(digitos) ? telefoneDoPais(`0${digitos}`, pais) : null;
 }
+
+/** O exemplo que a tela mostra no campo de telefone. */
+export function exemploDeTelefone(pais: string): string {
+  if (pais === "UA") return "067 123 45 67";
+  const plano = pais === PAIS_PADRAO ? undefined : PLANOS[pais];
+  return plano ? `+${plano.ddi}…` : "(47) 99675-1010";
+}

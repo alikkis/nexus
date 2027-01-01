@@ -1,6 +1,5 @@
 import { PAIS_PADRAO } from "@/lib/regiao/regiao";
-import { telefoneDePlanilha } from "@/lib/regiao/telefone";
-import { normalizePhoneBR } from "@/lib/webhooks/inbound";
+import { telefoneDeEntrada } from "@/lib/webhooks/inbound";
 /**
  * Parser de CSV para importação de contatos — RFC 4180, zero dependências.
  *
@@ -277,7 +276,7 @@ export interface LinhaNormalizada {
  * Organização de outro país (Configurações › Organização) usa a regra dele.
  */
 export function normalizaTelefone(raw: string, pais: string = PAIS_PADRAO): string | null {
-  return pais === PAIS_PADRAO ? normalizePhoneBR(raw) : telefoneDePlanilha(raw, pais);
+  return telefoneDeEntrada(raw, pais);
 }
 
 /**
