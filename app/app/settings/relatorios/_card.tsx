@@ -12,6 +12,10 @@ import { NexusErrorState } from "@/components/nexus-ui/feedback/NexusErrorState"
 import { NexusLoading } from "@/components/nexus-ui/feedback/NexusLoading";
 import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast";
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { preencher } from "@/lib/i18n/frase";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { exemploDeTelefone } from "@/lib/regiao/telefone";
 import {
   telefoneDoRelatorioValido,
   useRelatorioDiario,
@@ -36,6 +40,10 @@ import { ApiError } from "@/lib/api/types";
  */
 export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
   const t = useT();
+  const pais = usePaisDaOrganizacao();
+  /** Fora do Brasil, o texto que ensina o formato leva o exemplo do país. */
+  const comExemplo = (doBrasil: string, geral: string) =>
+    pais === PAIS_PADRAO ? t(doBrasil) : preencher(t(geral), { telefone: exemploDeTelefone(pais) });
   const { data, isLoading, isError, refetch } = useRelatorioDiario();
   const salvar = useSalvarRelatorioDiario();
 
@@ -93,9 +101,9 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
     }
 
     if (!telefoneLimpo && !data?.telefone) {
-      proximosErros.telefone = t("Informe o telefone com o código do país, por exemplo +55 11 99999-9999.");
-    } else if (telefoneLimpo && !telefoneDoRelatorioValido(telefoneLimpo)) {
-      proximosErros.telefone = t("Telefone inválido. Use DDD e número, por exemplo (47) 99675-1010 ou +5547996751010.");
+      proximosErros.telefone = comExemplo("Informe o telefone com o código do país, por exemplo +55 11 99999-9999.", "Informe o telefone, por exemplo {telefone}.");
+    } else if (telefoneLimpo && !telefoneDoRelatorioValido(telefoneLimpo, pais)) {
+      proximosErros.telefone = comExemplo("Telefone inválido. Use DDD e número, por exemplo (47) 99675-1010 ou +5547996751010.", "Telefone inválido. Escreva assim: {telefone}.");
     }
 
     if (Object.keys(proximosErros).length > 0) {
@@ -200,7 +208,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
                     "{telefone}",
                     data.telefone,
                   )
-                : t("Com DDD, por exemplo (47) 99675-1010. O código do país é opcional.")
+                : comExemplo("Com DDD, por exemplo (47) 99675-1010. O código do país é opcional.", "Por exemplo {telefone}. O código do país é opcional.")
             }
             erro={erros.telefone}
           >
@@ -210,7 +218,7 @@ export function RelatorioDiarioCard({ fuso }: { fuso: string | null }) {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder={t("Ex.: (47) 99675-1010")}
+              placeholder={comExemplo("Ex.: (47) 99675-1010", "Ex.: {telefone}")}
             />
           </FormField>
 

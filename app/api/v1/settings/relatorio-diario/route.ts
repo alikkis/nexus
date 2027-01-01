@@ -34,7 +34,8 @@ import { ApiError } from "@/lib/api/types";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { estadoParaTela, lerEstadoDoRelatorio, mesclarRelatorioNosSettings, resolverProximoEstado } from "@/lib/relatorios/config";
-import { relatorioDiarioPatchSchema, validateRequest } from "@/lib/schemas";
+import { relatorioDiarioPatchSchemaDoPais, validateRequest } from "@/lib/schemas";
+import { paisDoTelefoneNoCorpo } from "@/lib/regiao/servidor";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -63,9 +64,11 @@ export async function PATCH(req: NextRequest): Promise<Response> {
   if (!authz.ok) return authz.response;
   const { user: authUser, org: activeOrg } = authz;
 
+  const pais = await paisDoTelefoneNoCorpo(req, "telefone", createAdminClient, activeOrg.orgId);
+
   let input;
   try {
-    input = await validateRequest(relatorioDiarioPatchSchema, req);
+    input = await validateRequest(relatorioDiarioPatchSchemaDoPais(pais), req);
   } catch (err) {
     if (err instanceof ApiError) {
       return fail(err.code, err.message, err.status, {

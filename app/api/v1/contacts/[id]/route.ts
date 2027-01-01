@@ -12,7 +12,8 @@ import { ApiError } from "@/lib/api/types";
 import { ok, fail, noContent } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
-import { contactPatchSchema, validateRequest } from "@/lib/schemas";
+import { contactPatchSchemaDoPais, validateRequest } from "@/lib/schemas";
+import { paisDoTelefoneNoCorpo } from "@/lib/regiao/servidor";
 import { createClient } from "@/lib/supabase/server";
 
 import { deleteContactHandler, getContactHandler, patchContactHandler } from "../_handler";
@@ -76,9 +77,10 @@ export async function PATCH(
   const user = authz.user;
   const activeOrg = authz.org;
 
+  const pais = await paisDoTelefoneNoCorpo(req, "phone_number", () => supabase, activeOrg.orgId);
   let input;
   try {
-    input = await validateRequest(contactPatchSchema, req);
+    input = await validateRequest(contactPatchSchemaDoPais(pais), req);
   } catch (err) {
     if (err instanceof ApiError) {
       return fail(err.code, err.message, err.status, {

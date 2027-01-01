@@ -500,6 +500,19 @@ describe("POST /api/v1/webhooks/in/[token] (Task 6)", () => {
     expect(leadRows[0]!.contact_id).toBeNull();
   });
 
+  it("organização da Ucrânia: telefone sem código entra como +380, não +55", async () => {
+    sql(`update public.organizations set settings = coalesce(settings, '{}'::jsonb) || '{"regiao":{"pais":"UA","moeda":"UAH"}}'::jsonb where id = '${GOV_ORG}'`);
+    try {
+      const res = await POST(jsonReq(TOKEN_JSON, { nome: "Олена", telefone: "067 765 43 21" }), reqCtx(TOKEN_JSON));
+      expect(res.status).toBe(200);
+      expect(rows(`select phone_number from public.contacts where name = 'Олена'`)).toEqual([
+        { phone_number: "+380677654321" },
+      ]);
+    } finally {
+      sql(`update public.organizations set settings = settings - 'regiao' where id = '${GOV_ORG}'`);
+    }
+  });
+
   it("caso 7 — telefone já tem contato ativo: reusa o contato existente, não duplica", async () => {
     const preexistingId = "dddddddd-6666-4000-8000-000000000001";
     const phone = "+5511977776666";

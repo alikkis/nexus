@@ -10,8 +10,9 @@
 import { z } from "zod";
 
 import { isValidCnpj, normalizarCnpj } from "@/lib/brasil/cnpj";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
 import { atoUaSchema, codigoUaValido } from "@/lib/ucrania/requisitos";
-import { normalizePhoneBR } from "@/lib/webhooks/inbound";
+import { normalizePhoneBR, telefoneDeEntrada } from "@/lib/webhooks/inbound";
 
 const CPF_DIGITS = /^\d{11}$/;
 
@@ -50,6 +51,8 @@ export function isValidCpf(raw: string): boolean {
   if (d2 === 10) d2 = 0;
   return d2 === parseInt(s[10]!, 10);
 }
+
+const TELEFONE_INVALIDO = "Telefone inválido. Confira o número ou escreva com o código do país.";
 
 export const contactCreateSchema = z.object({
   name: z.string().min(1).max(200).optional(),
@@ -178,6 +181,31 @@ export const contactPatchSchema = contactCreateSchema.partial().extend({
     .nullable()
     .optional(),
 });
+/** O mesmo telefone, lido pelo país da organização em vez de sempre pelo Brasil. */
+const telefoneDoContato = (pais: string) =>
+  z
+    .string()
+    .trim()
+    .refine((v) => v === "" || telefoneDeEntrada(v, pais) !== null, TELEFONE_INVALIDO)
+    .transform((v) => (v === "" ? undefined : (telefoneDeEntrada(v, pais) ?? undefined)))
+    .optional();
+
+/** O contrato do POST com o telefone no formato do país. Brasil usa o de cima, intacto. */
+export function contactCreateSchemaDoPais(pais: string): typeof contactCreateSchema {
+  if (pais === PAIS_PADRAO) return contactCreateSchema;
+  return contactCreateSchema.extend({
+    phone_number: telefoneDoContato(pais),
+  }) as unknown as typeof contactCreateSchema;
+}
+
+/** O mesmo, para o PATCH. */
+export function contactPatchSchemaDoPais(pais: string): typeof contactPatchSchema {
+  if (pais === PAIS_PADRAO) return contactPatchSchema;
+  return contactPatchSchema.extend({
+    phone_number: telefoneDoContato(pais),
+  }) as unknown as typeof contactPatchSchema;
+}
+
 export type ContactPatch = z.infer<typeof contactPatchSchema>;
 
 export const CONTACT_ORDER_BY = [

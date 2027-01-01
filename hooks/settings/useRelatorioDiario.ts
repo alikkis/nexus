@@ -1,5 +1,7 @@
 "use client";
 
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { telefoneDePlanilha } from "@/lib/regiao/telefone";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api/client";
@@ -60,7 +62,8 @@ export function useSalvarRelatorioDiario() {
  * mandar vazio ou texto: quem decide o formato final é o `normalizePhoneBR`
  * da rota, e o erro dele aparece no campo.
  */
-export function telefoneDoRelatorioValido(valor: string): boolean {
+export function telefoneDoRelatorioValido(valor: string, pais: string = PAIS_PADRAO): boolean {
+  if (pais !== PAIS_PADRAO) return telefoneDePlanilha(valor, pais) !== null;
   const digitos = valor.replace(/\D/g, "");
   if (digitos.length === 10 || digitos.length === 11) return true;
   if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) return true;

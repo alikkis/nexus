@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { contactPatchSchema, type ContactPatch } from "@/lib/schemas/contacts";
+import { contactPatchSchemaDoPais, type ContactPatch } from "@/lib/schemas/contacts";
 import { useUpdateContact } from "@/hooks/contacts/useUpdateContact";
 import type { Contact } from "@/lib/types/contacts";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
@@ -61,7 +61,8 @@ function enderecoDe(c: Contact): ValoresEndereco {
 /** Edição com os mesmos cards PF/PJ da criação (0230). */
 export function EditContactDialog({ contact, open, onOpenChange }: Props) {
   const t = useT();
-  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
+  const pais = usePaisDaOrganizacao();
+  const ucrania = pais === PAIS_UA;
   const update = useUpdateContact(contact.id);
   const [serverError, setServerError] = useState<string | null>(null);
   const [tipo, setTipo] = useState<"F" | "J">(contact.tipo_pessoa ?? (contact.cnpj ? "J" : "F"));
@@ -135,7 +136,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
     payload.cep = e.cep.trim() || null;
     payload.tags = (values.tagsRaw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
-    const parsed = contactPatchSchema.safeParse(payload);
+    const parsed = contactPatchSchemaDoPais(pais).safeParse(payload);
     if (!parsed.success) {
       setServerError(t(parsed.error.issues[0]?.message ?? "Dados inválidos"));
       return;

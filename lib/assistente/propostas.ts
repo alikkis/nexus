@@ -10,7 +10,8 @@ import { criarPedidoComercial } from "@/lib/comercial/criar-pedido";
 import { emitirNota } from "@/lib/fiscal/emitir-nota";
 import { COLUNAS_DA_TAREFA, tarefaCreateSchema } from "@/lib/schemas/tarefas";
 import { createLeadSchema } from "@/lib/schemas/leads";
-import { contactCreateSchema } from "@/lib/schemas/contacts";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
+import { contactCreateSchema, contactCreateSchemaDoPais } from "@/lib/schemas/contacts";
 import { notaCreateSchema, pedidoPrincipalDaNota } from "@/lib/schemas/fiscal";
 import { pedidoCreateSchema } from "@/lib/schemas/pedidos";
 import { precoDeVitrine } from "@/lib/schemas/produtos";
@@ -319,7 +320,8 @@ export async function executarProposta(
       return executarLead(ctx, parsed.data);
     }
     case "criar_contato": {
-      const parsed = ACOES_DO_ASSISTENTE.criar_contato.schema.safeParse(payload);
+      const { pais } = await regiaoDaOrganizacao(ctx.supabase, ctx.organizationId);
+      const parsed = contactCreateSchemaDoPais(pais).safeParse(payload);
       if (!parsed.success) throw propostaMudou(ctx);
       return executarContato(ctx, parsed.data);
     }

@@ -80,7 +80,7 @@ describe("descadastro em ucraniano e russo", () => {
   });
 
   it("a confirmação sai em ucraniano", () => {
-    expect(textoDoAviso("suspeita_de_opt_out_uk", null, "lead-1")).toMatch(/передано працівнику/u);
+    expect(textoDoAviso("suspeita_de_opt_out", null, "lead-1", "uk")).toMatch(/передано працівнику/u);
     expect(textoDoAviso("suspeita_de_opt_out", null, "lead-1")).not.toMatch(/\p{Script=Cyrillic}/u);
   });
 });

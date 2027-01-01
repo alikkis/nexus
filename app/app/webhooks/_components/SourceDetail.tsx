@@ -30,6 +30,7 @@ import {
   type WebhookSourceRow,
 } from "@/hooks/webhooks/useWebhookSources";
 import { useT } from "@/hooks/i18n/useT";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
 
 interface Props {
   source: WebhookSourceRow;
@@ -74,6 +75,7 @@ function relativeReceivedAt(iso: string, locale: Locale): string {
 export function SourceDetail({ source, open, onOpenChange }: Props) {
   const localeDaData = useLocaleDeData();
   const t = useT();
+  const pais = usePaisDaOrganizacao();
   const update = useUpdateWebhookSource();
   const del = useDeleteWebhookSource();
   const { data: eventsRes, refetch: refetchEvents } = useWebhookSourceEvents(
@@ -96,7 +98,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
       const res = await fetch(`/api/v1/webhooks/in/${source.path_token}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome: "Lead de Teste", telefone: "11999990000", utm_source: "teste" }),
+        body: JSON.stringify({ nome: "Lead de Teste", telefone: pais === "UA" ? "0670000000" : "11999990000", utm_source: "teste" }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);

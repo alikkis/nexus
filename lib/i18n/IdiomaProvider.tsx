@@ -71,6 +71,7 @@ export function IdiomaProvider({
   locale: string | null | undefined;
   /** Moeda da organização ativa (`lib/regiao`). Ausente = padrão do produto. */
   moeda?: string;
+  /** País da organização ativa: decide como ler um telefone sem código. */
   pais?: string;
   children: React.ReactNode;
 }) {
