@@ -55,7 +55,8 @@ const AVULSA = {
       itens: [],
     },
   },
-  created_at: "2026-11-25T13:00:00.000Z",
+  // Hoje, e não data fixa: a grade abre filtrada em "este ano".
+  created_at: new Date().toISOString(),
 } as unknown as NotaFiscal;
 
 afterEach(cleanup);

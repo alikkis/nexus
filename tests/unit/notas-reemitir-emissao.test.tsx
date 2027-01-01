@@ -59,7 +59,8 @@ function nota(status: NotaFiscal["status"]): NotaFiscal {
     erro: status === "erro" ? "SEFAZ indisponível" : null,
     total_cents: 1000,
     extras_fiscais: null,
-    created_at: "2026-11-18T12:00:00.000Z",
+    // Hoje, e não data fixa: a grade abre filtrada em "este ano".
+    created_at: new Date().toISOString(),
   };
 }
 
