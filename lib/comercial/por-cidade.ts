@@ -55,6 +55,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { intervaloDoMesNoFuso } from "@/lib/comercial/visao-do-mes";
 import { municipioIbge, normalizarMunicipio } from "@/lib/fiscal/municipio-ibge";
 
 /**
@@ -153,12 +154,6 @@ export const TETO_PEDIDOS_POR_CIDADE = 20_000;
 /** " Sem cidade " não existe no banco: é o balde de quem não tem cidade. */
 const CHAVE_SEM_CIDADE = "__sem_cidade__";
 
-function proximoMes(mes: string): string {
-  const [ano = 1970, m = 1] = mes.split("-").map(Number);
-  const d = new Date(Date.UTC(ano, m, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
 function diaNoFuso(iso: string, fuso: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: fuso,
@@ -235,8 +230,7 @@ export async function vendasPorCidade(args: {
 }): Promise<ResultadoPorCidade> {
   const { supabase, orgId, mes, hoje, fuso } = args;
   const filtro = args.filtroVendedor?.trim() ?? "";
-  const inicio = `${mes}-01`;
-  const fim = `${proximoMes(mes)}-01`;
+  const { inicio, fim } = intervaloDoMesNoFuso(mes, fuso);
 
   let consulta = supabase
     .from("commercial_orders")
@@ -247,8 +241,8 @@ export async function vendasPorCidade(args: {
     )
     .eq("organization_id", orgId)
     .not("status", "in", "(rascunho,cancelado)")
-    .gte("created_at", `${inicio}T00:00:00Z`)
-    .lt("created_at", `${fim}T00:00:00Z`);
+    .gte("created_at", inicio)
+    .lt("created_at", fim);
 
   // O filtro de vendedor é da QUERY: o teto abaixo já conta o conjunto filtrado.
   if (filtro === "sem_vendedor") consulta = consulta.is("vendedor_user_id", null);
@@ -476,8 +470,8 @@ export async function vendasPorCidade(args: {
     .select("valor_original_cents")
     .eq("organization_id", orgId)
     .is("order_id", null)
-    .gte("created_at", `${inicio}T00:00:00Z`)
-    .lt("created_at", `${fim}T00:00:00Z`);
+    .gte("created_at", inicio)
+    .lt("created_at", fim);
   const titulos = (semPedido ?? []) as unknown as { valor_original_cents: number | null }[];
 
   return {
