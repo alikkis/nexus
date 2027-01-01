@@ -42,6 +42,8 @@
  * a política — quem tem o poder de silenciar alguém para sempre é a pessoa.
  */
 
+import { nivelDeOptOutCirilico } from "./deteccao-uk";
+
 /** minúsculas, sem acento — a forma sobre a qual todos os padrões daqui rodam. */
 export function normalizarTexto(texto: string): string {
   return texto
@@ -308,6 +310,9 @@ const FRASES_AMBIGUAS_DE_OPT_OUT: readonly RegExp[] = [
 
 /** A mensagem inteira é a palavra-chave (ignorando pontuação e emoji de borda). */
 function ehPalavraIsolada(normalizado: string): boolean {
+  // Ucraniano e russo têm regra própria (`deteccao-uk.ts`). Sem esta linha, "кнопка
+  // STOP не працює" vira "stop" quando o cirílico é descartado, e bloqueia.
+  if (/\p{Script=Cyrillic}/u.test(normalizado)) return false;
   const somenteLetras = normalizado.replace(/[^a-z]/gu, "");
   return PALAVRAS_DE_OPT_OUT.has(somenteLetras);
 }
@@ -321,6 +326,7 @@ export function ehPedidoDeOptOut(texto: string | null | undefined): boolean {
   const normalizado = normalizarTexto(texto.trim());
   if (normalizado === "") return false;
   if (ehPalavraIsolada(normalizado)) return true;
+  if (nivelDeOptOutCirilico(texto) === "inequivoco") return true;
   return FRASES_DE_OPT_OUT.some((re) => re.test(normalizado));
 }
 
@@ -331,7 +337,7 @@ export function ehPedidoDeOptOut(texto: string | null | undefined): boolean {
  */
 export function ehOptOutProvavel(texto: string | null | undefined): boolean {
   if (!texto) return false;
-  if (ehPedidoDeOptOut(texto)) return true;
+  if (ehPedidoDeOptOut(texto) || nivelDeOptOutCirilico(texto) !== null) return true;
   const normalizado = normalizarTexto(texto.trim());
   return FRASES_AMBIGUAS_DE_OPT_OUT.some((re) => re.test(normalizado));
 }

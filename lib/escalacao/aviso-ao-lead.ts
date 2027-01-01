@@ -68,6 +68,8 @@ export type MotivoDoAviso =
   | "pediu_humano"
   /** Suspeita de que o cliente pediu para parar de receber mensagens. */
   | "suspeita_de_opt_out"
+  /** O mesmo, quando o pedido veio em cirílico: a confirmação sai em ucraniano. */
+  | "suspeita_de_opt_out_uk"
   /** O teto de gasto com IA parou o atendimento automático. */
   | "orcamento_de_ia"
   /** O sistema decidiu escalar (sentimento, baixa confiança, etapa, termo jurídico…). */
@@ -116,6 +118,11 @@ const ABERTURAS: Record<MotivoDoAviso, readonly string[]> = {
     "Entendi. Vou parar de te enviar mensagens automáticas por aqui.",
     "Certo, anotado: não mando mais nada automático para este número.",
     "Ok! Encerro os envios automáticos deste canal agora mesmo.",
+  ],
+  suspeita_de_opt_out_uk: [
+    "Зрозуміло. Більше не надсилатиму вам автоматичних повідомлень.",
+    "Добре, зафіксовано: автоматичні повідомлення на цей номер вимкнено.",
+    "Гаразд! Припиняю автоматичну розсилку в цьому чаті просто зараз.",
   ],
   pediu_humano: [
     "Claro! Já estou chamando alguém da equipe para falar com você.",
@@ -194,6 +201,10 @@ export function textoDoAviso(
     // atendimento, então "aguarde um instante" seria a resposta errada à
     // pergunta que ele fez.
     return `${abertura} Encaminhei seu pedido para uma pessoa da equipe confirmar.`;
+  }
+
+  if (motivo === "suspeita_de_opt_out_uk") {
+    return `${abertura} Ваш запит передано працівнику для підтвердження.`;
   }
 
   const fecho =
