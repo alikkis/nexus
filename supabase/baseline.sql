@@ -21015,6 +21015,13 @@ comment on column public.prospecting_campaigns.objetivo is
 comment on column public.automatic_sales_campaigns.objetivo is
   'Objetivo comercial da campanha de venda automatica (spec 19, secao 28). Texto livre do produto; preenchido no painel de campanhas.';
 
+-- ---- produto ou serviço, só do fork (migration 9002) ----
+alter table public.catalog_products
+  add column if not exists servico boolean not null default false;
+
+comment on column public.catalog_products.servico is
+  'true = serviço, false = mercadoria. Nos documentos da Ucrânia, serviço vai no ato e mercadoria na nota de entrega (migration 9002, só do fork).';
+
 -- ---- contato manual na prospecção, só do fork (migration 9001) ----
 -- Fica AQUI, e não no fim do arquivo, para não disputar linha com o original.
 

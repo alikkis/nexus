@@ -115,6 +115,11 @@ async function baixarLogo(organizationId: string): Promise<PedidoPdfLogo | null>
   } catch {
     return null;
   }
+  return baixarLogoDaUrl(url);
+}
+
+/** O download em si, com as mesmas garantias, para quem já tem a URL (`lib/ucrania`). */
+export async function baixarLogoDaUrl(url: string | null): Promise<PedidoPdfLogo | null> {
   if (!url || !/^https?:\/\//i.test(url)) return null;
 
   try {

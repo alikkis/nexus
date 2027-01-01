@@ -2803,6 +2803,7 @@ export type Database = {
           preco_promocional_cents: number | null;
           promocao_ate: string | null;
           quantidade: number;
+          servico: boolean
           unidade: string | null;
           updated_at: string;
           variacoes: Json | null;
@@ -2849,6 +2850,7 @@ export type Database = {
           preco_promocional_cents?: number | null;
           promocao_ate?: string | null;
           quantidade?: number;
+          servico?: boolean
           unidade?: string | null;
           updated_at?: string;
           variacoes?: Json | null;
@@ -2895,6 +2897,7 @@ export type Database = {
           preco_promocional_cents?: number | null;
           promocao_ate?: string | null;
           quantidade?: number;
+          servico?: boolean
           unidade?: string | null;
           updated_at?: string;
           variacoes?: Json | null;

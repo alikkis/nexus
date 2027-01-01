@@ -19,6 +19,9 @@ import { contactCreateSchema, type ContactCreate } from "@/lib/schemas/contacts"
 import { useCreateContact } from "@/hooks/contacts/useCreateContact";
 
 import { CnpjLookup } from "./CnpjLookup";
+import { RegistroUaField } from "./RegistroUaField";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_UA } from "@/lib/ucrania/requisitos";
 import { ENDERECO_VAZIO, EnderecoFields, type ValoresEndereco } from "./EnderecoFields";
 
 interface FormShape {
@@ -28,6 +31,7 @@ interface FormShape {
   phone_number?: string;
   cpf?: string;
   cnpj?: string;
+  registro_ua?: string;
   fantasia?: string;
   ie?: string;
   tagsRaw?: string;
@@ -63,13 +67,14 @@ interface Props {
  */
 export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
   const t = useT();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const create = useCreateContact();
   const [serverError, setServerError] = useState<string | null>(null);
   const [tipo, setTipo] = useState<"F" | "J">("J");
   const [endereco, setEndereco] = useState<ValoresEndereco>(ENDERECO_VAZIO);
 
   const form = useForm<FormShape>({
-    defaultValues: { name: "", display_name: "", email: "", phone_number: "", cpf: "", cnpj: "", fantasia: "", ie: "", tagsRaw: "" },
+    defaultValues: { name: "", display_name: "", email: "", phone_number: "", cpf: "", cnpj: "", registro_ua: "", fantasia: "", ie: "", tagsRaw: "" },
   });
 
   async function onSubmit(values: FormShape) {
@@ -84,6 +89,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
     if (values.display_name?.trim()) payload.display_name = values.display_name.trim();
     if (values.email?.trim()) payload.email = values.email.trim();
     if (values.phone_number?.trim()) payload.phone_number = values.phone_number.trim();
+    if (values.registro_ua?.trim()) payload.registro_ua = values.registro_ua;
     if (tipo === "F") {
       if (values.cpf?.trim()) payload.cpf = values.cpf.trim();
     } else {
@@ -104,7 +110,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
     const parsed = contactCreateSchema.safeParse(payload);
     if (!parsed.success) {
       const first = parsed.error.issues[0];
-      setServerError(first?.message ?? t("Dados inválidos"));
+      setServerError(t(first?.message ?? "Dados inválidos"));
       return;
     }
 
@@ -148,7 +154,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
           {tipo === "J" ? (
             <fieldset className="space-y-3 rounded-2xl border p-3">
               <legend className="px-1 text-sm font-medium">{t("Empresa")}</legend>
-              <CnpjLookup
+              {ucrania ? <RegistroUaField id="registro_ua" {...form.register("registro_ua")} /> : <CnpjLookup
                 id="cnpj"
                 valor={form.watch("cnpj") ?? ""}
                 aoMudar={(v) => form.setValue("cnpj", v)}
@@ -174,7 +180,7 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
                     cep: d.cep ?? "",
                   });
                 }}
-              />
+              />}
               <div className="space-y-2">
                 <Label htmlFor="name">{t("Razão social")}</Label>
                 <Input id="name" {...form.register("name")} />
@@ -197,10 +203,10 @@ export function NewContactDialog({ open, onOpenChange, onCreated }: Props) {
                 <Label htmlFor="name">{t("Nome completo")}</Label>
                 <Input id="name" {...form.register("name")} />
               </div>
-              <div className="space-y-2">
+              {ucrania ? <RegistroUaField id="registro_ua" {...form.register("registro_ua")} /> : <div className="space-y-2">
                 <Label htmlFor="cpf">{t("CPF")}</Label>
                 <Input id="cpf" placeholder="00000000000" inputMode="numeric" {...form.register("cpf")} />
-              </div>
+              </div>}
             </fieldset>
           )}
           <div className="space-y-2">
