@@ -12,6 +12,7 @@ import {
 } from "@/lib/comercial/cliente-360";
 import { relogioNoFuso } from "@/lib/venda-automatica/janela";
 import { destinoVoltarSeguro, hrefDoDetalheDoContato } from "@/lib/contacts/url-da-lista";
+import { ABAS_DA_FONTE } from "@/lib/contatos/preparo-da-conversa";
 import { ContactDetailClient } from "./_client";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function ContactDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ compras?: string; voltar?: string }>;
+  searchParams: Promise<{ compras?: string; voltar?: string; aba?: string }>;
 }) {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
@@ -83,6 +84,7 @@ export default async function ContactDetailPage({
     <ContactDetailClient
       contactId={id}
       voltarHref={voltar}
+      abaInicial={ABAS_DA_FONTE.find((a) => a === busca.aba)}
       visaoComercial={{
         historico,
         financeiro,

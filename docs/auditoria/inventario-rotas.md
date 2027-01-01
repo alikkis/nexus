@@ -496,6 +496,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/contacts/:id/avatar` | GET | redirect, service-role, force-dynamic | 95 | `app/api/v1/contacts/[id]/avatar/route.ts` |
 | `/api/v1/contacts/:id/credito` | GET | requireRole, force-dynamic | 68 | `app/api/v1/contacts/[id]/credito/route.ts` |
 | `/api/v1/contacts/:id/crm-summary` | GET | force-dynamic | 175 | `app/api/v1/contacts/[id]/crm-summary/route.ts` |
+| `/api/v1/contacts/:id/preparo` | GET | requireRole, force-dynamic | 191 | `app/api/v1/contacts/[id]/preparo/route.ts` |
 | `/api/v1/contacts/:id/proposals` | GET | requireRole, force-dynamic | 57 | `app/api/v1/contacts/[id]/proposals/route.ts` |
 | `/api/v1/contacts/:id/proposals/:proposal_id` | POST | requireRole, force-dynamic | 193 | `app/api/v1/contacts/[id]/proposals/[proposal_id]/route.ts` |
 | `/api/v1/contacts/:id/timeline` | GET | force-dynamic | 162 | `app/api/v1/contacts/[id]/timeline/route.ts` |
@@ -798,7 +799,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/auth/confirm` | GET | redirect | 154 | `app/auth/confirm/route.ts` |
 | `/icone-512` | GET | force-dynamic | 53 | `app/icone-512/route.ts` |
 
-## Delta de handlers desde o baseline de 17/11 (419 → 577)
+## Delta de handlers desde o baseline de 17/11 (419 → 578)
 
 Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-1711.txt`), não um número decorado. O total do gerador acima inclui dois `route.ts` fora de `app/api` (`/auth/confirm`, `/icone-512`); esta seção compara só `app/api/**`.
 
@@ -848,6 +849,7 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 | Expedição — mapa e timeline (F1) | 2 | B1-1/B1-2 (F1, contrato B1/C4/C7): mapa agregado das cargas ativas (viewer, RLS+org em toda tabela, sem service role; paradas/gate/contagens/exceções, filtros cidade/equipe/período e corte explícito) e timeline da carga com função definer estreita 0396 (auditoria whitelist + event_log + estado). | `/api/v1/shipments/:id/timeline`<br>`/api/v1/shipments/mapa` |
 | Expedição — separação em lote | 1 | Marca em um UPDATE todos os itens pendentes de uma carga em montagem, com contagem e um evento de auditoria. | `/api/v1/shipments/:id/orders/separacao` |
 | Comercial — número do orçamento | 1 | Escolhe a sessão de WhatsApp que envia o PDF do orçamento (`settings.orcamento_pdf`), com validação de organização/arquivamento e merge não destrutivo; leitura e escrita manager+. | `/api/v1/settings/orcamento-pdf` |
+| Contatos — preparo da conversa | 1 | Uma página para ler antes de falar com o cliente: promessas, alertas e onde parou, cada fato com link para o registro; só leitura, sem IA. | `/api/v1/contacts/:id/preparo` |
 | Contatos — duplicados | 3 | 0355: a fila de revisão humana — listar grupos candidatos, fundir o vencedor confirmado e descartar "não é a mesma pessoa". Nenhuma fusão automática. | `/api/v1/contacts/duplicados`<br>`/api/v1/contacts/duplicados/fundir`<br>`/api/v1/contacts/duplicados/descartar` |
 | Expedição — geocodificação automática | 1 | Dreno da fila `shipment.geocode_requested`/`contact.geocode_requested` do event_log: endereço completo nunca fica sem tentativa, com retry e backoff próprios. | `/api/v1/cron/geocode` |
 
