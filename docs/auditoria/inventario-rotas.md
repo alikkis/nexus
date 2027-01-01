@@ -224,6 +224,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/app/comissoes` | redirect, service-role, force-dynamic | 65 | `app/app/comissoes/page.tsx` |
 | `/app/compras` | redirect, force-dynamic | 24 | `app/app/compras/page.tsx` |
 | `/app/compras/:id` | redirect, notFound, force-dynamic | 39 | `app/app/compras/[id]/page.tsx` |
+| `/app/compras/notas/:id` | redirect, notFound, force-dynamic | 38 | `app/app/compras/notas/[id]/page.tsx` |
 | `/app/connections` | redirect, force-dynamic | 39 | `app/app/connections/page.tsx` |
 | `/app/contacts` | force-dynamic | 8 | `app/app/contacts/page.tsx` |
 | `/app/contacts/:id` | redirect, notFound, force-dynamic | 31 | `app/app/contacts/[id]/page.tsx` |
@@ -765,6 +766,12 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/api/v1/shipments/:id/timeline` | GET | requireRole, force-dynamic | 232 | `app/api/v1/shipments/[id]/timeline/route.ts` |
 | `/api/v1/shipments/mapa` | GET | requireRole, force-dynamic | 63 | `app/api/v1/shipments/mapa/route.ts` |
 | `/api/v1/sped/arquivo` | GET | requireRole, force-dynamic | 282 | `app/api/v1/sped/arquivo/route.ts` |
+| `/api/v1/supplier-invoices` | GET/POST | requireRole, force-dynamic | 121 | `app/api/v1/supplier-invoices/route.ts` |
+| `/api/v1/supplier-invoices/:id` | GET/PUT | requireRole, force-dynamic | 129 | `app/api/v1/supplier-invoices/[id]/route.ts` |
+| `/api/v1/supplier-invoices/:id/arquivo` | GET/POST | requireRole, service-role, force-dynamic | 87 | `app/api/v1/supplier-invoices/[id]/arquivo/route.ts` |
+| `/api/v1/supplier-invoices/:id/cancelar` | POST | requireRole, force-dynamic | 42 | `app/api/v1/supplier-invoices/[id]/cancelar/route.ts` |
+| `/api/v1/supplier-invoices/:id/receber` | POST | requireRole, force-dynamic | 51 | `app/api/v1/supplier-invoices/[id]/receber/route.ts` |
+| `/api/v1/supplier-invoices/ler-arquivo` | POST | requireRole, service-role, force-dynamic | 154 | `app/api/v1/supplier-invoices/ler-arquivo/route.ts` |
 | `/api/v1/suppliers` | GET/POST | requireRole, force-dynamic | 86 | `app/api/v1/suppliers/route.ts` |
 | `/api/v1/system/agent` | POST | service-role, force-dynamic | 210 | `app/api/v1/system/agent/route.ts` |
 | `/api/v1/system/instalacao` | GET | requireRole, service-role, force-dynamic | 141 | `app/api/v1/system/instalacao/route.ts` |
@@ -800,7 +807,7 @@ Prefixo de quatro segmentos; agrupa o que o router separa em dezenas de arquivos
 | `/auth/confirm` | GET | redirect | 154 | `app/auth/confirm/route.ts` |
 | `/icone-512` | GET | force-dynamic | 53 | `app/icone-512/route.ts` |
 
-## Delta de handlers desde o baseline de 17/11 (419 → 579)
+## Delta de handlers desde o baseline de 17/11 (419 → 585)
 
 Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-1711.txt`), não um número decorado. O total do gerador acima inclui dois `route.ts` fora de `app/api` (`/auth/confirm`, `/icone-512`); esta seção compara só `app/api/**`.
 
@@ -852,6 +859,7 @@ Baseline = lista versionada de caminhos (`scripts/auditoria/inventario-baseline-
 | Comercial — número do orçamento | 1 | Escolhe a sessão de WhatsApp que envia o PDF do orçamento (`settings.orcamento_pdf`), com validação de organização/arquivamento e merge não destrutivo; leitura e escrita manager+. | `/api/v1/settings/orcamento-pdf` |
 | Contatos — preparo da conversa | 1 | Uma página para ler antes de falar com o cliente: promessas, alertas e onde parou, cada fato com link para o registro; só leitura, sem IA. | `/api/v1/contacts/:id/preparo` |
 | Pedidos — documentos da Ucrânia | 1 | Fatura, nota de entrega e ato em PDF para organização da Ucrânia; derivado do pedido, nada é gravado. | `/api/v1/commercial-orders/:id/documento-ua` |
+| Compras — nota do fornecedor (Ucrânia) | 6 | 9003 (fork): nota digitada ou lida de PDF/foto, com conferência; recebe no estoque descontando o que a compra vinculada já recebeu, e estorna ao cancelar. | `/api/v1/supplier-invoices`<br>`/api/v1/supplier-invoices/:id`<br>`/api/v1/supplier-invoices/:id/arquivo`<br>`/api/v1/supplier-invoices/:id/cancelar`<br>`/api/v1/supplier-invoices/:id/receber`<br>`/api/v1/supplier-invoices/ler-arquivo` |
 | Contatos — duplicados | 3 | 0355: a fila de revisão humana — listar grupos candidatos, fundir o vencedor confirmado e descartar "não é a mesma pessoa". Nenhuma fusão automática. | `/api/v1/contacts/duplicados`<br>`/api/v1/contacts/duplicados/fundir`<br>`/api/v1/contacts/duplicados/descartar` |
 | Expedição — geocodificação automática | 1 | Dreno da fila `shipment.geocode_requested`/`contact.geocode_requested` do event_log: endereço completo nunca fica sem tentativa, com retry e backoff próprios. | `/api/v1/cron/geocode` |
 

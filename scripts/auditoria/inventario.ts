@@ -451,6 +451,11 @@ const RAZOES_DO_DELTA: ReadonlyArray<{ prefixo: string; area: string; razao: str
     razao: "Fatura, nota de entrega e ato em PDF para organização da Ucrânia; derivado do pedido, nada é gravado.",
   },
   {
+    prefixo: "app/api/v1/supplier-invoices",
+    area: "Compras — nota do fornecedor (Ucrânia)",
+    razao: "9003 (fork): nota digitada ou lida de PDF/foto, com conferência; recebe no estoque descontando o que a compra vinculada já recebeu, e estorna ao cancelar.",
+  },
+  {
     prefixo: "app/api/v1/prospecting/prospects/[id]/contato",
     area: "Prospecção — contato manual",
     razao: "Registro de contato por e-mail ou LinkedIn feito à mão, com histórico e próxima tarefa; nada é enviado.",

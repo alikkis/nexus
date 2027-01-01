@@ -528,6 +528,10 @@ export const AUDIT_ACTIONS = [
   "purchase.created",
   "purchase.status",
   "purchase.received",
+  "supplier_invoice.created",
+  "supplier_invoice.updated",
+  "supplier_invoice.received",
+  "supplier_invoice.cancelled",
   "inventory.movement",
   // Fiscal (migration 0213). Nota é fato fiscal: criação e cancelamento com
   // rastro de quem, quando e por quê.
