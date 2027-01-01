@@ -103,7 +103,7 @@ export const extracaoParaOModelo = jsonSchema<Extracao>(
  * todo o resto usa este. Anthropic aceita os dois; OpenRouter repassa o
  * schema ao provedor de baixo, e o fechado é o que serve para OpenAI.
  */
-function fecharObjetos(schema: JSONSchema7): JSONSchema7 {
+export function fecharObjetos(schema: JSONSchema7): JSONSchema7 {
   const copia = structuredClone(schema);
   const fechar = (no: JSONSchema7) => {
     if (no.type === "object") no.additionalProperties = false;

@@ -159,6 +159,8 @@ export const produtoCreateSchema = z.object({
    */
   ncm_origem: z.enum(ORIGENS_DO_NCM).nullable().optional(),
   unidade: z.string().trim().max(10).nullable().optional(),
+  /** 9002 (fork): serviço sai no ato ucraniano, mercadoria na nota de entrega. */
+  servico: z.boolean().optional(),
   cfop: z.string().trim().regex(/^\d{4}$/, "CFOP tem 4 dígitos").nullable().optional(),
   /**
    * RTC/IBS-CBS por item (0381–0383): CST/cClassTrib efetivos do produto,
@@ -288,6 +290,7 @@ export interface Produto {
   /** 0256 — quem escolheu o NCM: `sugerido` (busca na IBPT), `manual` ou NULL. */
   ncm_origem: OrigemDoNcm | null;
   unidade: string | null;
+  servico?: boolean;
   cfop: string | null;
   cst_ibscbs?: string | null;
   cclass_trib?: string | null;
@@ -324,7 +327,7 @@ export interface VariacoesDoProduto {
 /** As colunas que a tela e a rota leem — uma lista, não duas. */
 export const COLUNAS_DO_PRODUTO =
   "id, codigo, ean, nome, descricao, marca, categoria, preco_cents, moeda, custo_cents, " +
-  "controla_estoque, quantidade, ativo, origem, imagem_url, ncm, ncm_origem, unidade, cfop, " +
+  "controla_estoque, quantidade, ativo, origem, imagem_url, ncm, ncm_origem, unidade, servico, cfop, " +
   "cst_ibscbs, cclass_trib, p_red_ibs, p_red_cbs, cativsn, " +
   "destaque, preco_promocional_cents, promocao_ate, ipi_pct, comissao_pct, multiplo, " +
   "observacoes, peso_bruto_kg, largura_cm, altura_cm, comprimento_cm, caixa_peso_bruto_kg, " +

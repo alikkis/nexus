@@ -393,7 +393,11 @@ export async function createContactHandler(
     birthdate: input.birthdate ?? null,
     tags: input.tags ?? [],
     source: input.source,
-    source_metadata: input.source_metadata ?? {},
+    source_metadata: {
+      ...input.source_metadata,
+      ...(input.registro_ua ? { registro_ua: input.registro_ua } : {}),
+      ...(input.ato_ua ? { ato_ua: input.ato_ua } : {}),
+    },
     consent: input.consent ?? {},
   };
 
@@ -522,7 +526,7 @@ export async function patchContactHandler(
     // patch dele passou a ser MERGE (ver abaixo), e merge precisa do estado
     // anterior.
     .select(
-      "id, organization_id, is_anonymized, tags, email, phone_number, name, display_name, consent, logradouro, numero_end, complemento, bairro, cidade, uf, cep, latitude, longitude, geo_status, geo_fonte, carteira_status, proxima_acao_em, proxima_acao_nota",
+      "id, organization_id, is_anonymized, tags, email, phone_number, name, display_name, consent, source_metadata, logradouro, numero_end, complemento, bairro, cidade, uf, cep, latitude, longitude, geo_status, geo_fonte, carteira_status, proxima_acao_em, proxima_acao_nota",
     )
     // ⚠️ A ORGANIZAÇÃO ENTRA NO FILTRO, não só no SELECT. Esta função é genérica
     // e roda também com service role (que bypassa RLS): sem o `eq`, o contato de
@@ -570,6 +574,19 @@ export async function patchContactHandler(
   if (input.tags !== undefined) patch.tags = input.tags;
   if (input.source !== undefined) patch.source = input.source;
   if (input.source_metadata !== undefined) patch.source_metadata = input.source_metadata;
+  if (input.registro_ua !== undefined || input.ato_ua !== undefined) {
+    // MERGE: `source_metadata` guarda também a origem do contato no canal.
+    const metadados: Record<string, unknown> = {
+      ...(input.source_metadata ??
+        (existing as { source_metadata?: Record<string, unknown> }).source_metadata),
+    };
+    for (const chave of ["registro_ua", "ato_ua"] as const) {
+      if (input[chave] === undefined) continue;
+      if (input[chave]) metadados[chave] = input[chave];
+      else delete metadados[chave];
+    }
+    patch.source_metadata = metadados;
+  }
   if (input.consent !== undefined) {
     // MERGE por finalidade, nunca substituição.
     //

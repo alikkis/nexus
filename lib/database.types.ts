@@ -2803,6 +2803,7 @@ export type Database = {
           preco_promocional_cents: number | null;
           promocao_ate: string | null;
           quantidade: number;
+          servico: boolean
           unidade: string | null;
           updated_at: string;
           variacoes: Json | null;
@@ -2849,6 +2850,7 @@ export type Database = {
           preco_promocional_cents?: number | null;
           promocao_ate?: string | null;
           quantidade?: number;
+          servico?: boolean
           unidade?: string | null;
           updated_at?: string;
           variacoes?: Json | null;
@@ -2895,6 +2897,7 @@ export type Database = {
           preco_promocional_cents?: number | null;
           promocao_ate?: string | null;
           quantidade?: number;
+          servico?: boolean
           unidade?: string | null;
           updated_at?: string;
           variacoes?: Json | null;
@@ -11311,6 +11314,195 @@ export type Database = {
           },
         ];
       };
+      supplier_invoice_items: {
+        Row: {
+          codigo: string | null;
+          compra_entrou_qtd: number;
+          compra_qtd: number;
+          created_at: string;
+          custo_unit_cents: number;
+          descricao: string;
+          entrou_qtd: number;
+          id: string;
+          ordem: number;
+          organization_id: string;
+          pdv_taxa: number | null;
+          product_id: string | null;
+          purchase_order_item_id: string | null;
+          quantidade: number;
+          supplier_invoice_id: string;
+          total_cents: number;
+          unidade: string | null;
+        };
+        Insert: {
+          codigo?: string | null;
+          compra_entrou_qtd?: number;
+          compra_qtd?: number;
+          created_at?: string;
+          custo_unit_cents: number;
+          descricao: string;
+          entrou_qtd?: number;
+          id?: string;
+          ordem?: number;
+          organization_id: string;
+          pdv_taxa?: number | null;
+          product_id?: string | null;
+          purchase_order_item_id?: string | null;
+          quantidade: number;
+          supplier_invoice_id: string;
+          total_cents: number;
+          unidade?: string | null;
+        };
+        Update: {
+          codigo?: string | null;
+          compra_entrou_qtd?: number;
+          compra_qtd?: number;
+          created_at?: string;
+          custo_unit_cents?: number;
+          descricao?: string;
+          entrou_qtd?: number;
+          id?: string;
+          ordem?: number;
+          organization_id?: string;
+          pdv_taxa?: number | null;
+          product_id?: string | null;
+          purchase_order_item_id?: string | null;
+          quantidade?: number;
+          supplier_invoice_id?: string;
+          total_cents?: number;
+          unidade?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supplier_invoice_items_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_invoice_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "catalog_products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_invoice_items_purchase_order_item_id_fkey";
+            columns: ["purchase_order_item_id"];
+            isOneToOne: false;
+            referencedRelation: "purchase_order_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_invoice_items_supplier_invoice_id_fkey";
+            columns: ["supplier_invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "supplier_invoices";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      supplier_invoices: {
+        Row: {
+          arquivo_nome: string | null;
+          arquivo_path: string | null;
+          avisos: Json;
+          created_at: string;
+          created_by: string | null;
+          data_emissao: string | null;
+          fornecedor_codigo: string | null;
+          fornecedor_nome: string | null;
+          id: string;
+          moeda: string;
+          numero: string | null;
+          observacoes: string | null;
+          organization_id: string;
+          origem: string;
+          pdv_cents: number;
+          pdv_incluido: boolean;
+          purchase_order_id: string | null;
+          recebida_em: string | null;
+          status: string;
+          subtotal_cents: number;
+          supplier_id: string | null;
+          total_cents: number;
+          updated_at: string;
+        };
+        Insert: {
+          arquivo_nome?: string | null;
+          arquivo_path?: string | null;
+          avisos?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          data_emissao?: string | null;
+          fornecedor_codigo?: string | null;
+          fornecedor_nome?: string | null;
+          id?: string;
+          moeda?: string;
+          numero?: string | null;
+          observacoes?: string | null;
+          organization_id: string;
+          origem?: string;
+          pdv_cents?: number;
+          pdv_incluido?: boolean;
+          purchase_order_id?: string | null;
+          recebida_em?: string | null;
+          status?: string;
+          subtotal_cents?: number;
+          supplier_id?: string | null;
+          total_cents?: number;
+          updated_at?: string;
+        };
+        Update: {
+          arquivo_nome?: string | null;
+          arquivo_path?: string | null;
+          avisos?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          data_emissao?: string | null;
+          fornecedor_codigo?: string | null;
+          fornecedor_nome?: string | null;
+          id?: string;
+          moeda?: string;
+          numero?: string | null;
+          observacoes?: string | null;
+          organization_id?: string;
+          origem?: string;
+          pdv_cents?: number;
+          pdv_incluido?: boolean;
+          purchase_order_id?: string | null;
+          recebida_em?: string | null;
+          status?: string;
+          subtotal_cents?: number;
+          supplier_id?: string | null;
+          total_cents?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supplier_invoices_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_invoices_purchase_order_id_fkey";
+            columns: ["purchase_order_id"];
+            isOneToOne: false;
+            referencedRelation: "purchase_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_invoices_supplier_id_fkey";
+            columns: ["supplier_id"];
+            isOneToOne: false;
+            referencedRelation: "suppliers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       suppliers: {
         Row: {
           ativo: boolean;
@@ -12069,6 +12261,10 @@ export type Database = {
         Args: { p_org: string; p_owner_user_id: string };
         Returns: boolean;
       };
+      fn_cancelar_nota_fornecedor: {
+        Args: { p_ator: string; p_nota: string; p_org: string };
+        Returns: Json;
+      };
       fn_claim_due_followup_enrollments: {
         Args: { p_lease_seconds: number; p_limit: number };
         Returns: {
@@ -12321,9 +12517,17 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_receber_nota_fornecedor: {
+        Args: { p_ator: string; p_custo_com_pdv: boolean; p_nota: string; p_org: string };
+        Returns: Json;
+      };
       fn_role_at_least: {
         Args: { p_min: string; p_org: string };
         Returns: boolean;
+      };
+      fn_salvar_nota_fornecedor: {
+        Args: { p_cabecalho: Json; p_itens: Json; p_nota: string; p_org: string };
+        Returns: undefined;
       };
       fn_semear_tipos_de_agendamento: {
         Args: { p_organization_id: string };

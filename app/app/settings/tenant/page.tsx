@@ -7,6 +7,11 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { normalizarIdioma } from "@/lib/i18n/idiomas";
 import { lerRegiao } from "@/lib/regiao/regiao";
 import { createClient } from "@/lib/supabase/server";
+import { logoDaCamada } from "@/lib/branding/logo";
+import { marcaDaInstalacao } from "@/lib/branding/instalacao";
+import { marcaDaOrganizacaoDeSettings } from "@/lib/branding/organizacao";
+import { env } from "@/lib/env";
+import { lerDocumentosUa } from "@/lib/ucrania/requisitos";
 import { TenantForm } from "./_form";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +60,7 @@ export default async function TenantSettingsPage() {
       ? ((row.settings as { lost_reasons_extra?: string[] }).lost_reasons_extra ?? [])
       : []
   ) as string[];
+  const instalacao = await marcaDaInstalacao();
   const idioma = user.idioma;
 
   return (
@@ -70,6 +76,10 @@ export default async function TenantSettingsPage() {
     >
       {row && (
         <TenantForm
+          logo={{
+            url: logoDaCamada(marcaDaOrganizacaoDeSettings(row.settings)?.logo_path, null),
+            herdado: logoDaCamada(instalacao?.logo_path, instalacao?.logo_url ?? env.APP_LOGO_URL),
+          }}
           initial={{
             display_name: row.display_name,
             legal_name: row.legal_name,
@@ -87,6 +97,7 @@ export default async function TenantSettingsPage() {
             // Fixar "pt-BR" aqui trocava o idioma da empresa a cada "Salvar".
             locale: normalizarIdioma(row.locale),
             ...lerRegiao(row.settings),
+            documentos_ua: lerDocumentosUa(row.settings, row.cnpj),
             media_retention_days: row.media_retention_days,
             dpo_email: row.dpo_email,
             privacy_policy_url: row.privacy_policy_url,

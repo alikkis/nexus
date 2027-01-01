@@ -22,6 +22,10 @@ import { phoneForDisplay } from "@/lib/channels/phone-variants";
 import { formatarCnpj } from "@/lib/brasil/cnpj";
 
 import { CnpjLookup } from "./CnpjLookup";
+import { AtoUaFields } from "./AtoUaFields";
+import { RegistroUaField } from "./RegistroUaField";
+import { usePaisDaOrganizacao } from "@/lib/i18n/IdiomaProvider";
+import { atoUaDoContato, PAIS_UA, registroUaDoContato } from "@/lib/ucrania/requisitos";
 import { EnderecoFields, type ValoresEndereco } from "./EnderecoFields";
 
 interface FormShape {
@@ -30,6 +34,7 @@ interface FormShape {
   phone_number?: string;
   cpf?: string;
   cnpj?: string;
+  registro_ua?: string;
   fantasia?: string;
   ie?: string;
   tagsRaw?: string;
@@ -56,10 +61,12 @@ function enderecoDe(c: Contact): ValoresEndereco {
 /** Edição com os mesmos cards PF/PJ da criação (0230). */
 export function EditContactDialog({ contact, open, onOpenChange }: Props) {
   const t = useT();
+  const ucrania = usePaisDaOrganizacao() === PAIS_UA;
   const update = useUpdateContact(contact.id);
   const [serverError, setServerError] = useState<string | null>(null);
   const [tipo, setTipo] = useState<"F" | "J">(contact.tipo_pessoa ?? (contact.cnpj ? "J" : "F"));
   const [endereco, setEndereco] = useState<ValoresEndereco>(() => enderecoDe(contact));
+  const [ato, setAto] = useState(() => atoUaDoContato(contact.source_metadata));
 
   const form = useForm<FormShape>({
     defaultValues: {
@@ -70,6 +77,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
       // a pessoa digitar um novo.
       cpf: "",
       cnpj: contact.cnpj ? formatarCnpj(contact.cnpj) : "",
+      registro_ua: registroUaDoContato(contact.source_metadata) ?? "",
       fantasia: contact.fantasia ?? "",
       ie: contact.ie ?? "",
       tagsRaw: contact.tags.join(", "),
@@ -80,12 +88,14 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
     if (open) {
       setTipo(contact.tipo_pessoa ?? (contact.cnpj ? "J" : "F"));
       setEndereco(enderecoDe(contact));
+      setAto(atoUaDoContato(contact.source_metadata));
       form.reset({
         name: contact.name ?? "",
         email: contact.email ?? "",
         phone_number: contact.phone_number ? phoneForDisplay(contact.phone_number) : "",
         cpf: "",
         cnpj: contact.cnpj ? formatarCnpj(contact.cnpj) : "",
+        registro_ua: registroUaDoContato(contact.source_metadata) ?? "",
         fantasia: contact.fantasia ?? "",
         ie: contact.ie ?? "",
         tagsRaw: contact.tags.join(", "),
@@ -111,6 +121,10 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
       if (cpf !== "") payload.cpf = cpf;
       payload.cnpj = null;
     }
+    if (ucrania) {
+      payload.registro_ua = values.registro_ua?.trim() || null;
+      payload.ato_ua = Object.values(ato).some(Boolean) ? ato : null;
+    }
     const e = endereco;
     payload.logradouro = e.logradouro.trim() || null;
     payload.numero_end = e.numero_end.trim() || null;
@@ -123,7 +137,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
 
     const parsed = contactPatchSchema.safeParse(payload);
     if (!parsed.success) {
-      setServerError(parsed.error.issues[0]?.message ?? t("Dados inválidos"));
+      setServerError(t(parsed.error.issues[0]?.message ?? "Dados inválidos"));
       return;
     }
     try {
@@ -152,7 +166,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
           {tipo === "J" && (
             <fieldset className="space-y-3 rounded-2xl border p-3">
               <legend className="px-1 text-sm font-medium">{t("Empresa")}</legend>
-              <CnpjLookup
+              {ucrania ? <RegistroUaField id="ec-registro_ua" {...form.register("registro_ua")} /> : <CnpjLookup
                 id="ec-cnpj"
                 valor={form.watch("cnpj") ?? ""}
                 aoMudar={(v) => form.setValue("cnpj", v)}
@@ -176,7 +190,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
                     cep: d.cep ?? "",
                   });
                 }}
-              />
+              />}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="ec-fantasia">{t("Nome fantasia")}</Label>
@@ -193,7 +207,8 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
             <Label htmlFor="ec-name">{tipo === "J" ? t("Razão social") : t("Nome completo")}</Label>
             <Input id="ec-name" {...form.register("name")} />
           </div>
-          {tipo === "F" && (
+          {tipo === "F" && ucrania && <RegistroUaField id="ec-registro_ua" {...form.register("registro_ua")} />}
+          {tipo === "F" && !ucrania && (
             <div className="space-y-2">
               <Label htmlFor="ec-cpf">{t("CPF")}</Label>
               <Input
@@ -218,6 +233,7 @@ export function EditContactDialog({ contact, open, onOpenChange }: Props) {
             <Label htmlFor="ec-phone">{t("Telefone")}</Label>
             <Input id="ec-phone" {...form.register("phone_number")} />
           </div>
+          {ucrania && <AtoUaFields valor={ato} aoMudar={setAto} />}
           <EnderecoFields
             idPrefixo="ec"
             valores={endereco}

@@ -21,10 +21,14 @@ import { useT } from "@/hooks/i18n/useT";
 import { primeiraMensagemDeCampo } from "@/lib/forms/mensagem-de-validacao";
 import { tenantSchema, type Locale, type TenantInput } from "@/lib/schemas/settings";
 import { useIdioma } from "@/lib/i18n/IdiomaProvider";
+import { PAIS_UA } from "@/lib/ucrania/requisitos";
 import { MOEDAS, PAISES, rotuloDoRegistro, simboloDaMoeda } from "@/lib/regiao/regiao";
+import { DocumentosUaFields } from "./_documentos-ua";
 
 interface Props {
   initial: TenantInput;
+  /** Logo próprio da organização, para os documentos da Ucrânia. */
+  logo: { readonly url: string | null; readonly herdado: string | null };
 }
 
 const TIMEZONES = [
@@ -50,7 +54,7 @@ function instantaneo(form: TenantInput, motivos: string[]): string {
   return JSON.stringify({ ...form, lost_reasons_extra: motivos });
 }
 
-export function TenantForm({ initial }: Props) {
+export function TenantForm({ initial, logo }: Props) {
   const t = useT();
   const idioma = useIdioma();
   const nomeDoPais = new Intl.DisplayNames([idioma], { type: "region" });
@@ -79,6 +83,7 @@ export function TenantForm({ initial }: Props) {
     locale: t("Idioma"),
     pais: t("País"),
     moeda: t("Moeda"),
+    documentos_ua: t("Documentos da Ucrânia"),
     lost_reasons_extra: t("Motivos de perda"),
   };
 
@@ -101,7 +106,12 @@ export function TenantForm({ initial }: Props) {
       .split(",")
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
-    const candidate = { ...form, lost_reasons_extra: reasons };
+    // Fora da Ucrânia o bloco nem aparece: um IBAN torto guardado não pode travar o "Salvar".
+    const candidate = {
+      ...form,
+      documentos_ua: form.pais === PAIS_UA ? form.documentos_ua : undefined,
+      lost_reasons_extra: reasons,
+    };
     const parsed = tenantSchema.safeParse(candidate);
     if (!parsed.success) {
       toast.error(primeiraMensagemDeCampo(parsed.error.flatten(), rotulos, t("Dados inválidos.")));
@@ -110,8 +120,9 @@ export function TenantForm({ initial }: Props) {
     startTransition(async () => {
       const r = await updateTenant(parsed.data);
       if (r.ok) {
-        setForm(parsed.data);
-        setSalvo(instantaneo(parsed.data, instantaneoDosMotivos(reasonsText)));
+        const gravado = { ...parsed.data, documentos_ua: parsed.data.documentos_ua ?? form.documentos_ua };
+        setForm(gravado);
+        setSalvo(instantaneo(gravado, instantaneoDosMotivos(reasonsText)));
         toast.success(t("Organização atualizada."));
       } else {
         const padrao = `${t("Erro")}: ${r.error}`;
@@ -286,6 +297,15 @@ export function TenantForm({ initial }: Props) {
             </FormField>
           </div>
         </div>
+
+        {form.pais === PAIS_UA && form.documentos_ua && (
+          <DocumentosUaFields
+            valor={form.documentos_ua}
+            logo={logo}
+            nome={form.display_name}
+            aoMudar={(v) => set("documentos_ua", v)}
+          />
+        )}
 
         <FormField
           label={t("Motivos de perda extras (separados por vírgula)")}

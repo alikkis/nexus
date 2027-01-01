@@ -9,6 +9,7 @@ import { nexusToast as toast } from "@/components/nexus-ui/feedback/nexus-toast"
 import { NexusPageHeader } from "@/components/nexus-ui/layout/NexusPageHeader";
 
 import { showApiError } from "@/components/feedback/ApiErrorToast";
+import { DocumentosUaDialog, type DocumentosUaDoPedido } from "./_documentos-ua";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -503,6 +504,7 @@ export function DetalheDoPedido({
   podeSincronizarMercos,
   custo,
   condicoesDePagamento = [],
+  documentosUa = null,
 }: {
   pedido: PedidoComercial;
   itens: ItemDoPedido[];
@@ -526,7 +528,10 @@ export function DetalheDoPedido({
   custo?: CustoDoPedido | null;
   /** Condições ATIVAS cadastradas — a ficha só oferece estas na edição. */
   condicoesDePagamento?: string[];
+  /** Documentos da Ucrânia deste pedido; `null` = organização de outro país. */
+  documentosUa?: DocumentosUaDoPedido | null;
 }) {
+  const [documentosUaAberto, setDocumentosUaAberto] = React.useState(false);
   const tagIdioma = useTagDeIdioma();
   const t = useT();
   const comoMoeda = useComoMoeda();
@@ -1350,6 +1355,11 @@ export function DetalheDoPedido({
                     {t("Imprimir pedido")}
                   </Link>
                 </DropdownMenuItem>
+                {documentosUa && pedido.status !== "cancelado" && (
+                  <DropdownMenuItem onSelect={() => setDocumentosUaAberto(true)}>
+                    {t("Imprimir documentos")}
+                  </DropdownMenuItem>
+                )}
                 {/* 0297: pedido importado do Mercos que mudou LÁ depois de já
                     estar aqui. A sincronização automática cobre a janela
                     recente; este item existe para o caso pontual e para o
@@ -1383,6 +1393,16 @@ export function DetalheDoPedido({
           </div>
         }
       />
+
+      {documentosUa && (
+        <DocumentosUaDialog
+          pedidoId={pedido.id}
+          contatoId={contato?.id ?? null}
+          documentos={documentosUa}
+          aberto={documentosUaAberto}
+          aoMudar={setDocumentosUaAberto}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <PillDoStatus status={pedido.status as StatusDoPedido} />
@@ -2022,12 +2042,31 @@ export function DetalheDoPedido({
       <FinanceiroDoPedido pedidoId={pedido.id} status={pedido.status} />
 
       {/* FISCAL */}
+      {documentosUa ? (
+        <Card className="hover-raise flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground">
+              {t("DOCUMENTOS")}
+            </p>
+            <p className="text-sm">{t("Pedido, fatura, nota de entrega e ato de serviços.")}</p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pedido.status === "cancelado"}
+            onClick={() => setDocumentosUaAberto(true)}
+          >
+            {t("Imprimir documentos")}
+          </Button>
+        </Card>
+      ) : (
       <FiscalDoPedido
         pedidoId={pedido.id}
         exigeNf={Boolean(pedido.exige_nf)}
         podeEditar={podeEditar}
         aoAlternarNf={alternarNf}
       />
+      )}
 
       {/* HISTÓRICO */}
       <Card className="hover-raise p-4">

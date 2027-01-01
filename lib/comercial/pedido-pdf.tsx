@@ -59,6 +59,8 @@
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import React from "react";
 
+import type { AtoUa } from "@/lib/ucrania/requisitos";
+
 import { canonicalPhoneBR } from "@/lib/channels/phone-variants";
 import { formatarDocumento } from "@/lib/contacts/documento-do-cadastro";
 import { nomeDoEstado } from "@/lib/format/estados";
@@ -285,6 +287,9 @@ export interface PedidoPdfCliente {
   /** "CPF" ou "CNPJ" conforme o tipo da pessoa. */
   rotuloDocumento: string;
   documento: string | null;
+  /** ЄДРПОУ/РНОКПП, para os documentos ucranianos (`lib/ucrania`). */
+  registro_ua?: string;
+  ato_ua?: AtoUa;
   ie: string | null;
   endereco: string | null;
   bairro: string | null;
@@ -296,6 +301,8 @@ export interface PedidoPdfCliente {
 }
 
 export interface PedidoPdfItem {
+  /** Serviço, e não mercadoria (`catalog_products.servico`). */
+  servico?: boolean;
   produto_codigo: string;
   produto_nome: string;
   quantidade: number;

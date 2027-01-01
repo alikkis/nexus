@@ -514,6 +514,17 @@ beforeAll(() => {
             values (v_org);
         end if;
 
+        -- migration 9003 (fork) — nota do fornecedor.
+        if not exists (select 1 from public.supplier_invoices where organization_id = v_org) then
+          insert into public.supplier_invoices (organization_id) values (v_org);
+        end if;
+        if not exists (select 1 from public.supplier_invoice_items where organization_id = v_org) then
+          insert into public.supplier_invoice_items
+            (organization_id, supplier_invoice_id, descricao, quantidade, custo_unit_cents, total_cents)
+            select v_org, id, 'Item RLS Invariant', 1, 100, 100
+              from public.supplier_invoices where organization_id = v_org limit 1;
+        end if;
+
         -- migration 0246 — Venda Automática: campanha → fila → timeline.
         -- A fila semeada fica em status ATIVO ('contacted') de propósito: é o
         -- que exercita o unique parcial (org, contato) sob os status ativos.
@@ -771,6 +782,8 @@ export const TABLES = [
   "purchase_orders",
   "purchase_order_items",
   "purchase_order_counters",
+  "supplier_invoices",
+  "supplier_invoice_items",
   // migration 0246 (spec 18) - Venda Automática: campanha, fila e timeline.
   // Mesmo molde da onda acima: leitura org-scoped sem gate de papel (o `agent`
   // semeado lê a própria org); escrita agent+ provada nas rotas da API e no

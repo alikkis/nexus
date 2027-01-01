@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { traduzir } from "./dicionario";
 import { normalizarIdioma, IDIOMA_PADRAO, type Idioma } from "./idiomas";
 import { tagDeIdioma } from "./datas";
-import { MOEDA_PADRAO, trocarSimbolo } from "@/lib/regiao/regiao";
+import { MOEDA_PADRAO, PAIS_PADRAO, trocarSimbolo } from "@/lib/regiao/regiao";
 
 /**
  * O idioma da interface, com contexto PRÓPRIO — não pendurado no de autenticação.
@@ -39,9 +39,10 @@ import { MOEDA_PADRAO, trocarSimbolo } from "@/lib/regiao/regiao";
  * essa reconciliação o estado local venceria para sempre e uma gravação que
  * FALHOU continuaria parecendo aplicada.
  */
-const Ctx = createContext<{ idioma: Idioma; moeda: string; aplicar: (i: Idioma) => void }>({
+const Ctx = createContext<{ idioma: Idioma; moeda: string; pais: string; aplicar: (i: Idioma) => void }>({
   idioma: IDIOMA_PADRAO,
   moeda: MOEDA_PADRAO,
+  pais: PAIS_PADRAO,
   aplicar: () => {},
 });
 
@@ -64,11 +65,13 @@ export function idiomaAtual(): Idioma {
 export function IdiomaProvider({
   locale,
   moeda = MOEDA_PADRAO,
+  pais = PAIS_PADRAO,
   children,
 }: {
   locale: string | null | undefined;
   /** Moeda da organização ativa (`lib/regiao`). Ausente = padrão do produto. */
   moeda?: string;
+  pais?: string;
   children: React.ReactNode;
 }) {
   const doServidor = normalizarIdioma(locale);
@@ -96,7 +99,7 @@ export function IdiomaProvider({
     };
   }, [idioma]);
 
-  const valor = useMemo(() => ({ idioma, moeda, aplicar: setIdioma }), [idioma, moeda]);
+  const valor = useMemo(() => ({ idioma, moeda, pais, aplicar: setIdioma }), [idioma, moeda, pais]);
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
 
@@ -115,6 +118,11 @@ export function useT(): (texto: string) => string {
 /** A moeda da organização ativa. Para formatar valor, use `useComoMoeda`. */
 export function useMoedaDaOrganizacao(): string {
   return useContext(Ctx).moeda;
+}
+
+/** O país da organização ativa (ISO 3166, "BR" por padrão). */
+export function usePaisDaOrganizacao(): string {
+  return useContext(Ctx).pais;
 }
 
 /** O idioma em vigor, para quem precisa do código e não da tradução. */
