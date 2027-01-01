@@ -31,7 +31,9 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/require-role";
 import { phoneLookupVariants } from "@/lib/channels/phone-variants";
 import { CSV_MAX_BYTES, CSV_MAX_DATA_ROWS, decodificarCsv } from "@/lib/contacts/csv";
+import { etapaDeEntrada } from "@/lib/leads/nascimento-do-lead";
 import { lerPlanilhaDeLeads, type ErroDaLinha } from "@/lib/leads/planilha";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
 import { createLeadHandler } from "@/app/api/v1/leads/_handler";
 import { createClient } from "@/lib/supabase/server";
 
@@ -91,9 +93,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   // de outra org e 422 para etapa que não é do funil informado. É o mesmo gate
   // do POST unitário; reescrevê-lo aqui seria a segunda verdade.
   const pipelineId = String(form.get("pipeline_id") ?? "");
-  const stageId = String(form.get("stage_id") ?? "");
-  if (!pipelineId || !stageId) {
-    return fail("validation_failed", "Escolha o funil e a etapa de destino.", 422, { requestId });
+  if (!pipelineId) {
+    return fail("validation_failed", "Escolha o funil de destino.", 422, { requestId });
   }
 
   if (enviado.size > CSV_MAX_BYTES) {
@@ -105,12 +106,23 @@ export async function POST(req: NextRequest): Promise<Response> {
     );
   }
 
-  const decodificado = decodificarCsv(await enviado.arrayBuffer());
+  const supabase = await createClient();
+  // A tela não pergunta a etapa: gente nova entra na primeira do funil. Enquanto
+  // a rota a exigia, toda importação feita pela tela morria em 422.
+  const stageId =
+    String(form.get("stage_id") ?? "") || (await etapaDeEntrada(supabase, orgId, pipelineId));
+  if (!stageId) {
+    return fail("validation_failed", "Este funil não tem etapa para receber leads.", 422, {
+      requestId,
+    });
+  }
+  const { pais } = await regiaoDaOrganizacao(supabase, orgId);
+  const decodificado = decodificarCsv(await enviado.arrayBuffer(), pais);
   if ("erro" in decodificado) {
     return fail("validation_failed", decodificado.erro, 422, { requestId });
   }
 
-  const lido = lerPlanilhaDeLeads(decodificado.texto);
+  const lido = lerPlanilhaDeLeads(decodificado.texto, pais);
   if ("erro" in lido) {
     return fail("validation_failed", lido.erro, 422, { requestId });
   }
@@ -123,7 +135,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     );
   }
 
-  const supabase = await createClient();
   const resumo: ResumoDaImportacao = {
     total_linhas: lido.leads.length + lido.erros.length,
     criados: 0,
@@ -239,11 +250,18 @@ export async function GET(): Promise<Response> {
   // dentro, e o delimitador desta planilha É a vírgula. Sem as aspas o modelo
   // que a gente entrega seria lido errado pelo importador que a gente escreveu —
   // e a primeira coisa que a pessoa faz é mandar o modelo de volta.
-  const modelo = [
+  const { pais } = await regiaoDaOrganizacao(await createClient(), authz.org.orgId);
+  const modeloUcraniano = [
+    "Назва;Контактна особа;Телефон;Email;Сума;Джерело;Теги;Примітка",
+    'Ремонт квартири 42;Олена Коваль;0671234567;olena@example.com;12 500,00;рекомендація;"терміновий, повторний";Просить кошторис на червень',
+    "Річний тариф;Іван Бойко;+380 50 123 45 67;;1 200,00;сайт;;Прийшов через форму",
+  ];
+  const modeloPadrao = [
     "nome,nome do contato,telefone,email,valor,origem,tags,observacao",
     'Reforma do apartamento 402,Ana Souza,11988887777,ana@exemplo.com,"12.500,00",indicacao,"quente;retorno",Pediu orcamento para junho',
     'Plano anual,Bruno Lima,(21) 97777-6666,,"1.200,00",site,,Veio pelo formulario',
-  ].join("\n");
+  ];
+  const modelo = (pais === "UA" ? modeloUcraniano : modeloPadrao).join("\n");
 
   return new Response(`﻿${modelo}\n`, {
     headers: {

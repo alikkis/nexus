@@ -22,6 +22,8 @@
  */
 
 import { partirEndereco } from "../normalizacao";
+import { idiomaLocal, termoNoMapa } from "@/lib/regiao/busca-no-mapa";
+
 import type {
   BusinessDetails,
   BusinessDiscoveryProvider,
@@ -36,6 +38,8 @@ export const NOMINATIM_PADRAO = "https://nominatim.openstreetmap.org/search";
 
 export interface MapsBrowserOptions {
   baseUrl?: string | null;
+  /** País da busca (ISO-3166). Ausente = Brasil. */
+  pais?: string;
   token?: string | null;
   /** `false` desliga explicitamente; ausente lê `MAPS_BROWSER_ENABLED`. */
   habilitado?: boolean;
@@ -282,6 +286,7 @@ export class MapsBrowserProvider implements BusinessDiscoveryProvider {
   private baseUrl: string | null;
   private token: string | null;
   private habilitado: boolean;
+  private pais: string;
   private timeoutMs: number;
   private tentativas: number;
   private fetchImpl: typeof fetch;
@@ -290,6 +295,7 @@ export class MapsBrowserProvider implements BusinessDiscoveryProvider {
   constructor(opts: boolean | MapsBrowserOptions = {}) {
     const o: MapsBrowserOptions = typeof opts === "boolean" ? { habilitado: opts } : opts;
     this.baseUrl = (o.baseUrl ?? process.env.MAPS_BROWSER_URL ?? "").trim().replace(/\/+$/, "") || null;
+    this.pais = o.pais ?? "BR";
     this.token = (o.token ?? process.env.MAPS_BROWSER_TOKEN ?? "").trim() || null;
     this.habilitado = o.habilitado ?? process.env.MAPS_BROWSER_ENABLED === "true";
     this.timeoutMs = o.timeoutMs ?? MAPS_BROWSER_TIMEOUT_MS;
@@ -379,8 +385,8 @@ export class MapsBrowserProvider implements BusinessDiscoveryProvider {
       corpo: {
         // Campos do ScrapeRequest do gosom (v1.21.0): `fast_mode` snake_case.
         name: `${params.categoria}${params.cidade ? ` — ${params.cidade}` : ""}`,
-        keyword: params.categoria,
-        lang: "pt",
+        keyword: termoNoMapa(params.categoria, this.pais),
+        lang: idiomaLocal(this.pais).slice(0, 2),
         max_depth: 2,
         email: false,
         geo_coordinates: `${params.latitude},${params.longitude}`,
@@ -457,7 +463,7 @@ export class MapsBrowserProvider implements BusinessDiscoveryProvider {
     const limite = setTimeout(() => controle.abort(), 15_000);
     try {
       const res = await this.fetchImpl(
-        `${NOMINATIM_PADRAO}?q=${encodeURIComponent(consulta)}&format=json&limit=1&countrycodes=br`,
+        `${NOMINATIM_PADRAO}?q=${encodeURIComponent(consulta)}&format=json&limit=1&countrycodes=${this.pais.toLowerCase()}`,
         {
           headers: {
             Referer: "https://nexus.local/prospeccao",

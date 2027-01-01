@@ -117,6 +117,7 @@ Nexus é um sistema operacional de vendas com agentes de IA nativos — multi-ni
   em vigor sem confiar nesta linha:
   `grep -n 'PALAVRAS_DE_OPT_OUT' -A20 lib/opt-out/deteccao.ts`, e as frases de controle em
   `tests/unit/opt-out-deteccao.test.ts`.
+  Ucraniano e russo (deste fork) moram em `lib/opt-out/deteccao-uk.ts`, com teste próprio ao lado.
 - Mídia: subir pro Supabase Storage primeiro, passar URL ao WAHA (não inline base64)
 - Multi-device: assinar `message.any` (não só `message`); tratar `fromMe=true` sem duplicar
 - Grupos: SKIP CRM binding se `chatId.endsWith('@g.us')`. Sender é `p.author`, não `p.from`

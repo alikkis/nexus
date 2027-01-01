@@ -1,4 +1,5 @@
-import { normalizaTelefone, parseCsv } from "@/lib/contacts/csv";
+import { normalizaTelefone, parseCsv, semApostrofo } from "@/lib/contacts/csv";
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
 import { precoParaCentavos } from "@/lib/schemas/produtos";
 
 /**
@@ -41,23 +42,35 @@ import { precoParaCentavos } from "@/lib/schemas/produtos";
 
 /** Como cada coluna pode vir escrita. A primeira forma é a que a gente sugere. */
 const COLUNAS: Record<string, readonly string[]> = {
-  titulo: ["nome", "titulo", "título", "lead", "negocio", "negócio", "oportunidade", "empresa", "assunto"],
-  contato: ["nome do contato", "contato", "responsavel", "responsável", "pessoa"],
-  telefone: ["telefone", "celular", "whatsapp", "fone", "phone"],
-  email: ["email", "e-mail"],
-  descricao: ["descricao", "descrição", "observacao", "observação", "observacoes", "observações", "notas", "detalhes"],
-  valor: ["valor", "preco", "preço", "ticket", "value"],
-  origem: ["origem", "fonte", "canal", "source"],
-  etiquetas: ["tags", "etiquetas", "marcadores"],
+  titulo: ["nome", "titulo", "título", "lead", "negocio", "negócio", "oportunidade", "empresa", "assunto",
+    "назва", "назва угоди", "угода", "лід", "компанія", "клієнт", "ім'я", "піб", "ім'я та прізвище", "прізвище та ім'я"],
+  contato: ["nome do contato", "contato", "responsavel", "responsável", "pessoa",
+    "контакт", "контактна особа", "ім'я контакту"],
+  telefone: ["telefone", "celular", "whatsapp", "fone", "phone",
+    "телефон", "номер телефону", "тел", "тел.", "моб. телефон", "мобільний", "мобільний телефон", "ватсап", "вотсап"],
+  email: ["email", "e-mail", "пошта", "ел. пошта", "електронна пошта", "імейл", "емейл"],
+  descricao: ["descricao", "descrição", "observacao", "observação", "observacoes", "observações", "notas", "detalhes",
+    "опис", "примітка", "примітки", "коментар", "нотатки"],
+  valor: ["valor", "preco", "preço", "ticket", "value", "сума", "вартість", "ціна", "бюджет"],
+  origem: ["origem", "fonte", "canal", "source", "джерело", "канал"],
+  etiquetas: ["tags", "etiquetas", "marcadores", "теги", "мітки"],
 };
 
 function normalizarCabecalho(texto: string): string {
-  return texto
+  return semApostrofo(texto)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/** "12 500,00 грн" → "12500,00": fora do Brasil o milhar se separa com espaço. */
+function semRuidoDoPais(valor: string, pais: string): string {
+  if (pais === PAIS_PADRAO) return valor;
+  return valor
+    .replace(/\s*(?:₴|грн\.?|uah)\s*/gi, "")
+    .replace(/(?<=\d)\s(?=\d{3}(?!\d))/g, "");
 }
 
 function campoDaColuna(cabecalho: string): string | null {
@@ -97,7 +110,10 @@ export interface ResultadoDaLeitura {
 /** A origem gravada em `crm_leads.source` — vocabulário, não string solta. */
 export const ORIGEM_DA_PLANILHA = "importacao_planilha";
 
-export function lerPlanilhaDeLeads(conteudo: string): ResultadoDaLeitura | { erro: string } {
+export function lerPlanilhaDeLeads(
+  conteudo: string,
+  pais: string = PAIS_PADRAO,
+): ResultadoDaLeitura | { erro: string } {
   const linhas = parseCsv(conteudo).filter((l) => l.some((c) => c.trim() !== ""));
   if (linhas.length === 0) return { erro: "A planilha está vazia." };
 
@@ -143,7 +159,7 @@ export function lerPlanilhaDeLeads(conteudo: string): ResultadoDaLeitura | { err
     }
 
     const valorTexto = valor("valor");
-    const value_cents = valorTexto === "" ? null : precoParaCentavos(valorTexto);
+    const value_cents = valorTexto === "" ? null : precoParaCentavos(semRuidoDoPais(valorTexto, pais));
     if (valorTexto !== "" && value_cents === null) {
       // O valor cru entra na mensagem: quem vai corrigir precisa achar a célula.
       erros.push({
@@ -154,7 +170,7 @@ export function lerPlanilhaDeLeads(conteudo: string): ResultadoDaLeitura | { err
     }
 
     const telefoneTexto = valor("telefone");
-    const telefone = telefoneTexto === "" ? null : normalizaTelefone(telefoneTexto);
+    const telefone = telefoneTexto === "" ? null : normalizaTelefone(telefoneTexto, pais);
     if (telefoneTexto !== "" && telefone === null) {
       // Telefone ilegível NÃO derruba a linha: o negócio entra sem contato, e a
       // pessoa corrige um card em vez de reimportar a planilha inteira. Mas o

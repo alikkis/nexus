@@ -44,6 +44,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api/client";
 import { AvisoMotorIndisponivel } from "@/components/observabilidade/AvisoMotorIndisponivel";
 import { useSaudeDoMotor } from "@/hooks/observabilidade/useSaudeDoMotor";
+import { tCliente } from "@/lib/i18n/idioma-do-cliente";
+import { ContatoManual } from "./_contato-manual";
 import { DialogoDisparo } from "./_disparo";
 import { ImportarArquivoDialog } from "./_importar-arquivo";
 import { ContextualDrawer } from "@/components/shell/ContextualDrawer";
@@ -1054,9 +1056,9 @@ export function EmpresasTab({
 
   function zapHref(p: Prospect): string | null {
     if (!p.telefone) return null;
-    const digitos = p.telefone.replace(/\D/g, "");
+    const digitos = (p.telefone_normalizado ?? p.telefone).replace(/\D/g, "");
     if (digitos.length < 10) return null;
-    return `https://wa.me/${digitos}?text=${encodeURIComponent(`Olá ${p.nome}! Posso falar sobre uma condição para sua empresa?`)}`;
+    return `https://wa.me/${digitos}?text=${encodeURIComponent(preencher(tCliente("Olá {nome}! Posso falar sobre uma condição para sua empresa?"), { nome: p.nome }))}`;
   }
 
   // O agendamento (0273) mora na CAMPANHA: a lista fechada, as janelas e o
@@ -1880,6 +1882,16 @@ export function EmpresasTab({
                     )}
                 </div>
               </div>
+            )}
+            {podeOperar && (
+              <ContatoManual
+                key={`contato-${detalhe.id}`}
+                prospect={detalhe}
+                aoMudar={async () => {
+                  await buscar(filtros, buscaId);
+                  if (detalheExtra?.id === detalhe.id) await refetchDetalheExtra(detalhe.id);
+                }}
+              />
             )}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">

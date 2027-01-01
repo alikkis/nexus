@@ -24,6 +24,8 @@ import {
   usaBusca,
 } from "@/lib/prospeccao/publico-da-base";
 import { criarProvider } from "@/lib/prospeccao/providers/registro";
+import { consultaDeCidade } from "@/lib/regiao/busca-no-mapa";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -155,9 +157,10 @@ export async function POST(
       );
     }
   }
+  const { pais } = await regiaoDaOrganizacao(admin, authz.org.orgId);
   let geo;
   try {
-    geo = criarProvider(providerAtivo, { chaveGoogle: chave ?? "" });
+    geo = criarProvider(providerAtivo, { chaveGoogle: chave ?? "", pais });
   } catch (e) {
     return fail("validation_failed", e instanceof Error ? e.message : String(e), 422, { requestId });
   }
@@ -166,7 +169,7 @@ export async function POST(
   const semMapa: string[] = [];
   for (const c of camp.cidades) {
     const ponto = (await geo
-      .geocodificar?.(`${c.cidade}${c.estado ? `, ${c.estado}` : ""}, BR`)
+      .geocodificar?.(consultaDeCidade(c.cidade, c.estado, pais))
       .catch(() => null)) ?? null;
     if (!ponto) {
       semMapa.push(c.cidade);
@@ -180,7 +183,7 @@ export async function POST(
         categorias: camp.categorias,
         cidade: c.cidade,
         estado: c.estado ?? null,
-        pais: "BR",
+        pais,
         latitude: ponto.latitude,
         longitude: ponto.longitude,
         raio_km: raio,

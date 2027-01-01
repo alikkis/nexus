@@ -14,6 +14,8 @@ export type NomeDeProvider = (typeof PROVIDERS_CONHECIDOS)[number];
 
 export interface OpcoesDeProvider {
   chaveGoogle?: string;
+  /** País da busca (ISO-3166). Ausente = Brasil, o padrão do produto. */
+  pais?: string;
   browserHabilitado?: boolean;
   mapsBrowserUrl?: string;
   mapsBrowserToken?: string;
@@ -27,9 +29,10 @@ export function criarProvider(nome: string, opts: OpcoesDeProvider = {}): Busine
       return new GooglePlacesProvider(opts.chaveGoogle ?? "", {
         timeoutMs: opts.timeoutMs,
         tentativas: opts.tentativas,
+        pais: opts.pais,
       });
     case "osm_overpass":
-      return new OSMOverpassProvider({ timeoutMs: opts.timeoutMs, tentativas: opts.tentativas });
+      return new OSMOverpassProvider({ timeoutMs: opts.timeoutMs, tentativas: opts.tentativas, pais: opts.pais });
     case "maps_browser":
       return new MapsBrowserProvider({
         habilitado: opts.browserHabilitado ?? process.env.MAPS_BROWSER_ENABLED === "true",
@@ -37,6 +40,7 @@ export function criarProvider(nome: string, opts: OpcoesDeProvider = {}): Busine
         token: opts.mapsBrowserToken ?? process.env.MAPS_BROWSER_TOKEN,
         timeoutMs: opts.timeoutMs,
         tentativas: opts.tentativas,
+        pais: opts.pais,
       });
     default:
       throw new Error(`provider_desconhecido: "${nome}". Conhecidos: ${PROVIDERS_CONHECIDOS.join(", ")}.`);

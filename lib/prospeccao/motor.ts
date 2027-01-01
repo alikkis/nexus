@@ -39,12 +39,14 @@ import {
 import {
   extrairDominio,
   normalizarNome,
-  normalizarTelefone,
   partirEndereco,
   whatsappPotencial,
 } from "@/lib/prospeccao/normalizacao";
 import { bonusDeAderencia, scoreDeProspect } from "@/lib/prospeccao/score";
 import { criarProvider } from "@/lib/prospeccao/providers/registro";
+import { cidadeDoEndereco } from "@/lib/regiao/busca-no-mapa";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
+import { telefoneDoPais } from "@/lib/regiao/telefone";
 import type { NegocioDescoberto } from "@/lib/prospeccao/tipos";
 import {
   MENSAGEM_ORCAMENTO_ATINGIDO,
@@ -154,6 +156,7 @@ interface LinhaBusca {
   categorias: string[];
   cidade: string | null;
   estado: string | null;
+  pais?: string | null;
   latitude: number | null;
   longitude: number | null;
   raio_km: number;
@@ -375,7 +378,7 @@ export async function processarTick(
 
   let provider;
   try {
-    provider = criar(busca.provider, { chaveGoogle: chave ?? "" });
+    provider = criar(busca.provider, { chaveGoogle: chave ?? "", pais: busca.pais ?? "BR" });
   } catch (e) {
     return falhar(e instanceof Error ? e.message : String(e));
   }
@@ -601,7 +604,7 @@ async function processarMapas(
 
   let provider;
   try {
-    provider = criar("maps_browser");
+    provider = criar("maps_browser", { pais: busca.pais ?? "BR" });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     await marcarDegradada(admin, busca, msg);
@@ -734,7 +737,7 @@ async function processarMapas(
 
 async function ingerirNegocios(
   admin: SupabaseClient,
-  busca: Pick<LinhaBusca, "organization_id" | "provider" | "latitude" | "longitude" | "raio_km"> & {
+  busca: Pick<LinhaBusca, "organization_id" | "provider" | "pais" | "latitude" | "longitude" | "raio_km"> & {
     id: string | null;
   },
   negocios: NegocioDescoberto[],
@@ -749,7 +752,7 @@ async function ingerirNegocios(
   const candidatos: Cand[] = negocios
     .filter((b) => b.nome && b.nome.trim())
     .map((b) => {
-      const telefone = normalizarTelefone(b.telefone);
+      const telefone = telefoneDoPais(b.telefone, busca.pais ?? "BR");
       return {
         provider: busca.provider,
         external_id: b.idExterno,
@@ -971,6 +974,7 @@ export async function importarNegociosDeArquivo(
     {
       organization_id: orgId,
       provider: "maps_arquivo",
+      pais: (await regiaoDaOrganizacao(admin, orgId)).pais,
       id: null,
       latitude: null,
       longitude: null,
@@ -1003,14 +1007,16 @@ async function vincularResultado(
 
 async function inserirProspect(
   admin: SupabaseClient,
-  busca: Pick<LinhaBusca, "organization_id" | "latitude" | "longitude" | "raio_km">,
+  busca: Pick<LinhaBusca, "organization_id" | "pais" | "latitude" | "longitude" | "raio_km">,
   c: ProspectCandidato & { bruto: NegocioDescoberto },
   categoriaBusca: string,
   categoriaPedida: boolean,
   sugestaoDe: string | null,
 ): Promise<string | null> {
   const b = c.bruto;
-  const partes = partirEndereco(b.endereco);
+  const pais = busca.pais ?? "BR";
+  // O parser de endereço só conhece o formato brasileiro ("Cidade - UF, CEP").
+  const partes = partirEndereco(pais === "BR" ? b.endereco : null);
   // Distância ao âncora da busca dentro do raio escolhido (§11): sem âncora
   // (arquivo) ou sem coordenadas, vale zero — nunca inventa geografia.
   const distancia =
@@ -1061,10 +1067,10 @@ async function inserirProspect(
       logradouro: partes.logradouro ?? b.logradouro ?? null,
       numero_end: partes.numero,
       bairro: partes.bairro ?? b.bairro,
-      cidade: partes.cidade ?? b.cidade,
+      cidade: partes.cidade ?? cidadeDoEndereco(b.endereco, pais) ?? b.cidade,
       estado: partes.estado ?? b.estado,
       cep: partes.cep ?? b.cep ?? null,
-      pais: b.pais ?? "BR",
+      pais: pais === "BR" ? (b.pais ?? "BR") : pais,
       latitude: b.latitude,
       longitude: b.longitude,
       provider: c.provider,

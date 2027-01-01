@@ -106,6 +106,17 @@ export async function funilDeEntrada(
 
   if (!funil) return { erro: "sem_funil_de_entrada" };
 
+  const stageId = await etapaDeEntrada(db, organizationId, funil.id as string);
+  if (!stageId) return { erro: "sem_etapa" };
+  return { pipelineId: funil.id as string, stageId };
+}
+
+/** A etapa onde um lead novo entra NESTE funil, ou `null` se não há utilizável. */
+export async function etapaDeEntrada(
+  db: SupabaseClient,
+  organizationId: string,
+  pipelineId: string,
+): Promise<string | null> {
   // A PRIMEIRA etapa é a de menor `position` — a ordem do funil já diz qual é.
   // Etapas de ganho/perda ficam de fora: um lead não nasce fechado, e um funil
   // mal ordenado não pode fazer alguém entrar como "Perdido".
@@ -113,7 +124,7 @@ export async function funilDeEntrada(
     .from("crm_stages")
     .select("id")
     .eq("organization_id", organizationId)
-    .eq("pipeline_id", funil.id)
+    .eq("pipeline_id", pipelineId)
     .eq("is_archived", false)
     .eq("is_won", false)
     .eq("is_lost", false)
@@ -121,8 +132,7 @@ export async function funilDeEntrada(
     .limit(1)
     .maybeSingle();
 
-  if (!etapa) return { erro: "sem_etapa" };
-  return { pipelineId: funil.id as string, stageId: etapa.id as string };
+  return (etapa?.id as string | undefined) ?? null;
 }
 
 /**

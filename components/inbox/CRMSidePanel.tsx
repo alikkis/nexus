@@ -25,6 +25,7 @@ import type { ConversationWithContact } from "@/hooks/inbox/useConversationsReal
 import { activityLabel, actorLabel, actorShape } from "@/lib/leads/activity-vocabulary";
 import { ConversationTagsEditor } from "./ConversationTagsEditor";
 import { ContactTagsEditor } from "./ContactTagsEditor";
+import { PreparoDaConversa } from "@/components/contatos/PreparoDaConversa";
 import { SecoesComerciais } from "./SecoesComerciais";
 import { BrainNoPainel, FollowupsNoPainel } from "./PainelBrainFollowups";
 import { useDefaultPipeline } from "@/hooks/pipelines/useDefaultPipeline";
@@ -548,6 +549,13 @@ export function CRMSidePanel({ conversation }: Props) {
         )}
         {tagEditorOpen && contactId && <ContactTagsEditor contactId={contactId} tags={tags} />}
       </section>
+
+      {contactId && (
+        <section className={SEC_REF}>
+          {/* `key`: trocar de conversa descarta o preparo do cliente anterior. */}
+          <PreparoDaConversa key={contactId} contactId={contactId} />
+        </section>
+      )}
 
       {contactId && defaultPipeline.data && (
         <NewLeadDialog

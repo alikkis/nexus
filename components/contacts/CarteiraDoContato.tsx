@@ -100,6 +100,7 @@ export function CarteiraDoContato({
 
   return (
     <section
+      id="carteira"
       aria-label={t("Carteira de Clientes")}
       data-testid="carteira-do-contato"
       className="rounded-lg border border-border bg-card px-4 py-3"

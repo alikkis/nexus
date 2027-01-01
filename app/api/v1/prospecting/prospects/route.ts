@@ -259,6 +259,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     contact_id: string | null;
     lead_id: string | null;
     telefone: string | null;
+    telefone_normalizado?: string | null;
     email: string | null;
     status_comercial: string;
     nome: string;
@@ -313,7 +314,9 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
 
   // --- Verdades do CRM em lote (§9), service role + organization_id explícito.
-  const fones = [...new Set(linhas.map((l) => l.telefone).filter(Boolean))] as string[];
+  const foneDaLinha = (l: (typeof linhas)[number]): string | null =>
+    l.telefone_normalizado ?? (l.telefone ? canonicalPhoneBR(l.telefone) : null);
+  const fones = [...new Set(linhas.map(foneDaLinha).filter(Boolean))] as string[];
   const emails = [...new Set(linhas.map((l) => l.email).filter(Boolean))] as string[];
 
   // contacts → quem é cliente, e o id do contato para achar lead depois.
@@ -322,8 +325,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (fones.length > 0 || emails.length > 0) {
     const conds: string[] = [];
     if (fones.length > 0) {
-      const canonicos = [...new Set(fones.map((f) => canonicalPhoneBR(f)))];
-      conds.push(`phone_number.in.(${canonicos.join(",")})`);
+      conds.push(`phone_number.in.(${fones.join(",")})`);
     }
     if (emails.length > 0) conds.push(`email.in.(${emails.join(",")})`);
     const { data: contatos } = await admin
@@ -341,8 +343,9 @@ export async function GET(req: NextRequest): Promise<Response> {
   // Contato correspondente por linha (vínculo direto vence o match).
   const contatoDaLinha = (l: (typeof linhas)[number]): string | null => {
     if (l.contact_id) return l.contact_id;
-    if (l.telefone) {
-      const id = idPorFone.get(canonicalPhoneBR(l.telefone));
+    const fone = foneDaLinha(l);
+    if (fone) {
+      const id = idPorFone.get(fone);
       if (id) return id;
     }
     if (l.email) {

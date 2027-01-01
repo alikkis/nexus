@@ -22,6 +22,7 @@ import { CarteiraDoContato } from "@/components/contacts/CarteiraDoContato";
 import { EditContactDialog } from "@/components/contacts/EditContactDialog";
 import { AnonymizeDialog } from "@/components/contacts/AnonymizeDialog";
 import { PropostasDeDado } from "@/components/contacts/PropostasDeDado";
+import { PreparoDaConversa } from "@/components/contatos/PreparoDaConversa";
 import { ResumirHistorico } from "@/components/contatos/ResumirHistorico";
 import { ConversaNoDossie } from "@/components/kanban/ConversaNoDossie";
 import { phoneForDisplay } from "@/lib/channels/phone-variants";
@@ -41,9 +42,10 @@ interface Props {
   visaoComercial: VisaoComercialDados;
   /** Lista de Clientes com os filtros ativos, para o Voltar do cabeçalho. */
   voltarHref?: string;
+  abaInicial?: string;
 }
 
-export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: Props) {
+export function ContactDetailClient({ contactId, visaoComercial, voltarHref, abaInicial }: Props) {
   const localeDaData = useLocaleDeData();
   const t = useT();
   const q = useContact(contactId);
@@ -51,7 +53,7 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
   const [editOpen, setEditOpen] = useState(false);
   const [anonOpen, setAnonOpen] = useState(false);
   /** A aba vive em estado controlado: os atalhos do resumo trocam de aba. */
-  const [abaAtiva, setAbaAtiva] = useState("overview");
+  const [abaAtiva, setAbaAtiva] = useState(abaInicial ?? "overview");
 
   if (q.isLoading) {
     return (
@@ -107,6 +109,9 @@ export function ContactDetailClient({ contactId, visaoComercial, voltarHref }: P
         aoMudar={() => void q.refetch()}
       />
 
+      {!contact.is_anonymized && (
+        <PreparoDaConversa contactId={contactId} aoAbrirAba={setAbaAtiva} />
+      )}
       {!contact.is_anonymized && <ResumirHistorico contactId={contactId} />}
 
       <ConversaNoDossie conversa={contact.conversa} />

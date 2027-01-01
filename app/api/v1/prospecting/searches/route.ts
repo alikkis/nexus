@@ -31,6 +31,8 @@ import { hashDaBusca } from "@/lib/prospeccao/motor";
 import { criarProgresso, resumo, type ProgressoDaBusca } from "@/lib/prospeccao/checkpoint";
 import { estadoDeParada, PARADA_MAXIMA_S } from "@/lib/prospeccao/parada";
 import { criarProvider } from "@/lib/prospeccao/providers/registro";
+import { consultaDeCidade } from "@/lib/regiao/busca-no-mapa";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
 import { MENSAGEM_ORCAMENTO_ATINGIDO, orcamentoDoMes, registrarCacheHit } from "@/lib/prospeccao/uso";
 import { buscaCreateSchema } from "@/lib/schemas/prospeccao";
 import { createClient } from "@/lib/supabase/server";
@@ -180,6 +182,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const { ttl, teto, providerAtivo, grade: cfgGrade, orcamentoMensalCents, preco } =
     await cfgDaBusca(admin, authz.org.orgId);
   const provider = explicito ?? providerAtivo;
+  const pais = entrada.pais ?? (await regiaoDaOrganizacao(admin, authz.org.orgId)).pais;
   if (provider === "maps_browser" && !mapsBrowserHabilitado()) {
     return fail(
       "validation_failed",
@@ -263,13 +266,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   } else {
     let geoProvider;
     try {
-      geoProvider = criarProvider(provider, { chaveGoogle: chave ?? "" });
+      geoProvider = criarProvider(provider, { chaveGoogle: chave ?? "", pais });
     } catch (e) {
       return fail("validation_failed", e instanceof Error ? e.message : String(e), 422, { requestId });
     }
     geo = (await geoProvider
       .geocodificar?.(
-        `${entrada.cidade}${entrada.estado ? `, ${entrada.estado}` : ""}, ${entrada.pais}`,
+        consultaDeCidade(entrada.cidade ?? "", entrada.estado, pais),
       )
       .catch(() => null)) ?? null;
   }
@@ -298,7 +301,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       categorias: entrada.categorias,
       cidade: entrada.cidade ?? entrada.rotulo ?? null,
       estado: entrada.estado ?? null,
-      pais: entrada.pais,
+      pais,
       latitude: geo.latitude,
       longitude: geo.longitude,
       raio_km: entrada.raio_km,

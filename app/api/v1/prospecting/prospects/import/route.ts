@@ -37,7 +37,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const { data: prospects } = await supabase
     .from("business_prospects")
     .select(
-      "id, nome, categoria, cidade, estado, telefone, email, website, endereco, " +
+      "id, nome, categoria, cidade, estado, telefone, telefone_normalizado, email, website, endereco, " +
         "contact_id, lead_id, do_not_contact, bloqueado, external_url",
     )
     .eq("organization_id", authz.org.orgId)
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     cidade: string | null;
     estado: string | null;
     telefone: string | null;
+    telefone_normalizado: string | null;
     email: string | null;
     website: string | null;
     endereco: string | null;
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     let contatoId: string | null = p.contact_id;
     if (!contatoId) {
       const conds: string[] = [];
-      if (p.telefone) conds.push(`phone_number.eq.${canonicalPhoneBR(p.telefone)}`);
+      if (p.telefone) conds.push(`phone_number.eq.${p.telefone_normalizado ?? canonicalPhoneBR(p.telefone)}`);
       if (p.email) conds.push(`email.eq.${p.email}`);
       if (conds.length > 0) {
         const { data: existente } = await supabase
@@ -130,7 +131,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           organization_id: authz.org.orgId,
           display_name: p.nome,
           name: p.nome,
-          phone_number: p.telefone ? canonicalPhoneBR(p.telefone) : null,
+          phone_number: p.telefone ? (p.telefone_normalizado ?? canonicalPhoneBR(p.telefone)) : null,
           email: p.email,
           source: "prospeccao",
           source_metadata: {
