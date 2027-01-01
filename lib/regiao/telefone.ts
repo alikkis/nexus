@@ -50,3 +50,20 @@ export function telefoneDoPais(telefone: string | null | undefined, pais: string
   }
   return cabe(digitos) ? `+${plano.ddi}${digitos}` : null;
 }
+
+/**
+ * O telefone como o Excel o entrega. Além do que `telefoneDoPais` já lê, aceita
+ * três formas que na Ucrânia são comuns e não têm outra leitura: sem o zero
+ * inicial, que o Excel corta ("671234567"); com o 8 antigo ("8 067…"); e "+067…".
+ * Notação científica ("3,8E+11") já perdeu os dígitos e é recusada.
+ */
+export function telefoneDePlanilha(bruto: string, pais: string): string | null {
+  if (/\de\+\d/i.test(bruto)) return null;
+  const celula = bruto.trim().replace(/^\+(?=\s*\(?0)/, "");
+  const direto = telefoneDoPais(celula, pais);
+  if (direto || pais !== "UA" || celula.startsWith("+")) return direto;
+
+  const digitos = celula.split(/[;,/]/)[0]!.replace(/\D/g, "");
+  if (/^80\d{9}$/.test(digitos)) return telefoneDoPais(digitos.slice(1), pais);
+  return /^([3-6]\d|7[357]|9[1-9])\d{7}$/.test(digitos) ? telefoneDoPais(`0${digitos}`, pais) : null;
+}

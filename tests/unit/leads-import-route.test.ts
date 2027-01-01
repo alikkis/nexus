@@ -202,6 +202,25 @@ describe("POST /api/v1/leads/import", () => {
     expect(vi.mocked(createLeadHandler)).not.toHaveBeenCalled();
   });
 
+  it("sem etapa no form — como a tela envia — entra na etapa de entrada do funil", async () => {
+    fazerSupabase({ id: "primeira-etapa" });
+    const { POST } = await import("@/app/api/v1/leads/import/route");
+    const res = await POST(pedido("nome\nAna", { stage_id: null }));
+    expect(res.status).toBe(200);
+    expect(vi.mocked(createLeadHandler).mock.calls[0]![2]).toMatchObject({
+      pipeline_id: FUNIL,
+      stage_id: "primeira-etapa",
+    });
+  });
+
+  it("funil sem etapa utilizável é 422, e nada é criado", async () => {
+    fazerSupabase(null);
+    const { POST } = await import("@/app/api/v1/leads/import/route");
+    const res = await POST(pedido("nome\nAna", { stage_id: null }));
+    expect(res.status).toBe(422);
+    expect(vi.mocked(createLeadHandler)).not.toHaveBeenCalled();
+  });
+
   it("planilha sem coluna que nomeie o negócio é recusada com 422", async () => {
     fazerSupabase(null);
     const { POST } = await import("@/app/api/v1/leads/import/route");

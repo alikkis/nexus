@@ -1,3 +1,5 @@
+import { PAIS_PADRAO } from "@/lib/regiao/regiao";
+import { telefoneDePlanilha } from "@/lib/regiao/telefone";
 import { normalizePhoneBR } from "@/lib/webhooks/inbound";
 /**
  * Parser de CSV para importação de contatos — RFC 4180, zero dependências.
@@ -38,14 +40,20 @@ import { normalizePhoneBR } from "@/lib/webhooks/inbound";
  * ORIGEM — "AÃ§Ã£o", UTF-8 já gravado como latin-1 pelo sistema que gerou a
  * planilha — é UTF-8 VÁLIDO, não tem U+FFFD nenhum, e passa limpo. É outro
  * defeito, com outra evidência.
+ *
+ * Na Ucrânia o Excel grava windows-1251, e os mesmos bytes lidos como 1252 são
+ * letras latinas plausíveis. Nada no arquivo desempata: quem diz é o país.
  */
-export function decodificarCsv(bytes: ArrayBuffer | Uint8Array): { texto: string } | { erro: string } {
+export function decodificarCsv(
+  bytes: ArrayBuffer | Uint8Array,
+  pais: string = PAIS_PADRAO,
+): { texto: string } | { erro: string } {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
 
   const utf8 = new TextDecoder("utf-8").decode(buf);
   if (!utf8.includes("\uFFFD")) return { texto: semBom(utf8) };
 
-  const latin = new TextDecoder("windows-1252").decode(buf);
+  const latin = new TextDecoder(pais === "UA" ? "windows-1251" : "windows-1252").decode(buf);
   // eslint-disable-next-line no-control-regex -- é exatamente o que se procura
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(latin)) {
     return {
@@ -162,23 +170,54 @@ function detectDelimiter(text: string): string {
  * normalizados ("Data de Nascimento" → data_de_nascimento).
  */
 const HEADER_ALIASES: Record<string, readonly string[]> = {
-  name: ["name", "nome", "cliente"],
-  display_name: ["display_name", "apelido", "nome_de_exibicao"],
-  email: ["email", "e_mail"],
-  phone_number: ["phone_number", "telefone", "whatsapp", "celular", "fone"],
+  name: [
+    "name", "nome", "cliente",
+    "ім'я", "піб", "ім'я та прізвище", "прізвище та ім'я", "прізвище ім'я", "ім'я прізвище",
+    "повне ім'я", "клієнт", "контактна особа", "назва", "имя", "фио", "клиент",
+  ],
+  sobrenome: ["прізвище", "фамилия"],
+  display_name: ["display_name", "apelido", "nome_de_exibicao", "псевдонім"],
+  email: [
+    "email", "e_mail",
+    "пошта", "ел. пошта", "електронна пошта", "адреса електронної пошти", "імейл", "емейл",
+    "почта", "эл. почта", "электронная почта",
+  ],
+  phone_number: [
+    "phone_number", "telefone", "whatsapp", "celular", "fone",
+    "телефон", "номер телефону", "тел", "тел.", "моб", "моб.", "моб. телефон", "мобільний",
+    "мобільний телефон", "мобільний номер", "контактний телефон", "ватсап", "вотсап",
+    "номер телефона", "мобильный", "мобильный телефон",
+  ],
   cpf: ["cpf"],
-  birthdate: ["birthdate", "nascimento", "data_de_nascimento", "aniversario"],
-  tags: ["tags", "etiquetas", "grupos"],
+  birthdate: [
+    "birthdate", "nascimento", "data_de_nascimento", "aniversario",
+    "дата народження", "день народження", "дата рождения", "день рождения",
+  ],
+  tags: ["tags", "etiquetas", "grupos", "теги", "тег", "мітки", "групи", "метки", "группы"],
 };
 
+/**
+ * "Ім'я" chega com qualquer um dos apóstrofos do teclado ou do Word, e com "?"
+ * quando o Excel não achou o sinal no windows-1251. Só some entre letras
+ * cirílicas: cabeçalho em português passa intacto.
+ */
+export function semApostrofo(texto: string): string {
+  return texto.replace(/(?<=\p{Script=Cyrillic})['’‘ʼ`´′"?](?=\p{Script=Cyrillic})/gu, "");
+}
+
 function normalizaHeader(h: string): string {
-  return h
+  return semApostrofo(h)
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
 }
+
+/** As formas passam pela mesma régua da célula: o NFD tira o breve do "й" e o trema do "ї". */
+const FORMAS = Object.entries(HEADER_ALIASES).map(
+  ([campo, formas]) => [campo, new Set(formas.map(normalizaHeader))] as const,
+);
 
 /**
  * Mapeia a linha de cabeçalho para os índices dos campos canônicos.
@@ -190,8 +229,8 @@ export function mapHeader(header: string[]): { indices: Record<string, number>; 
   const indices: Record<string, number> = {};
   header.forEach((rawCell, idx) => {
     const cell = normalizaHeader(rawCell);
-    for (const [campo, aliases] of Object.entries(HEADER_ALIASES)) {
-      if (aliases.includes(cell) && indices[campo] === undefined) {
+    for (const [campo, formas] of FORMAS) {
+      if (formas.has(cell) && indices[campo] === undefined) {
         indices[campo] = idx;
         break;
       }
@@ -234,9 +273,11 @@ export interface LinhaNormalizada {
  *
  * Decisão do dono do produto, 2026-08-24: o público é brasileiro, então assumir
  * `+55` é a leitura certa de uma planilha sem DDI — e é o que a ingestão já fazia.
+ *
+ * Organização de outro país (Configurações › Organização) usa a regra dele.
  */
-export function normalizaTelefone(raw: string): string | null {
-  return normalizePhoneBR(raw);
+export function normalizaTelefone(raw: string, pais: string = PAIS_PADRAO): string | null {
+  return pais === PAIS_PADRAO ? normalizePhoneBR(raw) : telefoneDePlanilha(raw, pais);
 }
 
 /**
@@ -253,7 +294,7 @@ function ehDataReal(ano: number, mes: number, dia: number): boolean {
   return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
 }
 
-export function normalizaData(raw: string): string | null {
+export function normalizaData(raw: string, pais: string = PAIS_PADRAO): string | null {
   const t = raw.trim();
   if (t === "") return null;
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
@@ -261,6 +302,11 @@ export function normalizaData(raw: string): string | null {
   const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);
   if (br) {
     return ehDataReal(+br[3]!, +br[2]!, +br[1]!) ? `${br[3]}-${br[2]}-${br[1]}` : null;
+  }
+  // "12.05.1990" é como o Excel escreve a data na Ucrânia e em boa parte da Europa.
+  const ponto = pais === PAIS_PADRAO ? null : /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);
+  if (ponto && ehDataReal(+ponto[3]!, +ponto[2]!, +ponto[1]!)) {
+    return `${ponto[3]}-${ponto[2]!.padStart(2, "0")}-${ponto[1]!.padStart(2, "0")}`;
   }
   return null;
 }
@@ -274,6 +320,7 @@ export function normalizaData(raw: string): string | null {
 export function mapLinha(
   cells: string[],
   indices: Record<string, number>,
+  pais: string = PAIS_PADRAO,
 ): { contato: LinhaNormalizada; motivo: string | null } {
   const get = (campo: string): string => {
     const idx = indices[campo];
@@ -282,7 +329,7 @@ export function mapLinha(
 
   const contato: LinhaNormalizada = {};
 
-  const name = get("name");
+  const name = [get("name"), get("sobrenome")].filter(Boolean).join(" ");
   if (name !== "") contato.name = name.slice(0, 200);
   const displayName = get("display_name");
   if (displayName !== "") contato.display_name = displayName.slice(0, 200);
@@ -297,7 +344,7 @@ export function mapLinha(
 
   const phoneRaw = get("phone_number");
   if (phoneRaw !== "") {
-    const phone = normalizaTelefone(phoneRaw);
+    const phone = normalizaTelefone(phoneRaw, pais);
     if (phone === null) {
       return {
         contato: {},
@@ -316,7 +363,7 @@ export function mapLinha(
 
   const birthdateRaw = get("birthdate");
   if (birthdateRaw !== "") {
-    const birthdate = normalizaData(birthdateRaw);
+    const birthdate = normalizaData(birthdateRaw, pais);
     if (birthdate === null) {
       return {
         contato: {},

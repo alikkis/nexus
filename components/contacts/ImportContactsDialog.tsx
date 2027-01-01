@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { traduzirMotivo } from "@/lib/i18n/motivo-da-linha";
 import { useImportContacts } from "@/hooks/contacts/useImportContacts";
 
 interface Props {
@@ -49,7 +50,7 @@ export function ImportContactsDialog({ open, onOpenChange }: Props) {
       // Falha de requisição (arquivo grande, formato errado…): mostra no rodapé.
       const msg =
         err instanceof Error && err.message
-          ? t(err.message)
+          ? traduzirMotivo(err.message, t)
           : t("Não foi possível importar o arquivo.");
       toast.error(msg);
     }
@@ -130,7 +131,7 @@ export function ImportContactsDialog({ open, onOpenChange }: Props) {
                 <div className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border border-border p-2 text-sm">
                   {resumo.errors.map((err) => (
                     <p key={err.linha}>
-                      {t("Linha")} {err.linha}: {err.motivo}
+                      {t("Linha")} {err.linha}: {traduzirMotivo(err.motivo, t)}
                     </p>
                   ))}
                 </div>

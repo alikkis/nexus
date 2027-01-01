@@ -32,6 +32,7 @@ import {
   mapLinha,
   parseCsv,
 } from "@/lib/contacts/csv";
+import { regiaoDaOrganizacao } from "@/lib/regiao/servidor";
 import { contactCreateSchema, isValidCpf } from "@/lib/schemas";
 import { phoneLookupVariants } from "@/lib/channels/phone-variants";
 import { createClient } from "@/lib/supabase/server";
@@ -94,7 +95,8 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // ─── Parse + validação de linhas (puro; nada tocou no banco ainda) ───────
   // Os BYTES, não `file.text()` — ver `decodificarCsv` (#483).
-  const decodificado = decodificarCsv(await file.arrayBuffer());
+  const { pais } = await regiaoDaOrganizacao(supabase, orgId);
+  const decodificado = decodificarCsv(await file.arrayBuffer(), pais);
   if ("erro" in decodificado) {
     return fail("validation_failed", decodificado.erro, 422, { requestId });
   }
@@ -129,7 +131,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   for (let i = 0; i < dataRows.length; i++) {
     const linha = i + 2; // 1-based contando o cabeçalho — bate com o editor de planilhas.
-    const { contato, motivo } = mapLinha(dataRows[i]!, indices);
+    const { contato, motivo } = mapLinha(dataRows[i]!, indices, pais);
     if (motivo !== null) {
       errors.push({ linha, motivo });
       continue;

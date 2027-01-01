@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useT } from "@/hooks/i18n/useT";
+import { traduzirMotivo } from "@/lib/i18n/motivo-da-linha";
 import { UploadSimple } from "@/lib/ui/icons";
 
 import type { FunilDaLista } from "../_client";
@@ -69,10 +70,8 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
         | { data: ResumoDaImportacao }
         | { error?: { message?: string } };
       if (!res.ok || !("data" in json)) {
-        setErro(
-          ("error" in json ? json.error?.message : undefined) ??
-            t("Não consegui ler essa planilha."),
-        );
+        const motivo = "error" in json ? json.error?.message : undefined;
+        setErro(motivo ? traduzirMotivo(motivo, t) : t("Não consegui ler essa planilha."));
         return;
       }
       // O resumo fica NA TELA, não num toast que some em quatro segundos: quem
@@ -172,7 +171,7 @@ export function ImportarLeads({ funis }: { funis: FunilDaLista[] }) {
                   <ul className="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-xs text-muted-foreground">
                     {resumo.erros.map((e) => (
                       <li key={`${e.linha}-${e.motivo}`}>
-                        {t("Linha")} {e.linha}: {e.motivo}
+                        {t("Linha")} {e.linha}: {traduzirMotivo(e.motivo, t)}
                       </li>
                     ))}
                   </ul>
