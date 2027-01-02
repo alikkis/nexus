@@ -689,4 +689,12 @@ describe("vendasPorCidade — teto e filtro (aceite C/F simulado)", () => {
     const chamadas = (supabase as unknown as { chamadas: string[] }).chamadas;
     expect(chamadas).toContain("is:vendedor_user_id=null");
   });
+
+  it("o mês é o da organização, não o de Londres", async () => {
+    const supabase = fake([]);
+    await vendasPorCidade({ supabase, ...base });
+    const chamadas = (supabase as unknown as { chamadas: string[] }).chamadas;
+    expect(chamadas).toContain("gte:created_at=2026-12-01T03:00:00.000Z");
+    expect(chamadas).toContain("lt:created_at=2027-01-01T03:00:00.000Z");
+  });
 });
