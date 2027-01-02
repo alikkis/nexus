@@ -23,7 +23,7 @@
 ## 1. Clonar e configurar
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus && cd Nexus
+git clone https://github.com/alikkis/nexus.git Nexus && cd Nexus
 cp .env.hostgator.example .env   # o template de produção (o .env.example é o de dev)
 ```
 

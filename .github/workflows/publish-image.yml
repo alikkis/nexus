@@ -181,13 +181,17 @@ jobs:
       # Volta para GITHUB_TOKEN no dia em que os pacotes forem revinculados ao
       # `nexus` (package Settings → Manage Actions access) — aí este secret e
       # este comentário saem juntos.
+      #
+      # Num fork o secret não existe, e aí vale o GITHUB_TOKEN: os pacotes do
+      # fork nascem deste repositório e aceitam o token dele. Sem esse segundo
+      # braço, todo push na `main` do fork morria em "Password required".
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PUSH_TOKEN }}
+          password: ${{ secrets.GHCR_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
 
       # A versão que a imagem vai reportar em /api/v1/health. Numa tag v1.2.3 é
       # "1.2.3"; fora de tag, o SHA curto — que ainda responde "o que está
@@ -546,7 +550,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PUSH_TOKEN }}
+          password: ${{ secrets.GHCR_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Apontar `stable` para esta versão, nas oito imagens
         env:

@@ -597,10 +597,10 @@ echo "── 12. Porta de entrada: o comecar.sh nasce no repositório canônico"
 # oferecia a versão alheia — a MESMA topologia do incidente de 2026-09-27,
 # recriada por quem instalasse pelo caminho documentado no README. O
 # install.sh:18 já tinha o default certo; a gêmea ficou para trás.
-check "REPO_URL do comecar.sh aponta para spiesdan/nexus (igual ao install.sh)" \
-  grep -q 'REPO_URL:-https://github.com/spiesdan/nexus.git' "$REPO_ROOT/hostgator-setup-kit/comecar.sh"
+check "REPO_URL do comecar.sh aponta para alikkis/nexus (igual ao install.sh)" \
+  grep -q 'REPO_URL:-https://github.com/alikkis/nexus.git' "$REPO_ROOT/hostgator-setup-kit/comecar.sh"
 check "a URL de bootstrap do README também" \
-  grep -q 'raw.githubusercontent.com/spiesdan/nexus/main/hostgator-setup-kit/comecar.sh' "$REPO_ROOT/README.md"
+  grep -q 'raw.githubusercontent.com/alikkis/nexus/main/hostgator-setup-kit/comecar.sh' "$REPO_ROOT/README.md"
 
 echo "── 13. Contenção: tag que só existe localmente é recusada — nem sem --to, nem com --force"
 # Incidente medido na VPS crm.billhigiene.tech em 2026-09-27: o clone herdou do

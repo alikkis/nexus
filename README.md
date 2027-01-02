@@ -45,7 +45,7 @@
 > comando certo pro seu caso:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/spiesdan/nexus/main/hostgator-setup-kit/comecar.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/alikkis/nexus/main/hostgator-setup-kit/comecar.sh | bash
 > ```
 >
 > *(prefere ler antes de executar? clone o repo e rode `bash hostgator-setup-kit/comecar.sh` —
@@ -78,7 +78,7 @@ travamento: é o terminal escondendo a senha. Digite (ou cole) e dê Enter.
 Já dentro da VPS:
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd Nexus
 bash hostgator-setup-kit/install.sh
 ```
@@ -172,7 +172,7 @@ O comando faz, nesta ordem: (1) confere se há mesmo versão nova — se não ho
 (conserta sozinho dados bagunçados por versões antigas); (5) puxa a imagem nova do app;
 (6) confere a saúde no fim.
 
-**O alvo é a última versão publicada** (veja [Releases](https://github.com/spiesdan/nexus/releases/latest)), não o topo da `main` — atualizar leva sempre
+**O alvo é a última versão publicada** (veja [Releases](https://github.com/alikkis/nexus/releases/latest)), não o topo da `main` — atualizar leva sempre
 a uma versão marcada e descrita no [`CHANGELOG.md`](CHANGELOG.md), nunca a um commit não testado.
 Ele **recusa** voltar pra uma versão anterior à instalada (isso desligaria coisas que você já tem);
 pra isso existe `--force`, de propósito.
@@ -279,7 +279,7 @@ Detalhes: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > Esta seção é pra quem vai mexer no código.
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd Nexus
 
 nvm use                     # Node 22

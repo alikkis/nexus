@@ -280,7 +280,7 @@ VER_RODANDO=""
 [ -n "$DOMINIO" ] && VER_RODANDO="$(curl -fsS --max-time 10 "https://$DOMINIO/api/v1/health" 2>/dev/null \
   | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
 ULTIMA="$(curl -fsS --max-time 10 -H 'Accept: application/vnd.github+json' \
-  https://api.github.com/repos/spiesdan/nexus/releases/latest 2>/dev/null \
+  https://api.github.com/repos/alikkis/nexus/releases/latest 2>/dev/null \
   | sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p')"
 
 fala "  ${D}tag no .env: ${TAG_ENV:-?} · respondendo: ${VER_RODANDO:-?} · última release: ${ULTIMA:-? (não consultada)}${Z}"

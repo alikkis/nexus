@@ -58,7 +58,7 @@ CRM que abre a tela de login e não deixa ninguém entrar.
 
 ```bash
 cd /var/www
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd /var/www/Nexus
 cp .env.hostgator.example .env
 nano .env

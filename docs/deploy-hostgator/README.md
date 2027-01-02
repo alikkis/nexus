@@ -158,7 +158,7 @@ Agora escolha um dos dois caminhos:
 No servidor, baixe o projeto e rode o instalador:
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd Nexus
 bash hostgator-setup-kit/install.sh
 ```
