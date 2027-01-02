@@ -9,7 +9,7 @@
 #
 # Uso:
 #   bash comecar.sh
-#   curl -fsSL https://raw.githubusercontent.com/spiesdan/nexus/main/hostgator-setup-kit/comecar.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/alikkis/nexus/main/hostgator-setup-kit/comecar.sh | bash
 #
 set -euo pipefail
 
@@ -18,7 +18,7 @@ set -euo pipefail
 # fresco nascia na linhagem errada, com as tags do projeto irmão no `origin`,
 # e o agente de atualização oferecia a versão alheia (o vício do incidente de
 # 2026-09-27, que os guards do agent.sh/update.sh existem para barrar).
-REPO_URL="${REPO_URL:-https://github.com/spiesdan/nexus.git}"
+REPO_URL="${REPO_URL:-https://github.com/alikkis/nexus.git}"
 # Link de parceria com a HostGator. Mesma URL e mesmo rótulo do README: uma
 # promessa só, num lugar só — duas redações da mesma oferta viram duas ofertas.
 VPS_URL="https://www.hostgator.com.br/52708-141-3-52.html"

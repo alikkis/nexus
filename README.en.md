@@ -45,7 +45,7 @@
 > command for your case:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/spiesdan/nexus/main/hostgator-setup-kit/comecar.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/alikkis/nexus/main/hostgator-setup-kit/comecar.sh | bash
 > ```
 >
 > *(prefer to read before executing? clone the repo and run `bash hostgator-setup-kit/comecar.sh` —
@@ -78,7 +78,7 @@ That is not a freeze: the terminal is hiding your password. Type (or paste) it a
 Once inside the VPS:
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd Nexus
 bash hostgator-setup-kit/install.sh
 ```
@@ -280,7 +280,7 @@ Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > This section is for people who will change the code.
 
 ```bash
-git clone https://github.com/spiesdan/nexus.git Nexus
+git clone https://github.com/alikkis/nexus.git Nexus
 cd Nexus
 
 nvm use                     # Node 22
